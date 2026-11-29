@@ -1,6 +1,7 @@
 {
-  "latest": "2026-11-26-build112",
+  "latest": "2026-11-30-build113",
   "editions": [
+    "2026-11-30-build113",
     "2026-11-26-build112",
     "2026-11-26"
   ],
@@ -10,13 +11,20 @@
       "heading": "Same keys. Different accounts?",
       "title": "Wallet Compatibility Lab: Import & Recovery Evidence | Oath",
       "description": "Compare Trust Wallet, MetaMask and Electrum account recovery with Oath. Explore versioned derivation results, Bitcoin address types, methods and limitations.",
-      "updated": "2026-11-26"
+      "updated": "2026-11-30"
+    },
+    {
+      "path": "/compatibility/2026-11-30-build113",
+      "heading": "Compatibility results for Oath 5.1.3 (113).",
+      "title": "Wallet Compatibility Results \u2014 Oath 5.1.3 (113) | Oath",
+      "description": "Versioned compatibility evidence for Oath 5.1.3 (113), with exact source references, host checks and their limits.",
+      "updated": "2026-11-30"
     },
     {
       "path": "/compatibility/2026-11-26-build112",
-      "heading": "The current edition. Every result in view.",
+      "heading": "Previous edition. Original recorded results.",
       "title": "Wallet Compatibility Results \u2014 Oath 5.1.2 (112) | Oath",
-      "description": "Oath 5.1.2 compatibility evidence: 14 reference-library checks, four source assertions and 14 passing Bitcoin host tests, with exact scope and skipped tests.",
+      "description": "Dated compatibility evidence for Oath 5.1.2 (112), retained with its original source revision and test scope.",
       "updated": "2026-11-26"
     },
     {
@@ -31,7 +39,7 @@
       "heading": "A result is only as useful as its evidence.",
       "title": "Wallet Compatibility Lab: Methods & Reproduction | Oath",
       "description": "How Oath reviews wallet recovery: pinned versions, public fixtures, reproducible checks and clear boundaries between source, core tests and observed behavior.",
-      "updated": "2026-11-26"
+      "updated": "2026-11-30"
     }
   ]
 }

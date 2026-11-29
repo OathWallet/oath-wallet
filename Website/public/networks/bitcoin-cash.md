@@ -38,7 +38,7 @@ Only send using the network the recipient explicitly supports. A matching addres
 
 Features depend on the app version, network, wallet type and the service you connect to. Check the available actions in your installed app before transferring.
 
-[Network catalog](https://github.com/OathWallet/oath-wallet/blob/9f2d6b04335736059dfd6b2a77de6eb2ce4f364e/OathAtmosphere/Import/OathImportCatalog.swift) · Updated 2026-11-26. Source review is not confirmation of App Store availability.
+[Network catalog](https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Import/OathImportCatalog.swift) · Updated 2026-11-26. Source review is not confirmation of App Store availability.
 
 [Get Oath for iPhone and iPad](https://apps.apple.com/app/id6780187283) · [All networks](https://oathwallet.org/networks)
 
@@ -92,9 +92,9 @@ App steps checked against the linked release source; token identities and networ
 
 - [Bitcoin Cash: network information](https://bitcoincash.org/)
 - [Bitcoin Cash: CashAddr specification](https://github.com/bitcoincashorg/bitcoincash.org/blob/master/spec/cashaddr.md)
-- [Oath 5.1.2: Bitcoin Cash address handling](https://github.com/OathWallet/oath-wallet/blob/9f2d6b04335736059dfd6b2a77de6eb2ce4f364e/Packages/OathBitcoin/Sources/OathBitcoin/CashAddress.swift)
-- [Oath 5.1.2: receiving flow](https://github.com/OathWallet/oath-wallet/blob/9f2d6b04335736059dfd6b2a77de6eb2ce4f364e/OathAtmosphere/Home/OathReceiveSheet.swift)
-- [Oath 5.1.2: asset details and activity](https://github.com/OathWallet/oath-wallet/blob/9f2d6b04335736059dfd6b2a77de6eb2ce4f364e/OathAtmosphere/Assets/OathAssetDetailScreen.swift)
-- [Oath 5.1.2: supported send flows](https://github.com/OathWallet/oath-wallet/blob/9f2d6b04335736059dfd6b2a77de6eb2ce4f364e/OathAtmosphere/Send/OathSendModel.swift)
+- [Oath 5.1.3: Bitcoin Cash address handling](https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/Packages/OathBitcoin/Sources/OathBitcoin/CashAddress.swift)
+- [Oath 5.1.3: receiving flow](https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift)
+- [Oath 5.1.3: asset details and activity](https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift)
+- [Oath 5.1.3: supported send flows](https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift)
 
-Guidance reviewed for Oath 5.1.2 (112); updated 2026-11-26. [How we review guides](https://oathwallet.org/about#editorial).
+Guidance reviewed for Oath 5.1.3 (113); updated 2026-11-30. [How we review guides](https://oathwallet.org/about#editorial).

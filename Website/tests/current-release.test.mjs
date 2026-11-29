@@ -17,14 +17,14 @@ function component(overrides={}) {
  return context.subject;
 }
 test('current source evidence agrees with the interactive code viewer and metadata',()=>{
- assert.equal(evidence.version,'5.1.2');assert.equal(evidence.build,112);
+ assert.equal(evidence.version,'5.1.3');assert.equal(evidence.build,113);
  assert.equal(data.security.reviewed_source_commit,evidence.source_commit);
  assert.equal(data.security.reviewed_on,evidence.reviewed_on);
  const files=JSON.parse(security.match(/const FILES = (\[[\s\S]*?\]);/)[1]);
  assert.deepEqual(files,evidence.files);assert.equal(files.length,6);
  for(const f of files){assert.ok(f.code.trim().length>60);assert.equal(f.code.trimEnd().split('\n').length <= f.end-f.start+1,true);assert.ok(f.start>0);}
  assert.ok(security.includes('const GH = "https://github.com/OathWallet/oath-wallet/blob/'+evidence.source_commit+'/"') || security.includes("const GH = 'https://github.com/OathWallet/oath-wallet/blob/"+evidence.source_commit+"/'"));
- assert.match(security,/November 26, 2026|26 November 2026/);
+ assert.match(security,/November 30, 2026|30 November 2026/);
  assert.doesNotMatch(security,/4\.0\.0|580cf943|210,000|passkey-backed/);
 });
 test('current guides agree across article text, HTML, feeds and modification dates',async()=>{
@@ -34,8 +34,8 @@ test('current guides agree across article text, HTML, feeds and modification dat
   const a=data.articles.find(a=>a.url.endsWith('/'+slug));const item=feed.items.find(a=>a.url.endsWith('/'+slug));
   assert.ok(a&&item,slug);assert.equal(item.title,a.title);assert.equal(item.date_modified,a.updated_at);
   const bitcoin=slug==='bitcoin-settings-oath-address-types-indexes-complete-guide';
-  const checked=bitcoin?{date:'2026-11-26',version:'5.1.2',revision:evidence.source_commit}:
-    {date:'2026-11-26',version:'5.1.2',revision:'9f2d6b04335736059dfd6b2a77de6eb2ce4f364e'};
+  const checked=bitcoin?{date:'2026-11-30',version:'5.1.3',revision:evidence.source_commit}:
+    {date:'2026-11-30',version:'5.1.3',revision:'78d08dae6bfcd083ef79d582f9ff5ba7728e19e1'};
   assert.equal(a.updated_at.slice(0,10),checked.date);
   for(const text of [html,md,item.content_html])assert.ok(text.includes(checked.version),slug);
   assert.match(html,/Guide source version/);
@@ -51,13 +51,13 @@ test('build-verification article feed matches the current article and release',a
  const item=feed.items.find(a=>a.url.endsWith('/'+slug));
  const metadata=data.articles.find(a=>a.url.endsWith('/'+slug));
  assert.equal(item.date_modified,metadata.updated_at);
- assert.match(item.date_modified,/2026-11-26/);
+ assert.match(item.date_modified,/2026-11-30/);
  assert.equal(item.content_html,html.split('<div class="article-body">')[1].split('<div class="article-end">')[0].trim());
- assert.match(item.content_html,/5\.1\.2/);
+ assert.match(item.content_html,/5\.1\.3/);
  assert.doesNotMatch(item.content_html,/4\.1\.14|build 86/);
 });
 test('help release and historical screenshots keep separate versions',()=>{
- for(const article of help.articles){assert.equal(article.app_version,'Oath 5.1.2 (112)');assert.equal(article.screenshot_version,'Historical app capture');assert.ok(!article.tags.some(t=>t.includes('4.0.3')));}
+ for(const article of help.articles){assert.equal(article.app_version,'Oath 5.1.3 (113)');assert.equal(article.screenshot_version,'Historical app capture');assert.ok(!article.tags.some(t=>t.includes('4.0.3')));}
 });
 test('website version references omit review-status UI and distribution claims',async()=>{
  const copies=await Promise.all(['public/security.html','public/security.md','public/about.html','public/about.md','public/index.html','public/index.md','public/llms.txt','public/llms-full.txt','public/oath-data.json','public/agent-documents.json','public/articles/feed.json'].map(read));
@@ -65,9 +65,9 @@ test('website version references omit review-status UI and distribution claims',
  for(const copy of copies){
   assert.doesNotMatch(copy,/Waiting for Review|App Store Connect listed|Version 4\.1\.2 is available|app-review-status/);
  }
- assert.equal(data.facts.source_version,'5.1.2 (112)');
- assert.equal(data.facts.app_version,'5.1.2');
- assert.equal(data.facts.app_build,112);
+ assert.equal(data.facts.source_version,'5.1.3 (113)');
+ assert.equal(data.facts.app_version,'5.1.3');
+ assert.equal(data.facts.app_build,113);
  assert.equal(data.facts.app_store_review_status,undefined);
  assert.equal(data.facts.app_store_version,undefined);
  assert.equal(data.security.source_correspondence.delivery_receipt,undefined);

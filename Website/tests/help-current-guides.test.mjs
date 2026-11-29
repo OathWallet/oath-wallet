@@ -11,7 +11,7 @@ test('every current guide has usable steps, source references and captioned actu
  assert.equal(Object.keys(walkthroughs).length,130);
  for(const a of data.articles.filter(a=>coverage.some(c=>c.slug===a.slug))){
   assert.ok(a.steps.length>=4,a.slug);assert.ok(a.body.length>=2,a.slug);
-  assert.equal(a.app_version,'Oath 5.1.2 (112)');
+  assert.equal(a.app_version,'Oath 5.1.3 (113)');
   assert.equal(a.screenshot_version,'Historical app capture');
   assert.ok(coverage.find(c=>c.slug===a.slug)?.sources.length,a.slug);
   const items=walkthroughs[a.slug];assert.ok(items?.length,a.slug);
@@ -52,4 +52,18 @@ test('guides distinguish review, signature, submission, confirmation and incompl
 test('article text remains escaped and galleries use full-size non-cropped images',()=>{
  const a={...data.articles[0],title:'<script>bad</script>',steps:['<img src=x onerror=bad()>'],body:['<script>bad</script>']};
  const html=article(data,a);assert.ok(!html.includes('<script>bad</script>'));assert.match(html,/&lt;img/);assert.match(html,/width="1320" height="2868"/);assert.match(html,/id="step-1"/);
+});
+
+
+test('native Swap guidance is discoverable without claiming a new app capture',()=>{
+ const guide=data.articles.find(a=>a.slug==='swap-assets');
+ assert.ok(guide);
+ const html=article(data,guide);
+ assert.ok(searchResults(data,'Swap assets').includes('/articles/swap-assets'));
+ for(const text of ['Wallet → Swap','minimum receive','LI.FI','Uniswap','source-chain confirmation','partial','refunded']){
+  assert.ok(JSON.stringify(guide).includes(text),text);
+ }
+ assert.match(html,/Guide checked for Oath 5\.1\.3 \(113\)/);
+ assert.doesNotMatch(html,/id="in-the-app"|class="walkthrough"/);
+ assert.ok(guide.steps.length>=6);
 });

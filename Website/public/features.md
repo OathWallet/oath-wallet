@@ -1,12 +1,16 @@
 # Oath features
 
 <!-- current-release:start -->
-Latest source release: [Oath 5.1.2 · Build 112](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.2-build112).
+Latest source release: [Oath 5.1.3 · Build 113](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.3-build113).
 <!-- current-release:end -->
 
 Everything you need. Nothing you don’t.
 
 <!-- oath-feature-pages:start -->
+## Swaps and cross-network routes
+
+Choose supported assets and networks, compare quotes, review fees and payout limits, and follow verified settlement. [Read the Swap guide](https://help.oathwallet.org/articles/swap-assets).
+
 ## Explore a feature
 
 - [Check and revoke token approvals](/features/revoke-token-approvals): See which discovered permissions can still use your assets. Review the wallet, network and approved address, then remove supported access from Oath.
@@ -41,7 +45,7 @@ The full source code is public on GitHub at https://github.com/OathWallet/oath-w
 
 ## 05. Bitcoin address options
 
-Compatible Bitcoin wallets support Taproot, Native SegWit, nested SegWit and Legacy, depending on the imported material. Capabilities vary by network. Oath 5.1.2 does not support Silent Payments receiving or discovery; see the Silent Payments guide before relying on that feature.
+Compatible Bitcoin wallets support Taproot, Native SegWit, nested SegWit and Legacy, depending on the imported material. Capabilities vary by network. Oath 5.1.3 does not support Silent Payments receiving or discovery; see the Silent Payments guide before relying on that feature.
 
 ## 06. Token approvals
 

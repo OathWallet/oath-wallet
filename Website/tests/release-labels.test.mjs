@@ -26,17 +26,17 @@ test('every current release identity agrees with the published version, build an
 
 test('published page copy contains no retired Oath release labels or mismatched build labels',async()=>{
   const root=new URL('../public/',import.meta.url),failures=[];
-  const retired=/(?<![\w.])v?(?:4\.0\.(?:0|3)|4\.1\.(?:2|3|14|15)|5\.0\.\d+|5\.1\.[01])(?!\w|\.\d)/;
+  const retired=/(?<![\w.])v?(?:4\.0\.(?:0|3)|4\.1\.(?:2|3|14|15)|5\.0\.\d+|5\.1\.[012])(?!\w|\.\d)/;
   async function inspect(dir){
     for(const item of await readdir(dir,{withFileTypes:true})){
       const path=new URL(item.name+(item.isDirectory()?'/':''),dir);
       if(item.isDirectory()){await inspect(path);continue;}
       if(!/\.(html|md)$/.test(item.name))continue;
-      if(path.pathname.includes('/compatibility/2026-11-26.'))continue;
+      if(/\/compatibility\/2026-11-26(?:-build112)?\./.test(path.pathname))continue;
       let text=await readFile(path,'utf8');
       text=text.replace(/<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi,'');
       text=text.replace(/<[^>]+>/g,' ').replace(/\]\(https?:\/\/[^)]+\)/g,']').replace(/https?:\/\/[^\s<>]+/g,'');
-      const match=retired.exec(text)??/\b5\.1\.2\s*\((?!112\))\d+\)|\bbuild\s+(?!112\b)\d+/i.exec(text);
+      const match=retired.exec(text)??/\b5\.1\.3\s*\((?!113\))\d+\)|\bbuild\s+(?!113\b)\d+/i.exec(text);
       if(match)failures.push(path.pathname.slice(root.pathname.length)+': '+text.slice(Math.max(0,match.index-40),match.index+80).replace(/\s+/g,' '));
     }
   }
