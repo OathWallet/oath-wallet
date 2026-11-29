@@ -64,6 +64,17 @@ for root in roots:
                     and 'try await read(Self.midgard, path: "v2/pools")' in before
                     and 'let pools = try await nodeMarketPools()' in body):
                 continue  # read records the Midgard failure before the node catalog fallback.
+            if (file.relative_to(ROOT).as_posix() in (
+                    'OathAtmosphere/Swap/OathSwapEditor.swift', 'OathAtmosphere/Swap/OathSwapAssetPicker.swift',
+                    'OathAtmosphere/Swap/OathLiFiCatalog.swift') and 'diagnostics: lifi-catalog-presentation' in body
+                    and 'guard !Task.isCancelled' in body and 'try await catalog.' in source[source.rfind('do {', 0, match.start()):match.start()]):
+                continue  # The LI.FI client records transport, status, response validation and decoding before the view offers retry.
+            if (file.relative_to(ROOT).as_posix() == 'OathAtmosphere/Swap/OathLiFiCatalog.swift'
+                    and 'result = .failure(error)' in body
+                    and ('try await operation()' in before or 'try await operation { value in await self.publish(value, key: key, id: id) }' in before)):
+                # Same propagation boundary for single-result and progressive reads.
+                # Every subscriber receives the original error; providers own reporting.
+                continue
             if file.relative_to(ROOT).as_posix() == 'OathAtmosphere/Browser/OathBrowserController.swift':
                 if 'diagnostics: browser-address-validation' in body:
                     continue  # URL/search form validation only; never report user-entered addresses.
@@ -78,6 +89,24 @@ for root in roots:
                 continue  # Shared submit service and native review own reporting; preserves auth fallback.
             if any(kind in label for kind in expected):
                 continue
+            if (file.relative_to(ROOT).as_posix() == 'OathAtmosphere/Swap/OathNativeSwapConfirmation.swift'
+                    and label.strip() == 'SolanaError.missingTransaction'
+                    and 'diagnostics: swap-receipt-not-finalized' in body):
+                continue  # Typed null finalized receipt: an expected confirmation wait, not an RPC failure.
+            if (file.relative_to(ROOT).as_posix() == 'OathAtmosphere/Swap/OathSolanaSwap.swift'
+                    and label.strip() == 'let funding as SolanaSwapFundingShortfall'
+                    and 'candidate = funding.suggestedInput' in body and 'throw funding' in body):
+                continue  # Max requotes an expected balance shortfall. RPC, decoding and program failures propagate.
+            if (file.relative_to(ROOT).as_posix() == 'OathAtmosphere/Swap/OathSwapMaximum.swift'
+                    and label.strip() == 'let measured as EVMSwapFeeShortfall' and 'return .requote(cap)' in body):
+                continue  # An unsigned gas measurement supplies the next amount; all provider failures propagate.
+            if (file.relative_to(ROOT).as_posix() == 'OathAtmosphere/Swap/OathSwapMaximum.swift'
+                    and label.strip() in ('OathSwapFundingError.bitcoinFeeReserve(let satoshis)', 'OathSwapFundingError.measuredCapacity(let capacity)')
+                    and 'return .requote(capacity)' in body):
+                continue  # Typed, verified funding bounds feed the next unsigned Max quote.
+            if (file.relative_to(ROOT).as_posix() == 'OathAtmosphere/Swap/OathSwapMaximum.swift'
+                    and 'diagnostics: swap-maximum-probe' in body and 'allowsSmallerProbe(error)' in body and 'throw error' in body):
+                continue  # Only typed route or funding outcomes permit another bounded, unsigned review.
             if (file.relative_to(ROOT).as_posix() == 'Packages/OathAnkr/Sources/OathAnkr/ThorchainClient.swift'
                     and label.strip() == 'let failure as ReportedDiagnosticFailure'
                     and 'try await historyForRefresh(' in before
@@ -97,6 +126,10 @@ for root in roots:
                 continue  # The shared task records ticket creation and refresh failures before rethrow.
             if file.name == 'XrplClient.swift' and 'diagnostics: xrpl-fresh-window-recovery' in body and 'try await recentRange()' in body:
                 continue  # rpc records the original range rejection; only an unpinned first page retries once.
+            if (file.relative_to(ROOT).as_posix() == 'Packages/OathAnkr/Sources/OathAnkr/EVMSendClient.swift'
+                    and label.strip() == 'let missing as MissingPinnedHeader' and 'diagnostics: pinned-header-retry' in body
+                    and 'guard retries < 2 else { throw EVMSendError.rpc(missing.diagnosticCode) }' in body):
+                continue  # rpcInContext records each missing header before retrying the identical pinned read.
             if file.name == 'EVMSendClient.swift' and 'diagnostics: evm-send-permit-cleanup' in body and 'throw error' in body:
                 continue  # Each failed provider reports before the unchanged cleanup rethrow.
             # These exact cleanup/recovery branches propagate a failure already

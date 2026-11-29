@@ -493,13 +493,14 @@ extension TronSendClient {
 }
 
 extension TronSendClient {
-    public func walletConnectReview(_ request: WalletConnectTronRequest) async throws -> WalletConnectTronReview {
+    public func walletConnectReview(_ request: WalletConnectTronRequest, reservingFeesFor later: [WalletConnectTronRequest] = []) async throws -> WalletConnectTronReview {
         guard request.network == network, request.message == nil else { throw TronSendError.wrongNetwork }
+        guard later.count <= 2, later.allSatisfy({ $0.network == network && $0.account == request.account && !$0.calldata.isEmpty }) else { throw TronSendError.changed }
         try request.validateTime()
         return try await OathDiagnostics.$chain.withValue("tron") {
             try await OathDiagnostics.$operationID.withValue(OathDiagnostics.operationID ?? UUID()) {
                 for (index, base) in endpoints.enumerated() {
-                    do { return try await walletConnectReview(request, base: base) }
+                    do { return try await walletConnectReview(request, base: base, later: later) }
                     catch {
                         if error is CancellationError || Task.isCancelled { throw CancellationError() }
                         OathDiagnostics.record(error, component: "tron_walletconnect", operation: "review", context: ["chain":"tron"])
@@ -516,7 +517,7 @@ extension TronSendClient {
         guard current.maximumFee == review.maximumFee, current.decimals == review.decimals,
               current.symbol == review.symbol else { throw TronSendError.changed }
     }
-    private func walletConnectReview(_ request: WalletConnectTronRequest, base: URL) async throws -> WalletConnectTronReview {
+    private func walletConnectReview(_ request: WalletConnectTronRequest, base: URL, later: [WalletConnectTronRequest]) async throws -> WalletConnectTronReview {
         try await verifyNetwork(base)
         async let ownerValue = account(base, request.account)
         async let headValue = post(base, "wallet/getnowblock")
@@ -550,8 +551,13 @@ extension TronSendClient {
         guard (1...1_000_000).contains(price) else { throw TronSendError.feeTooHigh }
         // Bound fees without assuming that shared Energy/Bandwidth remains
         // available between consent and the dApp broadcasting the signature.
-        var maximumFee = request.feeLimit + UInt64(request.raw.count + 140) * price
-        if !request.memo.isEmpty { maximumFee += try parameter("getMemoFee") }
+        func transactionCap(_ call: WalletConnectTronRequest) throws -> UInt64 {
+            let fee = call.feeLimit + UInt64(call.raw.count + 140) * price
+            let total = try fee + (call.memo.isEmpty ? 0 : parameter("getMemoFee"))
+            guard total <= TronSendPlan.maximumFee else { throw TronSendError.feeTooHigh }
+            return total
+        }
+        var maximumFee = try transactionCap(request)
         if request.calldata.isEmpty {
             let target = try await account(base, request.destination)
             if target.fields?.isEmpty == true {
@@ -564,9 +570,18 @@ extension TronSendClient {
         }
         guard maximumFee <= TronSendPlan.maximumFee else { throw TronSendError.feeTooHigh }
         let balance = try Self.n(owner["balance"], zero: true)
-        guard request.nativeValue <= balance, maximumFee <= balance - request.nativeValue else { throw TronSendError.insufficientFunds }
+        guard request.nativeValue <= balance else { throw TronSendError.insufficientFunds }
+        guard maximumFee <= balance - request.nativeValue else { throw SendFeeFundingError.insufficientNativeBalance }
+        let totalFee = try later.reduce(maximumFee) { try $0 + transactionCap($1) }
+        var remaining = balance - request.nativeValue
+        for call in later {
+            guard call.nativeValue <= remaining else { throw SendFeeFundingError.insufficientNativeBalance }
+            remaining -= call.nativeValue
+        }
+        guard totalFee <= remaining else { throw SendFeeFundingError.insufficientNativeBalance }
         try request.validateTime()
-        return .init(request: request, maximumFee: maximumFee, symbol: token.0, decimals: token.1, createdAt: .now)
+        return .init(request: request, maximumFee: maximumFee, symbol: token.0, decimals: token.1, createdAt: .now,
+                     swapFeeBudget: later.isEmpty ? nil : totalFee)
     }
     private func walletConnectToken(_ request: WalletConnectTronRequest, base: URL) async throws -> (String, Int) {
         if request.reference == "native" || request.action == .contract { return ("TRX", 6) }
@@ -611,5 +626,81 @@ extension TronSendClient {
             }) else { throw TronSendError.simulation }
         }
         return energy
+    }
+}
+
+extension TronSendClient {
+    /// Query solidified execution before relaying the exact journaled signature again.
+    public func reconcileSwap(_ signed: TronSignedSwap) async throws -> TronSendReceipt.Outcome {
+        try signed.validate()
+        guard signed.network == network else { throw TronSendError.wrongNetwork }
+        return try await swapState(hash: signed.hash, submission: signed)
+    }
+
+    /// Receipt readers have only a transaction ID. No signed payload is loaded or relayed.
+    public func swapStatus(hash: String) async throws -> TronSendReceipt.Outcome {
+        guard hash.utf8.count == 64, hash.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else {
+            throw TronSendError.malformed
+        }
+        return try await swapState(hash: hash, submission: nil)
+    }
+
+    /// A solidified destination receipt, including native, TRC-10 and TRC-20 credits.
+    public func confirmedSwapPayout(hash: String, recipient: String, reference: String, amount: String) async throws -> Bool {
+        guard TronIdentity.hash(hash) else { throw TronSendError.malformed }
+        for (index, base) in endpoints.enumerated() {
+            do {
+                try await verifyNetwork(base)
+                let params: [String: TronJSON] = ["value": .string(hash)]
+                async let body = post(base, "walletsolidity/gettransactionbyid", params)
+                async let info = post(base, "walletsolidity/gettransactioninfobyid", params)
+                let (transaction, receipt) = try await (body, info)
+                // Absence at solidified height is normal while confirmation is pending.
+                if transaction.fields?.isEmpty == true || receipt.fields?.isEmpty == true { continue }
+                let decoded = try TronDecoding.transaction(hash: hash, body: transaction, receipt: receipt)
+                if try SwapPayoutEvidence.tron(decoded, hash: hash, recipient: recipient, reference: reference, amount: amount) { return true }
+                // Some nodes omit internal transfers. Try the next chain-verified node.
+            } catch {
+                if Task.isCancelled || error is CancellationError { throw CancellationError() }
+                OathDiagnostics.record(error, component: "swap", operation: "tron_payout", context: ["chain": "tron"])
+                if index == endpoints.count - 1 || !Self.retryable(error) { throw error }
+            }
+        }
+        return false
+    }
+
+    private func swapState(hash: String, submission: TronSignedSwap?) async throws -> TronSendReceipt.Outcome {
+        for (index, base) in endpoints.enumerated() {
+            do {
+                try await verifyNetwork(base)
+                let params: [String: TronJSON] = ["value": .string(hash)]
+                let solid = try await post(base, "walletsolidity/gettransactioninfobyid", params)
+                if solid["id"].string == hash, let height = solid["blockNumber"].integer, height > 0 {
+                    if solid["receipt"]["result"].string == "SUCCESS" { return .confirmed }
+                    if solid["result"].string == "FAILED" || solid["receipt"]["result"].string != nil { return .failed }
+                    // Native/TRC-10 transfers have no TVM receipt.result field.
+                    // Their solidified transaction carries the execution results.
+                    let body = try await post(base, "walletsolidity/gettransactionbyid", params)
+                    if body["txID"].string == hash, let results = body["ret"].array, !results.isEmpty,
+                       results.allSatisfy({ $0["contractRet"].string != nil }) {
+                        return results.allSatisfy { $0["contractRet"].string == "SUCCESS" } ? .confirmed : .failed
+                    }
+                }
+                let known = try await post(base, "wallet/gettransactionbyid", params)
+                if known["txID"].string == hash { return .submitted }
+                guard let signed = submission else { return .unknown }
+                guard Date.now.timeIntervalSince1970 * 1000 + 5_000 < Double(signed.expiration) else { return .unknown }
+                let bytes = TronSendCrypto.field(1, signed.raw) + TronSendCrypto.field(2, signed.signature)
+                let reply = try await post(base, "wallet/broadcasthex", ["transaction": .string(TronSendCrypto.hex(bytes))])
+                guard reply["result"] == .bool(true), reply["txid"].string.map({ $0 == signed.hash }) ?? true else { throw TronSendError.changed }
+                return .submitted
+            } catch {
+                if Task.isCancelled || error is CancellationError { throw CancellationError() }
+                if case TronSendError.rpc("DUP_TRANSACTION_ERROR") = error { return .submitted }
+                OathDiagnostics.record(error, component: "swap", operation: "tron_reconcile", context: ["chain":"tron"])
+                if index == endpoints.count - 1 || !Self.retryable(error) { throw error }
+            }
+        }
+        throw TronSendError.transport
     }
 }

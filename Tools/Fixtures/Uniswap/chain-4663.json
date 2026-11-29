@@ -1,0 +1,69 @@
+{
+  "intent": {
+    "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "recipient": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "chainId": 4663,
+    "tokenIn": "0x0000000000000000000000000000000000000000",
+    "tokenOut": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+    "amount": "10000000000000000",
+    "decimalsIn": 18,
+    "decimalsOut": 18
+  },
+  "quote": {
+    "tool": "uniswap-wrap",
+    "action": {
+      "fromChainId": 4663,
+      "toChainId": 4663,
+      "fromToken": {
+        "chainId": 4663,
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 18
+      },
+      "toToken": {
+        "chainId": 4663,
+        "address": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+        "decimals": 18
+      },
+      "fromAddress": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "toAddress": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "fromAmount": "10000000000000000"
+    },
+    "estimate": {
+      "fromAmount": "10000000000000000",
+      "toAmount": "10000000000000000",
+      "toAmountMin": "10000000000000000",
+      "approvalAddress": null,
+      "feeCosts": [],
+      "gasCosts": [
+        {
+          "type": "SEND",
+          "amount": "3009000000000",
+          "limit": "100000",
+          "token": {
+            "chainId": 4663,
+            "address": "0x0000000000000000000000000000000000000000",
+            "decimals": 18
+          }
+        }
+      ]
+    },
+    "executionType": "transaction",
+    "transactionRequest": {
+      "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "to": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+      "chainId": 4663,
+      "value": "10000000000000000",
+      "data": "0xd0e30db0",
+      "gasLimit": "100000",
+      "gasPrice": "30090000"
+    },
+    "uniswap": {
+      "version": "wrap",
+      "deadline": 1795942344,
+      "wrapped": null,
+      "path": null,
+      "fees": null,
+      "poolKey": null
+    }
+  }
+}

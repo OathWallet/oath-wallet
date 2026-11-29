@@ -34,6 +34,37 @@ import GRDB
         let list = try await db.swapHistoryCandidates(walletID:"w")
         try await db.saveSwapHistoryEvidence(e,candidate:XCTUnwrap(list.first))
     }
+    func testMinedLiFiBNBToUSDTReceiptRepairsExistingHistoryWithoutAnOrder() async throws {
+        let (db, folder, evidence) = try await fixture(evidenceName: "bnb-lifi-native-usdt")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try await db.pool.write { sql in
+            // These are the two individually indexed transfers seen on a restored wallet.
+            for (asset, direction, amount) in [("native","outgoing","9105753614445281"), ("in","incoming","4990252815796224897")] {
+                try ActivityRecord(id: asset, walletID: "w", accountID: "a", networkID: "bnb", transactionID: "tx",
+                    assetID: asset, direction: direction, amountAtomic: amount, counterparty: "router", timestamp: 100).insert(sql)
+            }
+            try sql.execute(sql: """
+                INSERT INTO evmHistorySwaps(accountID,transactionID,version,generation,blockHash,evidence,checkedAt)
+                SELECT id,'tx',6,syncGeneration,?,?,? FROM walletAccounts WHERE id='a'
+                """, arguments: [evidence.receipt["blockHash"].string, try JSONEncoder().encode(evidence), Date.now.timeIntervalSince1970])
+        }
+        let before = try await db.chainHistory(walletID: "w", currency: "USD")
+        XCTAssertEqual(Set(before.map(\.entry.direction)), ["outgoing","incoming"])
+        let candidates = try await db.swapHistoryCandidates(walletID: "w")
+        let candidate = try XCTUnwrap(candidates.first)
+        let cached = try JSONDecoder().decode(EVMHistoryEvidence.self, from: XCTUnwrap(candidate.cachedEvidence))
+        try await db.saveSwapHistoryEvidence(cached, candidate: candidate)
+        let after = try await db.chainHistory(walletID: "w", currency: "USD")
+        XCTAssertEqual(after.count, 1)
+        let swap = try XCTUnwrap(after.first)
+        XCTAssertEqual(swap.entry.direction, "swap")
+        XCTAssertEqual(swap.holding.symbol, "BNB")
+        XCTAssertEqual(swap.outputHolding?.symbol, "USDT")
+        XCTAssertEqual(swap.entry.amountAtomic, "9105753614445281")
+        XCTAssertEqual(swap.receivedAtomic, "4990252815796224897")
+        let details = try await db.transactionDetails(accountID: "a", transactionID: "tx", assetID: "in")
+        XCTAssertEqual(details?.swap?.id, swap.id)
+    }
     func testZeroDestinationHistoryPersistsWithoutRepeatedEnrichmentFailure() async throws {
         let (db, folder, original) = try await fixture()
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -72,9 +103,9 @@ import GRDB
             for name in ["validHistorySwaps", "validHistoryBridges"] {
                 let source = try XCTUnwrap(String.fetchOne(sql, sql: "SELECT sql FROM sqlite_master WHERE name=?", arguments: [name]))
                 try sql.execute(sql: "DROP VIEW \(name)")
-                try sql.execute(sql: source.replacingOccurrences(of: "c.version IN (4,5,6)", with: "c.version=4"))
+                try sql.execute(sql: source.replacingOccurrences(of: "c.version IN (4,5,6,7)", with: "c.version=4"))
             }
-            try sql.execute(sql: "DELETE FROM grdb_migrations WHERE identifier IN ('v79_universal_router_history','v80_native_history_execution')")
+            try sql.execute(sql: "DELETE FROM grdb_migrations WHERE identifier IN ('v79_universal_router_history','v80_native_history_execution','v117_lifi_receipt_history')")
         }
         try db.pool.close()
         let upgraded = try await OathDatabase.open(at: folder.appendingPathComponent("db.sqlite"))

@@ -8,8 +8,9 @@ import OathBitcoin
 enum CheckReceivePreparation {
     enum Failure: Error { case unexpectedVaultAccess }
 
-    static func copy(_ holding: Holding, walletID: String, database: OathDatabase) async throws -> String {
-        try await OathReceivePreparation.copyPayload(for: holding, walletID: walletID, database: database,
+    static func copy(_ holding: Holding, walletID: String, database: OathDatabase) async throws -> OathCopiedReceiveAddress {
+        let snapshot = try await database.snapshot(walletID: walletID, currency: "USD")
+        return try await OathReceivePreparation.prepareCopy(for: holding, in: snapshot, database: database,
             prepareBitcoin: { throw Failure.unexpectedVaultAccess }, prepareSolana: { throw Failure.unexpectedVaultAccess })
     }
 
@@ -46,7 +47,11 @@ enum CheckReceivePreparation {
                          "Reopening must retain the preferred type and unused address without entering the vault")
             let holding = try CheckReceiveSelection.holding(account: id, network: id, address: original.address, reference: "native")
             let copied = try await copy(holding, walletID: id, database: reopened)
-            precondition(copied == selected.address.address, "Home must copy Receive's chosen UTXO output address")
+            precondition(copied.payload == selected.address.address && copied.address.address == copied.payload)
+            precondition(copied.address.path == selected.address.path && copied.address.accountID == id)
+            guard case .bitcoin(let state) = copied.variant, state.preferredType == type else {
+                preconditionFailure("The banner must open Receive on the copied address type")
+            }
             do {
                 _ = try await OathReceivePreparation.bitcoin(database: reopened, accountID: id, walletID: "different-wallet", network: network) {
                     throw Failure.unexpectedVaultAccess
@@ -69,7 +74,11 @@ enum CheckReceivePreparation {
         for reference in ["native", "fixture-mint"] {
             let asset = try CheckReceiveSelection.holding(account: "solana", network: "solana", address: trust.address, reference: reference)
             let copied = try await copy(asset, walletID: "solana", database: db)
-            precondition(copied == phantom.address, "Both SOL and SPL tokens must copy the selected receiving owner")
+            precondition(copied.payload == phantom.address && copied.address.address == phantom.address)
+            precondition(copied.address.path == phantom.path && copied.address.assetID == asset.assetID)
+            guard case .solana(let state) = copied.variant, state.selected == phantom else {
+                preconditionFailure("Both SOL and SPL tokens must open Receive on the copied owner")
+            }
         }
         let changed = try await OathReceivePreparation.solana(database: db, accountID: "solana", walletID: "solana", path: trust.path) {
             throw Failure.unexpectedVaultAccess
@@ -98,6 +107,18 @@ enum CheckReceivePreparation {
         catch is CancellationError { }
         let unchanged = try await db.solanaReceiveState(accountID: "solana")
         precondition(unchanged?.selected == trust)
-        print("Passed receive preparation: four UTXO networks and Solana, first setup, reopened metadata, persisted choices, wallet isolation and cancellation. Vault fallback is forbidden for every prepared read.")
+
+        let raw = "0:" + String(repeating: "ab", count: 32)
+        try await db.seed(networks: [.init(id: "ton", name: "TON", family: "ton", symbol: "TON", decimals: 9,
+            derivationPath: "fixture", logo: "ton", sortOrder: 0)], assets: [
+                .init(id: "ton:native", networkID: "ton", reference: "native", name: "Toncoin", symbol: "TON", decimals: 9)])
+        try await db.importWalletIfNeeded(.init(id: "ton", name: "Fixture", kind: "watchOnly", vaultReference: "ton", createdAt: 1),
+            accounts: [.init(id: "ton", walletID: "ton", networkID: "ton", address: raw, derivationPath: "fixture")])
+        let ton = try CheckReceiveSelection.holding(account: "ton", network: "ton", address: raw, reference: "native")
+        let tonCopy = try await copy(ton, walletID: "ton", database: db)
+        let presentation = try await db.receivePresentation(accountID: "ton", address: tonCopy.address.address)
+        precondition(tonCopy.address.address == raw && tonCopy.payload != raw && tonCopy.payload == presentation.address,
+                     "The full friendly address in the banner must match the sheet's QR payload")
+        print("Passed receive preparation for four UTXO networks, Solana and TON, including copied address routing.")
     }
 }

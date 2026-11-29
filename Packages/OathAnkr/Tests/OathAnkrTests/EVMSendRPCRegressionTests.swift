@@ -8,6 +8,7 @@ actor EVMSendFixtureTransport:AnkrTransport {
     var requests=0,broadcasts=0,methods=[String]()
     var hosts=[String]()
     var estimates=[SolanaJSON]()
+    var headerReadTags: [String] = []
     let network:EVMSendNetwork
     var receiptLogs: [SolanaJSON]?
     func setReceiptLogs(_ logs: [SolanaJSON]) { receiptLogs = logs }
@@ -43,9 +44,10 @@ actor EVMSendFixtureTransport:AnkrTransport {
             case "eth_getBlockByNumber":
                 let height:UInt64 = params[0].string=="0x64" || (mode.hasPrefix("unfinalized") && params[0].string=="finalized") || (mode=="unsealed" && params[0].string=="latest") ? 100:101
                 var b:[String:SolanaJSON] = ["number":hex(height),"hash":.string("0x"+String(repeating:"a",count:64)),"baseFeePerGas":hex(20_000_000_000),"timestamp":hex(blockTimestamp)]
+                if mode == "swapFeeHeadroom" { b["baseFeePerGas"] = hex(300_000_000_000) }
                 if params.last == .bool(true),let p=plan {
                     b["transactions"] = .array([.object(["from":.string(p.sender),"to":.string(mode=="cancelled" ? p.sender:p.recipient),"nonce":hex(p.nonce),"hash":.string("0x"+String(repeating:"b",count:64)),"value":.string(mode=="cancelled" ? "0x0":"0x1"),"input":.string("0x")])])
-                };if mode=="legacy" { b.removeValue(forKey:"baseFeePerGas") }
+                };if ["legacy", "legacySwapHeadroom"].contains(mode) { b.removeValue(forKey:"baseFeePerGas") }
                 if mode=="reorged" { b["hash"] = .string("0x"+String(repeating:"b",count:64)) }
                 result = .object(b)
             case "eth_getBalance":result = .string(try (params.last?.string=="pending" ? pendingNativeBalance ?? nativeBalance:nativeBalance).map(EVMSendAmount.hex) ?? (mode=="empty" ? "0x0":"0x3635c9adc5dea00000")) // 1000 native units
@@ -55,6 +57,8 @@ actor EVMSendFixtureTransport:AnkrTransport {
             case "linea_estimateGas":
                 guard params[0]["maxFeePerGas"].isNull,params[0]["maxPriorityFeePerGas"].isNull else { throw EVMSendError.changed };result = .object(["gasLimit":hex(21000),"baseFeePerGas":hex(20_000_000_000),"priorityFeePerGas":hex(2_000_000_000)])
             case "eth_gasPrice":result=hex(mode=="expensive" ? 100_000_000_000_001:21_000_000_000)
+                if mode == "swapFeeHeadroom" { result = hex(320_000_000_000) }
+                if mode == "legacySwapHeadroom" { result = hex(5_254_371_152_317) }
             case "eth_maxPriorityFeePerGas":result=hex(1_000_000_000)
             case "eth_estimateGas":
                 estimates.append(params[0])
@@ -83,6 +87,13 @@ actor EVMSendFixtureTransport:AnkrTransport {
                 }
             case "eth_sendRawTransaction":broadcasts+=1;result = .string(signed?.hash ?? "")
             default:throw EVMSendError.malformed
+            }
+            if ["firstHeaderMissing", "headerMissing", "revertDuringBalance"].contains(mode), method == "eth_getBalance" {
+                headerReadTags.append(params[1].string ?? "")
+                if mode != "firstHeaderMissing" || headerReadTags.count == 1 {
+                    let message = mode == "revertDuringBalance" ? "execution reverted" : "header not found"
+                    return .object(["jsonrpc":.string("2.0"), "id":call["id"], "error":.object(["code":.number("-32000"), "message":.string(message)])])
+                }
             }
             if (mode=="unfinalizedUnavailable" && method=="eth_getBlockByNumber" && params[0].string=="finalized") || (mode=="rpcError" && method != "eth_chainId") || (mode=="missingMethod" && method=="linea_estimateGas" && request.url?.host=="blockdaemon.example") {
                 return .object(["jsonrpc":.string("2.0"),"id":call["id"],"error":.object(["code":.number(mode=="missingMethod" ? "-32601":"-32000"),"message":.string("execution reverted")])])
@@ -142,6 +153,184 @@ actor EVMSendFixtureTransport:AnkrTransport {
         try await client.preflight(p)
         let (_,t)=try await quote(EVMSendFixtureTransport(),token:true,max:true)
         XCTAssertEqual(t.amount,"1000000");XCTAssertEqual(t.remaining,"0");XCTAssertGreaterThan(t.fee,0)
+    }
+    func testMissingHeaderRetriesOnlyTheSamePinnedRead() async throws {
+        let sender = try EVMSendCrypto.address(privateKey: key)
+        let endpoint = URL(string: "https://fixture.example")!
+        for network in [EVMSendNetwork.polygon, .base] {
+            let fixture = EVMSendFixtureTransport("firstHeaderMissing", network: network)
+            let client = try EVMSendClient(network: network, endpoints: [endpoint], transport: fixture)
+            let amount = try await client.balance(owner: sender, reference: "native", tag: .string("0x65"))
+            XCTAssertEqual(amount, "1000000000000000000000")
+            let tags = await fixture.headerReadTags
+            XCTAssertEqual(tags, ["0x65", "0x65"])
+        }
+        for (mode, tag, attempts) in [("headerMissing", "0x65", 3), ("headerMissing", "latest", 1), ("revertDuringBalance", "0x65", 1)] {
+            let fixture = EVMSendFixtureTransport(mode, network: .polygon)
+            let client = try EVMSendClient(network: .polygon, endpoints: [endpoint], transport: fixture)
+            do {
+                _ = try await client.balance(owner: sender, reference: "native", tag: .string(tag))
+                XCTFail("An unavailable balance became spendable")
+            } catch EVMSendError.rpc(-32000) {}
+            let tags = await fixture.headerReadTags
+            XCTAssertEqual(tags, Array(repeating: tag, count: attempts))
+        }
+    }
+
+    func testSwapUsesCurrentMarketPriceWithinAbsoluteFeeLimit() async throws {
+        let sender = try EVMSendCrypto.address(privateKey: key)
+        let router = "0x" + String(repeating: "2", count: 40)
+        for network in [EVMSendNetwork.polygon, .optimism] {
+            let fixture = EVMSendFixtureTransport("swapFeeHeadroom", network: network, gasEstimate: 2_000_000)
+            let endpoint = URL(string: "https://fixture.example")!
+            let client = try EVMSendClient(network: network, endpoints: [endpoint], transport: fixture)
+            let fields = ["from": sender, "to": router, "value": "0x1", "data": "0x12345678"]
+            func request(_ fields: [String: String]) throws -> WalletConnectEVMRequest {
+                try WalletConnectEVMRequest(params: JSONEncoder().encode([fields]), account: sender, chainID: network.chainID)
+            }
+            let call = try request(fields)
+            let plan = try await client.quote(sender: sender, recipient: router, reference: "native", decimals: 18,
+                                              amount: "1", request: call, walletSwap: true)
+            XCTAssertEqual(plan.gasLimit, 2_401_000)
+            XCTAssertEqual(plan.maxPriorityFeePerGas, 20_000_000_000)
+            XCTAssertGreaterThanOrEqual(plan.maxFeePerGas, 320_000_000_000)
+            XCTAssertLessThan(plan.maxFeePerGas, 620_000_000_000)
+            XCTAssertLessThanOrEqual(plan.fee, EVMSendPlan.maximumFee)
+            XCTAssertEqual(plan.extraFee > 0, network.oracle != nil)
+            try await client.preflight(plan)
+
+            var explicit = fields
+            explicit["maxFeePerGas"] = "0x" + String(620_000_000_000, radix: 16)
+            explicit["maxPriorityFeePerGas"] = "0x" + String(20_000_000_000, radix: 16)
+            for (quote, walletSwap) in [(call, false), (try request(explicit), true)] {
+                do {
+                    _ = try await client.quote(sender: sender, recipient: router, reference: "native", decimals: 18,
+                                               amount: "1", request: quote, walletSwap: walletSwap)
+                    XCTFail("Changed a fee outside Oath's swap pricing")
+                } catch EVMSendFeeFailure.feeLimitExceeded {}
+            }
+            let expensive = EVMSendFixtureTransport("swapFeeHeadroom", network: network, gasEstimate: 4_000_000)
+            let overBudget = try EVMSendClient(network: network, endpoints: [endpoint], transport: expensive)
+            do {
+                _ = try await overBudget.quote(sender: sender, recipient: router, reference: "native", decimals: 18,
+                                               amount: "1", request: call, walletSwap: true)
+                XCTFail("Accepted a current market price above the signing limit")
+            } catch EVMSendFeeFailure.feeLimitExceeded {}
+        }
+    }
+
+    func testLegacySwapReservesMeasuredGasAndCapsOnlyWalletHeadroom() async throws {
+        let network = EVMSendNetwork.telos
+        let sender = try EVMSendCrypto.address(privateKey: key)
+        let router = "0x" + String(repeating: "2", count: 40)
+        let fields = ["from": sender, "to": router, "value": "0x1", "data": "0x12345678"]
+        func quote(estimate: UInt64, fields: [String: String]) async throws -> EVMSendPlan {
+            let fixture = EVMSendFixtureTransport("legacySwapHeadroom", network: network, gasEstimate: estimate)
+            let client = try EVMSendClient(network: network, endpoints: [URL(string: "https://fixture.example")!], transport: fixture)
+            let call = try WalletConnectEVMRequest(params: JSONEncoder().encode([fields]), account: sender, chainID: network.chainID)
+            return try await client.quote(sender: sender, recipient: router, reference: "native", decimals: 18,
+                                          amount: "1", request: call, walletSwap: true)
+        }
+        let plan = try await quote(estimate: 182_661, fields: fields)
+        XCTAssertEqual(plan.gasLimit, EVMSendPlan.maximumFee / 5_254_371_152_317)
+        XCTAssertGreaterThanOrEqual(plan.gasLimit, 182_661)
+        XCTAssertLessThanOrEqual(plan.fee, EVMSendPlan.maximumFee)
+        var explicit = fields
+        explicit["gas"] = "0x" + String(220_000, radix: 16)
+        for (estimate, request) in [(182_661, explicit), (890_527, fields)] {
+            do {
+                _ = try await quote(estimate: UInt64(estimate), fields: request)
+                XCTFail("Accepted gas above the signing limit")
+            } catch EVMSendFeeFailure.feeLimitExceeded {}
+        }
+    }
+
+    func testSmallSwapBalanceDistinguishesInputReserveFromMissingGasOnEveryMainnet() async throws {
+        let sender = try EVMSendCrypto.address(privateKey: key)
+        let router = "0x" + String(repeating: "2", count: 40)
+        let balance = "3406180982890000"
+        for network in EVMSendNetwork.allCases where !network.isTestnet {
+            let fixture = EVMSendFixtureTransport(network: network, nativeBalance: balance)
+            let client = try EVMSendClient(network: network, endpoints: [URL(string: "https://fixture.example")!], transport: fixture)
+            func call(_ amount: String) throws -> WalletConnectEVMRequest {
+                let body = [["from": sender, "to": router, "value": try EVMSendAmount.hex(amount), "data": "0x12345678"]]
+                return try WalletConnectEVMRequest(params: JSONEncoder().encode(body), account: sender, chainID: network.chainID)
+            }
+            do {
+                _ = try await client.quote(sender: sender, recipient: router, reference: "native", decimals: 18,
+                    amount: balance, request: call(balance), walletSwap: true)
+                XCTFail("Full balance was allowed to consume its fee on " + network.rawValue)
+            } catch let shortfall as EVMSwapFeeShortfall {
+                let reduced = try EVMSendAmount.subtract(balance, String(shortfall.fee))
+                XCTAssertNotEqual(reduced, "0", network.rawValue)
+                let plan = try await client.quote(sender: sender, recipient: router, reference: "native", decimals: 18,
+                    amount: reduced, request: call(reduced), walletSwap: true)
+                XCTAssertEqual(try EVMSendAmount.add(plan.value, String(plan.fee)), balance, network.rawValue)
+                XCTAssertEqual(plan.extraFee > 0, network.oracle != nil, network.rawValue)
+                // The provider's reserve can exceed this small balance even though
+                // the transaction's simulated, buffered envelope fits exactly.
+                if network == .ethereum {
+                    XCTAssertTrue(EVMSendAmount.less(balance, String(try plan.swapFeeBudget(quotedGasLimit: 1_000_000))))
+                    XCTAssertEqual(reduced, "2545180982890000")
+                }
+                try await client.preflight(plan)
+                for unfunded in [shortfall.fee - 1, shortfall.fee] {
+                    await fixture.fund(String(unfunded))
+                    do {
+                        _ = try await client.quote(sender: sender, recipient: router, reference: "native", decimals: 18,
+                            amount: "1", request: call("1"), walletSwap: true)
+                        XCTFail("No positive input fits after gas on " + network.rawValue)
+                    } catch SendFeeFundingError.insufficientNativeBalance {}
+                }
+            }
+            let counts = await fixture.counts()
+            XCTAssertEqual(counts.1, 0)
+        }
+    }
+
+    func testPayableSwapMaxRequotesTheRealValueOnEveryMainnet() async throws {
+        let sender = try EVMSendCrypto.address(privateKey: key)
+        let router = "0x" + String(repeating: "2", count: 40)
+        let balance = "10000000000000000000"
+        for network in EVMSendNetwork.allCases where !network.isTestnet {
+            let fixture = EVMSendFixtureTransport(network: network, nativeBalance: balance)
+            let client = try EVMSendClient(network: network, endpoints: [URL(string: "https://fixture.example")!], transport: fixture)
+            let funds = try await client.swapBalances(sender: sender, reference: "native", decimals: 18, reservations: [])
+            XCTAssertEqual(funds.native, balance, network.rawValue)
+            XCTAssertEqual(funds.asset, balance, network.rawValue)
+            func call(_ amount: String) throws -> WalletConnectEVMRequest {
+                let payload = [["from": sender, "to": router, "value": try EVMSendAmount.hex(amount), "data": "0x12345678"]]
+                return try WalletConnectEVMRequest(params: JSONEncoder().encode(payload), account: sender, chainID: network.chainID)
+            }
+            do {
+                _ = try await client.quote(sender: sender, recipient: router, reference: "native", decimals: 18,
+                    amount: balance, request: call(balance), measureSwapFee: true)
+                XCTFail("Full balance left no gas on " + network.rawValue)
+            } catch let measured as EVMSwapFeeShortfall {
+                let amount = try EVMSendAmount.subtract(balance, String(measured.fee))
+                let final = try await client.quote(sender: sender, recipient: router, reference: "native",
+                    decimals: 18, amount: amount, request: call(amount), measureSwapFee: true)
+                XCTAssertEqual(final.value, amount, network.rawValue)
+                XCTAssertEqual(try EVMSendAmount.add(amount, String(final.fee)), balance, network.rawValue)
+                XCTAssertEqual(final.extraFee > 0, network.oracle != nil, network.rawValue)
+                XCTAssertEqual(try final.swapFeeBudget(quotedGasLimit: nil), final.fee)
+                let quotedLimit = min(final.gasLimit + 15_000, network.maximumGas)
+                XCTAssertEqual(try final.swapFeeBudget(quotedGasLimit: quotedLimit), quotedLimit * final.maxFeePerGas + final.extraFee)
+                let next = try await client.deferredSwapFee(call(amount), gasLimit: final.gasLimit, after: final, nonceOffset: 1)
+                XCTAssertEqual(next, final.fee, network.rawValue)
+                if network == .celo {
+                    let reserved = try await client.deferredSwapFee(nil, gasLimit: quotedLimit, after: final, nonceOffset: 1)
+                    XCTAssertEqual(reserved, try final.swapFeeBudget(quotedGasLimit: quotedLimit))
+                } else {
+                    do {
+                        _ = try await client.deferredSwapFee(nil, gasLimit: quotedLimit, after: final, nonceOffset: 1)
+                        XCTFail("Accepted an unbuilt swap on " + network.rawValue)
+                    } catch EVMSendFeeFailure.invalidEstimate { }
+                }
+            }
+            let counts = await fixture.counts()
+            XCTAssertEqual(counts.1, 0)
+        }
     }
     func testWrongChainMismatchedIDsPendingNonceAndFeeFailuresReject() async throws {
         for mode in ["wrongChain","duplicateID","empty","expensive","gasOverflow","rpcError"] {

@@ -563,10 +563,10 @@
     },
     {
       "path": "Packages/OathDatabase/Sources/OathDatabase/TransactionDetails.swift",
-      "sha256": "ba467a2e2004b2ae9a2ab708fb874c28f324ac7cc380b720d199b4701f0b01ab",
-      "reason": "SQL excluded.conflictKeys assignment text falsely matches generic API key detection; no credential. Reviewed 2026-11-26: only added Plasma, World Chain and Elysium to network classification; existing syntax false-positive content is unchanged.",
+      "sha256": "df0cc301a1c399ed9815dd3f0df22700aa073d357aee20a464e52f006daf0a77",
+      "reason": "SQL excluded.conflictKeys assignment falsely matches generic API key detection. Reviewed 2026-11-30: added account-scoped swap receipts and related-transaction projection; no credential.",
       "fingerprints": [
-        "Packages/OathDatabase/Sources/OathDatabase/TransactionDetails.swift:generic-api-key:412"
+        "Packages/OathDatabase/Sources/OathDatabase/TransactionDetails.swift:generic-api-key:447"
       ]
     },
     {
@@ -818,6 +818,231 @@
         "Packages/OathMarketData/Tests/OathMarketDataTests/ExploreRecoveryTests.swift:generic-api-key:159",
         "Packages/OathMarketData/Tests/OathMarketDataTests/ExploreRecoveryTests.swift:generic-api-key:163",
         "Packages/OathMarketData/Tests/OathMarketDataTests/ExploreRecoveryTests.swift:generic-api-key:188"
+      ]
+    },
+    {
+      "path": "OathAtmosphere/Swap/OathLiFiTransaction.swift",
+      "sha256": "e04c95da07610f3eeec323e1401ef432dbe21250bfb20e7c86d802221a8a3c4a",
+      "reason": "CELO ERC-20 contract address used for native-token identity and approval checks; public on-chain identifier. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "OathAtmosphere/Swap/OathLiFiTransaction.swift:generic-api-key:167"
+      ]
+    },
+    {
+      "path": "Packages/OathAnkr/Tests/OathAnkrTests/TronSendBoundaryTests.swift",
+      "sha256": "f32b4a8767d9e5e79e37b0969e83d49b55a2e0b2c16f1d49fd4925e06149311f",
+      "reason": "Public TRON test-token contract address in a deterministic receipt fixture; no signing key. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Packages/OathAnkr/Tests/OathAnkrTests/TronSendBoundaryTests.swift:generic-api-key:85"
+      ]
+    },
+    {
+      "path": "Tools/CheckSwapPreview.swift",
+      "sha256": "b1fc35ad1aac08a40949cdaf99d452fec442041544f3421f13b34e4be2081c9b",
+      "reason": "CELO ERC-20 contract address used for native-token identity and approval checks; public on-chain identifier. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/CheckSwapPreview.swift:generic-api-key:993"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-1.json",
+      "sha256": "a308e6727c422c3a68ec6dda71208cc23f93fb734039f7e91a2bcb9746589ce6",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-1.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-10.json",
+      "sha256": "b1fbff451fc86d2aedec23f5d796ae198841340e9776f9df11fc1383b33bf45e",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-10.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-130.json",
+      "sha256": "5916c5ea77883cc9f73903f176aa60a3eaad43bc52028fa69912ea9cdb9810ee",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-130.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-137.json",
+      "sha256": "d0de9e582db2d115cc65c548db693dbbe3198c261afad35f68b72fb162c72336",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-137.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-143.json",
+      "sha256": "40fc32c088cd6580913e6753d6b08de6ed8c189a0b31daa3c3de881fcbd40ec0",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-143.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-167000.json",
+      "sha256": "0f14e6fd3cec395f0c4d515290bf089027101472884fa45dcbe15e2f37fa80f3",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-167000.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-196.json",
+      "sha256": "21b965eafce3b8876dbfe5c2780c44ac96a0ace72742dab7669cd6f7fab9e092",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-196.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-42161.json",
+      "sha256": "40ed6d2381aabb29bbcea63981919331ec9fc80cfe630dce10701db536207163",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-42161.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-42220.json",
+      "sha256": "fdeee1c7be2278a4e5feb517b0175a84fb0fc96d381b5c142090dfe41939e752",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-42220.json:generic-api-key:6",
+        "Tools/Fixtures/Uniswap/chain-42220.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-43114.json",
+      "sha256": "18909e1f935b9f992baddb6e6e91eb5a48d727789dddf261fb2628d9c4fd3474",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-43114.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-4663.json",
+      "sha256": "4d91635cdf89e02f3adb11b4272c04b75b625fdf337bd4d45c9e86ca723a9177",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-4663.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-480.json",
+      "sha256": "f634f9017131df34b5f2aa3267c6fa6c00cef06ba2946d9a38037258bae51b16",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-480.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-5042.json",
+      "sha256": "39e3f46beba2ffc583765346cb02222a2b9043cacbfdaca9631759426c544e20",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-5042.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-534352.json",
+      "sha256": "f0d55dad24f10adb59050133d92e94da85514e8dbd6cb6a330cf3189c12cfbe0",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-534352.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-56.json",
+      "sha256": "fef2e197ff5f35304ab3ec505b4b59be278ba261eb780b285c6a5058a364a9fa",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-56.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-59144.json",
+      "sha256": "dfc933ccc734268c9ef1a8d4fe64915e7620583b6cb24a2d693b43361b6d463e",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-59144.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-8453.json",
+      "sha256": "3978aed511a44f99529dd92aa0494049624098a8d45305aa98695da79439a4f0",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-8453.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/chain-99901.json",
+      "sha256": "227f47d20501e30f6b76d8576870efe7492658e7f9016c830824b491e01f5496",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/chain-99901.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/ethereum-V2-erc20.json",
+      "sha256": "dc4f561b3c6e7ceeb389a2b4632664872135758404d27d46f1112593292689dd",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/ethereum-V2-erc20.json:generic-api-key:6"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/ethereum-V2-native.json",
+      "sha256": "333bd8dde4e773a0fb47fc6cdcac8bfacee5e87bcdf4e7ffaf4c75a26fb10977",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/ethereum-V2-native.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/ethereum-V3-erc20.json",
+      "sha256": "44a2a57793f96fc6612a96693bc62a13775485cb0a6ae9d8eaaf0821782b5124",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/ethereum-V3-erc20.json:generic-api-key:6"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/ethereum-V3-native.json",
+      "sha256": "f7a9820f00f9297a6503aa6c19ec5fcad2bb004c22f46bcd2e4e7a5c238a0545",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/ethereum-V3-native.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/ethereum-V4-erc20.json",
+      "sha256": "7eb083502f1caab9a0bce89b75427bafe716adefed854d029846ec40653d3c2f",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/ethereum-V4-erc20.json:generic-api-key:6"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/ethereum-V4-native.json",
+      "sha256": "590e87dba5f6d7951faf9d3cccee71f43c8fe62d5bc17a83268ed83454ca6a01",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/ethereum-V4-native.json:generic-api-key:7"
+      ]
+    },
+    {
+      "path": "Tools/Fixtures/Uniswap/ethereum-v1-native.json",
+      "sha256": "06dc0ce64ef392845b9508da6d4c8e3fc5dc1bdd5a3316cba208e9a4f2b11263",
+      "reason": "Public chain/token contract identifiers in unsigned quote and calldata fixtures; no credential or signing material. Reviewed 2026-11-30.",
+      "fingerprints": [
+        "Tools/Fixtures/Uniswap/ethereum-v1-native.json:generic-api-key:7"
       ]
     }
   ]

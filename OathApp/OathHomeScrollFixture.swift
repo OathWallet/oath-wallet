@@ -3,6 +3,116 @@ import SwiftUI
 import OathDatabase
 import OathDiagnostics
 
+/// Isolated to the simulator's synthetic Home. Fixture requests never leave this URLSession.
+private final class HomeSwapFixtureTransport: URLProtocol, @unchecked Sendable {
+    private static let responses: [String: String] = {
+        guard let raw = ProcessInfo.processInfo.environment["OATH_SWAP_CATALOG_FIXTURE"] else { return [:] }
+        return (try? JSONDecoder().decode([String: String].self, from: Data(raw.utf8))) ?? [:]
+    }()
+    static var reviewNetwork: UInt64? {
+        guard !responses.isEmpty, let value = ProcessInfo.processInfo.environment["OATH_SWAP_REVIEW_FIXTURE"] else { return nil }
+        return UInt64(value)
+    }
+    static let catalog: OathLiFiCatalog = {
+        guard !responses.isEmpty else { return .shared }
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [HomeSwapFixtureTransport.self]
+        return .app(session: URLSession(configuration: config))
+    }()
+    static let heldPaths = ProcessInfo.processInfo.arguments.contains("-oath-test-swap-loading")
+        ? ["chains", "tokens-1", "routes"] : []
+    static let gates = Dictionary(uniqueKeysWithValues: heldPaths.map { ($0, AsyncStream<Void>.makeStream()) })
+    // A fixture response can be released from the UI while URLSession cancels it.
+    private let lifecycle = NSRecursiveLock()
+    private var delivery: Task<Void, Never>?
+    private var stopped = false
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        guard let url = request.url else { return }
+        var key = url.lastPathComponent
+        if key == "tokens", let chain = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "chains" })?.value {
+            key += "-" + chain
+        }
+        if let gate = Self.gates[key] {
+            let path = key
+            lifecycle.withLock {
+                guard !stopped else { return }
+                delivery = Task { @Sendable [weak self] in
+                    for await _ in gate.stream {}
+                    if !Task.isCancelled { self?.respond(to: url, path: path) }
+                }
+            }
+        } else {
+            respond(to: url, path: key)
+        }
+    }
+    private func respond(to url: URL, path: String) {
+        lifecycle.lock()
+        defer { lifecycle.unlock() }
+        guard !stopped else { return }
+        let reply = Self.responses[path]
+        let response = HTTPURLResponse(url: url, statusCode: reply == nil ? 404 : 200, httpVersion: nil,
+                                       headerFields: ["Content-Type": "application/json"])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        guard !stopped else { return }
+        client?.urlProtocol(self, didLoad: Data((reply ?? "{}").utf8))
+        guard !stopped else { return }
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {
+        lifecycle.withLock { stopped = true; delivery?.cancel(); delivery = nil }
+    }
+}
+
+/// Present the actual quote sheet in isolation. The synthetic watch-only wallet cannot authorize checkout.
+private struct HomeSwapReviewFixture: View {
+    let session: OathWalletSession
+    let destinationChain: UInt64
+    @State private var quote = OathSwapQuoteModel()
+    @State private var review: OathSwapReview?
+
+    var body: some View {
+        Color.clear
+            .task {
+                do {
+                    let catalog = HomeSwapFixtureTransport.catalog
+                    let networks = try await catalog.networks()
+                    guard let origin = networks.first(where: { $0.id == 1 }),
+                          let target = networks.first(where: { $0.id == destinationChain }),
+                          let source = try await catalog.tokens(on: origin).first(where: \.isNative),
+                          let destination = try await catalog.tokens(on: target).first(where: { $0.isNative == (origin.id != target.id) })
+                    else { return }
+                    let item = OathSwapReview(source: source, destination: destination, atomic: "100000000000000000")
+                    await quote.load(item, networks: networks, catalog: catalog, immediate: true)
+                    review = item
+                } catch is CancellationError {
+                } catch {
+                    OathDiagnostics.record(error, component: "swap", operation: "review_fixture")
+                }
+            }
+            .sheet(item: $review) { item in
+                OathSwapSheet(review: item, quote: quote, format: .init(locale: .init(identifier: "en_US"), currency: "USD"),
+                              retry: {}, session: session, currency: "USD", payPrice: nil, preparation: nil, routePreparation: nil,
+                              checkoutChanged: { _ in }, canContinue: false, consent: nil, makeWork: { nil }, didPrepare: {}, blockingNotice: nil,
+                              recover: { _ in }, didHandoff: {}).oathLanguage(.english)
+                    .overlay(alignment: .topLeading) {
+                        if ProcessInfo.processInfo.arguments.contains("-oath-test-review-refresh") {
+                            Button("Advance quote") {
+                                if case .available = quote.phase(for: item) { quote.reset() }
+                                else {
+                                    let networks = item.isBridge ? [item.source.network, item.destination.network] : [item.source.network]
+                                    Task { await quote.load(item, networks: networks, catalog: HomeSwapFixtureTransport.catalog, immediate: true) }
+                                }
+                            }
+                            .accessibilityIdentifier("fixture.swap.advanceQuote")
+                        }
+                    }
+            }
+    }
+}
+
 /// Real Home, local SQL observation, deterministic data, no wallet credentials.
 struct OathHomeScrollFixture: View {
     static let enabled = ProcessInfo.processInfo.arguments.contains("-oath-home-scroll-fixture")
@@ -11,6 +121,7 @@ struct OathHomeScrollFixture: View {
         if enabled { homeBodyEvaluations += 1 }
     }
     private static let testsAccounts = ProcessInfo.processInfo.arguments.contains("-oath-hd-account-fixture")
+    private static let includesUnpricedRow = ProcessInfo.processInfo.arguments.contains("-oath-unpriced-row-fixture")
     static let verifiesRows = ProcessInfo.processInfo.arguments.contains("-oath-scroll-verify")
     private static var testsSidebarWallets: Bool {
         ProcessInfo.processInfo.arguments.contains("-oath-sidebar-wallets") &&
@@ -21,6 +132,7 @@ struct OathHomeScrollFixture: View {
     @State private var failed = false
     @State private var probe = HomeScrollSampler()
     @State private var foregroundDepartures = 0
+    @State private var nextSwapResponse = 0
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -37,7 +149,20 @@ struct OathHomeScrollFixture: View {
                             .allowsHitTesting(false)
                     }
                     .environment(settings)
-                if Self.testsSidebarWallets {
+                    .environment(\.oathSwapCatalog, HomeSwapFixtureTransport.catalog)
+                    .overlay(alignment: .topTrailing) {
+                        if HomeSwapFixtureTransport.heldPaths.indices.contains(nextSwapResponse) {
+                            let path = HomeSwapFixtureTransport.heldPaths[nextSwapResponse]
+                            Button("Release " + path) {
+                                HomeSwapFixtureTransport.gates[path]?.continuation.finish()
+                                nextSwapResponse += 1
+                            }
+                            .accessibilityIdentifier("fixture.swap.release." + path)
+                        }
+                    }
+                if let chain = HomeSwapFixtureTransport.reviewNetwork {
+                    HomeSwapReviewFixture(session: session, destinationChain: chain)
+                } else if Self.testsSidebarWallets {
                     OathLocalizedRoot(settings: settings) {
                         home.oathInAppLinks(walletUnlocked: session.isUnlocked)
                     }
@@ -74,7 +199,8 @@ struct OathHomeScrollFixture: View {
         let id = UUID()
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(id.uuidString)
         let db = try await OathDatabase.open(at: directory.appendingPathComponent("scroll.sqlite"))
-        let tokens = (0..<72).map { index in
+        let tokenCount = Self.includesUnpricedRow ? 2 : 72
+        let tokens = (0..<tokenCount).map { index in
             AssetRecord(id: "bench-\(index)", networkID: "ethereum",
                         reference: String(format: "0x%040x", index + 1),
                         name: String(format: "Asset %02d", index), symbol: "T\(index)", decimals: 0)
@@ -146,7 +272,8 @@ struct OathHomeScrollFixture: View {
     private func commit(_ tokens: [AssetRecord], generation: Int, db: OathDatabase) async throws {
         try await db.saveBalances(tokens.map { .init(accountID: "fixture", assetID: $0.id,
             networkID: "ethereum", amountAtomic: String(generation), observedAt: Double(generation), source: "fixture") })
-        try await db.savePrices(tokens.map { .init(assetID: $0.id, currency: "USD",
+        let quotedTokens = Self.includesUnpricedRow ? tokens.filter { $0.id != "bench-1" } : tokens
+        try await db.savePrices(quotedTokens.map { .init(assetID: $0.id, currency: "USD",
             value: generation.isMultiple(of: 2) ? "2" : "1", observedAt: Double(generation), source: "fixture") })
     }
 }
@@ -161,7 +288,7 @@ struct OathHomeScrollFixture: View {
     private var previousTarget: Double?
     private var elapsed = 0.0
     private var delayed = 0.0
-    private var previousTotal = ""
+    private var previousTotal: AttributedString?
     static weak var current: HomeScrollSampler?
     private var dragRows = 0
     private var coastRows = 0
@@ -187,7 +314,7 @@ struct OathHomeScrollFixture: View {
             }
         }
         guard let scroll else { return }
-        let total = session?.homePortfolio.total ?? ""
+        let total = session?.homePortfolio.total
         defer { previousTotal = total }
         if scroll.isDragging || scroll.isDecelerating {
             if previousTarget == nil { initialHomeBodyCount = OathHomeScrollFixture.homeBodyEvaluations }

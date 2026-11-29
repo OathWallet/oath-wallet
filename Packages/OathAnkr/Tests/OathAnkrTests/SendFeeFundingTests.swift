@@ -157,6 +157,10 @@ import OathDiagnostics
             XCTAssertFalse(SendFeeFundingError.isEVMFundingMessage(message))
         }
         XCTAssertFalse(SendFeeFundingError.isEVMFundingMessage(nil))
+        let linea = "Insufficient funds for transfer (Cannot remove 12345 wei from account, balance is only 12300)"
+        XCTAssertTrue(SendFeeFundingError.isLineaTransferShortfall(linea))
+        XCTAssertTrue(SendFeeFundingError.isLineaTransferShortfall("Insufficient funds for transfer (transfer value 0xff exceeds transaction sender account balance 0x0 for sender 0x1)"))
+        XCTAssertFalse(SendFeeFundingError.isLineaTransferShortfall("execution reverted: " + linea))
     }
 }
 

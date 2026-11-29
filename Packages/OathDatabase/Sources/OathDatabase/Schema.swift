@@ -1571,6 +1571,72 @@ enum Schema {
             // explicit Add token action opts an account's token into Home.
             try db.execute(sql: "ALTER TABLE trackedAssets ADD COLUMN showOnHome BOOLEAN NOT NULL DEFAULT 0")
         }
+        migrations.registerMigration("v114_native_swap_tracking") { db in
+            try db.execute(sql: """
+                CREATE TABLE nativeSwapOrders (
+                    id TEXT PRIMARY KEY NOT NULL, walletID TEXT NOT NULL REFERENCES wallets(id) ON DELETE CASCADE,
+                    accountID TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, network TEXT NOT NULL,
+                    source INTEGER NOT NULL, destination INTEGER NOT NULL, tool TEXT NOT NULL, stage TEXT NOT NULL,
+                    pay TEXT NOT NULL, receive TEXT NOT NULL, createdAt DOUBLE NOT NULL, outcome TEXT NOT NULL DEFAULT 'pending'
+                );
+                CREATE INDEX nativeSwapOrders_wallet ON nativeSwapOrders(walletID, createdAt DESC);
+                CREATE TABLE nativeSwapTronSubmissions (
+                    id TEXT PRIMARY KEY NOT NULL REFERENCES nativeSwapOrders(id) ON DELETE CASCADE,
+                    hash TEXT NOT NULL UNIQUE, signed BLOB NOT NULL, state TEXT NOT NULL
+                )
+                """)
+        }
+        migrations.registerMigration("v115_solana_bridge_history") { db in
+            try installSolanaBridgeHistory(db)
+        }
+        migrations.registerMigration("v116_executed_swap_history", foreignKeyChecks: .deferred) { db in
+            try installExecutedSwapHistory(db)
+        }
+        migrations.registerMigration("v117_lifi_receipt_history") { db in
+            try installLiFiReceiptHistory(db)
+        }
+        migrations.registerMigration("v118_native_swap_receipt_delivery") { db in
+            try db.execute(sql: """
+                ALTER TABLE nativeSwapOrders ADD COLUMN payout BLOB;
+                ALTER TABLE nativeSwapOrders ADD COLUMN failureReason TEXT;
+                """)
+        }
+        migrations.registerMigration("v119_authorized_swap_routes") { db in
+            try db.execute(sql: """
+                CREATE TABLE nativeSwapRoutes (
+                    id TEXT PRIMARY KEY NOT NULL, walletID TEXT NOT NULL REFERENCES wallets(id) ON DELETE CASCADE,
+                    terms BLOB NOT NULL, seal BLOB NOT NULL, state TEXT NOT NULL DEFAULT 'active',
+                    reason TEXT, createdAt DOUBLE NOT NULL
+                );
+                CREATE INDEX nativeSwapRoutes_active ON nativeSwapRoutes(walletID,state,createdAt);
+                ALTER TABLE nativeSwapOrders ADD COLUMN routeID TEXT REFERENCES nativeSwapRoutes(id);
+                ALTER TABLE nativeSwapOrders ADD COLUMN routeLeg INTEGER;
+                ALTER TABLE nativeSwapOrders ADD COLUMN routeFee TEXT;
+                CREATE UNIQUE INDEX nativeSwapOrders_leg_stage ON nativeSwapOrders(routeID,routeLeg,stage)
+                    WHERE routeID IS NOT NULL;
+                """)
+        }
+        migrations.registerMigration("v120_swap_receipt_details") { db in
+            try db.execute(sql: """
+                ALTER TABLE nativeSwapOrders ADD COLUMN receiptDetails BLOB;
+                ALTER TABLE nativeSwapRoutes ADD COLUMN receiptDetails BLOB;
+                """)
+        }
+        migrations.registerMigration("v121_swap_receipt_timing") { db in
+            // Unknown historical completion times remain unknown; reopening must never invent a duration.
+            try db.execute(sql: """
+                ALTER TABLE nativeSwapOrders ADD COLUMN settledAt DOUBLE;
+                ALTER TABLE nativeSwapOrders ADD COLUMN signedAt DOUBLE;
+                ALTER TABLE nativeSwapOrders ADD COLUMN progress TEXT;
+                ALTER TABLE nativeSwapRoutes ADD COLUMN settledAt DOUBLE;
+                """)
+        }
+        migrations.registerMigration("v122_native_swap_history") { db in
+            try installNativeSwapHistory(db)
+        }
+        migrations.registerMigration("v123_native_swap_balances") { db in
+            try installNativeSwapBalanceRefresh(db)
+        }
         return migrations
     }
 }

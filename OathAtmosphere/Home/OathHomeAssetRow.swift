@@ -1,44 +1,75 @@
 import OathDatabase
+import OathTokenImages
 import SwiftUI
 
 struct OathHomeAssetRow: View, Equatable {
+    struct Asset: Equatable {
+        let name: String
+        let symbol: String
+        let isNative: Bool
+        let logo: String?
+        let identity: TokenArtworkIdentity?
+        let nativeSummary: String
+        let nativeFull: String
+        let fiat: String
+        let unitPrice: String?
+        var pendingCount = 0
+    }
+
     let chain: OathImportChain
-    let presentation: OathHomeAssetPresentation
+    let asset: Asset
     let balancesHidden: Bool
     var showsSeparator = false
     var isSearchResult = false
+    var isSelected = false
+    var isFlagged = false
+    var contractHint: String?
+
     private var pendingCountText: String {
-        presentation.holding.pendingTransactionCount.formatted(
-            .number.grouping(.never).locale(strings.language.locale))
+        asset.pendingCount.formatted(.number.grouping(.never).locale(strings.language.locale))
     }
     @ScaledMetric(relativeTo: .caption2) private var badgeSize = 18.0
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.layoutDirection) private var layoutDirection
 
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.chain == rhs.chain && lhs.presentation == rhs.presentation &&
+        lhs.chain == rhs.chain && lhs.asset == rhs.asset &&
         lhs.balancesHidden == rhs.balancesHidden && lhs.showsSeparator == rhs.showsSeparator &&
-        lhs.isSearchResult == rhs.isSearchResult
+        lhs.isSearchResult == rhs.isSearchResult && lhs.isSelected == rhs.isSelected &&
+        lhs.isFlagged == rhs.isFlagged && lhs.contractHint == rhs.contractHint
     }
 
     var body: some View {
         OathRefinedListRow(
-            title: strings.invariant(isSearchResult ? presentation.holding.symbol : presentation.holding.name),
-            subtitle: isSearchResult ? strings.invariant(presentation.holding.name) : priceDescription,
-            value: presentation.fiat,
+            title: strings.invariant(isSearchResult ? asset.symbol : asset.name),
+            subtitle: isSearchResult ? strings.invariant(asset.name) : priceDescription,
+            value: asset.fiat,
             primaryFontWeight: .medium,
-            detail: strings.invariant(presentation.nativeSummary),
+            detail: strings.invariant(asset.nativeSummary),
             showsSeparator: showsSeparator,
             concealsAmounts: balancesHidden,
-            titleBadgeAsset: isSearchResult || presentation.holding.reference != "native" ? chain.logoAsset : nil,
+            titleBadgeAsset: isSearchResult || !asset.isNative ? chain.logoAsset : nil,
             assetNetworkName: isSearchResult ? strings.invariant(chain.name) : nil,
-            showsAssetNetworkBadge: presentation.holding.reference != "native",
-            customSubtitle: isSearchResult ? nil : AnyView(OathAssetUnitPrice(
-                price: presentation.unitPrice))
+            showsAssetNetworkBadge: !asset.isNative,
+            customSubtitle: isSearchResult ? nil : AnyView(subtitle)
         ) { size in
-            OathSendLogo(holding: presentation.holding, size: size, showsChainBadge: false)
+            OathBadgedAssetLogo(networkID: chain.id, isNative: asset.isNative, source: asset.logo,
+                                symbol: asset.symbol, identity: asset.identity, size: size, showsChainBadge: false)
+                .overlay(alignment: .bottomTrailing) {
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill").symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, OathOnboardingColors.blue)
+                            .background(.background, in: Circle())
+                    }
+                }
+                .overlay(alignment: .topLeading) {
+                    if isFlagged {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                            .background(.background, in: Circle())
+                    }
+                }
                 .overlay(alignment: .topTrailing) {
-                    if presentation.holding.pendingTransactionCount > 0 {
+                    if asset.pendingCount > 0 {
                         Text(pendingCountText)
                             .font(.caption2.bold())
                             .foregroundStyle(.white)
@@ -53,18 +84,48 @@ struct OathHomeAssetRow: View, Equatable {
         .accessibilityLabel(accessibilityText)
     }
 
+    @ViewBuilder private var subtitle: some View {
+        if let contractHint {
+            VStack(alignment: .leading, spacing: 2) {
+                OathAssetUnitPrice(price: asset.unitPrice)
+                Text(verbatim: contractHint).font(.caption.monospaced())
+            }
+        } else {
+            OathAssetUnitPrice(price: asset.unitPrice)
+        }
+    }
+
     private var priceDescription: String {
-        presentation.unitPrice ?? strings.text(.assetPriceUnavailable)
+        asset.unitPrice ?? strings.text(.assetPriceUnavailable)
     }
 
     private var accessibilityText: String {
-        let pending = presentation.holding.pendingTransactionCount
+        let pending = asset.pendingCount
         let pendingDescription = pending > 0 ? ", \(strings.text(.assetPending)): \(pendingCountText)" : ""
-        let symbol = isSearchResult ? "\(presentation.holding.symbol), " : ""
+        let symbol = isSearchResult ? "\(asset.symbol), " : ""
         let price = isSearchResult ? "" : ", \(strings.text(.assetPriceLabel)): \(priceDescription)"
-        let identity = "\(symbol)\(presentation.holding.name), \(chain.name)\(pendingDescription)\(price)"
-        if balancesHidden { return "\(identity), \(strings.text(.balanceHidden))" }
-        return "\(identity), \(presentation.fiat), \(presentation.nativeFull)"
+        let identity = "\(symbol)\(asset.name), \(chain.name)\(pendingDescription)\(price)"
+        let flag = isFlagged ? ", " + strings.text(.assetVerificationFlagged) : ""
+        if balancesHidden { return "\(identity)\(flag), \(strings.text(.balanceHidden))" }
+        return "\(identity)\(flag), \(asset.fiat), \(asset.nativeFull)"
+    }
+}
+
+extension OathHomeAssetRow.Asset {
+    init(_ presentation: OathHomeAssetPresentation) {
+        let holding = presentation.holding
+        self.init(name: holding.name, symbol: holding.symbol, isNative: holding.reference == "native",
+                  logo: holding.logo, identity: holding.artworkIdentity, nativeSummary: presentation.nativeSummary,
+                  nativeFull: presentation.nativeFull, fiat: presentation.fiat, unitPrice: presentation.unitPrice,
+                  pendingCount: holding.pendingTransactionCount)
+    }
+}
+
+extension OathHomeAssetRow {
+    init(chain: OathImportChain, presentation: OathHomeAssetPresentation, balancesHidden: Bool,
+         showsSeparator: Bool = false, isSearchResult: Bool = false) {
+        self.init(chain: chain, asset: Asset(presentation), balancesHidden: balancesHidden,
+                  showsSeparator: showsSeparator, isSearchResult: isSearchResult)
     }
 }
 
@@ -110,7 +171,8 @@ private struct OathUntrackedPriceBounds: PreferenceKey {
 extension View {
     @ViewBuilder func homeCopyAddressAction(enabled: Bool, label: String, action: @escaping () -> Void) -> some View {
         if enabled {
-            highPriorityGesture(LongPressGesture().onEnded { _ in action() })
+            contentShape(.interaction, Rectangle())
+                .highPriorityGesture(LongPressGesture().onEnded { _ in action() })
                 .accessibilityAction(named: Text(verbatim: label), action)
         } else { self }
     }
@@ -126,12 +188,13 @@ extension View {
 struct OathHomeCopiedAsset: Identifiable {
     let id = UUID()
     let holding: Holding
-    let networkName: String
-    let networkLogo: String
+    let receipt: OathCopiedReceiveAddress
+    let scope: String
 }
 
 struct OathHomeAddressCopyBanner: View {
     @Binding var asset: OathHomeCopiedAsset?
+    let onReceive: (OathHomeCopiedAsset) -> Void
     @State private var isPresented = false
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -140,20 +203,24 @@ struct OathHomeAddressCopyBanner: View {
     var body: some View {
         ZStack {
             if let asset {
-                capsule(for: asset)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(announcement(for: asset))
-                    .accessibilityIdentifier("home.asset.addressCopied")
+                OathButton(feedback: .navigate) { onReceive(asset) } label: {
+                    capsule(for: asset)
+                        .contentShape(.interaction, Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(announcement(for: asset))
+                .accessibilityValue(Text(verbatim: asset.receipt.payload))
+                .accessibilityHint(strings.format(.receiveAssetTitle, strings.invariant(asset.holding.name)))
+                .accessibilityIdentifier("home.asset.addressCopied")
             }
         }
+        .allowsHitTesting(isPresented)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 12)
         .blur(radius: isPresented || reduceMotion ? 0 : 5)
         .offset(y: isPresented || reduceMotion ? 0 : -46)
         .opacity(isPresented ? 1 : 0)
         .accessibilityHidden(!isPresented)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .allowsHitTesting(false)
         .task(id: asset?.id) {
             guard let current = asset else {
                 isPresented = false
@@ -180,19 +247,24 @@ struct OathHomeAddressCopyBanner: View {
 
     private func capsule(for asset: OathHomeCopiedAsset) -> some View {
         let copied = Text(strings.text(.homeAddressCopied))
-        return ViewThatFits(in: .horizontal) {
-            glassCapsule {
-                HStack(spacing: 6) {
-                    assetAndNetwork(asset)
-                    copied
+        return glassCapsule {
+            VStack(spacing: 3) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) {
+                        assetAndNetwork(asset)
+                        copied
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                    VStack(spacing: 3) {
+                        assetAndNetwork(asset)
+                        copied
+                    }
                 }
-            }
-            .fixedSize(horizontal: true, vertical: false)
-            glassCapsule {
-                VStack(spacing: 3) {
-                    assetAndNetwork(asset)
-                    copied
-                }
+                Text(verbatim: asset.receipt.payload)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -204,14 +276,14 @@ struct OathHomeAddressCopyBanner: View {
             .padding(.horizontal, 20).padding(.vertical, 8)
             .frame(minHeight: 50)
         if #available(iOS 26, *) {
-            content.glassEffect(.regular, in: .capsule)
+            content.glassEffect(.regular.interactive(), in: .capsule)
         } else {
             content.background(.regularMaterial, in: Capsule())
         }
     }
 
     private func announcement(for asset: OathHomeCopiedAsset) -> String {
-        strings.format(.sendAssetOnNetwork, asset.holding.symbol, asset.networkName) + ". " + strings.text(.homeAddressCopied)
+        strings.format(.sendAssetOnNetwork, asset.holding.symbol, asset.receipt.address.networkName) + ". " + strings.text(.homeAddressCopied)
     }
 
     private func assetAndNetwork(_ asset: OathHomeCopiedAsset) -> some View {
@@ -229,8 +301,8 @@ struct OathHomeAddressCopyBanner: View {
                     }
                 case "network":
                     HStack(spacing: 4) {
-                        OathNetworkLogo(asset: asset.networkLogo, size: logoSize)
-                        Text(verbatim: strings.invariant(asset.networkName))
+                        OathNetworkLogo(asset: asset.receipt.address.logo, size: logoSize)
+                        Text(verbatim: strings.invariant(asset.receipt.address.networkName))
                     }
                 case "": EmptyView()
                 default: Text(verbatim: parts[index])

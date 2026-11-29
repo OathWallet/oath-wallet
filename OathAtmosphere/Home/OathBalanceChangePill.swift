@@ -11,7 +11,7 @@ struct OathBalanceChangePill: View {
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.colorScheme) private var colorScheme
     @State private var day = BalanceDaySummary.interval(containing: Date())
-    @State private var period: BalanceHistoryPeriod = .today
+    @State private var period: BalanceHistoryPeriod = .all
     @State private var showingPeriods = false
     @State private var selectionRevision = 0
     @State private var history: BalanceChartHistory?

@@ -62,7 +62,6 @@ struct OathWCThorchainReview: View {
                 OathWCThorchainDetails(request: request, review: review, close: close)
             } label: { OathSettingsRow(title: strings.text(.wcTransactionData), icon: "text.alignleft") }
                 .buttonStyle(OathSettingsRowButtonStyle()).accessibilityIdentifier("walletconnect.thor.details")
-            OathSettingsFooter { Text(strings.text(.wcTransactionDetail)) }
         }
     }
     private func units(_ value: String, _ symbol: String) -> String { (OathSendAmount.units(value, decimals: 8) ?? value) + " " + symbol }

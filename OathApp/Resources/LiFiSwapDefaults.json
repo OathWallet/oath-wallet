@@ -1,0 +1,904 @@
+{
+  "chains": [
+    {
+      "id": 1,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 1,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "ETH",
+        "name": "ETH",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 10,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 10,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "ETH",
+        "name": "ETH",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 14,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x198FC70Dfe05E755C81e54bd67Bff3F729344B9b",
+      "nativeToken": {
+        "chainId": 14,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "FLR",
+        "name": "Flare",
+        "decimals": 18,
+        "verificationStatus": "flagged"
+      }
+    },
+    {
+      "id": 40,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0xa7cd44521903C65915648385E3FE881E49171582",
+      "nativeToken": {
+        "chainId": 40,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "TLOS",
+        "name": "TLOS",
+        "decimals": 18,
+        "verificationStatus": "unverified"
+      }
+    },
+    {
+      "id": 56,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 56,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "BNB",
+        "name": "BNB",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 100,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 100,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "xDAI",
+        "name": "xDAI Native Token",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 130,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x864b314D4C5a0399368609581d3E8933a63b9232",
+      "nativeToken": {
+        "chainId": 130,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "ETH",
+        "name": "ETH",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 137,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 137,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "POL",
+        "name": "Polygon Ecosystem Token",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 143,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x026F252016A7C47CDEf1F05a3Fc9E20C92a49C37",
+      "nativeToken": {
+        "chainId": 143,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "MON",
+        "name": "Monad",
+        "decimals": 18,
+        "verificationStatus": "flagged"
+      }
+    },
+    {
+      "id": 196,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 196,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "OKB",
+        "name": "OKB",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 480,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 480,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "ETH",
+        "name": "ETH",
+        "decimals": 18,
+        "verificationStatus": "unverified"
+      }
+    },
+    {
+      "id": 999,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x0a0758d937d1059c356D4714e57F5df0239bce1A",
+      "nativeToken": {
+        "chainId": 999,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "HYPE",
+        "name": "HYPE",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 1329,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 1329,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "SEI",
+        "name": "SEI",
+        "decimals": 18,
+        "verificationStatus": "flagged"
+      }
+    },
+    {
+      "id": 4663,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0xB477751B76CF82d00a686A1232f5fCD772414Af3",
+      "nativeToken": {
+        "chainId": 4663,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "ETH",
+        "name": "ETH",
+        "decimals": 18,
+        "verificationStatus": "unverified"
+      }
+    },
+    {
+      "id": 5031,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x0bc413CAe89C5b3Ba3AA87FB98dCA23425E1828f",
+      "nativeToken": {
+        "chainId": 5031,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "SOMI",
+        "name": "Somnia",
+        "decimals": 18,
+        "verificationStatus": "unverified"
+      }
+    },
+    {
+      "id": 5042,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0xA4072583658Fae592A3506A42431cb6316a8d40b",
+      "nativeToken": {
+        "chainId": 5042,
+        "address": "0x3600000000000000000000000000000000000000",
+        "symbol": "USDC",
+        "name": "USDC",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 8453,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 8453,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "ETH",
+        "name": "ETH",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 9745,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x026F252016A7C47CDEf1F05a3Fc9E20C92a49C37",
+      "nativeToken": {
+        "chainId": 9745,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "XPL",
+        "name": "Plasma",
+        "decimals": 18,
+        "verificationStatus": "flagged"
+      }
+    },
+    {
+      "id": 16661,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x213A83c67E1Fc0334eF684571ABCB820708A6536",
+      "nativeToken": {
+        "chainId": 16661,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "0G",
+        "name": "0G",
+        "decimals": 18,
+        "verificationStatus": "unverified"
+      }
+    },
+    {
+      "id": 42161,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 42161,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "ETH",
+        "name": "ETH",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 42220,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 42220,
+        "address": "0x471EcE3750Da237f93B8E339c536989b8978a438",
+        "symbol": "CELO",
+        "name": "Celo native asset",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 43114,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 43114,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "AVAX",
+        "name": "AVAX",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 59144,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0xde1e598b81620773454588b85d6b5d4eec32573e",
+      "nativeToken": {
+        "chainId": 59144,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "ETH",
+        "name": "ETH",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 99901,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x24E6dA91AA4A8FEe2447F542c92E006243bd6Dc5",
+      "nativeToken": {
+        "chainId": 99901,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "HYPE",
+        "name": "HYPE",
+        "decimals": 18,
+        "verificationStatus": "unverified"
+      }
+    },
+    {
+      "id": 534352,
+      "chainType": "EVM",
+      "mainnet": true,
+      "diamondAddress": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE",
+      "nativeToken": {
+        "chainId": 534352,
+        "address": "0x0000000000000000000000000000000000000000",
+        "symbol": "ETH",
+        "name": "ETH",
+        "decimals": 18,
+        "verificationStatus": "flagged"
+      }
+    },
+    {
+      "id": 728126428,
+      "chainType": "TVM",
+      "mainnet": true,
+      "diamondAddress": "TU3ymitEKCWQFtASkEeHaPb8NfZcJtCHLt",
+      "nativeToken": {
+        "chainId": 728126428,
+        "address": "T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb",
+        "symbol": "TRX",
+        "name": "TRX",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 20000000000001,
+      "chainType": "UTXO",
+      "mainnet": true,
+      "nativeToken": {
+        "chainId": 20000000000001,
+        "address": "bitcoin",
+        "symbol": "BTC",
+        "name": "Bitcoin",
+        "decimals": 8,
+        "verificationStatus": "verified"
+      }
+    },
+    {
+      "id": 1151111081099710,
+      "chainType": "SVM",
+      "mainnet": true,
+      "nativeToken": {
+        "chainId": 1151111081099710,
+        "address": "11111111111111111111111111111111",
+        "symbol": "SOL",
+        "name": "SOL",
+        "decimals": 9,
+        "verificationStatus": "unverified"
+      }
+    },
+    {
+      "id": 1201081091099710,
+      "chainType": "STL",
+      "mainnet": true,
+      "nativeToken": {
+        "chainId": 1201081091099710,
+        "address": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+        "symbol": "XLM",
+        "name": "Stellar",
+        "decimals": 7,
+        "verificationStatus": "unverified"
+      }
+    },
+    {
+      "id": 9270000000000000,
+      "chainType": "MVM",
+      "mainnet": true,
+      "nativeToken": {
+        "chainId": 9270000000000000,
+        "address": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+        "symbol": "SUI",
+        "name": "SUI",
+        "decimals": 9,
+        "verificationStatus": "verified"
+      }
+    }
+  ],
+  "tokens": {
+    "1": [
+      {
+        "chainId": 1,
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 1,
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "1151111081099710": [
+      {
+        "chainId": 1151111081099710,
+        "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 1151111081099710,
+        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "42161": [
+      {
+        "chainId": 42161,
+        "address": "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9",
+        "symbol": "USDT0",
+        "name": "USD₮0",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 42161,
+        "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 42161,
+        "address": "0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f",
+        "symbol": "WBTC",
+        "name": "WBTC",
+        "decimals": 8,
+        "verificationStatus": "verified"
+      }
+    ],
+    "8453": [
+      {
+        "chainId": 8453,
+        "address": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+        "symbol": "USDT",
+        "name": "Tether USD",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 8453,
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "999": [
+      {
+        "chainId": 999,
+        "address": "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb",
+        "symbol": "USD₮0",
+        "name": "USD₮0",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 999,
+        "address": "0xb88339CB7199b77E23DB6E890353E22632Ba630f",
+        "symbol": "USDC",
+        "name": "USDC",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 999,
+        "address": "0x57E9a74Cb0b7AB3327B14dC13272EC74c9f8E0C1",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "143": [
+      {
+        "chainId": 143,
+        "address": "0xe7cd86e13AC4309349F30B3435a9d337750fC82D",
+        "symbol": "USDT0",
+        "name": "USDT0",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 143,
+        "address": "0x754704Bc059F8C67012fEd69BC8A327a5aafb603",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 143,
+        "address": "0xEE8c0E9f1BFFb4Eb878d8f15f368A02a35481242",
+        "symbol": "WETH",
+        "name": "Wrapped ETH",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    ],
+    "56": [
+      {
+        "chainId": 56,
+        "address": "0x55d398326f99059fF775485246999027B3197955",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 56,
+        "address": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    ],
+    "9270000000000000": [
+      {
+        "chainId": 9270000000000000,
+        "address": "0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN",
+        "symbol": "USDT",
+        "name": "Tether USD",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 9270000000000000,
+        "address": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+        "symbol": "USDC",
+        "name": "USDC",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "10": [
+      {
+        "chainId": 10,
+        "address": "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 10,
+        "address": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "137": [
+      {
+        "chainId": 137,
+        "address": "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 137,
+        "address": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "43114": [
+      {
+        "chainId": 43114,
+        "address": "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7",
+        "symbol": "USDt",
+        "name": "TetherToken",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 43114,
+        "address": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "100": [
+      {
+        "chainId": 100,
+        "address": "0x4ECaBa5870353805a9F068101A40E0f32ed605C6",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 100,
+        "address": "0xDDAfbb505ad214D7b80b1f830fcCc89B60fb7A83",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "130": [
+      {
+        "chainId": 130,
+        "address": "0x9151434b16b9763660705744891fA906F660EcC5",
+        "symbol": "USD₮0",
+        "name": "USDT0",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 130,
+        "address": "0x078D782b760474a361dDA0AF3839290b0EF57AD6",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 130,
+        "address": "0x4200000000000000000000000000000000000006",
+        "symbol": "WETH",
+        "name": "WETH",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    ],
+    "1329": [
+      {
+        "chainId": 1329,
+        "address": "0xB75D0B03c06A926e488e2659DF1A861F860bD3d1",
+        "symbol": "USDT",
+        "name": "USDT (old)",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 1329,
+        "address": "0xe15fC38F6D8c56aF07bbCBe3BAf5708A2Bf42392",
+        "symbol": "USDC",
+        "name": "USDC",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "14": [
+      {
+        "chainId": 14,
+        "address": "0x0B38e83B86d491735fEaa0a791F65c2B99535396",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "196": [
+      {
+        "chainId": 196,
+        "address": "0x1E4a5963aBFD975d8c9021ce480b42188849D41d",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 6,
+        "verificationStatus": "unverified"
+      },
+      {
+        "chainId": 196,
+        "address": "0x74b7F16337b8972027F6196A17a631aC6dE26d22",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 196,
+        "address": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
+        "symbol": "USDC",
+        "name": "USDC",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "42220": [
+      {
+        "chainId": 42220,
+        "address": "0x617f3112bf5397D0467D315cC709EF968D9ba546",
+        "symbol": "USDT",
+        "name": "Tether USD",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 42220,
+        "address": "0xcebA9300f2b948710d2653dD7B07f33A8B32118C",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "534352": [
+      {
+        "chainId": 534352,
+        "address": "0xf55BEC9cafDbE8730f096Aa55dad6D22d44099Df",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 534352,
+        "address": "0x06eFdBFf2a14a7c8E15944D1F4A48F9F95F663A4",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "59144": [
+      {
+        "chainId": 59144,
+        "address": "0xA219439258ca9da29E9Cc4cE5596924745e12B93",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 59144,
+        "address": "0x176211869cA2b568f2A7D4EE941E073a821EE1ff",
+        "symbol": "USDC",
+        "name": "USDC",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "728126428": [
+      {
+        "chainId": 728126428,
+        "address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "40": [
+      {
+        "chainId": 40,
+        "address": "0xBAb93B7ad7fE8692A878B95a8e689423437cc500",
+        "symbol": "WETH",
+        "name": "WETH",
+        "decimals": 18,
+        "verificationStatus": "unverified"
+      }
+    ],
+    "4663": [
+      {
+        "chainId": 4663,
+        "address": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+        "symbol": "WETH",
+        "name": "Wrapped Ether",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    ],
+    "5031": [
+      {
+        "chainId": 5031,
+        "address": "0x67B302E35Aef5EEE8c32D934F5856869EF428330",
+        "symbol": "USDT",
+        "name": "Bridged stgUSDT",
+        "decimals": 6,
+        "verificationStatus": "unverified"
+      }
+    ],
+    "5042": [
+      {
+        "chainId": 5042,
+        "address": "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1",
+        "symbol": "EURC",
+        "name": "Eurc",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      }
+    ],
+    "9745": [
+      {
+        "chainId": 9745,
+        "address": "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb",
+        "symbol": "USDT0",
+        "name": "USD₮0",
+        "decimals": 6,
+        "verificationStatus": "verified"
+      },
+      {
+        "chainId": 9745,
+        "address": "0x9895D81bB462A195b4922ED7De0e3ACD007c32CB",
+        "symbol": "WETH",
+        "name": "WETH",
+        "decimals": 18,
+        "verificationStatus": "verified"
+      }
+    ],
+    "16661": [
+      {
+        "chainId": 16661,
+        "address": "0x564770837Ef8bbF077cFe54E5f6106538c815B22",
+        "symbol": "WETH",
+        "name": "WETH",
+        "decimals": 18,
+        "verificationStatus": "unverified"
+      }
+    ],
+    "1201081091099710": [
+      {
+        "chainId": 1201081091099710,
+        "address": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 7,
+        "verificationStatus": "unverified"
+      }
+    ],
+    "480": [
+      {
+        "chainId": 480,
+        "address": "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "decimals": 6,
+        "verificationStatus": "unverified"
+      }
+    ],
+    "99901": [
+      {
+        "chainId": 99901,
+        "address": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
+        "symbol": "USDCe",
+        "name": "USDCe",
+        "decimals": 6,
+        "verificationStatus": "unverified"
+      }
+    ]
+  }
+}

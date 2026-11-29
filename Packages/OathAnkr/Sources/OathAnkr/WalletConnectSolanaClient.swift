@@ -1,4 +1,5 @@
 import Foundation
+import OathDiagnostics
 
 public struct WalletConnectSolanaReview: Sendable, Equatable {
     public struct Change: Sendable, Equatable {
@@ -9,6 +10,20 @@ public struct WalletConnectSolanaReview: Sendable, Equatable {
     public let fee: UInt64, programs: [String], changes: [Change], slot: UInt64
     public let delegations: [Delegation]
     public let inspectedAccounts: Int, totalWritableAccounts: Int
+    public let newTokenAccountRent: UInt64
+    init(fee: UInt64, programs: [String], changes: [Change], slot: UInt64,
+         delegations: [Delegation] = [], inspectedAccounts: Int, totalWritableAccounts: Int,
+         newTokenAccountRent: UInt64 = 0) {
+        self.fee = fee
+        self.programs = programs
+        self.changes = changes
+        self.slot = slot
+        self.delegations = delegations
+        self.inspectedAccounts = inspectedAccounts
+        self.totalWritableAccounts = totalWritableAccounts
+        self.newTokenAccountRent = newTokenAccountRent
+    }
+
     public var incomplete: Bool { inspectedAccounts < totalWritableAccounts }
 
     /// Slot advancement alone does not change consent. Permissions do, even
@@ -16,20 +31,33 @@ public struct WalletConnectSolanaReview: Sendable, Equatable {
     public func matchesConsent(_ other: Self) -> Bool {
         fee == other.fee && programs == other.programs && changes == other.changes &&
         delegations == other.delegations && inspectedAccounts == other.inspectedAccounts &&
-        totalWritableAccounts == other.totalWritableAccounts
+        totalWritableAccounts == other.totalWritableAccounts && newTokenAccountRent == other.newTokenAccountRent
     }
 }
 
 extension SolanaSendClient {
     /// Same network-verified transport as native sends. No URL supplied by a
     /// peer is accepted and there is no fallback between Solana clusters.
-    public func walletConnectReview(_ request: WalletConnectSolanaRequest) async throws -> [WalletConnectSolanaReview] {
+    public func walletConnectReview(_ request: WalletConnectSolanaRequest, measureAccountRent: Bool = false,
+                                    swapSpend: SolanaSwapSpend? = nil) async throws -> [WalletConnectSolanaReview] {
         guard network == request.network else { throw SolanaSendError.wrongNetwork }
         var reviews = [WalletConnectSolanaReview]()
-        for transaction in request.transactions { reviews.append(try await walletConnectReview(transaction, owner: request.account, minimumSlot: request.minContextSlot)) }
+        for transaction in request.transactions {
+            reviews.append(try await walletConnectReview(transaction, owner: request.account, minimumSlot: request.minContextSlot,
+                                                          measureAccountRent: measureAccountRent, swapSpend: swapSpend))
+        }
         return reviews
     }
-    private func walletConnectReview(_ tx: WalletConnectSolanaTransaction, owner: String, minimumSlot: UInt64) async throws -> WalletConnectSolanaReview {
+    private func walletConnectFee(_ tx: WalletConnectSolanaTransaction, slot: UInt64) async throws -> UInt64 {
+        let response = try await rpc("getFeeForMessage", [.string(tx.message.base64EncodedString()), config(slot)])
+        guard case .object(let fields) = response, let raw = fields["value"] else { throw SolanaSendError.malformed }
+        guard !raw.isNull else { throw SolanaSendError.expired }
+        guard let fee = try value(response, slot: slot).integer, fee > 0, fee <= 10_000_000 else { throw SolanaSendError.feeTooHigh }
+        return fee
+    }
+
+    private func walletConnectReview(_ tx: WalletConnectSolanaTransaction, owner: String, minimumSlot: UInt64,
+                                     measureAccountRent: Bool, swapSpend: SolanaSwapSpend?) async throws -> WalletConnectSolanaReview {
         guard try await walletConnectTransactionValid(tx, minimumSlot: minimumSlot) else { throw SolanaSendError.expired }
         var keys = tx.keys, loadedWritable = [String](), loadedReadonly = [String]()
         for lookup in tx.lookups {
@@ -59,6 +87,21 @@ extension SolanaSendClient {
         guard addresses.count <= 64 else { throw SolanaSendError.unsupportedToken }
         let before = try await rpc("getMultipleAccounts", [.array(addresses.map(SolanaJSON.string)), .object(["encoding": .string("base64"), "commitment": .string("confirmed"), "minContextSlot": .number(String(minimumSlot))])])
         guard let slot = before["context"]["slot"].integer, slot >= minimumSlot, let accounts = before["value"].array, accounts.count == addresses.count else { throw SolanaSendError.malformed }
+        var quotedFee: UInt64?
+        var retainedRent: UInt64 = 0
+        if let swapSpend {
+            guard let balance = accounts[0].isNull ? 0 : accounts[0]["lamports"].integer else { throw SolanaSendError.malformed }
+            if swapSpend.maximum {
+                let rent = try await rpc("getMinimumBalanceForRentExemption", [.number("0"), config(slot)])
+                guard let minimum = rent.integer, minimum > 0, minimum <= 100_000_000 else { throw SolanaSendError.malformed }
+                let retained = minimum.addingReportingOverflow(swapSpend.retainedForRoute)
+                guard !retained.overflow else { throw SolanaSendError.malformed }
+                retainedRent = retained.partialValue
+            }
+            let fee = try await walletConnectFee(tx, slot: slot)
+            quotedFee = fee
+            try swapSpend.check(balance: balance, fee: tx.feePayer == owner ? fee : 0, retainedRent: retainedRent)
+        }
         let simulation = try await rpc("simulateTransaction", [.string(tx.bytes.base64EncodedString()), .object([
             "encoding": .string("base64"), "commitment": .string("confirmed"), "sigVerify": .bool(false),
             "replaceRecentBlockhash": .bool(false), "minContextSlot": .number(String(slot)),
@@ -67,8 +110,25 @@ extension SolanaSendClient {
         // Sending minContextSlot alone does not validate its response.
         let simulated = try value(simulation, slot: slot)
         guard let simulationSlot = simulation["context"]["slot"].integer else { throw SolanaSendError.malformed }
-        guard case .object(let fields) = simulated, fields["err"] == .null else { throw SolanaSendError.simulationFailed }
+        guard case .object(let fields) = simulated, let error = fields["err"] else { throw SolanaSendError.malformed }
+        if !error.isNull {
+            if let shortfall = swapSpend?.shortfall(error, logs: fields["logs"] ?? .null, transaction: tx,
+                                                     keys: keys, owner: owner, retainedRent: retainedRent) {
+                throw shortfall
+            }
+            OathDiagnostics.record(Self.simulationError(error), component: "solana_send", operation: "simulate",
+                                   context: ["chain": "solana", "stage": "quote"])
+            if error.string == "BlockhashNotFound" { throw SolanaSendError.expired }
+            throw SolanaSendError.simulationFailed
+        }
         guard let after = simulated["accounts"].array, after.count == addresses.count else { throw SolanaSendError.malformed }
+        if let swapSpend, swapSpend.maximum {
+            guard let left = after[0].isNull ? 0 : after[0]["lamports"].integer else { throw SolanaSendError.malformed }
+            if left < retainedRent {
+                let missing = retainedRent - left
+                throw SolanaSwapFundingShortfall(reason: .minimumBalance, suggestedInput: swapSpend.input > missing ? swapSpend.input - missing : 0)
+            }
+        }
         // Also cover stake changes performed through another program (CPI).
         // Checking top-level program identifiers alone cannot establish consent.
         try Self.walletConnectValidateStakeSnapshots(before: accounts, after: after)
@@ -76,9 +136,11 @@ extension SolanaSendClient {
         let postTokens = try after.map(Self.walletConnectTokenState)
         let delegations = try WalletConnectSolanaReview.reviewDelegations(transaction: tx, keys: keys,
             addresses: addresses, before: preTokens, after: postTokens)
-        let feeResponse = try await rpc("getFeeForMessage", [.string(tx.message.base64EncodedString()), config(simulationSlot)])
-        guard let fee = try value(feeResponse, slot: simulationSlot).integer, fee > 0, fee <= 10_000_000 else { throw SolanaSendError.feeTooHigh }
+        let fee: UInt64
+        if let quotedFee { fee = quotedFee } else { fee = try await walletConnectFee(tx, slot: simulationSlot) }
         var totals: [String: (UInt64, UInt64)] = [:]
+        var newTokenAccountRent: UInt64 = 0
+        var rentForSize: [Int: UInt64] = [:]
         func add(_ value: UInt64, to existing: UInt64) throws -> UInt64 {
             let sum = value.addingReportingOverflow(existing); guard !sum.overflow else { throw SolanaSendError.malformed }; return sum.partialValue
         }
@@ -91,6 +153,15 @@ extension SolanaSendClient {
                 guard let start else { throw SolanaSendError.malformed }
                 let end = after[i].isNull ? 0 : after[i]["lamports"].integer
                 guard let end else { throw SolanaSendError.malformed }; totals["native"] = (start, end)
+            }
+            if measureAccountRent, accounts[i].isNull, postTokens[i] != nil, let size = Self.walletConnectAccountBytes(after[i])?.count {
+                if rentForSize[size] == nil {
+                    let response = try await rpc("getMinimumBalanceForRentExemption", [.number(String(size)), config(simulationSlot)])
+                    guard let minimum = response.integer else { throw SolanaSendError.malformed }
+                    rentForSize[size] = minimum
+                }
+                guard let rent = rentForSize[size], let lamports = after[i]["lamports"].integer else { throw SolanaSendError.malformed }
+                newTokenAccountRent = try add(min(rent, lamports), to: newTokenAccountRent)
             }
             if let pre = preTokens[i], pre.owner == owner {
                 var t = totals[pre.mint, default: (0,0)]; t.0 = try add(pre.amount, to: t.0); totals[pre.mint] = t
@@ -114,7 +185,7 @@ extension SolanaSendClient {
         }
         return .init(fee: fee, programs: Array(Set(tx.instructions.map { keys[$0.program] })).sorted(), changes: changes,
                      slot: simulationSlot, delegations: delegations.map { $0.withDecimals(precisions[$0.mint]) },
-                     inspectedAccounts: allWritable.count, totalWritableAccounts: allWritable.count)
+                     inspectedAccounts: allWritable.count, totalWritableAccounts: allWritable.count, newTokenAccountRent: newTokenAccountRent)
     }
     static func walletConnectAccountBytes(_ json: SolanaJSON) -> Data? {
         guard let parts = json["data"].array, parts.count == 2, parts[1].string == "base64", let value = parts[0].string else { return nil }

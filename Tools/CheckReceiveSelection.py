@@ -1,3 +1,4 @@
+import hashlib
 #!/usr/bin/env python3
 """Validate production Receive account/token routing and QR output on macOS."""
 from pathlib import Path
@@ -28,5 +29,5 @@ let package = Package(name: "ReceiveChecks", platforms: [.macOS("15.5")],
     targets: [.executableTarget(name: "ReceiveChecks", dependencies: ["OathDatabase", "OathBitcoin"])],
     swiftLanguageModes: [.v6])
 ''' % (json.dumps(str(root / "Packages/OathDatabase")), json.dumps(str(root / "Packages/OathBitcoin"))))
-    subprocess.run(["swift", "run", "--package-path", str(work), "--scratch-path", "/tmp/oath-receive-selection-host-build",
+    subprocess.run(["swift", "run", "--package-path", str(work), "--scratch-path", "/tmp/oath-receive-selection-host-build-" + hashlib.sha256(str(root).encode()).hexdigest()[:12],
                     "--build-system", "native", "ReceiveChecks", *sys.argv[1:]], check=True)

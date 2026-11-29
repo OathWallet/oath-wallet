@@ -1,6 +1,6 @@
 # Browser
 
-History is the second Wallet tab and shows transactions for the selected wallet and account. The Browser tab and its Settings entry are enabled by default. Both are controlled by the `browserEnabled` initializer argument on `OathAppSettings`. The app preserves saved Browser data when its entry points are hidden.
+The Wallet view includes Wallet, Swap and History tabs. History shows transactions for the selected wallet and account. The Browser tab and its Settings entry are enabled by default. Both are controlled by the `browserEnabled` initializer argument on `OathAppSettings`. The app preserves saved Browser data when its entry points are hidden.
 
 When Browser is enabled, each visit starts on a native page with Favorites, Recent, the address bar and Tabs. Favorites share their storage with Library bookmarks. A long press removes an individual visit from browsing history after the user chooses Remove from Recents. The Clear button beside Recent asks for confirmation before clearing the full browsing history. In Settings → Browser, users can choose DuckDuckGo, Google, Bing or Brave Search and toggle Show Recent Sites. Turning it off hides the section on Start and preserves the history in Library. Private browsing never contributes to Recent and its Start page hides both collections.
 

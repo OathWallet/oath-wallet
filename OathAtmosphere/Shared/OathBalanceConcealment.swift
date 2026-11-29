@@ -45,7 +45,7 @@ struct OathBalanceMask: View {
         _scaledLineHeight = ScaledMetric(wrappedValue: style.lineHeight, relativeTo: style.textStyle)
     }
 
-    // The shared 58-point hero balance has a fixed type size too.
+    // The shared hero balance also uses fixed type sizes.
     private var symbolSize: CGFloat { style == .hero ? style.symbolSize : scaledSymbolSize }
     private var lineHeight: CGFloat { style == .hero ? style.lineHeight : scaledLineHeight }
 

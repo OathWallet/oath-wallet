@@ -306,7 +306,7 @@ struct OathBrowserAddressField: UIViewRepresentable {
     }
 }
 
-private struct OathBrowserWebView: UIViewRepresentable {
+struct OathBrowserWebView: UIViewRepresentable {
     let controller: OathBrowserController
     let tab: OathBrowserTab
     func makeUIView(context: Context) -> WKWebView { controller.ensureWebView(tab) }

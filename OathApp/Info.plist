@@ -98,7 +98,9 @@
 			<key>CFBundleURLName</key>
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER).walletconnect.raw</string>
 			<key>CFBundleURLSchemes</key>
-			<array><string>wc</string></array>
+			<array>
+				<string>wc</string>
+			</array>
 		</dict>
 		<dict>
 			<key>CFBundleTypeRole</key>
@@ -204,6 +206,10 @@
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Inter-Bold.ttf</string>
 	</array>
 </dict>
 </plist>

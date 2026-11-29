@@ -2,7 +2,7 @@ import Foundation
 
 /// A display projection of executed movements, never a quote or signing input.
 public struct EVMHistorySwap: Codable, Sendable, Equatable {
-    public static let version = 6
+    public static let version = 7
     public let chainID: UInt64
     public let hash: String
     public let blockHash: String
@@ -55,10 +55,12 @@ public struct EVMHistorySwap: Codable, Sendable, Equatable {
         let singleSwap = action.kind == .swap && action.fields.contains { $0.label == .recipient && $0.value == owner }
         let standard = decodedRoute || singleSwap
         let v4 = v4Call(request)
-        guard standard || v4 || !pools.isEmpty else { return nil }
+        let liFi = LiFiHistoryCompletion.router(chainID: chainID) == to
+        guard standard || v4 || liFi || !pools.isEmpty else { return nil }
         var seen: [String: SolanaJSON] = [:]
         var credits: [String: String] = [:], debits: [String: String] = [:]
         var swapEvent = false
+        var completion: LiFiHistoryCompletion?
         for log in logs {
             guard log["removed"] != .bool(true), log["transactionHash"].string?.lowercased() == hash,
                   log["blockHash"].string?.lowercased() == block,
@@ -69,6 +71,10 @@ public struct EVMHistorySwap: Codable, Sendable, Equatable {
             if let old = seen[key] { guard old == log else { return nil }; continue }
             seen[key] = log
             let topic = topics[0].lowercased()
+            if liFi, address.lowercased() == to, topic == LiFiHistoryCompletion.topic {
+                guard completion == nil, let event = LiFiHistoryCompletion(log: log, call: request, owner: owner) else { return nil }
+                completion = event
+            }
             if v4, address.lowercased() == managers[chainID], topic == v4Topic,
                topics.count == 3, topicAddress(topics[2]) == to { swapEvent = true }
             if standard, [v2Topic, v3Topic, pancakeV3Topic].contains(topic), topics.count == 3,
@@ -88,7 +94,7 @@ public struct EVMHistorySwap: Codable, Sendable, Equatable {
             if from == owner { debits[ref] = try EVMSendAmount.add(debits[ref] ?? "0", amount) }
             if to == owner { credits[ref] = try EVMSendAmount.add(credits[ref] ?? "0", amount) }
         }
-        guard swapEvent || !pools.isEmpty else { return nil }
+        guard swapEvent || completion != nil || !pools.isEmpty else { return nil }
         if chainID == 42220, credits["native"] != nil || debits["native"] != nil {
             // CELO's ERC20 interface emits the gas payment too. Remove only a
             // proven exact gas-only debit, never guess a native swap amount.
@@ -100,6 +106,10 @@ public struct EVMHistorySwap: Codable, Sendable, Equatable {
         if let native {
             guard credits["native"] == nil, debits["native"] == nil else { return nil }
             credits["native"] = native.credits; debits["native"] = native.debits
+        } else if let completion, completion.output == "native", credits["native"] == nil, debits["native"] == nil {
+            // The diamond emits this event after delivering the native payout
+            // to the named receiver. An internal native transfer has no ERC-20 log.
+            credits["native"] = completion.received
         }
         var outgoing: [(String,String)] = [], incoming: [(String,String)] = []
         for ref in Set(credits.keys).union(debits.keys) {
@@ -110,7 +120,10 @@ public struct EVMHistorySwap: Codable, Sendable, Equatable {
         guard outgoing.count == 1, incoming.count == 1 else { return nil }
         let poolRoute = try native != nil && EVMHistoryPool.connected(Array(seen.values), pools: pools, chainID: chainID,
             block: block, owner: owner, input: outgoing[0].0, output: incoming[0].0, native: native)
-        guard (standard || v4) && swapEvent || poolRoute else { return nil }
+        // The completion identifies the two assets. Amounts come from the owner's
+        // net movements: a split fill, refund or transfer tax can change either leg.
+        let completedRoute = completion?.input == outgoing[0].0 && completion?.output == incoming[0].0
+        guard (standard || v4) && swapEvent || poolRoute || completedRoute else { return nil }
         if standard && !poolRoute {
             // A recognized swap inside a larger call is not enough: both wallet
             // legs must belong to its decoded route, not unrelated transfers.

@@ -14,11 +14,13 @@ final class OathWalletHomeUITests: XCTestCase {
         app.keyboards.buttons.matching(NSPredicate(format: "label IN %@", ["Go", "Search", "go", "search"])).firstMatch.tap()
     }
 
-    @MainActor private func launchHomeTabs(browserEnabled: Bool = false) -> XCUIApplication {
+    @MainActor private func launchHomeTabs(browserEnabled: Bool = false, additionalArguments: [String] = [],
+                                           environment: [String: String] = [:]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-oath-home-scroll-fixture", "-oath-sidebar-wallets", "-oath.walletTestScope",
                                UUID().uuidString, "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-                               "-oath.languagePreference", "en"]
+                               "-oath.languagePreference", "en"] + additionalArguments
+        app.launchEnvironment.merge(environment) { _, new in new }
         if browserEnabled { app.launchArguments.append("-oath-test-browser") }
         app.launch()
         XCTAssertTrue(app.tabBars.buttons["Wallet"].waitForExistence(timeout: 35))
@@ -32,13 +34,293 @@ final class OathWalletHomeUITests: XCTestCase {
         return app
     }
 
+    private let zero = "0x" + String(repeating: "0", count: 40)
+    private let usdc = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+
+    private func swapCatalogEnvironment(ethereumOnly: Bool = false) throws -> [String: String] {
+        func token(_ chain: Int, _ address: String, _ symbol: String, _ decimals: Int) -> [String: Any] {
+            ["chainId": chain, "address": address, "name": symbol, "symbol": symbol, "decimals": decimals, "priceUSD": "2"]
+        }
+        let eth = token(1, zero, "ETH", 18), bnb = token(56, zero, "BNB", 18)
+        var usd = token(1, usdc, "USDC", 6)
+        usd["verificationStatus"] = "verified"
+        func route(to chain: Int, token: [String: Any]) -> [String: Any] {
+            var route: [String: Any] = [
+                "fromChainId": 1, "toChainId": chain, "fromToken": eth, "toToken": token,
+                "fromAmount": "100000000000000000", "toAmount": chain == 1 ? "1000000" : "190123456789012345",
+                "toAmountMin": chain == 1 ? "990000" : "188123456789012345",
+                "steps": [["toolDetails": ["name": "Fixture"], "action": ["fromChainId": 1, "toChainId": chain],
+                           "estimate": ["executionDuration": 30]]]
+            ]
+            if chain == 1 { route["gasCostUSD"] = "0.0039" }
+            return route
+        }
+        var chains: [[String: Any]] = [["id": 1, "chainType": "EVM", "mainnet": true, "nativeToken": eth]]
+        if !ethereumOnly { chains.append(["id": 56, "chainType": "EVM", "mainnet": true, "nativeToken": bnb]) }
+        let responses: [String: Any] = [
+            "chains": ["chains": chains],
+            "tokens-1": ["tokens": ["1": [eth, usd]]], "tokens-56": ["tokens": ["56": [bnb]]],
+            "routes": ["routes": [route(to: 1, token: usd), route(to: 56, token: bnb)]]
+        ]
+        let encoded = try responses.mapValues { String(decoding: try JSONSerialization.data(withJSONObject: $0), as: UTF8.self) }
+        return ["OATH_SWAP_CATALOG_FIXTURE": String(decoding: try JSONEncoder().encode(encoded), as: UTF8.self)]
+    }
+
+    @MainActor func testHomeTabsMountAndPreserveTheSwapDraft() throws {
+        continueAfterFailure = false
+        let app = launchHomeTabs(environment: try swapCatalogEnvironment(ethereumOnly: true))
+        defer { app.terminate() }
+
+        let tabs = app.tabBars.buttons
+        XCTAssertTrue(tabs["Wallet"].isSelected)
+        tabs["Swap"].tap()
+        let digit = app.buttons["swap.keypad.digit.1"]
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in digit.exists && digit.isEnabled }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 8), .completed)
+        digit.tap()
+        let amount = app.staticTexts["swap.amount"]
+        XCTAssertEqual(amount.value as? String, "1")
+
+        tabs["History"].tap()
+        XCTAssertTrue(app.navigationBars["History"].waitForExistence(timeout: 5))
+        tabs["Wallet"].tap()
+        XCTAssertTrue(tabs["Wallet"].isSelected)
+        tabs["Swap"].tap()
+        XCTAssertTrue(amount.waitForExistence(timeout: 5))
+        XCTAssertEqual(amount.value as? String, "1")
+    }
+
+    @MainActor func testSwapTabKeepsItsFormWhileEachFieldLoads() throws {
+        continueAfterFailure = false
+        let app = launchHomeTabs(additionalArguments: ["-oath-test-swap-loading"],
+                                 environment: try swapCatalogEnvironment(ethereumOnly: true))
+        defer { app.terminate() }
+        let tab = app.tabBars.buttons["Swap"]
+        tab.tap()
+        let pay = app.buttons["swap.payAsset"], receive = app.buttons["swap.receiveAsset"]
+        let review = app.buttons["swap.primary"], digit = app.buttons["swap.keypad.digit.1"]
+        let amount = app.staticTexts["swap.amount"], estimate = app.staticTexts["swap.estimatedAmount"]
+        func expectValue(_ element: XCUIElement, containing value: String, line: UInt = #line) {
+            let match = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS %@", value), object: element)
+            XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: 6), .completed, element.identifier, line: line)
+        }
+        expectValue(pay, containing: "Loading")
+        expectValue(receive, containing: "Loading")
+        expectValue(app.buttons["swap.max"], containing: "Loading")
+        XCTAssertFalse(app.activityIndicators.firstMatch.exists)
+        XCTAssertFalse(review.isEnabled)
+        XCTAssertTrue(digit.exists)
+        let payFrame = pay.frame, reviewFrame = review.frame, keypadFrame = digit.frame
+        XCTAssertLessThan(payFrame.maxY, receive.frame.minY)
+        XCTAssertLessThan(receive.frame.maxY, reviewFrame.minY)
+        XCTAssertLessThanOrEqual(reviewFrame.maxY, keypadFrame.minY)
+
+        // Sample the center of the pending token logo, inside the real Pay selector.
+        let x = (payFrame.minX + 20) / app.frame.width
+        let y = payFrame.midY / app.frame.height
+        let firstShade = screenPixel(x: x, y: y).r
+        if !UIAccessibility.isReduceMotionEnabled {
+            let moving = NSPredicate { _, _ in abs(self.screenPixel(x: x, y: y).r - firstShade) > 3 }
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: moving, object: nil)], timeout: 7), .completed)
+        }
+        app.buttons["fixture.swap.release.chains"].tap()
+        expectValue(pay, containing: "ETH")
+        expectValue(receive, containing: "Loading")
+        XCTAssertEqual(pay.frame.midY, payFrame.midY, accuracy: 2)
+        app.buttons["swap.keypad.decimal"].tap()
+        digit.tap()
+        expectValue(amount, containing: "0.1")
+        expectValue(estimate, containing: "Loading")
+
+        app.buttons["fixture.swap.release.tokens-1"].tap()
+        expectValue(receive, containing: "USDC")
+        expectValue(estimate, containing: "Loading")
+        XCTAssertEqual(amount.value as? String, "0.1")
+        let receiveFrame = receive.frame
+        XCTAssertFalse(app.activityIndicators.firstMatch.exists)
+        app.buttons["fixture.swap.release.routes"].tap()
+        expectValue(estimate, containing: "1")
+        XCTAssertEqual(estimate.value as? String, "1")
+        XCTAssertEqual(receive.frame.midY, receiveFrame.midY, accuracy: 2)
+        XCTAssertEqual(review.frame.midY, reviewFrame.midY, accuracy: 2)
+        XCTAssertEqual(digit.frame.midY, keypadFrame.midY, accuracy: 2)
+        XCTAssertFalse(review.isEnabled) // Watch-only fixture.
+        app.tabBars.buttons["Wallet"].tap()
+        tab.tap()
+        XCTAssertEqual(amount.value as? String, "0.1")
+        expectValue(receive, containing: "USDC")
+    }
+
+    @MainActor func testPayoutFirstReview() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        defer { app.terminate() }
+        for chain in ["1", "56"] {
+            let bridge = chain == "56"
+            app.launchArguments = ["-oath-home-scroll-fixture", "-oath.walletTestScope", UUID().uuidString,
+                                   "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-oath.languagePreference", "en"]
+            if bridge { app.launchArguments.append("-oath-test-review-refresh") }
+            app.launchEnvironment = try swapCatalogEnvironment()
+            app.launchEnvironment["OATH_SWAP_REVIEW_FIXTURE"] = chain
+            app.launch()
+            let bar = app.navigationBars[bridge ? "Review bridge" : "Review swap"]
+            XCTAssertTrue(bar.waitForExistence(timeout: 30))
+            let fields = app.descendants(matching: .any)["swap.review.summary"].descendants(matching: .any)
+            let payout = fields["swap.review.receive"], pay = fields["swap.review.pay"], minimum = fields["swap.review.minimum"]
+            let checkout = app.buttons["swap.authorize"]
+            let estimate = bridge ? "≈0.19012 BNB" : "1 USDC"
+            let floor = bridge ? "≈0.18812345 BNB" : "0.99 USDC"
+            func spoken(_ field: XCUIElement) -> String { [field.label, field.value as? String].compactMap { $0 }.joined(separator: " ") }
+            XCTAssertTrue(checkout.waitForExistence(timeout: 5))
+            XCTAssertEqual(checkout.label, bridge ? "Bridge" : "Swap")
+            for (row, label, value) in [(payout, "Estimated receive", estimate), (pay, "Pay", "0.1 ETH"),
+                                        (minimum, "Minimum payout", floor),
+                                        (fields["swap.review.fee"], "Network fee", bridge ? "Unavailable" : "$0.0039")] {
+                XCTAssertTrue(row.exists)
+                XCTAssertTrue(spoken(row).contains(label) && spoken(row).contains(value), spoken(row))
+                XCTAssertGreaterThanOrEqual(row.frame.minY, bar.frame.maxY)
+                XCTAssertLessThanOrEqual(row.frame.maxY, checkout.frame.minY)
+            }
+            XCTAssertLessThanOrEqual(payout.frame.maxY, pay.frame.minY)
+            XCTAssertTrue(spoken(payout).contains(bridge ? "BNB Smart Chain" : "Ethereum"))
+            XCTAssertTrue(spoken(pay).contains("Ethereum"))
+            if bridge {
+                let advance = app.buttons["fixture.swap.advanceQuote"]
+                let fee = fields["swap.review.fee"]
+                let frames = [bar, pay, minimum, fee, checkout].map(\.frame)
+                advance.tap()
+                XCTAssertTrue(spoken(pay).contains("0.1 ETH"))
+                for row in [payout, minimum, fee] { XCTAssertTrue(spoken(row).contains("Loading"), spoken(row)) }
+                XCTAssertTrue(spoken(payout).contains("BNB Smart Chain"))
+                XCTAssertFalse(checkout.isEnabled)
+                XCTAssertFalse(app.activityIndicators.firstMatch.exists)
+                for (field, before) in zip([bar, pay, minimum, fee, checkout], frames) {
+                    XCTAssertEqual(field.frame.midY, before.midY, accuracy: 2, field.identifier)
+                }
+                advance.tap()
+                let refreshed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS %@", estimate), object: payout)
+                XCTAssertEqual(XCTWaiter.wait(for: [refreshed], timeout: 5), .completed)
+                XCTAssertTrue(spoken(minimum).contains(floor))
+                XCTAssertTrue(spoken(fee).contains("Unavailable"))
+                payout.tap()
+                XCTAssertTrue(spoken(payout).contains("0.190123456789012345 BNB"))
+                XCTAssertTrue(spoken(minimum).contains("0.188123456789012345 BNB"))
+                XCTAssertTrue(minimum.isHittable)
+                XCTAssertLessThanOrEqual(minimum.frame.maxY, checkout.frame.minY)
+                minimum.tap()
+                XCTAssertTrue(spoken(payout).contains(estimate) && spoken(minimum).contains(floor))
+            }
+            for label in ["From", "To", "Preview steps", "Estimated time", "LI.FI"] {
+                XCTAssertFalse(fields.matching(NSPredicate(format: "label == %@", label)).firstMatch.exists, label)
+            }
+            XCTAssertFalse(checkout.isEnabled)
+            app.buttons["swap.close"].tap()
+            XCTAssertFalse(bar.exists)
+            app.terminate()
+        }
+    }
+
+    @MainActor func testSwapTabInfersNetworkAndPresentsReview() throws {
+        continueAfterFailure = false
+        let app = launchHomeTabs(environment: try swapCatalogEnvironment())
+        defer { app.terminate() }
+        XCTAssertFalse(app.buttons["home.swap"].exists)
+        let tab = app.tabBars.buttons["Swap"]
+        tab.tap()
+        let firstKey = app.buttons["swap.keypad.digit.1"]
+        XCTAssertTrue(firstKey.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["swap.keypad.done"].exists)
+        let pay = app.buttons["swap.payAsset"], receive = app.buttons["swap.receiveAsset"]
+        XCTAssertTrue(pay.waitForExistence(timeout: 8))
+        let primary = app.buttons["swap.primary"]
+        func assertAssetsFit(file: StaticString = #filePath, line: UInt = #line) {
+            let top = app.navigationBars["Swap"].frame.maxY
+            let bottom = primary.frame.minY
+            for asset in [pay, receive] {
+                XCTAssertTrue(asset.isHittable, file: file, line: line)
+                XCTAssertGreaterThanOrEqual(asset.frame.minY, top, file: file, line: line)
+                XCTAssertLessThanOrEqual(asset.frame.maxY, bottom, file: file, line: line)
+            }
+            XCTAssertLessThanOrEqual(primary.frame.maxY, firstKey.frame.minY, file: file, line: line)
+        }
+        assertAssetsFit()
+        XCTAssertTrue(tab.isSelected)
+        XCTAssertFalse(app.segmentedControls["swap.mode"].exists)
+        XCTAssertFalse(app.buttons["swap.wallet"].exists)
+        XCTAssertFalse(app.buttons["swap.history"].exists)
+        XCTAssertTrue(app.tabBars.buttons["History"].exists)
+        let selectedReceive = try XCTUnwrap(receive.value as? String)
+        XCTAssertFalse(selectedReceive.isEmpty)
+        XCTAssertNotEqual(selectedReceive, "Select Asset")
+
+        // The synthetic wallet can start on a different chain. Choose the exact source.
+        pay.tap()
+        func chooseNetwork(_ name: String) {
+            let menu = app.buttons["swap.networkFilter"]
+            if menu.value as? String == name { return }
+            menu.tap()
+            app.buttons[name].firstMatch.tap()
+        }
+        chooseNetwork("Ethereum")
+        app.buttons["swap.asset.1:" + zero].tap()
+        receive.tap()
+        chooseNetwork("Ethereum")
+        app.buttons["swap.asset.1:" + usdc].tap()
+        let amount = app.staticTexts["swap.amount"]
+        let tabBar = app.tabBars.firstMatch
+        let decimalKey = app.buttons["swap.keypad.decimal"]
+        XCTAssertTrue(decimalKey.waitForExistence(timeout: 4))
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        let lastKey = app.buttons["swap.keypad.digit.0"]
+        assertAssetsFit()
+        XCTAssertGreaterThanOrEqual(firstKey.frame.height, 44)
+        XCTAssertLessThanOrEqual(lastKey.frame.maxY, tabBar.frame.minY)
+        let keypadColor = screenPixel(x: 0.04, y: firstKey.frame.midY / app.frame.height)
+        let bottomColor = screenPixel(x: 0.25, y: 0.997)
+        XCTAssertEqual(keypadColor.r, bottomColor.r, accuracy: 2)
+        XCTAssertEqual(keypadColor.g, bottomColor.g, accuracy: 2)
+        XCTAssertEqual(keypadColor.b, bottomColor.b, accuracy: 2)
+        decimalKey.tap()
+        firstKey.tap()
+        XCTAssertEqual(amount.value as? String, "0.1")
+        let switchUnit = app.buttons["swap.switchUnit"]
+        switchUnit.tap()
+        XCTAssertNotEqual(amount.value as? String, "0.1")
+        switchUnit.tap()
+        XCTAssertEqual(amount.value as? String, "0.1")
+        XCTAssertEqual(primary.label, "Review swap")
+        // This wallet is watch-only. The isolated sheet test exercises the quoted presentation.
+        XCTAssertFalse(primary.isEnabled)
+        XCTAssertEqual(amount.value as? String, "0.1")
+        XCTAssertTrue(firstKey.isHittable)
+        XCTAssertLessThanOrEqual(primary.frame.maxY, firstKey.frame.minY)
+
+        receive.tap()
+        chooseNetwork("BNB Smart Chain")
+        app.buttons["swap.asset.56:" + zero].tap()
+        XCTAssertEqual(primary.label, "Review bridge")
+        let estimate = app.staticTexts["swap.estimatedAmount"]
+        XCTAssertTrue(estimate.waitForExistence(timeout: 8))
+        XCTAssertEqual(estimate.value as? String, "0.190123456789012345")
+        assertAssetsFit()
+        XCTAssertFalse(primary.isEnabled)
+        XCTAssertTrue(pay.waitForExistence(timeout: 5))
+        XCTAssertTrue(tab.isSelected)
+        XCTAssertEqual(amount.value as? String, "0.1")
+        app.tabBars.buttons["Wallet"].tap()
+        tab.tap()
+        XCTAssertTrue(firstKey.isHittable)
+        lastKey.tap()
+        XCTAssertEqual(amount.value as? String, "0.10")
+    }
+
     @MainActor func testHistoryReplacesBrowserInWalletNavigation() {
         continueAfterFailure = false
         let app = launchHomeTabs()
         defer { app.terminate() }
         let tabs = app.tabBars.buttons
         let wallet = tabs["Wallet"], history = tabs["History"], search = tabs["Search"]
-        XCTAssertEqual(tabs.allElementsBoundByIndex.map(\.label), ["Wallet", "History", "Search"])
+        XCTAssertEqual(tabs.allElementsBoundByIndex.map(\.label), ["Wallet", "Swap", "History", "Search"])
         XCTAssertFalse(app.navigationBars.buttons["home.history"].exists)
 
         history.tap()
@@ -1176,23 +1458,60 @@ final class OathWalletHomeUITests: XCTestCase {
 
     @MainActor func testHomeAssetLongPressCopiesReceiveAddress() throws {
         continueAfterFailure = false
-        let app = launchHomeTabs()
+        let app = launchHomeTabs(additionalArguments: ["-oath-unpriced-row-fixture"])
         defer { app.terminate() }
 
         let row = app.buttons["home.token.bench-0"]
-        XCTAssertTrue(row.waitForExistence(timeout: 15))
-        let rowTop = row.frame.minY
-        let banner = app.descendants(matching: .any).matching(identifier: "home.asset.addressCopied").firstMatch
-        row.press(forDuration: 0.65)
-        // Sample immediately: XCTest's first waitForExistence poll can come after dismissal.
-        let firstCopy = try banner.snapshot()
-        XCTAssertEqual(firstCopy.label, "T0 on Ethereum. Address Copied")
-        XCTAssertLessThan(firstCopy.frame.midY, rowTop)
         let nextRow = app.buttons["home.token.bench-1"]
-        nextRow.press(forDuration: 0.65)
+        XCTAssertTrue(row.waitForExistence(timeout: 15))
+        let banner = app.buttons["home.asset.addressCopied"]
+        let expectedAddress = "synthetic-scroll-account"
+        let screen = app.frame
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+
+        func assertCopy(_ asset: XCUIElement, x: CGFloat, y: CGFloat, symbol: String) throws {
+            let bounds = asset.frame
+            // Use the width of the screen so a narrow button cannot make this test pass.
+            let offset = CGVector(dx: x * screen.width, dy: bounds.minY - screen.minY + y * bounds.height)
+            origin.withOffset(offset).press(forDuration: 0.65)
+            // Sample the brief confirmation before XCTest's first waitForExistence poll.
+            let copy = try banner.snapshot()
+            XCTAssertEqual(copy.label, "\(symbol) on Ethereum. Address Copied")
+            XCTAssertEqual(copy.value as? String, expectedAddress)
+            XCTAssertLessThan(copy.frame.midY, bounds.minY)
+        }
+
+        try assertCopy(row, x: 0.10, y: 0.50, symbol: "T0")       // logo
+        try assertCopy(nextRow, x: 0.91, y: 0.35, symbol: "T1")   // balance
+        try assertCopy(row, x: 0.52, y: 0.10, symbol: "T0")       // whitespace above the labels
+        try assertCopy(nextRow, x: 0.98, y: 0.78, symbol: "T1")   // trailing padding
+        banner.tap()
+        XCTAssertTrue(app.navigationBars["Receive Asset 01"].waitForExistence(timeout: 5))
+        let receiveAddress = app.staticTexts["receive.address"]
+        XCTAssertTrue(receiveAddress.waitForExistence(timeout: 5))
+        XCTAssertEqual(receiveAddress.label, expectedAddress)
+        let qr = app.descendants(matching: .any).matching(identifier: "receive.qr").firstMatch
+        XCTAssertTrue(qr.exists)
+        XCTAssertTrue(app.buttons["receive.copy"].isEnabled)
+        app.buttons["receive.close"].tap()
+        XCTAssertTrue(banner.waitForNonExistence(timeout: 3))
+
+        app.buttons["home.assetFilters"].tap()
+        let groupTokens = app.switches["assets.filter.groupTokens"]
+        groupTokens.tap()
+        XCTAssertEqual(groupTokens.value as? String, "1")
+        app.buttons["assets.filter.close"].tap()
+        try assertCopy(row, x: 0.025, y: 0.50, symbol: "T0")      // grouped row's leading indent
+        let priceHelp = app.buttons["home.asset.priceUntracked"].firstMatch
+        priceHelp.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.65)
         XCTAssertEqual(try banner.snapshot().label, "T1 on Ethereum. Address Copied")
         XCTAssertTrue(app.buttons["wallet.sidebar.open"].isHittable)
         XCTAssertTrue(banner.waitForNonExistence(timeout: 3))
+
+        let priceTitle = priceHelp.label
+        priceHelp.tap()
+        XCTAssertTrue(app.navigationBars[priceTitle].waitForExistence(timeout: 4))
+        app.buttons["Close"].firstMatch.tap()
 
         row.swipeLeft()
         XCTAssertTrue(app.buttons["home.asset.hide"].waitForExistence(timeout: 4))

@@ -60,6 +60,8 @@ public final class OathDatabase: Sendable {
             db.add(function: ReceiveQRImage.function)
             db.add(function: HistoryFilter.amountFunction)
             db.add(function: HistorySafety.metadataFunction)
+            db.add(function: HistoryNetAmount.function)
+            db.add(function: HistoryAtomicScale.function)
             // Correctness of durable local send state takes precedence over
             // benchmarks that disable fsync. GRDB owns WAL/checkpoint access.
             try db.execute(sql: "PRAGMA synchronous = FULL")

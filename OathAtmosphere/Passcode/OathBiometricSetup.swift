@@ -4,6 +4,7 @@ import LocalAuthentication
 enum OathBiometricKind: String, Equatable, Sendable {
     case faceID, touchID
 
+    var symbol: String { self == .faceID ? "faceid" : "touchid" }
     var name: String { self == .faceID ? "Face ID" : "Touch ID" }
 
     static func availableForUnlock() -> Self? {

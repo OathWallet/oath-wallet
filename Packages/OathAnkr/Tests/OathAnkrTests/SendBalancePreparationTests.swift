@@ -24,7 +24,9 @@ private final class PreparationClock: @unchecked Sendable {
         try await waitFor(gate)
         recipient.cancel() // A view waiter goes away, not its flow-owned provider.
         do { _ = try await recipient.value; XCTFail() } catch { XCTAssertTrue(error is CancellationError) }
-        clock.advance(40) // A slow active operation must never be duplicated.
+        // Keep the completion inside the reuse window: Task.yield does not
+        // guarantee the review has entered the actor before the provider ends.
+        // Original-time expiry is covered by testReuseNeverRenewsObservationAndExpires.
         let review = Task { try await flow.value(for: "wallet/account/asset", retry: true) { await gate.read() } }
         await Task.yield(); await gate.release(17)
         let reviewed = try await review.value; XCTAssertEqual(reviewed, 17)

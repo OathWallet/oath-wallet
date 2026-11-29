@@ -8,6 +8,7 @@ public protocol MarketTransport: Sendable {
 
 public actor URLSessionMarketTransport: MarketTransport {
     private let session: URLSession
+    private let lifiGateway = LiFiGateway()
     private let publicRequests: PublicMarketRequests
     private var cooldown: [String: ContinuousClock.Instant] = [:]
     public init() {
@@ -62,6 +63,14 @@ public actor URLSessionMarketTransport: MarketTransport {
         return PublicMarketRequests.accepts(URLRequest(url: url))
     }
     private func fetch(_ request: URLRequest) async throws -> PublicMarketRequests.Response {
+        var request = request
+        if let url = request.url, LifiTokenMetadata.accepts(url) {
+            do { try lifiGateway.authorize(&request) }
+            catch {
+                OathDiagnostics.record(error, component: "market_data", operation: "sign_lifi_request")
+                throw error
+            }
+        }
         let (bytes, response) = try await session.bytes(for: request)
         guard let http = response as? HTTPURLResponse else { throw MarketDataError.invalidResponse }
         let limit = request.url?.host == "api.coinpaprika.com" && request.url?.path == "/v1/tickers" ? 4_000_000 : 2_000_000

@@ -44,22 +44,26 @@ public struct TransactionDetails: Equatable, Sendable {
     /// Refreshed account-scoped amounts use the same fee ownership rules as history.
     public var swap: ChainHistoryItem? = nil
     public var historyEntries: [HistoryEntry] = []
+    /// Exact route members, including approvals and proven replaced payouts.
+    /// They retain their own fees, status, addresses and transaction hashes.
+    public var relatedTransactions: [ChainHistoryItem] = []
 }
 
 extension OathDatabase {
-    public func transactionDetails(accountID: String, transactionID: String, currency: String = "USD") async throws -> TransactionDetails? {
+    public func transactionDetails(accountID: String, transactionID: String, currency: String = "USD", assetID: String? = nil, includeSwap: Bool = true) async throws -> TransactionDetails? {
         try await pool.read { db in
-            try Self.transactionDetails(db, accountID: accountID, transactionID: transactionID, currency: currency)
+            try Self.transactionDetails(db, accountID: accountID, transactionID: transactionID, currency: currency, assetID: assetID, includeSwap: includeSwap)
         }
     }
 
-    public func observeTransactionDetails(accountID: String, transactionID: String, currency: String) -> AsyncThrowingStream<TransactionDetails?, Error> {
+    public func observeTransactionDetails(accountID: String, transactionID: String, currency: String, assetID: String? = nil, includeSwap: Bool = true) -> AsyncThrowingStream<TransactionDetails?, Error> {
         stream { db in
-            try Self.transactionDetails(db, accountID: accountID, transactionID: transactionID, currency: currency)
+            try Self.transactionDetails(db, accountID: accountID, transactionID: transactionID, currency: currency, assetID: assetID, includeSwap: includeSwap)
         }
     }
 
-    static func transactionDetails(_ db: Database, accountID: String, transactionID: String, currency: String, publicOwner: String? = nil, includeHiddenActivity: Bool = false) throws -> TransactionDetails? {
+    static func transactionDetails(_ db: Database, accountID: String, transactionID: String, currency: String, assetID: String? = nil,
+                                   publicOwner: String? = nil, includeHiddenActivity: Bool = false, includeSwap: Bool = true) throws -> TransactionDetails? {
         let activitySource = includeHiddenActivity ? "activity" : "visibleActivity"
         guard try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM \(activitySource) WHERE accountID=? AND transactionID=?)", arguments: [accountID, transactionID]) == true,
               var tx = try TransactionRecord.fetchOne(db, key: transactionID) else { return nil }
@@ -101,12 +105,18 @@ extension OathDatabase {
             """, arguments: [outcome ?? tx.state, tx.hash, accountID, transactionID])
             .map { try Self.projectSelfTransferFee($0, db: db) }
         let wallet = try String.fetchOne(db, sql: "SELECT walletID FROM walletAccounts WHERE id=?", arguments: [accountID]) ?? ""
-        let swap = try readChainHistory(db, walletID: wallet, networkID: tx.networkID, accountID: accountID,
-            assetID: nil, currency: currency, before: nil, limit: 1, search: "", filter: .init(),
-            localeIdentifier: "en_US_POSIX", transactionID: transactionID).first(where: { ["swap", "bridge", "bridgeIncoming", "bridgeOutgoing"].contains($0.entry.direction) })
+        var routes = HistoryFilter()
+        routes.directions = [.swap]
+        let swap = includeSwap ? try readChainHistory(db, walletID: wallet, networkID: tx.networkID, accountID: accountID,
+            assetID: assetID, currency: currency, before: nil, limit: 1, search: "", filter: routes,
+            localeIdentifier: "en_US_POSIX", transactionID: transactionID).first : nil
+        let related = try swap.map {
+            try relatedSwapTransactions(db, swap: $0, walletID: wallet, accountID: accountID, transactionID: transactionID, currency: currency)
+        } ?? []
         let state = outcome ?? tx.state
+        let sameChainSwap = swap?.entry.direction == "swap" && swap?.entry.accountID == accountID ? swap?.entry : nil
         let total = try receiptTotal(db, transaction: tx, state: state, entries: entries, transfers: transfers,
-                                     feeAsset: asset, parties: parties, value: value)
+                                     feeAsset: asset, parties: parties, executedSwap: sameChainSwap, value: value)
         return TransactionDetails(transaction: tx, state: state,
             transfers: transfers, fromAddresses: parties.from, toAddresses: parties.to,
             feeAsset: asset,
@@ -119,7 +129,32 @@ extension OathDatabase {
                 """, arguments: [accountID, tx.hash]) : [],
             feeFiatValue: fiat, totalAmount: total,
             confirmations: try transactionConfirmations(db, accountID: accountID, transaction: tx, state: outcome ?? tx.state),
-            inputs: parties.inputs, outputs: parties.outputs, swap: swap, historyEntries: entries)
+            inputs: parties.inputs, outputs: parties.outputs, swap: swap, historyEntries: entries, relatedTransactions: related)
+    }
+
+    private static func relatedSwapTransactions(_ db: Database, swap: ChainHistoryItem, walletID: String,
+                                                accountID: String, transactionID: String, currency: String) throws -> [ChainHistoryItem] {
+        guard swap.id.hasPrefix("exchange:") else { return [] }
+        // The root receipt already shows its source transaction. Selecting a child
+        // opens the normal receipt without projecting the route a second time.
+        let rows = try Row.fetchAll(db, sql: """
+            SELECT a.id,a.accountID,a.networkID,a.transactionID,a.assetID,a.direction,a.amountAtomic,a.counterparty,
+                   a.sortTimestamp AS timestamp,COALESCE(e.outcome,t.state) AS state,t.hash,m.role
+            FROM nativeSwapHistoryMembers m JOIN visibleActivity a
+                ON a.accountID=m.accountID AND a.transactionID=m.transactionID AND a.assetID=m.assetID
+            JOIN transactions t ON t.id=m.transactionID
+            LEFT JOIN transactionEvidence e ON e.accountID=m.accountID AND e.transactionID=m.transactionID
+            WHERE m.walletID=? AND 'exchange:'||m.groupID=? AND NOT (m.accountID=? AND m.transactionID=?)
+            ORDER BY t.timestamp,m.transactionID,(m.assetID=?) DESC,(m.role='payout') DESC,a.id
+            """, arguments: [walletID, swap.id, accountID, transactionID, swap.holding.assetID])
+        var seen = Set<String>(), result: [ChainHistoryItem] = []
+        for row in rows {
+            let entry = try Self.projectSelfTransferFee(HistoryEntry(row: row), db: db)
+            guard seen.insert(entry.accountID + ":" + entry.transactionID).inserted,
+                  let holding = try historyHolding(db, accountID: entry.accountID, assetID: entry.assetID, currency: currency) else { continue }
+            result.append(ChainHistoryItem(entry: entry, holding: holding))
+        }
+        return result
     }
 
     private static func transactionConfirmations(_ db: Database, accountID: String,

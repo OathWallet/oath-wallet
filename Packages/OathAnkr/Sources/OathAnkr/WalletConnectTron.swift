@@ -195,6 +195,7 @@ public struct WalletConnectTronReview: Sendable, Equatable {
     public let symbol: String
     public let decimals: Int
     public let createdAt: Date
+    public var swapFeeBudget: UInt64? = nil
     public func validate(now: Date = .now) throws {
         try request.validateTime(now: now)
         guard (-5...90).contains(now.timeIntervalSince(createdAt)) else { throw TronSendError.expired }

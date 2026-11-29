@@ -45,7 +45,9 @@ def main():
             'packages': {'OathNativeRefresh': {'path': str(ROOT / 'Packages/OathNativeRefresh')}},
             'settings': {'base': {'CODE_SIGNING_ALLOWED': 'NO', 'SWIFT_VERSION': '5.0', 'GENERATE_INFOPLIST_FILE': 'YES'}},
             'targets': {
-                'HomeToolbarProbe': {'type': 'application', 'platform': 'iOS', 'sources': [str(work / 'Probe.swift')],
+                'HomeToolbarProbe': {'type': 'application', 'platform': 'iOS',
+                    'sources': [str(work / 'Probe.swift'), {'path': str(ROOT / 'OathApp/Resources/Inter-Bold.ttf'), 'buildPhase': 'resources'}],
+                    'info': {'path': str(work / 'Info.plist'), 'properties': {'UIAppFonts': ['Inter-Bold.ttf']}},
                     'dependencies': [{'package': 'OathNativeRefresh'}],
                     'settings': {'base': {'PRODUCT_BUNDLE_IDENTIFIER': 'org.oathwallet.home-toolbar-probe', 'INFOPLIST_KEY_UILaunchScreen_Generation': 'YES'}}},
                 'ToolbarUITests': {'type': 'bundle.ui-testing', 'platform': 'iOS',

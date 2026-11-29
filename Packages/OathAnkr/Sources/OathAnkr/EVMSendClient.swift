@@ -27,7 +27,7 @@ public actor EVMSendClient {
         self.network=network;self.transport=SendMeasuredTransport(base: transport);self.endpoints=endpoints
     }
     /// Each request verifies the chain on the same provider, including fallbacks.
-    /// One attempt per endpoint, with bounded Celo replica-lag retries for reads.
+    /// One attempt per endpoint, with bounded retries for reads overtaking a replica.
     /// Transaction rejections and broadcasts are never automatically retried.
     func rpc(_ method:String,_ params:[SolanaJSON], optionalContractProbe: Bool = false, logScanHead: UInt64? = nil, headValidation: HeadValidation = .none, gasFunding: EVMGasEstimateFunding? = nil) async throws -> SolanaJSON {
         try await rpcWithHeadEvidence(method, params, optionalContractProbe: optionalContractProbe,
@@ -36,20 +36,40 @@ public actor EVMSendClient {
 
     func rpcWithHeadEvidence(_ method:String,_ params:[SolanaJSON], optionalContractProbe: Bool = false, logScanHead: UInt64? = nil, headValidation: HeadValidation = .none, gasFunding: EVMGasEstimateFunding? = nil) async throws -> (value: SolanaJSON, corroboratedIdleTip: Bool) {
         try await OathDiagnostics.withChain(network.rawValue) {
-            var retry=0
+            var retries = 0
             while true {
                 do { return try await rpcInContext(method, params, optionalContractProbe: optionalContractProbe, logScanHead: logScanHead, headValidation: headValidation, gasFunding: gasFunding) }
-                catch EVMSendError.rpc(-32019) where [.celo,.celoSepolia].contains(network)
+                catch let missing as MissingPinnedHeader {
+                    // diagnostics: pinned-header-retry. rpcInContext reported each provider failure.
+                    guard retries < 2 else { throw EVMSendError.rpc(missing.diagnosticCode) }
+                } catch EVMSendError.rpc(-32019) where [.celo, .celoSepolia].contains(network)
                     && ["eth_getBalance","eth_call","eth_getTransactionCount","eth_getBlockByNumber","eth_estimateGas"].contains(method)
-                    && retry<2 {
-                    // Forno replicas can return a newer head before their state
-                    // reader catches up. Retry the SAME pinned read; never switch
-                    // to unanchored state, change its block, or retry a broadcast.
-                    // rpcInContext already recorded the original provider error.
-                    retry+=1
-                    try await Task.sleep(for:.milliseconds(500*retry))
+                    && retries < 2 {
+                    // Forno uses a separate code while its state reader catches up.
                 }
+                // Repeat the same read with the original parameters and final hash check.
+                retries += 1
+                try await Task.sleep(for: .milliseconds(500 * retries))
             }
+        }
+    }
+    private struct MissingPinnedHeader: Error, DiagnosticErrorProviding {
+        let diagnosticCode: Int
+        let diagnosticMessage = "RPC replica does not yet have the requested block header"
+
+        init?(response: SolanaJSON, method: String, params: [SolanaJSON]) {
+            guard case .number(let raw) = response["error"]["code"], let code = Int(raw), [-32000, -32001].contains(code),
+                  let message = response["error"]["message"].string?.lowercased(),
+                  ["header not found", "block not found", "unknown block"].contains(where: { message == $0 || message.hasPrefix($0 + ":") }) else { return nil }
+            let index: Int
+            switch method {
+            case "eth_getBlockByNumber": index = 0
+            case "eth_getBalance", "eth_getTransactionCount", "eth_call", "eth_estimateGas": index = 1
+            default: return nil
+            }
+            guard params.indices.contains(index), let block = params[index].string, block.hasPrefix("0x"),
+                  UInt64(block.dropFirst(2), radix: 16) != nil else { return nil }
+            diagnosticCode = code
         }
     }
     private struct IdleHeadVote {
@@ -171,6 +191,7 @@ public actor EVMSendClient {
                     if DiagnosticHTTP.expectedEVMDuplicateBroadcast(data, status:status, request:request) {
                         throw EVMDuplicateBroadcast.reconcile(result["error"]["code"].text.flatMap(Int.init) ?? -32000)
                     }
+                    if let lag = MissingPinnedHeader(response: result, method: method, params: params) { throw lag }
                     let value=try self.result(result, optionalContractProbe: optionalContractProbe, feeContext: ["eth_estimateGas", "linea_estimateGas", "eth_sendRawTransaction"].contains(method), gasFunding: method == "eth_estimateGas" ? gasFunding : nil)
                     var corroboratedIdleTip = false
                     if headValidation != .none {
@@ -301,6 +322,10 @@ public actor EVMSendClient {
             if optionalContractProbe, [3, -32000, -32015].contains(code),
                j["error"]["message"].string?.lowercased().contains("revert") == true { return .null }
             OathDiagnostics.record(DiagnosticFailure(j["error"]["message"].string ?? "RPC rejected"),component:"evm_send",operation:"rpc_response",context:["chain":network.rawValue,"rpc_code":String(code)])
+            if feeContext, code == -32004, [.linea, .lineaSepolia].contains(network),
+               SendFeeFundingError.isLineaTransferShortfall(j["error"]["message"].string) {
+                throw SendFeeFundingError.insufficientNativeBalance
+            }
             if feeContext, ([-32000, -32003].contains(code) || (network.isFilecoin && code == 1)), SendFeeFundingError.isEVMFundingMessage(j["error"]["message"].string) {
                 throw SendFeeFundingError.insufficientNativeBalance
             }
@@ -336,6 +361,26 @@ public actor EVMSendClient {
     }
     public func balancesAfter(_ plan:EVMSendPlan,minimumHeight:UInt64) async throws -> (native:String,asset:String,height:UInt64) {
         guard plan.network==network else { throw EVMSendError.wrongNetwork }
+        return try await balancesAfter(owner: plan.sender, reference: plan.reference, minimumHeight: minimumHeight)
+    }
+    /// Refresh the swap's actual asset, not the router call's native value. The
+    /// receipt is the lower bound even when a destination indexer is still behind.
+    public func swapBalancesAfterTransaction(owner: String, reference: String, hash: String,
+                                            requiresSuccess: Bool) async throws -> (native: String, asset: String, height: UInt64)? {
+        let owner = try network.address(owner), reference = try EVMSendIdentity.reference(reference)
+        guard AnkrQuantity.hash(hash) else { throw EVMSendError.changed }
+        let receipt = try await rpc("eth_getTransactionReceipt", [.string(hash)])
+        if receipt.isNull { return nil } // Normal node propagation; the durable job remains pending.
+        guard receipt["transactionHash"].string?.lowercased() == hash.lowercased(),
+              let blockHash = receipt["blockHash"].string, AnkrQuantity.hash(blockHash) else { throw EVMSendError.malformed }
+        let status = try Self.uint(receipt["status"]), height = try Self.uint(receipt["blockNumber"])
+        guard status <= 1, !requiresSuccess || status == 1 else { return nil }
+        guard try await block(Self.hex(height))["hash"].string == blockHash else { return nil }
+        let result = try await balancesAfter(owner: owner, reference: reference, minimumHeight: height)
+        guard try await block(Self.hex(height))["hash"].string == blockHash else { return nil }
+        return result
+    }
+    private func balancesAfter(owner: String, reference: String, minimumHeight: UInt64) async throws -> (native:String,asset:String,height:UInt64) {
         var head=try await block(.string("latest")),height=try Self.uint(head["number"])
         if network.isZeroG || network.isIoTeX, height<minimumHeight {
             // A receipt can reach the hash index before a replica advances latest.
@@ -347,8 +392,8 @@ public actor EVMSendClient {
         // Pin the read to one post-receipt block wherever historical state is
         // supported. HyperEVM exposes only latest state.
         let tag=network.isHyperEVM ? SolanaJSON.string("latest"):Self.hex(height)
-        async let nativeWork=balance(owner:plan.sender,reference:"native",tag:tag)
-        async let tokenWork:String? = plan.reference == "native" ? nil:balance(owner:plan.sender,reference:plan.reference,tag:tag)
+        async let nativeWork=balance(owner:owner,reference:"native",tag:tag)
+        async let tokenWork:String? = reference == "native" ? nil:balance(owner:owner,reference:reference,tag:tag)
         let (native,token)=try await (nativeWork,tokenWork)
         guard try await block(Self.hex(height))["hash"].string==hash else { throw EVMSendError.changed }
         return (native,token ?? native,height)
@@ -447,7 +492,7 @@ public actor EVMSendClient {
         if let prepared { return prepared.decimals }
         return try await decimals(reference, tag: tag)
     }
-    public func quote(sender:String,recipient:String,reference:String,decimals:Int,amount:String,maximum:Bool=false,removal:EVMPermissionRemoval?=nil,request:WalletConnectEVMRequest?=nil,reservations:[EVMSendReservation]=[], preparedSender: SendSenderSnapshot? = nil) async throws -> EVMSendPlan {
+    public func quote(sender:String,recipient:String,reference:String,decimals:Int,amount:String,maximum:Bool=false,removal:EVMPermissionRemoval?=nil,request:WalletConnectEVMRequest?=nil,reservations:[EVMSendReservation]=[], preparedSender: SendSenderSnapshot? = nil, measureSwapFee: Bool = false, walletSwap: Bool = false) async throws -> EVMSendPlan {
         let sender=try network.address(sender),recipient=try network.address(recipient),reference=try EVMSendIdentity.reference(reference)
         let requested=try EVMSendAmount.checked(amount)
         if let request {
@@ -512,6 +557,10 @@ public actor EVMSendClient {
         tip = legacy ? 0 : (request?.maxPriorityFeePerGas ?? min(tip,ceiling))
         guard ceiling>=base,ceiling>0 else { throw EVMSendFeeFailure.feeCapTooLow }
         guard ceiling<=100_000_000_000_000,tip<=ceiling else { throw EVMSendFeeFailure.feeLimitExceeded }
+        let walletManagesFees = (walletSwap || measureSwapFee) && request != nil &&
+            request?.gasPrice == nil && request?.maxFeePerGas == nil && request?.maxPriorityFeePerGas == nil
+        let walletPricesSwap = walletManagesFees && !legacy
+        var requiredPrice = max(price, base + tip)
         guard !network.isIoTeX || legacy || (tip>0 && ceiling>base) else { throw EVMSendError.changed }
         let want=maximum ? asset:requested
         guard !EVMSendAmount.less(asset,want),(want != "0" || removal != nil || request != nil) else { throw EVMSendError.insufficientFunds }
@@ -529,7 +578,7 @@ public actor EVMSendClient {
         // Estimate inside the dApp's explicit gas budget. An unconstrained
         // estimate can include approximation headroom above a valid budget.
         // Never raise a supplied limit or silently change the approved fees.
-        let probe=make(request?.gas ?? network.maximumGas,!feeAdjustedTransfer && reference == "native" && (maximum || want==native) ? "0":want)
+        let probe=make(request?.gas ?? network.maximumGas,request == nil && !feeAdjustedTransfer && reference == "native" && (maximum || want==native) ? "0":want)
         let estimate:UInt64
         if [.linea, .lineaSepolia].contains(network) && removal?.kind != .delegation {
             // Linea computes a calldata-dependent priority fee. Supplying the
@@ -546,18 +595,19 @@ public actor EVMSendClient {
             guard base<=100_000_000_000_000,priority<=100_000_000_000_000 else { throw EVMSendFeeFailure.feeLimitExceeded }
             if request?.gasPrice != nil || request?.maxFeePerGas != nil {
                 guard ceiling>=base+priority,(legacy || tip>=priority) else { throw EVMSendFeeFailure.feeCapTooLow }
-            } else { tip=priority;ceiling=max(ceiling,base*2+priority) }
-        } else if feeAdjustedTransfer {
+            } else { tip=priority;ceiling=max(ceiling,base*2+priority);requiredPrice=max(requiredPrice,base+priority) }
+        } else if feeAdjustedTransfer || walletPricesSwap || (measureSwapFee && request != nil && want != "0") {
             // Estimate execution units before reserving gas. Including fee caps here
             // makes near-Max payments fail the node's upfront affordability check,
             // or turns a token's native-gas shortage into a generic gas-limit rejection.
             // Keep the real positive value for payable contracts; the adjusted final
             // value is simulated again below WITH the real fee caps before signing.
-            let payload:SolanaJSON = .object(["from":.string(sender),"to":.string(probe.receiver),
+            var fields: [String: SolanaJSON] = ["from":.string(sender),"to":.string(probe.receiver),
                 "value":.string(try EVMSendAmount.hex(probe.value)),
                 "data":.string("0x"+TronSendCrypto.hex(try EVMSendCrypto.data(probe))),
-                "nonce":Self.hex(probe.nonce)])
-            estimate=try await Self.uint(rpc("eth_estimateGas",[payload,simulationTag(probe)]))
+                "nonce":Self.hex(probe.nonce)]
+            if let gas = request?.gas { fields["gas"] = Self.hex(gas) }
+            estimate=try await Self.uint(rpc("eth_estimateGas",[.object(fields),simulationTag(probe)]))
         } else {
             // Keep fee caps in the actual estimate (including Arbitrum's L1
             // cost). A balance-limited rejection must reach the same native-
@@ -570,18 +620,45 @@ public actor EVMSendClient {
         guard estimate<=network.maximumGas else { throw EVMSendFeeFailure.gasLimitTooHigh }
         let intrinsic=removal?.kind == .delegation ? max(46_000,estimate):estimate
         guard intrinsic<=network.maximumGas else {throw EVMSendFeeFailure.gasLimitTooHigh}
-        let gas=request?.gas ?? (intrinsic==network.minimumGas ? intrinsic:min(network.maximumGas,intrinsic+intrinsic/5+1_000))
+        var gas=request?.gas ?? (intrinsic==network.minimumGas ? intrinsic:min(network.maximumGas,intrinsic+intrinsic/5+1_000))
+        if legacy, walletManagesFees, request?.gas == nil, network.oracle == nil {
+            // Telos can fit the measured execution at its fixed gas price while
+            // the optional gas-unit buffer alone crosses the signing limit.
+            let affordableGas = EVMSendPlan.maximumFee / ceiling
+            guard intrinsic <= affordableGas else { throw EVMSendFeeFailure.feeLimitExceeded }
+            gas = min(gas, affordableGas)
+        }
         guard gas>=intrinsic else { throw EVMSendFeeFailure.gasLimitTooLow }
         guard gas<=network.maximumGas else { throw EVMSendFeeFailure.gasLimitTooHigh }
-        let product=gas.multipliedReportingOverflow(by:ceiling)
-        guard !product.overflow,product.partialValue<=EVMSendPlan.maximumFee else { throw EVMSendFeeFailure.feeLimitExceeded }
-        let extra=try await extraFee(make(gas,want))
-        let total=product.partialValue.addingReportingOverflow(extra)
-        guard !total.overflow,total.partialValue<=EVMSendPlan.maximumFee else { throw EVMSendFeeFailure.feeLimitExceeded }
-        guard !EVMSendAmount.less(native,String(total.partialValue)) else { throw SendFeeFundingError.insufficientNativeBalance }
-        let available=try EVMSendAmount.subtract(native,String(total.partialValue))
+        // The 2x base-fee allowance is optional headroom. Keep the market price,
+        // simulated gas units and absolute signing limit when Oath sets its own swap fees.
+        func cappedPrice(reserving extra: UInt64) throws -> UInt64 {
+            guard extra <= EVMSendPlan.maximumFee else { throw EVMSendFeeFailure.feeLimitExceeded }
+            let limit = (EVMSendPlan.maximumFee - extra) / gas
+            if ceiling <= limit { return ceiling }
+            guard walletPricesSwap, limit >= requiredPrice else { throw EVMSendFeeFailure.feeLimitExceeded }
+            return limit
+        }
+        ceiling = try cappedPrice(reserving: 0)
+        var extra = try await extraFee(make(gas,want))
+        let includingDataFee = try cappedPrice(reserving: extra)
+        if includingDataFee < ceiling {
+            ceiling = includingDataFee
+            // Rollups can price the encoded fee fields. Check the final envelope.
+            extra = try await extraFee(make(gas,want))
+        }
+        let executionFee = gas * ceiling
+        guard extra <= EVMSendPlan.maximumFee - executionFee else { throw EVMSendFeeFailure.feeLimitExceeded }
+        let total = executionFee + extra
+        guard !EVMSendAmount.less(native,String(total)) else { throw SendFeeFundingError.insufficientNativeBalance }
+        let available=try EVMSendAmount.subtract(native,String(total))
         if feeAdjustedTransfer,reference == "native",available == "0" { throw SendFeeFundingError.insufficientNativeBalance }
-        if request != nil,EVMSendAmount.less(available,want) { throw EVMSendError.insufficientFunds }
+        if request != nil,EVMSendAmount.less(available,want) {
+            // A funded wallet whose input consumes the fee reserve needs a smaller
+            // input, not a deposit. Preserve the measured fee for Max/recovery.
+            if measureSwapFee || (walletSwap && available != "0") { throw EVMSwapFeeShortfall(fee: total) }
+            throw SendFeeFundingError.insufficientNativeBalance
+        }
         let value=reference == "native" && EVMSendAmount.less(available,want) ? available:want
         let plan=make(gas,value,extra);try plan.validate()
         try await simulate(plan)
@@ -628,6 +705,52 @@ public actor EVMSendClient {
         guard !execution.overflow,!total.overflow else { throw EVMSendError.malformed }
         return total.partialValue
     }
+    /// Use the same pending nonce and reservation rules as signing for a swap's input token and fee asset.
+    public func swapBalances(sender: String, reference: String, decimals: Int,
+                             reservations: [EVMSendReservation]) async throws -> (native: String, asset: String) {
+        let snapshot = try await prepareSender(sender: sender, reference: reference, decimals: decimals)
+        let tag: SolanaJSON
+        if network.isHyperEVM { tag = .string("latest") }
+        else if let block = snapshot.block { tag = Self.hex(block.height) }
+        else { throw EVMSendError.changed }
+        async let mined = rpc("eth_getTransactionCount", [.string(snapshot.sender), tag])
+        async let next = rpc("eth_getTransactionCount", [.string(snapshot.sender), .string(network.nonceTag)])
+        let (confirmed, pending) = try await (Self.uint(mined), Self.uint(next))
+        for row in reservations { try row.validate(network: network, sender: snapshot.sender) }
+        let state = EVMSendPendingState(confirmedNonce: confirmed, reservations: reservations.filter { $0.lastNonce >= confirmed })
+        try state.validate(network: network, sender: snapshot.sender)
+        return try await spendable(sender: snapshot.sender, reference: snapshot.reference, native: snapshot.nativeBalance,
+            asset: snapshot.assetBalance, state: state, confirmed: confirmed, nonce: state.nextNonce(confirmed: confirmed, pending: pending))
+    }
+
+    /// Price a later call that depends on an unmined approval. Include its own calldata-dependent L1/operator fee.
+    /// Only a fresh, normally simulated plan is ever signable when this later stage is reached.
+    public func deferredSwapFee(_ request: WalletConnectEVMRequest?, gasLimit: UInt64?, after approval: EVMSendPlan,
+                                nonceOffset: UInt64) async throws -> UInt64 {
+        guard approval.network == network,
+              (1...2).contains(nonceOffset), approval.nonce <= UInt64.max - nonceOffset else { throw EVMSendError.changed }
+        if request == nil {
+            // CELO's native ERC-20 approval can be simulated before LI.FI releases swap
+            // calldata. Only use this estimate for a chain with no calldata-priced fee.
+            guard network == .celo, network.oracle == nil, let gasLimit,
+                  (network.minimumGas...network.maximumGas).contains(gasLimit) else { throw EVMSendFeeFailure.invalidEstimate }
+            return try approval.swapFeeBudget(quotedGasLimit: gasLimit)
+        }
+        guard let request, request.chainID == network.chainID, approval.sender == request.sender else { throw EVMSendError.changed }
+        let limit = gasLimit ?? network.maximumGas
+        guard (network.minimumGas...network.maximumGas).contains(limit) else { throw EVMSendFeeFailure.invalidEstimate }
+        let execution = limit.multipliedReportingOverflow(by: approval.maxFeePerGas)
+        guard !execution.overflow, execution.partialValue <= EVMSendPlan.maximumFee else { throw EVMSendFeeFailure.feeLimitExceeded }
+        let envelope = EVMSendPlan(network: network, sender: request.sender, recipient: request.recipient, reference: "native",
+            decimals: 18, requestedAmount: request.value, amount: request.value, assetBalance: approval.nativeBalance,
+            nativeBalance: approval.nativeBalance, nonce: approval.nonce + nonceOffset, gasLimit: limit,
+            maxFeePerGas: approval.maxFeePerGas, maxPriorityFeePerGas: approval.maxPriorityFeePerGas,
+            blockHeight: approval.blockHeight, legacy: approval.legacy, call: request.call)
+        let dataFee = try await extraFee(envelope)
+        guard dataFee <= EVMSendPlan.maximumFee - execution.partialValue else { throw EVMSendFeeFailure.feeLimitExceeded }
+        return execution.partialValue + dataFee
+    }
+
     private func spendable(sender:String,reference:String,native:String,asset:String,state:EVMSendPendingState,confirmed:UInt64,nonce:UInt64) async throws -> (native:String,asset:String) {
         let reserved=try state.balances(native:native,asset:asset,reference:reference,confirmed:confirmed)
         guard nonce>confirmed,network.nonceTag=="pending" else { return reserved }

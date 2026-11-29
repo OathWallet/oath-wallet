@@ -46,6 +46,11 @@ public actor SuiSendClient {
                         OathDiagnostics.record(NSError(domain:"SuiGraphQL",code:1,userInfo:[NSLocalizedDescriptionKey:error["message"].string ?? "GraphQL request failed"]),
                             component:"sui_send",operation:stage,context:["chain":"sui","stage":stage,"rpc_code":error["extensions"]["code"].string ?? "GRAPHQL"])
                     }
+                    if stage == "wc_simulate", errors.count == 1,
+                       let message = errors[0]["message"].string,
+                       message.hasPrefix("Invalid argument: Error checking transaction input objects: Invalid withdraw reservation: Insufficient address balance of coin type 0x2::sui::SUI for address ") {
+                        throw SuiSendError.insufficientFunds
+                    }
                     throw SuiSendError.graphql
                 }
                 let data = envelope["data"]
@@ -182,6 +187,22 @@ public actor SuiSendClient {
         return .init(digest:signed.digest,outcome:.unknown,fee:nil)
     }
 
+    public func confirmedSwapPayout(hash: String, recipient: String, reference: String, amount: String) async throws -> Bool {
+        guard try SuiSendCrypto.unbase58(hash).count == 32 else { throw SuiSendError.malformed }
+        let text = """
+        query($digest:String!) { chainIdentifier transaction(digest:$digest) {
+          digest sender { address } gasInput { gasSponsor { address } }
+          effects { status timestamp checkpoint { sequenceNumber } balanceChangesJson
+            gasEffects { gasSummary { computationCost storageCost storageRebate nonRefundableStorageFee } } }
+        } }
+        """
+        let data = try await query(text, ["digest": .string(hash)], stage: "swap_payout")
+        let value = data["transaction"]
+        if value.isNull || value["effects"]["checkpoint"].isNull { return false }
+        let transaction = try SuiDecoding.transaction(value, owner: recipient, tokens: [:])
+        return try SwapPayoutEvidence.sui(transaction, hash: hash, recipient: recipient, reference: reference, amount: amount)
+    }
+
     public func status(digest:String) async throws -> SuiSendReceipt {
         guard try SuiSendCrypto.unbase58(digest).count == 32 else { throw SuiSendError.malformed }
         let data = try await query("query($digest:String!){chainIdentifier transaction(digest:$digest){effects{\(Self.effectsFields)}}}",["digest":.string(digest)],stage:"reconcile")
@@ -208,6 +229,25 @@ public actor SuiSendClient {
 }
 
 extension SuiSendClient {
+    /// LI.FI may return BCS or an SDK programmable transaction with unresolved gas/objects.
+    public func swapRequest(data: String, account: String) async throws -> WalletConnectSuiRequest {
+        let encoded: String
+        if data.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("{") {
+            let tx = try SuiSwapTransaction.rpcInput(data, sender: account)
+            let result = try await query("""
+                query($tx:JSON!){chainIdentifier simulateTransaction(transaction:$tx,checksEnabled:true,doGasSelection:true){
+                  effects{status transaction{transactionBcs}}}}
+                """, ["tx": tx], stage: "resolve_swap")
+            let effects = result["simulateTransaction"]["effects"]
+            guard effects["status"].string == "SUCCESS", let bytes = effects["transaction"]["transactionBcs"].string else {
+                throw SuiSendError.simulationFailed
+            }
+            encoded = bytes
+        } else { encoded = data }
+        return try WalletConnectSuiRequest(method: "sui_signAndExecuteTransaction", chain: network.walletConnectChain, account: account,
+            params: JSONEncoder().encode(["address": account, "transaction": encoded]))
+    }
+
     public func walletConnectReview(_ request:WalletConnectSuiRequest) async throws -> WalletConnectSuiReview {
         try await OathDiagnostics.$chain.withValue("sui") {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
@@ -242,14 +282,16 @@ extension SuiSendClient {
         let gas = effects["gasEffects"]["gasSummary"]
         let total = try SuiSendFunds.sum([number(gas["computationCost"]),number(gas["storageCost"])])
         let rebate = try number(gas["storageRebate"])
-        let rows = try changes.map { row -> String in
+        let coinChanges = try changes.map { row -> WalletConnectSuiReview.CoinChange in
             guard let owner = row["owner"]["address"].string, let type = row["coinType"]["repr"].string,
                   let amount = row["amount"].text, amount.count <= 80, !amount.isEmpty,
                   !amount.dropFirst(amount.hasPrefix("-") ? 1:0).isEmpty,
                   amount.dropFirst(amount.hasPrefix("-") ? 1:0).utf8.allSatisfy({(48...57).contains($0)}) else { throw SuiSendError.malformed }
-            return try SuiIdentity.address(owner) + "\n" + amount + " atomic " + SuiIdentity.coinType(type)
+            return try .init(owner: SuiIdentity.address(owner), coinType: SuiIdentity.coinType(type), atomicAmount: amount)
         }
+        let rows = coinChanges.map { $0.owner + "\n" + $0.atomicAmount + " atomic " + $0.coinType }
         var review = WalletConnectSuiReview(request:request,changes:rows.sorted(),details:parsed.inputs + parsed.commands,gasOwner:parsed.gasOwner,gasBudget:parsed.gasBudget,estimatedFee:total > rebate ? total-rebate:0,createdAt:.now)
+        review.coinChanges = coinChanges
         review.actions = parsed.reviewActions
         review.objectChanges = try SuiObjectReview.decode(effects["objectChanges"], transaction: parsed)
         let types = try changes.map { try SuiIdentity.reference($0["coinType"]["repr"].string ?? "") }

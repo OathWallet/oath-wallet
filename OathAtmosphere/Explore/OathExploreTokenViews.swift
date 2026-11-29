@@ -2,44 +2,6 @@ import SwiftUI
 import OathMarketData
 import OathAnkr
 
-private struct ExploreAnimationActiveKey: EnvironmentKey {
-    static let defaultValue = true
-}
-extension EnvironmentValues {
-    var exploreAnimationActive: Bool {
-        get { self[ExploreAnimationActiveKey.self] }
-        set { self[ExploreAnimationActiveKey.self] = newValue }
-    }
-}
-
-/// Redact the real row, then move a soft opacity highlight through its shapes.
-/// No duplicate layout, white overlay, interaction or placeholder announcements.
-struct OathExploreShimmer: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.layoutDirection) private var direction
-    @Environment(\.exploreAnimationActive) private var active
-
-    func body(content: Content) -> some View {
-        content.redacted(reason: .placeholder)
-            .mask {
-                if reduceMotion || !active || scenePhase != .active {
-                    Rectangle()
-                } else {
-                    TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
-                        let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.8) / 1.8
-                        let x = phase * 2.4 - 0.7
-                        let center = direction == .rightToLeft ? 1 - x : x
-                        LinearGradient(colors: [.black.opacity(0.45), .black, .black.opacity(0.45)],
-                                       startPoint: .init(x: center - 0.35, y: 0),
-                                       endPoint: .init(x: center + 0.35, y: 0.25))
-                    }
-                }
-            }
-            .allowsHitTesting(false).accessibilityHidden(true)
-    }
-}
-
 enum ExploreFormat {
     static let quoteCurrency = "USD"
 
@@ -152,15 +114,8 @@ struct OathExploreTokenCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .modifier(ExploreCardLoading(loading: placeholder))
+            .oathLoadingPlaceholder(placeholder)
         }
-    }
-}
-
-private struct ExploreCardLoading: ViewModifier {
-    let loading: Bool
-    @ViewBuilder func body(content: Content) -> some View {
-        if loading { content.modifier(OathExploreShimmer()) } else { content }
     }
 }
 
@@ -223,7 +178,7 @@ struct OathExploreSearchCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .modifier(ExploreCardLoading(loading: entry == nil))
+            .oathLoadingPlaceholder(entry == nil)
         }
     }
 }
@@ -247,7 +202,7 @@ struct OathExploreDAppCard: View {
                     Text(verbatim: valueLocked(metric.value))
                         .oathFont(.caption).foregroundStyle(.secondary)
                 } else if model.loadingMetrics.contains(app.id) {
-                    Text(verbatim: valueLocked(123_400_000)).oathFont(.caption).modifier(OathExploreShimmer())
+                    Text(verbatim: valueLocked(123_400_000)).oathFont(.caption).oathLoadingPlaceholder()
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)
         }

@@ -1,6 +1,24 @@
 import Foundation
 
 public enum SolanaDecoding {
+    /// The LI.FI tracking instruction is a reason to look up the signature. Swaps
+    /// on Solana can invoke it too, so it does not by itself establish a bridge.
+    public static func hasLiFiInstruction(_ tx: SolanaTransaction, owner: String) throws -> Bool {
+        let program = "3i5JeuZuUxeKtVysUnwQNGerJP2bSMX9fTFfS4Nxe3Br"
+        guard !tx.failed, tx.changes.contains(where: { $0.direction == "outgoing" }),
+              tx.raw.range(of: Data(program.utf8)) != nil else { return false }
+        let receipt = try JSONDecoder().decode(SolanaJSON.self, from: tx.raw)
+        let message = receipt["transaction"]["message"]
+        guard receipt["transaction"]["signatures"].array?.first?.string == tx.signature,
+              receipt["meta"]["err"].isNull,
+              message["accountKeys"].array?.contains(where: {
+                  $0["pubkey"].string == owner && $0["signer"] == .bool(true)
+              }) == true else { return false }
+        let instructions = (message["instructions"].array ?? []) +
+            (receipt["meta"]["innerInstructions"].array ?? []).flatMap { $0["instructions"].array ?? [] }
+        return instructions.contains { $0["programId"].string == program }
+    }
+
     public static func inventory(owner: String, values: [SolanaJSON], now: Date = .now) throws -> SolanaInventory {
         guard values.count == 3, let balance = values[0]["value"].integer else { throw SolanaError.malformed }
         let slots = try values.map { v -> UInt64 in

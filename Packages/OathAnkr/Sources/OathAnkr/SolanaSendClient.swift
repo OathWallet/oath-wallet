@@ -169,7 +169,8 @@ public actor SolanaSendClient {
         }
         return i["state"].string=="initialized"
     }
-    public func prepareSender(sender: String, reference: String, decimals: Int, multisig: SolanaMultisigPolicy? = nil) async throws -> SendSenderSnapshot {
+    public func prepareSender(sender: String, reference: String, decimals: Int, multisig: SolanaMultisigPolicy? = nil,
+                              allowUnfundedTokenOwner: Bool = false) async throws -> SendSenderSnapshot {
         let observed = Date.now
         guard SolanaIdentity.isAddress(sender), reference == "native" || SolanaIdentity.isAddress(reference), (0...255).contains(decimals) else { throw SolanaSendError.amount }
         // A confirmed slot is a lower bound, not an immutable state anchor. Quote
@@ -181,7 +182,7 @@ public actor SolanaSendClient {
         if let multisig {
             guard try multisig.vault == sender, try await multisigIndex(multisig, minimumSlot: slot) != nil else { throw SolanaSendError.wrongOwner }
             _ = try await multisigPayer(multisig, slot: slot)
-        } else {
+        } else if !(allowUnfundedTokenOwner && reference != "native" && native == 0 && source.isNull) {
             guard source["owner"].string == SolanaSendCrypto.system, source["executable"] == .bool(false), source["space"].integer == 0 else { throw SolanaSendError.wrongOwner }
         }
         var total = native, spendable = native

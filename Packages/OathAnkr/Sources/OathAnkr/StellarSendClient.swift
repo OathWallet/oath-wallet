@@ -434,6 +434,24 @@ public actor StellarSendClient {
         }
         return .init(hash:signed.hash,outcome:.unknown)
     }
+    public func confirmedSwapPayout(hash: String, recipient: String, reference: String, amount: String) async throws -> Bool {
+        guard TronIdentity.hash(hash) else { throw StellarSendError.malformed }
+        for (index, endpoint) in rpcEndpoints.enumerated() {
+            do {
+                async let info = rpc("getNetwork", [:], endpoint: endpoint)
+                async let transaction = rpc("getTransaction", ["hash": .string(hash)], endpoint: endpoint)
+                let (identity, value) = try await (info, transaction)
+                guard identity["passphrase"].string == network.passphrase else { throw StellarSendError.wrongNetwork }
+                if try StellarSwapPayout.matches(value, hash: hash, recipient: recipient, reference: reference, amount: amount) { return true }
+            } catch {
+                if Task.isCancelled || error is CancellationError { throw CancellationError() }
+                OathDiagnostics.record(error, component: "swap", operation: "stellar_payout", context: ["chain": "stellar"])
+                if index == rpcEndpoints.count - 1 || !Self.retryable(error) { throw error }
+            }
+        }
+        return false
+    }
+
     public func status(_ signed: StellarSignedSend,plan:StellarSendPlan) async throws -> StellarSendReceipt {
         try await OathDiagnostics.$chain.withValue("stellar") {
             try await OathDiagnostics.$operationID.withValue(OathDiagnostics.operationID ?? UUID()) {
@@ -495,7 +513,7 @@ public extension StellarSendClient {
                 let reserve = (2 + entries + sponsoring - sponsored) * UInt64(state.reserve)
                 let liabilities = try Self.atomic(native, "selling_liabilities")
                 guard balance >= reserve, liabilities <= balance - reserve,
-                      envelope.details.fee <= balance - reserve - liabilities else { throw StellarSendError.insufficientFunds }
+                      envelope.details.fee <= balance - reserve - liabilities else { throw SendFeeFundingError.insufficientNativeBalance }
                 if case .sorobanTransactionData = envelope.tx.ext {
                     let result = try await rpc("simulateTransaction", ["transaction": .string(input.bytes.base64EncodedString())], endpoint: rpcEndpoints[0])
                     guard result["error"].isNull else { throw StellarSendError.simulation }

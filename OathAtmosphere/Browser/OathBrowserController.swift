@@ -109,6 +109,15 @@ private final class OathBrowserPageWebView: WKWebView {
     @ObservationIgnored private var iconPruneTask: Task<Void, Never>?
     var selected: OathBrowserTab? { tabs.first { $0.id == selectedID } }
     var groupTabs: [OathBrowserTab] { tabs.filter { $0.isPrivate == privateMode } }
+    private func documentOrigin(_ url: URL) -> BrowserOrigin? {
+        return try? BrowserOrigin(url)
+    }
+
+    private func validates(_ frame: WKFrameInfo, origin: BrowserOrigin) -> Bool {
+        return frame.isMainFrame && frame.securityOrigin.protocol == "https" &&
+            frame.securityOrigin.host.lowercased() == origin.host &&
+            (frame.securityOrigin.port == 0 ? 443 : frame.securityOrigin.port) == origin.port
+    }
 
     override init() {
         var folder = URL.applicationSupportDirectory.appendingPathComponent("OathBrowser", isDirectory: true)
@@ -212,7 +221,7 @@ private final class OathBrowserPageWebView: WKWebView {
     }
     func open(_ url: URL, newTab: Bool = false, network: String? = nil) {
         guard isReady, session?.isUnlocked == true else { return }
-        guard let origin = try? BrowserOrigin(url) else { notice = .browserInvalidAddress; return }
+        guard let origin = documentOrigin(url) else { notice = .browserInvalidAddress; return }
         if !isViewingPage && !newTab {
             let group = groupTabs.sorted { $0.lastUsed > $1.lastUsed }.map { (id: $0.id, url: $0.url) }
             switch navigation.opening(url, group: group, total: tabs.count) {
@@ -225,7 +234,7 @@ private final class OathBrowserPageWebView: WKWebView {
         }
         if isViewingPage, !newTab, let tab = selected, tab.isPrivate == privateMode {
             cancelApproval(tabID: tab.id)
-            if origin != (try? BrowserOrigin(tab.url)) { tab.ready = false }
+            if origin != documentOrigin(tab.url) { tab.ready = false }
             tab.lastUsed = .now
             if let network, let value = EVMSendNetwork(rawValue: network), !value.isTestnet { tab.chainID = value.chainID }
             if let web = tab.webView { web.load(URLRequest(url: url)) }
@@ -403,7 +412,7 @@ private final class OathBrowserPageWebView: WKWebView {
     }
     func permission(_ tab: OathBrowserTab) -> BrowserPermission? {
         guard let session, session.isUnlocked, !session.changingWallet, !session.resetting,
-              let origin = try? BrowserOrigin(tab.url), let walletID = session.displayedProfile?.id.uuidString else { return nil }
+              let origin = documentOrigin(tab.url), let walletID = session.displayedProfile?.id.uuidString else { return nil }
         return (tab.isPrivate ? privatePermissions : archive.permissions).first {
             $0.origin == origin && $0.walletID == walletID && $0.chainID == tab.chainID
         }
@@ -420,11 +429,11 @@ private final class OathBrowserPageWebView: WKWebView {
         tab.chainID = permission.chainID; publishState(tab)
     }
     func disconnect(_ tab: OathBrowserTab) {
-        guard let origin = try? BrowserOrigin(tab.url) else { return }
+        guard let origin = documentOrigin(tab.url) else { return }
         cancelApproval(tabID: tab.id)
         if tab.isPrivate { privatePermissions.removeAll { $0.origin == origin } }
         else { archive.permissions.removeAll { $0.origin == origin }; save() }
-        for peer in tabs where peer.isPrivate == tab.isPrivate && (try? BrowserOrigin(peer.url)) == origin { publishState(peer) }
+        for peer in tabs where peer.isPrivate == tab.isPrivate && documentOrigin(peer.url) == origin { publishState(peer) }
     }
     func confirmPrivateWalletConnect() {
         guard let url = privateWalletConnectURL else { return }
@@ -549,7 +558,7 @@ private final class OathBrowserPageWebView: WKWebView {
                 // Only adopt same-document history after WebKit has made it current.
                 guard tab.ready, !web.isLoading, let url = web.url, tab.url != url,
                       web.backForwardList.currentItem?.url == url,
-                      let origin = try? BrowserOrigin(url), origin == (try? BrowserOrigin(tab.url)) else { return }
+                      let origin = self.documentOrigin(url), origin == self.documentOrigin(tab.url) else { return }
                 tab.url = url
                 tab.title = BrowserPageRecord.pageTitle(web.title, for: url) ?? ""
                 if !tab.isPrivate {
@@ -630,7 +639,7 @@ extension OathBrowserController: WKNavigationDelegate, WKUIDelegate {
     }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard let tab = tab(for: webView), let url = webView.url else { return }
-        tab.url = url; tab.ready = (try? BrowserOrigin(url)) != nil
+        tab.url = url; tab.ready = documentOrigin(url) != nil
         tab.title = ""
         if tab.ready, !tab.isPrivate {
             archive.recordVisit(to: url, title: nil)
@@ -695,9 +704,7 @@ extension OathBrowserController: WKScriptMessageHandlerWithReply {
                                replyHandler: @escaping @MainActor @Sendable (Any?, String?) -> Void) {
         guard let web = message.webView, let tab = tab(for: web), tab.id == selectedID, tab.ready,
               message.frameInfo.isMainFrame, canInteractWithPage,
-              let origin = try? BrowserOrigin(tab.url),
-              message.frameInfo.securityOrigin.protocol == "https", message.frameInfo.securityOrigin.host.lowercased() == origin.host,
-              (message.frameInfo.securityOrigin.port == 0 ? 443 : message.frameInfo.securityOrigin.port) == origin.port,
+              let origin = documentOrigin(tab.url), validates(message.frameInfo, origin: origin),
               let body = message.body as? [String: Any], let method = body["method"] as? String, method.utf8.count <= 80 else {
             replyHandler(Self.error(BrowserRPCError.invalidOrigin), nil); return
         }
@@ -736,7 +743,7 @@ extension OathBrowserController: WKScriptMessageHandlerWithReply {
     func validate(_ context: DAppRequestOrigin) throws {
         guard canInteractWithPage, session?.changingWallet == false, session?.resetting == false,
               let tab = selected, tab.id == context.tabID, tab.documentID == context.documentID, tab.ready,
-              (try? BrowserOrigin(tab.url)) == context.origin else { throw BrowserRPCError.disconnected }
+              documentOrigin(tab.url) == context.origin else { throw BrowserRPCError.disconnected }
     }
     private func read(method: String, data: Data, context: DAppRequestOrigin) async throws -> Any {
         try validate(context); guard let tab = selected else { throw BrowserRPCError.disconnected }

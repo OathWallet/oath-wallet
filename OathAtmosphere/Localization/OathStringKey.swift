@@ -105,6 +105,51 @@ enum OathStringKey: String, CaseIterable, Sendable {
     case appIconCaption = "app_icon.caption"
     case historySwap
     case historyBridge
+    case swapCatalogUnavailable = "swap.catalog_unavailable"
+    case swapNoRoute = "swap.no_route"
+    case swapPreviewNotice = "swap.preview.notice"
+    case swapPreviewSteps = "swap.preview.steps"
+    case swapPreviewComplete = "swap.preview.complete"
+    case swapPreviewOutcome = "swap.preview.outcome"
+    case swapReverseAssets = "swap.reverse_assets"
+    case swapPrepareTransfer = "swap.prepare_transfer"
+    case swapReadyForReview = "swap.ready_for_review"
+    case swapReviewBridge = "swap.review_bridge"
+    case swapAmountTooSmall = "swap.amount_too_small"
+    case swapRouteMinimum = "swap.route_minimum"
+    case swapProviderNetworkUnsupported = "swap.provider_network_unsupported"
+    case swapProviderBridgeUnsupported = "swap.provider_bridge_unsupported"
+    case swapAmountTooLarge = "swap.amount_too_large"
+    case swapLowLiquidity = "swap.low_liquidity"
+    case swapRateLimited = "swap.rate_limited"
+    case swapAccountUnavailable = "swap.account_unavailable"
+    case swapRecipientUnsupported = "swap.recipient_unsupported"
+    case swapRoutePaused = "swap.route_paused"
+    case swapDestinationSignature = "swap.destination_signature"
+    case swapSeiAccountUnlinked = "swap.sei_account_unlinked"
+    case swapViewHistory = "swap.view_history"
+    case swapCheckStatus = "swap.check_status"
+    case swapActivityTitle = "swap.activity.title"
+    case swapActivityCount = "swap.activity.count"
+    case swapActivityAttention = "swap.activity.attention"
+    case swapActivityProgress = "swap.activity.progress"
+    case swapActivityRecent = "swap.activity.recent"
+    case swapActivityEmpty = "swap.activity.empty"
+    case swapWaitingForIndex = "swap.waiting_for_index"
+    case swapMinimumUnavailable = "swap.minimum_unavailable"
+    case swapSubmitting = "swap.submitting"
+    case swapDelivered = "swap.delivered"
+    case swapBridgeSubmittedOn = "swap.bridge_submitted_on"
+    case swapDeliveryUnavailable = "swap.delivery_unavailable"
+    case swapReceiptDelayed = "swap.receipt.delayed"
+    case swapReceiptRefundAmount = "swap.receipt.refund_amount"
+    case swapReceiptElapsed = "swap.receipt.elapsed"
+    case swapReceiptObservedAfter = "swap.receipt.observed_after"
+    case swapReceiptViewFunds = "swap.receipt.view_funds"
+    case swapReceiptUnavailable = "swap.receipt.unavailable"
+    case swapReceiptPaused = "swap.receipt.paused"
+    case swapReceiptQuoteChanged = "swap.receipt.quote_changed"
+    case swapReceiptRemaining = "swap.receipt.remaining"
     case multisigEVMSetupNeeded, multisigEVMFundingNeeded
     case multisigEVMKeyDetail, multisigEVMSetup, multisigEVMSetupDetail, multisigEVMReady, multisigEVMReadyDetail, multisigEVMActivate, multisigEVMFeeDetail, multisigEVMPending, multisigEVMHomeDetail
     case multisigSolanaStorage, multisigSolanaTransferFeeDetail, multisigSolanaFundingNeeded
@@ -134,6 +179,7 @@ enum OathStringKey: String, CaseIterable, Sendable {
     case legacyUpgradeTitle, legacyUpgradeAuthenticate, legacyUpgradeProgress, legacyUpgradeFailure, legacyUpgradeUnsupported, legacyUpgradeBiometrics, legacyUpgradeBiometricsDetail, legacyUpgradeEnableBiometrics, legacyUpgradePasscodeOnly
     case wcSolanaFeePayer, wcSolanaSimulation, wcSolanaSignOnly, wcSolanaPrograms, wcSolanaBatch, wcSolanaTestnet, wcSolanaPartial
     case wcSolanaDurableNonce, wcSolanaNonceAccount
+    case swapPartiallyCompleted
     case wcApprovalPending, wcApprovalPendingDetail, wcApprovalConfirmed, wcApprovalConfirmedDetail, wcSwapProgress, wcSwapProgressDetail, wcSwapRefunded, wcSwapObserved, wcSwapRefundPending, wcDepositStage, wcSwapStage, wcDeliveryStage, wcStageConfirmed, wcStageWaiting, wcOutboundTransaction, wcRefundTransaction, wcSwapObservationSource, wcSwapProgressUnavailable
     case wcCrossSwap, wcEstimatedReceive, wcReceiveNetwork, wcOutboundFee, wcLiquidityFee, wcAffiliateFee, wcAffiliate, wcSwapFeesDetail, wcCrossSwapDetail, wcNoMinimum
     case wcConfirmSwap, wcSwapMinimumPayout, wcSwapPriceImpact, wcSwapSlippage, wcSwapIncludedFees, wcSwapEstimatedTime, wcSwapGasFee, wcSwapExchange, wcSwapNetworkAddress, wcSwapEstimateDetail
@@ -1247,7 +1293,6 @@ enum OathStringKey: String, CaseIterable, Sendable {
     case scannerWCSignatureFailed
     case wcSignTransaction
     case wcTransactionPermission
-    case wcTransactionDetail
     case wcProtocolDeposit
     case wcProtocolDepositDetail
     case wcProtocolFee

@@ -13,7 +13,9 @@ public struct BitcoinConnectCoin: Sendable {
 }
 
 public struct BitcoinConnectClient: Sendable {
-    public init() {}
+    private let transport: @Sendable (URLRequest, Bool) async throws -> Data
+    public init() { transport = { try await UTXOAPIProvider.fetch($0, limit: 8_100_000, allowMissing: $1) } }
+    init(transport: @escaping @Sendable (URLRequest, Bool) async throws -> Data) { self.transport = transport }
     private func bases(_ network: BitcoinConnectNetwork) -> [String] {
         switch network {
         case .mainnet: ["https://mempool.space/api", "https://blockstream.info/api"]
@@ -29,7 +31,7 @@ public struct BitcoinConnectClient: Sendable {
             var request = URLRequest(url: URL(string: base + path)!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)
             if let body { request.httpMethod = "POST"; request.httpBody = body; request.setValue("text/plain", forHTTPHeaderField: "Content-Type") }
             do {
-                let data = try await UTXOAPIProvider.fetch(request, limit: 8_100_000, allowMissing: missing)
+                let data = try await transport(request, missing)
                 if missing && data.isEmpty { notFound = true; continue }
                 return data
             } catch {
@@ -145,6 +147,28 @@ public struct BitcoinConnectClient: Sendable {
         }
         return spent
     }
+    /// Validate the immutable transaction bytes and confirmed inclusion; a balance
+    /// increase or an unconfirmed output alone cannot settle a bridge.
+    public func confirmedSwapPayout(hash: String, recipient: String, amount: String) async throws -> Bool {
+        guard hash.count == 64, Data(hex: hash)?.count == 32,
+              let expected = UInt64(amount), expected > 0, expected <= UInt64(BitcoinSendPlan.maximumMoney) else { throw BitcoinConnectError.invalidRequest }
+        let script = try BitcoinConnectNetwork.mainnet.script(recipient).hex
+        async let rawRead = fetch("/tx/\(hash)/raw", network: .mainnet, missing: true)
+        async let statusRead = status(hash: hash, network: .mainnet)
+        let (raw, state) = try await (rawRead, statusRead)
+        guard state == .confirmed, !raw.isEmpty else { return false }
+        let transaction = try BitcoinTransactions.details(raw, network: .bitcoin)
+        guard transaction.txid == hash else { throw BitcoinConnectError.wrongInput }
+        let total = try transaction.outputs.filter { $0.script == script }.reduce(UInt64(0)) { total, output in
+            guard output.value >= 0 else { throw BitcoinConnectError.wrongInput }
+            let sum = total.addingReportingOverflow(UInt64(output.value))
+            guard !sum.overflow else { throw BitcoinConnectError.wrongInput }
+            return sum.partialValue
+        }
+        guard total == expected else { return false }
+        return try await status(hash: hash, network: .mainnet) == .confirmed
+    }
+
     public enum Status: String, Codable, Sendable { case unknown, accepted, confirmed }
     public func status(hash: String, network: BitcoinConnectNetwork) async throws -> Status {
         guard hash.count == 64, Data(hex:hash)?.count == 32 else { throw BitcoinConnectError.invalidRequest }

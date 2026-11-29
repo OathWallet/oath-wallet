@@ -1,3 +1,4 @@
+import hashlib
 #!/usr/bin/env python3
 """Host-only production scanner checks. Public vectors; no app, camera or wallet access."""
 from pathlib import Path
@@ -39,5 +40,5 @@ let package = Package(name: "ScannerChecks", platforms: [.macOS("15.5")],
     targets: [.executableTarget(name: "ScannerChecks", dependencies: ["OathAezeed", "OathAnkr", "OathBitcoin", "OathDiagnostics", "OathDatabase"])],
     swiftLanguageModes: [.v6])
 ''' % (json.dumps(str(root / "Packages/OathAezeed")), json.dumps(str(root / "Packages/OathAnkr")), json.dumps(str(root / "Packages/OathBitcoin")), json.dumps(str(root / "Packages/OathDiagnostics")), json.dumps(str(root / "Packages/OathDatabase"))))
-    subprocess.run(["swift", "run", "--package-path", str(work), "--scratch-path", "/tmp/oath-scanner-host-build",
+    subprocess.run(["swift", "run", "--package-path", str(work), "--scratch-path", "/tmp/oath-scanner-host-build-" + hashlib.sha256(str(root).encode()).hexdigest()[:12],
                     "--build-system", "native", "ScannerChecks", str(root)], check=True)

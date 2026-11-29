@@ -1,0 +1,70 @@
+{
+  "intent": {
+    "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "recipient": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "chainId": 1,
+    "tokenIn": "0x0000000000000000000000000000000000000000",
+    "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f",
+    "amount": "10000000000000000",
+    "decimalsIn": 18,
+    "decimalsOut": 18,
+    "pinned": "v1"
+  },
+  "quote": {
+    "tool": "uniswap-v1",
+    "action": {
+      "fromChainId": 1,
+      "toChainId": 1,
+      "fromToken": {
+        "chainId": 1,
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 18
+      },
+      "toToken": {
+        "chainId": 1,
+        "address": "0x6b175474e89094c44da98b954eedeac495271d0f",
+        "decimals": 18
+      },
+      "fromAddress": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "toAddress": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "fromAmount": "10000000000000000"
+    },
+    "estimate": {
+      "fromAmount": "10000000000000000",
+      "toAmount": "16427766934500594088",
+      "toAmountMin": "16345628099828091117",
+      "approvalAddress": null,
+      "feeCosts": [],
+      "gasCosts": [
+        {
+          "type": "SEND",
+          "amount": "13131394500000",
+          "limit": "300000",
+          "token": {
+            "chainId": 1,
+            "address": "0x0000000000000000000000000000000000000000",
+            "decimals": 18
+          }
+        }
+      ]
+    },
+    "executionType": "transaction",
+    "transactionRequest": {
+      "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "to": "0x2a1530c4c41db0b0b2bb646cb5eb1a67b7158667",
+      "chainId": 1,
+      "value": "10000000000000000",
+      "data": "0xad65d76d000000000000000000000000000000000000000000000000e2d7562768e588ed000000000000000000000000000000000000000000000000000000006b0be476000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "gasLimit": "300000",
+      "gasPrice": "43771315"
+    },
+    "uniswap": {
+      "version": "v1",
+      "deadline": 1795941494,
+      "wrapped": null,
+      "path": null,
+      "fees": null,
+      "poolKey": null
+    }
+  }
+}

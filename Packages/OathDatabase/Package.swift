@@ -11,7 +11,7 @@ let package = Package(
     dependencies: [.package(path: "../OathDiagnostics"), .package(url: "https://github.com/groue/GRDB.swift", revision: "533286eab041d826ed4a46c56b213fa3d2cebb7a"), .package(path: "../OathBitcoin"), .package(path: "../OathAnkr"), .package(path: "../OathTokenImages")],
     targets: [
         .target(name: "OathDatabase", dependencies: ["OathDiagnostics", .product(name: "GRDB", package: "GRDB.swift"), "OathBitcoin", "OathAnkr", .product(name: "OathArtworkSource", package: "OathTokenImages")]),
-        .testTarget(name: "OathDatabaseTests", dependencies: ["OathDatabase"])
+        .testTarget(name: "OathDatabaseTests", dependencies: ["OathDatabase"], exclude: ["Fixtures"])
     ],
     swiftLanguageModes: [.v6]
 )

@@ -1,0 +1,9 @@
+Oath 5.1.3 brings a new Swap tab for supported assets and cross-network routes.
+
+• Compare LI.FI and Uniswap quotes, review payout limits and fees, and reserve network costs when using Max.
+• Follow route progress and verified payouts, with related transactions grouped in History.
+• Refresh balances with a wallet-colored refresh band and improved updates after transfers.
+• Open Receive from an address-copy confirmation and keep the selected address format.
+• Refined amount entry, transaction details and translations.
+
+Available assets and routes depend on the network, account and provider.

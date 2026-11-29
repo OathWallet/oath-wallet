@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 import Observation
 import SwiftUI
 
@@ -18,8 +19,15 @@ extension Color {
     init(uiColor: NSColor) { self.init(nsColor: uiColor) }
 }
 
+private func currency(_ value: Decimal, code: String = "USD", locale: String = "en_US") -> AttributedString {
+    value.formatted(.currency(code: code).locale(Locale(identifier: locale)).precision(.fractionLength(2)).attributed)
+}
+
 @main struct CheckWalletSummary {
     @MainActor static func main() {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let fontURL = root.appendingPathComponent("OathApp/Resources/Inter-Bold.ttf")
+        precondition(CTFontManagerRegisterFontsForURL(fontURL as CFURL, .process, nil), "Could not register bundled Inter Bold")
         if CommandLine.arguments.contains("--animations-only") {
             print("Passed \(verifyBalanceUpdates()) balance display checks on the Mac host.")
             return
@@ -29,6 +37,41 @@ extension Color {
             precondition(condition(), message)
             checks += 1
         }
+        for (code, locale, expectedFraction) in [("USD", "en_US", ".36"), ("EUR", "de_DE", ",36"),
+                                                  ("EUR", "fr_FR", ",36"), ("JOD", "ar_EG@numbers=arab", "٫٣٦"),
+                                                  ("INR", "en_IN", ".36")] {
+            let amount = currency(-1234567.36, code: code, locale: locale)
+            let styled = OathWalletSummaryStyle.balance(amount)
+            check(styled.characters.elementsEqual(amount.characters), "Styling changed the localized amount for \(locale)")
+            let small = styled.runs.filter { $0.font == OathWalletSummaryStyle.fractionBalanceFont }
+                .map { String(styled[$0.range].characters) }.joined()
+            check(small == expectedFraction, "Unexpected small numerals or separator for \(locale): \(small)")
+        }
+
+        let reference = ImageRenderer(content: OathWalletBalance(value: currency(293.36), concealed: false).frame(width: 440))
+        reference.scale = 3
+        let balanceImage = NSBitmapImageRep(cgImage: reference.cgImage!)
+        // Consecutive columns of ink isolate the seven glyphs in the reference amount.
+        var glyphs: [CGRect] = []
+        var glyph = CGRect.null
+        for x in 0..<balanceImage.pixelsWide {
+            var column = CGRect.null
+            for y in 0..<balanceImage.pixelsHigh where (balanceImage.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.5 {
+                column = column.union(CGRect(x: x, y: y, width: 1, height: 1))
+            }
+            if !column.isNull {
+                glyph = glyph.union(column)
+            } else if !glyph.isNull {
+                glyphs.append(glyph)
+                glyph = .null
+            }
+        }
+        check(glyphs.count == 7, "Reference amount must display seven distinct glyphs")
+        let whole = glyphs[3], fraction = glyphs[5] // Compare the two threes.
+        check(abs(whole.height - 140) <= 2 && abs(fraction.height - 96) <= 2, "Balance numeral sizes differ from reference")
+        check(abs(whole.maxY - fraction.maxY) <= 2, "Whole and fractional digits need a common baseline")
+        check(abs(glyphs[6].maxX - glyphs[0].minX - 658) <= 5, "Balance numeral spacing differs from reference")
+
         func bounds(_ bitmap: NSBitmapImageRep, name: String, matching: (NSColor) -> Bool) -> CGRect {
             var minX = bitmap.pixelsWide, minY = bitmap.pixelsHigh, maxX = -1, maxY = -1
             for y in 0..<bitmap.pixelsHigh {
@@ -49,9 +92,9 @@ extension Color {
                 .font(.system(.body, weight: .medium))
         }
         func render(asset: Bool, width: CGFloat, rtl: Bool, size: DynamicTypeSize,
-                    value: String, stacked: Bool, concealed: Bool = false, homeInset: CGFloat = 16) -> NSBitmapImageRep {
+                    value: Decimal, stacked: Bool, concealed: Bool = false, homeInset: CGFloat = 16) -> NSBitmapImageRep {
             let view = OathWalletSummary(topInset: asset ? 36 : homeInset, bottomInset: asset ? 40 : 0) {
-                OathWalletBalance(value: value, concealed: concealed,
+                OathWalletBalance(value: currency(value, code: rtl ? "JOD" : "USD", locale: rtl ? "ar_JO" : "en_US"), concealed: concealed,
                                   title: asset ? (rtl ? "إجمالي الرصيد" : "Total Balance") : nil)
             } detail: {
                 if asset {
@@ -105,20 +148,20 @@ extension Color {
             for rtl in [false, true] {
                 for size: DynamicTypeSize in [.large, .accessibility3] {
                     for stacked in [false, true] {
-                        let value = rtl ? "د.أ. 123456789.12" : "$123456789.12"
+                        let value = Decimal(string: "123456789.12")!
                         let home = render(asset: false, width: width, rtl: rtl, size: size, value: value, stacked: stacked)
                         let asset = render(asset: true, width: width, rtl: rtl, size: size, value: value, stacked: stacked)
                         let hidden = render(asset: false, width: width, rtl: rtl, size: size,
                                             value: value, stacked: stacked, concealed: true)
                         let hiddenShort = render(asset: false, width: width, rtl: rtl, size: size,
-                                                 value: "$0", stacked: stacked, concealed: true)
+                                                 value: 0, stacked: stacked, concealed: true)
                         check(hidden.pixelsHigh == home.pixelsHigh, "Hiding the balance moves the header actions")
                         check(hidden.representation(using: .png, properties: [:]) == hiddenShort.representation(using: .png, properties: [:]),
                               "Hidden header reveals information about amount length or digits")
                         let removedTopSpace = CGFloat(asset.pixelsHigh - home.pixelsHigh) - 40
                         check(removedTopSpace > 20, "Home unexpectedly reserves space for the asset title")
                         if width == 320 && !stacked {
-                            let smallHolding = render(asset: false, width: width, rtl: rtl, size: size, value: "$1.00", stacked: false)
+                            let smallHolding = render(asset: false, width: width, rtl: rtl, size: size, value: 1, stacked: false)
                             check(home.pixelsHigh == smallHolding.pixelsHigh, "Fitting a wider total shifts the actions")
                         }
                         // Semantic primary text on macOS is slightly dimmer than literal white.
@@ -179,7 +222,7 @@ extension Color {
             check(grayPixels > 30, "Missing or invisible balance mask")
         }
         let preview = VStack(spacing: 20) {
-            OathWalletBalance(value: "$354.12", concealed: true, title: "Total Balance")
+            OathWalletBalance(value: currency(354.12), concealed: true, title: "Total Balance")
                 .foregroundStyle(.primary).padding(24).background(.white)
             HStack {
                 Text("Bitcoin").foregroundStyle(.black)
@@ -225,17 +268,17 @@ extension Color {
 
         let zero = frame()
         check(frames(10) == [zero], "A fresh wallet must display a steady zero")
-        state.value = "$405.12"
+        state.value = 405.12
         let funded = frame()
         check(funded != zero && frames(12) == [funded], "A new fiat balance must appear directly")
-        state.value = "$789.34"
+        state.value = 789.34
         check(frame() != funded, "The updated amount must be visible")
-        withAnimation(.linear(duration: 0.45)) { state.value = "$405.12" }
+        withAnimation(.linear(duration: 0.45)) { state.value = 405.12 }
         check(frames(12) == [funded], "An animation in the surrounding screen must not animate a balance change")
         state.quantity = "١٢٫٣٤ 1INCH"
         let withQuantity = frame()
         check(withQuantity != funded && frames(12) == [withQuantity], "A new token quantity must appear directly")
-        state.value = "$0.00"
+        state.value = 0
         state.quantity = "0 1INCH"
         check(frames(12) == [zero], "A refreshed balance must return directly to the initial zero")
 
@@ -243,7 +286,7 @@ extension Color {
         RunLoop.main.run(until: Date().addingTimeInterval(0.35))
         let mask = frame()
         check(mask != zero && frames(36) == [mask], "The concealed balance must remain still")
-        state.value = "$405.12"
+        state.value = 405.12
         state.quantity = "١٢٫٣٤ 1INCH"
         check(frames(6) == [mask], "An update must not expose a concealed balance")
         state.phase = .inactive
@@ -261,7 +304,7 @@ extension Color {
 }
 
 @MainActor @Observable private final class BalanceProbeState {
-    var value = "$0.00"
+    var value: Decimal = 0
     var quantity = "0 1INCH"
     var hidden = false
     var phase = ScenePhase.active
@@ -271,7 +314,7 @@ private struct BalanceProbe: View {
     let state: BalanceProbeState
     var body: some View {
         VStack {
-            OathWalletBalance(value: state.value, concealed: state.hidden, title: "Total Balance")
+            OathWalletBalance(value: currency(state.value), concealed: state.hidden, title: "Total Balance")
             OathBalanceText(value: state.quantity, font: .title3)
                 .oathBalanceConcealed(state.hidden, style: .detail)
         }

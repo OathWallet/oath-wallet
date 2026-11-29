@@ -14,6 +14,8 @@ actor OathPostSendBalanceRefresh {
 
     func resume(vault: OathWalletVault) async {
         let ticket = generation
+        await OathPostSwapBalanceRefresh.shared.resume(vault: vault)
+        guard ticket == generation, !Task.isCancelled else { return }
         do {
             if worker == nil {
                 let database = try await vault.database()
@@ -155,10 +157,15 @@ actor OathPostSendBalanceRefresh {
     func submitted(walletID: String, networkID: String) async {
         await worker?.request(.init(walletID: walletID, networkID: networkID))
     }
-    func pause() async { generation = UUID(); await worker?.pause() }
+    func pause() async {
+        generation = UUID()
+        await worker?.pause()
+        await OathPostSwapBalanceRefresh.shared.pause()
+    }
     func reset() async {
         generation = UUID()
         await worker?.pause()
         worker = nil
+        await OathPostSwapBalanceRefresh.shared.reset()
     }
 }

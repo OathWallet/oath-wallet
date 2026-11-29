@@ -72,6 +72,62 @@ import GRDB
         }
         do { try await db.resetUnsentWalletConnectEVM("ordinary-send",walletID:"w1",accountID:"a1");XCTFail("Not a WalletConnect request") } catch {}
     }
+    func testNativeSwapFollowsCommittedSignatureAcrossRelaunch() async throws {
+        let (db, folder, plan) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let id = "swap:" + String(repeating: "a", count: 64)
+        try await db.trackNativeSwap(id: id, walletID: "w1", accountID: "a1", network: "arbitrum", source: 42161,
+                                     destination: 8453, tool: "fixture", stage: "swap", pay: "ETH", receive: "USDC")
+        let unsigned = try await db.nativeSwapOrders(walletID: "w1")
+        XCTAssertTrue(unsigned.isEmpty)
+        let unsignedSignature = try await db.hasNativeSwapSignature(id: id)
+        XCTAssertFalse(unsignedSignature)
+        try await draft(id, plan: plan, db: db)
+        try await db.queueEVMSend(sendID: id, plan: plan)
+        let signed = try EVMSendCrypto.sign(plan, privateKey: key)
+        try await db.journalEVMSignature(sendID: id, signed: signed)
+        let reopened = try await OathDatabase.open(at: folder.appendingPathComponent("db.sqlite"))
+        let signedSignature = try await reopened.hasNativeSwapSignature(id: id)
+        XCTAssertTrue(signedSignature)
+        let discarded = try await reopened.discardUnsignedSwap(id: id)
+        XCTAssertFalse(discarded)
+        try await reopened.pool.write { db in
+            try db.execute(sql: "UPDATE nativeSwapOrders SET outcome='complete' WHERE id=?", arguments: [id])
+        }
+        let legacy = try await reopened.nativeSwapOrders(walletID: "w1", id: id).first
+        XCTAssertEqual(legacy?.verifiedOutcome, "pending", "Legacy delivery needs executed payout evidence")
+        let refund = NativeSwapPayout(BridgePayout(asset: .init(id: "arbitrum:native", networkID: "arbitrum",
+            reference: "native", name: "Ether", symbol: "ETH", decimals: 18), recipient: plan.sender,
+            hash: signed.hash, amount: "1234"))
+        try await reopened.settleNativeSwap(id: id, outcome: "refunded", payout: refund)
+        try await reopened.settleNativeSwap(id: id, outcome: "complete")
+        let rows = try await reopened.nativeSwapOrders(walletID: "w1", id: id)
+        XCTAssertEqual(rows.map(\.hash), [signed.hash])
+        XCTAssertEqual(rows.first?.outcome, "refunded")
+        XCTAssertEqual(rows.first?.payout, refund)
+        XCTAssertEqual(rows.first?.verifiedOutcome, "refunded")
+        let other = try await reopened.nativeSwapOrders(walletID: "w2")
+        XCTAssertTrue(other.isEmpty)
+    }
+
+    func testFailedSwapKeepsItsKnownCauseOnTheOriginalReceipt() async throws {
+        let (db, folder, plan) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let id = "swap:" + String(repeating: "b", count: 64)
+        try await db.trackNativeSwap(id: id, walletID: "w1", accountID: "a1", network: "arbitrum", source: 42161,
+                                     destination: 8453, tool: "fixture", stage: "swap", pay: "ETH", receive: "USDC")
+        try await draft(id, plan: plan, db: db)
+        try await db.queueEVMSend(sendID: id, plan: plan)
+        let signed = try EVMSendCrypto.sign(plan, privateKey: key)
+        try await db.journalEVMSignature(sendID: id, signed: signed)
+        try await db.settleNativeSwap(id: id, outcome: "failed", failureReason: .slippage)
+        let reopened = try await OathDatabase.open(at: folder.appendingPathComponent("db.sqlite"))
+        let record = try await reopened.nativeSwapOrders(walletID: "w1", id: id).first
+        XCTAssertEqual(record?.verifiedOutcome, "failed")
+        XCTAssertEqual(record?.hash, signed.hash)
+        XCTAssertEqual(record?.failureReason, .slippage)
+        XCTAssertNil(NativeSwapFailureReason(rawValue: "unrecognized provider text"))
+    }
     func testBrowserRequestCanRetryUnsignedButNeverReplaceSignedBytes() async throws {
         let (db,folder,p)=try await fixture();defer { try? FileManager.default.removeItem(at:folder) }
         let id="browser:"+String(repeating:"a",count:64)

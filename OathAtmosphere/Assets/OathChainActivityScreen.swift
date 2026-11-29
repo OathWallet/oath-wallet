@@ -22,6 +22,7 @@ struct OathChainActivityScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model: OathChainActivityModel
     @State private var selected: ChainHistoryItem?
+    @State private var unindexedOrders: [NativeSwapOrder] = []
     @State private var headerHeight: CGFloat = 0
 
     init(walletID: String, networkID: String? = nil, networkName: String? = nil,
@@ -71,7 +72,13 @@ struct OathChainActivityScreen: View {
     }
 
     private var activityContent: some View {
-        GeometryReader { viewport in
+        let orders = networkID == nil && assetID == nil && accountID == nil && filters.wrappedValue.activeCount == 0
+            ? unindexedOrders.filter { order in
+                order.walletID == walletID && (databaseQuery.isEmpty || [order.pay, order.receive, order.network, order.hash].contains {
+                    $0.localizedCaseInsensitiveContains(databaseQuery)
+                })
+            } : []
+        return GeometryReader { viewport in
             List {
                 if networkName != nil || filters.wrappedValue.activeCount > 0 {
                     VStack(alignment: .leading, spacing: 12) {
@@ -86,10 +93,23 @@ struct OathChainActivityScreen: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
                     .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
+                ForEach(orders) { order in
+                    NavigationLink(value: order) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            let kind: OathStringKey = order.stage == "swap" ? (order.source == order.destination ? .historySwap : .historyBridge) : .wcReviewApproval
+                            Text(verbatim: strings.text(kind) + " · " + (order.stage == "swap" ? order.pay + " → " + order.receive : order.pay))
+                                .oathFont(.body, weight: .semibold)
+                            Text(verbatim: OathImportChain(rawValue: order.network)?.name ?? order.network)
+                                .oathFont(.subheadline).foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 8)
+                    }
+                    .listRowBackground(Color.clear)
+                }
                 OathActivityRows(items: model.items, currency: model.displayCurrency,
                     balancesHidden: session.balancesHidden, identifier: "chain.transaction") { selected = $0 }
                     .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                if model.items.isEmpty {
+                if model.items.isEmpty && orders.isEmpty {
                     emptyContent
                         .frame(minHeight: max(0, viewport.size.height - (networkName != nil || filters.wrappedValue.activeCount > 0 ? headerHeight : 0)))
                         .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
@@ -136,7 +156,8 @@ struct OathChainActivityScreen: View {
             if let selected {
                 let current = model.items.first { $0.id == selected.id } ?? selected
                 OathTransactionDetailScreen(entry: current.entry, holding: current.holding,
-                    networkName: OathImportChain(rawValue: current.entry.networkID)?.name ?? current.entry.networkID, currency: model.displayCurrency, balancesHidden: session.balancesHidden)
+                    networkName: OathImportChain(rawValue: current.entry.networkID)?.name ?? current.entry.networkID,
+                    currency: model.displayCurrency, balancesHidden: session.balancesHidden)
             }
         }
         .task(id: OathHistoryObservationID(scope: "\(walletID):\(networkID ?? "all"):\(accountID ?? "all"):\(assetID ?? "all"):\(currency):\(active):\(model.limit):\(model.attempt):\(databaseQuery):\(strings.language.locale.identifier)", filter: filters.wrappedValue.resolved())) {
@@ -152,6 +173,18 @@ struct OathChainActivityScreen: View {
         .task(id: active ? walletID : nil) {
             guard active else { return }
             await OathSwapHistoryEnrichment.shared.observe(walletID: walletID)
+        }
+        .task(id: active && networkID == nil && assetID == nil && accountID == nil ? walletID : nil) {
+            guard active, networkID == nil, assetID == nil, accountID == nil else { return }
+            do {
+                let db = try await session.vault.database()
+                for try await orders in db.observeUnindexedSwapOrders(walletID: walletID) {
+                    guard !Task.isCancelled else { return }
+                    unindexedOrders = orders
+                }
+            } catch {
+                if !Task.isCancelled { OathDiagnostics.record(error, component: "history", operation: "observe_swap_receipts") }
+            }
         }
     }
 
@@ -288,7 +321,7 @@ struct OathActivityRows: View {
                 }
                 .accessibilityHint(strings.invariant(item.holding.name + ", " +
                     (OathImportChain(rawValue: entry.networkID)?.name ?? entry.networkID)) + ", " +
-                    strings.text(OathAssetHistoryFormatting.status(entry.state)))
+                    strings.text(OathAssetHistoryFormatting.status(item.routeOutcome ?? entry.state)))
                 .buttonStyle(OathSettingsRowButtonStyle())
                 .accessibilityIdentifier("\(identifier).\(entry.id)")
             }
@@ -302,7 +335,7 @@ private struct OathActivityAssetIcon: View {
     let item: ChainHistoryItem
     let size: CGFloat
     @Environment(\.layoutDirection) private var layoutDirection
-    private var pending: Bool { item.entry.state == "pending" || item.entry.state == "reorged" }
+    private var pending: Bool { item.routeOutcome == "pending" || item.entry.state == "pending" || item.entry.state == "reorged" }
     private var color: Color {
         switch item.entry.state {
         case "failed", "canceled": .red

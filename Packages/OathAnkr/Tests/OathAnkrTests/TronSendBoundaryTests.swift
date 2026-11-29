@@ -65,6 +65,61 @@ private actor TronSendTransportFixture:AnkrTransport {
     }
 }
 @MainActor final class TronSendBoundaryTests:XCTestCase {
+    func testNativeSwapSourceFinalityWithoutTVMResult() async throws {
+        let (client, transport, _, _) = try fixture()
+        let hash = String(repeating: "a", count: 64)
+        let receipt: TronJSON = .object(["id": .string(hash), "blockNumber": .number("42")])
+        for (result, expected) in [("SUCCESS", TronSendReceipt.Outcome.confirmed), ("REVERT", .failed)] {
+            await transport.result(body: .object(["txID": .string(hash), "ret": .array([.object(["contractRet": .string(result)])])]), receipt: receipt)
+            let state = try await client.swapStatus(hash: hash)
+            XCTAssertEqual(state, expected)
+        }
+        await transport.result(body: .object([:]), receipt: receipt)
+        let absent = try await client.swapStatus(hash: hash)
+        XCTAssertEqual(absent, .unknown)
+        let writes = await transport.writes(); XCTAssertTrue(writes.isEmpty)
+    }
+
+    func testDestinationTRC20RequiresSolidSuccessfulExactCredit() async throws {
+        let (client, transport, sender, recipient) = try fixture()
+        let hash = String(repeating: "b", count: 64), token = "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf"
+        let body: TronJSON = .object(["txID": .string(hash), "ret": .array([.object(["contractRet": .string("SUCCESS")])]),
+            "raw_data": .object(["contract": .array([.object(["type": .string("TriggerSmartContract"),
+                "parameter": .object(["value": .object(["owner_address": .string(sender), "contract_address": .string(token)])])])])])])
+        var info: [String: TronJSON] = ["id": .string(hash), "blockNumber": .number("42"), "blockTimeStamp": .number("1795950495000"),
+            "receipt": .object(["result": .string("SUCCESS")]), "log": .array([
+                try TronSendTransportFixture.log(sender: sender, recipient: recipient, reference: token, amount: "100"),
+                try TronSendTransportFixture.log(sender: sender, recipient: recipient, reference: token, amount: "200")])]
+        let absent = try await client.confirmedSwapPayout(hash: hash, recipient: recipient, reference: token, amount: "300")
+        XCTAssertFalse(absent)
+        await transport.result(body: body, receipt: .object(info))
+        let paid = try await client.confirmedSwapPayout(hash: hash, recipient: recipient, reference: token, amount: "300")
+        XCTAssertTrue(paid)
+        let wrong = try await client.confirmedSwapPayout(hash: hash, recipient: recipient, reference: token, amount: "200")
+        XCTAssertFalse(wrong)
+        info["result"] = .string("FAILED")
+        await transport.result(body: body, receipt: .object(info))
+        let failed = try await client.confirmedSwapPayout(hash: hash, recipient: recipient, reference: token, amount: "300")
+        XCTAssertFalse(failed)
+        let writes = await transport.writes(); XCTAssertTrue(writes.isEmpty)
+    }
+
+    func testSwapStatusOnlyReadsOriginalHashWhenUnknownPendingAndConfirmed() async throws {
+        let (client, transport, _, _) = try fixture()
+        let hash = String(repeating: "a", count: 64)
+        let unknown = try await client.swapStatus(hash: hash)
+        XCTAssertEqual(unknown, .unknown)
+        await transport.headResult(.object(["txID": .string(hash)]))
+        let pending = try await client.swapStatus(hash: hash)
+        XCTAssertEqual(pending, .submitted)
+        await transport.result(body: .object([:]), receipt: .object(["id": .string(hash), "blockNumber": .number("42"),
+            "receipt": .object(["result": .string("SUCCESS")])]))
+        let confirmed = try await client.swapStatus(hash: hash)
+        XCTAssertEqual(confirmed, .confirmed)
+        let writes = await transport.writes()
+        XCTAssertTrue(writes.isEmpty)
+    }
+
     func testEarlySenderPreparation() async throws {
         for reference in ["native", "1005416", "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf"] {
             let (c,_,a,_) = try fixture()

@@ -63,7 +63,12 @@ struct OathSendAmountPage: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 20)
-                    keypad
+                    OathAmountKeypad(format: format, amount: model.amount,
+                                     allowsFraction: model.fiatEntry || model.holding?.decimals != 0,
+                                     identifierPrefix: "send") { key in
+                        model.enter(key, locale: strings.language.locale)
+                    }
+                    .disabled(reviewing || checkingClosure)
                 }
                 .padding(.top, 12).padding(.bottom, 8)
                 .background(Color(uiColor: OathSurfaceColors.canvas))
@@ -318,76 +323,6 @@ struct OathSendAmountPage: View {
         }
     }
 
-    /// Fixed numeric order in both writing directions, with localized digits
-    /// and decimal separator. Native buttons also support VoiceOver activation.
-    private var keypad: some View {
-        VStack(spacing: 4) {
-            ForEach(0..<4) { row in
-                HStack(spacing: 0) {
-                    ForEach(0..<3) { column in
-                        keypadButton(key(row: row, column: column))
-                    }
-                }
-            }
-        }.environment(\.layoutDirection, .leftToRight)
-            .disabled(reviewing || checkingClosure)
-            .accessibilityIdentifier("send.amount.keypad")
-    }
-
-    private func key(row: Int, column: Int) -> OathSendKeypadInput.Key {
-        if row < 3 { return .digit(row * 3 + column + 1) }
-        return column == 0 ? .decimal : column == 1 ? .digit(0) : .delete
-    }
-
-    @ViewBuilder private func keypadButton(_ key: OathSendKeypadInput.Key) -> some View {
-        let button = OathButton(feedback: .input) { model.enter(key, locale: strings.language.locale) } label: {
-            Group {
-                switch key {
-                case .digit(let digit): Text(format.digits[digit])
-                case .decimal: Text(format.decimalSeparator)
-                case .delete, .clear: Image(systemName: "delete.left").font(.system(size: 26, weight: .regular))
-                }
-            }.oathFont(.title2, weight: .medium, size: 32)
-                .frame(maxWidth: .infinity, minHeight: 64)
-                .contentShape(Rectangle())
-        }.buttonStyle(OathSendKeyStyle())
-            .disabled(key == .delete && model.amount.isEmpty || key == .decimal && (!model.fiatEntry && model.holding?.decimals == 0 || model.amount.contains(".")))
-            .accessibilityLabel(keyLabel(key))
-            .accessibilityIdentifier(keyIdentifier(key))
-        if key == .delete {
-            button
-                .simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in clearAmount() })
-                .accessibilityAction(named: Text(strings.text(.clear))) { clearAmount() }
-        } else {
-            button
-        }
-    }
-
-    private func clearAmount() {
-        guard !reviewing, !model.amount.isEmpty else { return }
-        OathHaptics.shared.perform(.input) {
-            model.enter(.clear, locale: strings.language.locale)
-        }
-    }
-
-    private func keyLabel(_ key: OathSendKeypadInput.Key) -> String {
-        switch key {
-        case .digit(let digit): format.digits[digit]
-        case .decimal: strings.text(.sendDecimalSeparator)
-        case .delete: strings.text(.deleteDigit)
-        case .clear: strings.text(.clear)
-        }
-    }
-
-    private func keyIdentifier(_ key: OathSendKeypadInput.Key) -> String {
-        switch key {
-        case .digit(let digit): "send.keypad.digit.\(digit)"
-        case .decimal: "send.keypad.decimal"
-        case .delete: "send.keypad.delete"
-        case .clear: "send.keypad.clear"
-        }
-    }
-
     private var balance: String {
         guard let holding = model.holding, let raw = holding.amountAtomic,
               let units = OathSendAmount.units(raw, decimals: holding.decimals) else { return strings.text(.sendBalanceUnknown) }
@@ -435,15 +370,5 @@ private struct OathSendDottedLine: Shape {
             path.move(to: CGPoint(x: rect.minX, y: rect.midY))
             path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
         }
-    }
-}
-
-private struct OathSendKeyStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var enabled
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(enabled ? Color.primary : Color.secondary.opacity(0.4))
-            .background(configuration.isPressed ? Color(uiColor: .tertiarySystemFill) : .clear,
-                        in: RoundedRectangle(cornerRadius: 18))
     }
 }

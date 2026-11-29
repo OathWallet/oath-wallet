@@ -43,7 +43,7 @@ actor OathEVMSendService {
     }
 
     func walletConnectQuote(_ request: WalletConnectEVMRequest, requestID: String, walletID: String,
-                            accountID: String, vault: OathWalletVault) async throws -> OathEVMQuote {
+                            accountID: String, vault: OathWalletVault, measureSwapFee: Bool = false, walletSwap: Bool = false) async throws -> OathEVMQuote {
         guard let network = EVMSendNetwork.allCases.first(where: { $0.chainID == request.chainID && !$0.isTestnet }),
               Self.validRequestID(requestID) else { throw EVMSendError.wrongNetwork }
         let db = try await vault.database()
@@ -57,7 +57,7 @@ actor OathEVMSendService {
         }
         let reservations=try await db.evmSendReservations(network:network,sender:request.sender)
         let plan = try await connection(network).quote(sender: request.sender, recipient: request.recipient,
-            reference: "native", decimals: 18, amount: request.value, request: request,reservations:reservations)
+            reference: "native", decimals: 18, amount: request.value, request: request,reservations:reservations, measureSwapFee: measureSwapFee, walletSwap: walletSwap)
         guard request.matches(plan) else { throw EVMSendError.changed }
         return .init(walletID: walletID, accountID: accountID, assetID: network.rawValue + ":native", plan: plan)
     }
@@ -88,16 +88,18 @@ actor OathEVMSendService {
     func submit(_ quote: OathEVMQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String,
                 walletConnectRequestID: String? = nil,
                 permissionSendID: String? = nil, permissionAuthorization: UUID? = nil,
+                didJournal: (@MainActor @Sendable () async -> Void)? = nil,
                 authorization: (@Sendable () async throws -> Void)? = nil) async throws -> OathBitcoinSubmission {
         guard OathImportChain(rawValue: quote.plan.network.rawValue)?.isEnabled == true else { throw EVMSendError.wrongNetwork }
         return try await OathDiagnostics.$chain.withValue(quote.plan.network.rawValue) {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
-                try await submitWithDiagnostics(quote,vault:vault,digits:digits,reason:reason,requestID:walletConnectRequestID,authorization:authorization,permissionSendID:permissionSendID,permissionAuthorization:permissionAuthorization)
+                try await submitWithDiagnostics(quote,vault:vault,digits:digits,reason:reason,requestID:walletConnectRequestID,authorization:authorization,didJournal:didJournal,permissionSendID:permissionSendID,permissionAuthorization:permissionAuthorization)
             }
         }
     }
     private func submitWithDiagnostics(_ quote: OathEVMQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String,
                                        requestID: String?, authorization: (@Sendable () async throws -> Void)?,
+                                       didJournal: (@MainActor @Sendable () async -> Void)?,
                                        permissionSendID: String?, permissionAuthorization: UUID?) async throws -> OathBitcoinSubmission {
         let id = permissionSendID ?? requestID ?? UUID().uuidString
         guard permissionSendID == nil || (requestID == nil && permissionAuthorization != nil && quote.plan.removal != nil && UUID(uuidString:id) != nil) else { throw PermissionError.changed }
@@ -124,6 +126,7 @@ actor OathEVMSendService {
                     try EVMSendCrypto.verify(signed,plan:plan)
                     // Confirmation is reconciled by the existing durable worker.
                     // Reopening a request never signs a new nonce or new bytes.
+                    await didJournal?()
                     let progress = try await db.sendSubmission(walletID: quote.walletID, networkID: quote.plan.network.rawValue, hash: signed.hash)
                     return .init(txid:signed.hash,accepted:progress?.accepted == true)
                 }
@@ -154,6 +157,7 @@ actor OathEVMSendService {
             stage = "persist"
             try await db.journalEVMSignature(sendID:id,signed:signed)
             committedSignature = signed
+            await didJournal?()
             _ = try await db.transitionSend(id,from:"signed",to:"broadcast")
             stage = "broadcast"
             let receipt = try await connection(quote.plan.network).submit(signed,plan:quote.plan,reconcileFirst:false)

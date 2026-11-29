@@ -62,7 +62,7 @@ struct OathExploreAssetDetail: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(strings.text(.assetAbout)).oathFont(.headline)
                         Text(strings.text(.assetMarketLoading)).oathFont(.subheadline)
-                    }.modifier(OathExploreShimmer())
+                    }.oathLoadingPlaceholder()
                 }
                 if !token.assets.isEmpty {
                     OathButton { showsNetworks = true } label: {
@@ -140,7 +140,7 @@ struct OathExploreAssetDetail: View {
                 }.frame(maxWidth: .infinity, minHeight: 180)
             } else {
                 RoundedRectangle(cornerRadius: 14).fill(.secondary.opacity(0.12))
-                    .frame(height: 180).modifier(OathExploreShimmer())
+                    .frame(height: 180).oathLoadingPlaceholder()
                     .accessibilityHidden(false).accessibilityLabel(strings.text(.assetMarketLoading))
             }
             ViewThatFits(in: .horizontal) {

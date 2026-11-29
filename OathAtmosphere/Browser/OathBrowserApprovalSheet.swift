@@ -41,7 +41,7 @@ struct OathBrowserApprovalSheet: View {
                         VStack(spacing: 16) {
                             VStack(spacing: 8) {
                                 Image(systemName: "globe").font(.system(size: 32)).foregroundStyle(.blue)
-                                Text(review.context.origin.string).oathFont(.headline).textSelection(.enabled).environment(\.layoutDirection, .leftToRight)
+                                Text(verbatim: review.context.origin.string).oathFont(.headline).textSelection(.enabled).environment(\.layoutDirection, .leftToRight)
                                 Text(strings.text(.browserRequestOrigin)).oathFont(.caption).foregroundStyle(.secondary)
                             }.padding(20)
                             payload(review)

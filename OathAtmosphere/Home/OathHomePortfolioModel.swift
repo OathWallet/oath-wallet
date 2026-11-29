@@ -29,6 +29,14 @@ struct OathHomePortfolioInput: Equatable, Sendable {
     }
 }
 
+extension PortfolioFilter {
+    func homeHoldings(_ holdings: [Holding], hidden: Set<String>, currency: String, locale: Locale)
+        -> (rows: [Holding], eligibleCount: Int) {
+        let eligible = holdings.filter { $0.isHomeListCandidate(hidingUnverified: hidesUnverifiedTokens, hiddenAssetIDs: hidden) }
+        return (applying(to: eligible, currency: currency, locale: locale, preservingRecommendedOrder: true), eligible.count)
+    }
+}
+
 extension Holding {
     fileprivate func hasSameHomeContent(as other: Self) -> Bool {
         accountID == other.accountID && assetID == other.assetID && networkID == other.networkID &&
@@ -57,6 +65,18 @@ struct OathHomeAssetPresentation: Equatable, Identifiable, Sendable {
         lhs.nativeSummary == rhs.nativeSummary &&
         lhs.nativeFull == rhs.nativeFull && lhs.fiat == rhs.fiat &&
         lhs.unitPrice == rhs.unitPrice
+    }
+}
+
+extension OathHomeAssetPresentation {
+    init(holding: Holding, format: OathAssetAmountFormat) {
+        let amounts = OathAssetAmounts(native: holding.nativeDisplayValue, fiat: holding.fiatDisplayValue,
+                                       currencyCode: format.currencyCode)
+        let price = holding.price.flatMap { Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) }
+            .flatMap { !$0.isNaN && $0 > 0 ? $0 : nil }
+        self.init(holding: holding, nativeSummary: format.nativeSummary(amounts.native, ticker: holding.symbol),
+                  nativeFull: format.native(amounts.native, ticker: holding.symbol),
+                  fiat: String(format.fiat(amounts).characters), unitPrice: price.map { format.money($0) })
     }
 }
 
@@ -131,7 +151,7 @@ actor OathHomePortfolioBuilder {
         let rows: [OathHomeAssetPresentation]
         let treeRows: [OathHomeAssetTreeEntry]
         let searchRows: [OathHomeAssetPresentation]
-        let total: String
+        let total: AttributedString
         let formattedRowCount: Int
         let eligibleAssetCount: Int
     }
@@ -152,23 +172,12 @@ actor OathHomePortfolioBuilder {
             if reusable, let previous = cache[holding.id], previous.holding.hasSameHomeContent(as: holding) {
                 next[holding.id] = previous
             } else {
-                let price = holding.price.flatMap { Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) }
-                    .flatMap { !$0.isNaN && $0 > 0 ? $0 : nil }
-                let amounts = OathAssetAmounts(native: holding.nativeDisplayValue, fiat: holding.fiatDisplayValue,
-                                               currencyCode: input.currency)
-                next[holding.id] = OathHomeAssetPresentation(holding: holding,
-                    nativeSummary: format.nativeSummary(amounts.native, ticker: holding.symbol),
-                    nativeFull: format.native(amounts.native, ticker: holding.symbol),
-                    fiat: String(format.fiat(amounts).characters),
-                    unitPrice: price.map { format.money($0) })
+                next[holding.id] = OathHomeAssetPresentation(holding: holding, format: format)
                 formatted += 1
             }
         }
-        let visibleHoldings = input.holdings.filter {
-            $0.isHomeListCandidate(hidingUnverified: input.filter.hidesUnverifiedTokens, hiddenAssetIDs: input.hiddenAssetIDs)
-        }
-        let rows = input.filter.applying(to: visibleHoldings, currency: input.currency,
-            locale: Locale(identifier: input.sortingLocale), preservingRecommendedOrder: true)
+        let visible = input.filter.homeHoldings(input.holdings, hidden: input.hiddenAssetIDs, currency: input.currency,
+                                               locale: Locale(identifier: input.sortingLocale))
         let query = input.query.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowerQuery = query.lowercased()
         let words = query.split(whereSeparator: { $0.isWhitespace }).map(String.init)
@@ -181,12 +190,12 @@ actor OathHomePortfolioBuilder {
         }
         try Task.checkCancellation()
         cache = next; walletID = input.walletID; currency = input.currency; locale = input.formattingLocale
-        let presented = rows.compactMap { next[$0.id] }
+        let presented = visible.rows.compactMap { next[$0.id] }
         return Result(rows: presented,
             treeRows: input.filter.groupsTokensByChain ? OathHomeAssetTreeEntry.build(presented) : [],
             searchRows: search.compactMap { next[$0.id] },
-            total: String(format.fiat(.init(native: nil, fiat: input.total, currencyCode: input.currency)).characters),
-            formattedRowCount: formatted, eligibleAssetCount: visibleHoldings.count)
+            total: format.fiat(.init(native: nil, fiat: input.total, currencyCode: input.currency)),
+            formattedRowCount: formatted, eligibleAssetCount: visible.eligibleCount)
     }
 
     /// Diff against the last *accepted* snapshot. A superseded build may have warmed
@@ -197,7 +206,7 @@ actor OathHomePortfolioBuilder {
         let latest: [String: Holding]
         let layout: [OathHomeRowLayout]
         let search: [OathHomeRowLayout]
-        let total: String
+        let total: AttributedString
         let eligibleAssetCount: Int
     }
 
@@ -297,7 +306,7 @@ final class OathHomePortfolioModel {
     func cell(_ id: String) -> OathHomeHoldingRow? { cells[id] }
     func latestHolding(_ id: String) -> Holding? { accepted?.latest[id] }
 
-    private(set) var total = ""
+    private(set) var total = AttributedString()
     // Only drives transition direction; displayed money still uses Decimal.
     private(set) var numericTotal: Double?
     private(set) var currency = "USD"
@@ -421,7 +430,7 @@ final class OathHomePortfolioModel {
     private func clearRows() {
         walletGeneration = UUID()
         cells.removeAll(); accepted = nil
-        layout = []; searchLayout = []; total = ""; numericTotal = nil; hasPrepared = false; eligibleAssetCount = 0
+        layout = []; searchLayout = []; total = AttributedString(); numericTotal = nil; hasPrepared = false; eligibleAssetCount = 0
     }
 
     func reset() {

@@ -11,9 +11,10 @@ enum OathDAppEVMCoordinator {
         try await OathEVMSendService.shared.walletConnectQuote(request, requestID: requestID, walletID: walletID, accountID: accountID, vault: vault)
     }
     static func submit(_ quote: OathEVMQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String,
-                       requestID: String, authorization: @escaping @Sendable () async throws -> Void) async throws -> OathBitcoinSubmission {
+                       requestID: String, didJournal: (@MainActor @Sendable () async -> Void)? = nil,
+                       authorization: @escaping @Sendable () async throws -> Void) async throws -> OathBitcoinSubmission {
         try await OathEVMSendService.shared.submit(quote, vault: vault, digits: digits, reason: reason,
-            walletConnectRequestID: requestID, authorization: authorization)
+            walletConnectRequestID: requestID, didJournal: didJournal, authorization: authorization)
     }
     static func signMessage(walletID: String, accountID: String, message: Data, vault: OathWalletVault,
                             digits: [UInt8]?, reason: String) async throws -> String {

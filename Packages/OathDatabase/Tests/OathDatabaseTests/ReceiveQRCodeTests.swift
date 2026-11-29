@@ -104,7 +104,9 @@ import XCTest
         try await db.pool.write { db in try OathDatabase.saveBitcoinAddress(next, accountID: "btc", used: false, db: db) }
         let newCache = try await cached(db, account: "btc", address: next.address)
         XCTAssertNotNil(newCache, "New HD discovery addresses are cached by the same save boundary")
-        try decode(try await db.receiveQRCode(accountID: "btc", address: next.address), matches: next.address)
+        let bitcoinDeposit = try await db.receivePresentation(accountID: "btc", address: next.address)
+        XCTAssertEqual(bitcoinDeposit.address, next.address)
+        try decode(bitcoinDeposit.image, matches: bitcoinDeposit.address)
 
         let trust = SolanaReceiveAddress(path: "m/44'/501'/0'", address: "GjJyeC1r2RgkuoCWMyPYkCWSGSGLcz266EaAkLA27AhL")
         let phantom = SolanaReceiveAddress(path: "m/44'/501'/0'/0'", address: "HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk")
@@ -114,7 +116,9 @@ import XCTest
         for variant in [trust, phantom] {
             let saved = try await cached(db, account: "sol", address: variant.address)
             XCTAssertNotNil(saved)
-            try decode(try await db.receiveQRCode(accountID: "sol", address: variant.address), matches: variant.address)
+            let deposit = try await db.receivePresentation(accountID: "sol", address: variant.address)
+            XCTAssertEqual(deposit.address, variant.address, "A fee deposit must keep its payer even when another derivation is preferred")
+            try decode(deposit.image, matches: deposit.address)
         }
     }
 

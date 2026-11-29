@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 import UIKit
 import Observation
@@ -61,7 +62,8 @@ struct ProbeHome: View {
                 onFailure: {}, onScroll: { toolbarBalance.scroll(to: $0) }) {
                 VStack(spacing: 12) {
                     OathButton(action: { concealed.toggle() }) {
-                        OathWalletBalance(value: "$1,234.56", concealed: concealed, fontWeight: .bold)
+                        OathWalletBalance(value: Decimal(string: "1234.56")!.formatted(
+                            .currency(code: "USD").locale(Locale(identifier: "en_US")).attributed), concealed: concealed)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("home.balance")

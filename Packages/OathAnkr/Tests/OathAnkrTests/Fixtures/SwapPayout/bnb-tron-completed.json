@@ -1,0 +1,42 @@
+{
+  "transaction": {
+    "txID": "82320215490886a38c17e55fa3f3a9479e3faeda9846807dab23113e36431230",
+    "raw_data": {
+      "ref_block_bytes": "43ab",
+      "ref_block_hash": "f44f7399653b4302",
+      "expiration": 1795952349000,
+      "contract": [
+        {
+          "parameter": {
+            "value": {
+              "owner_address": "41e78cc21a0dfb6e840d52652224493b60d02ed628",
+              "to_address": "41ab4461cae8678a39d91d934876d4e3b437564a1d",
+              "amount": 33639177
+            },
+            "type_url": "type.googleapis.com/protocol.TransferContract"
+          },
+          "type": "TransferContract"
+        }
+      ],
+      "timestamp": 1795950483468
+    },
+    "ret": [
+      {
+        "contractRet": "SUCCESS"
+      }
+    ]
+  },
+  "receipt": {
+    "id": "82320215490886a38c17e55fa3f3a9479e3faeda9846807dab23113e36431230",
+    "blockNumber": 88425389,
+    "blockTimeStamp": 1795950495000,
+    "receipt": {
+      "net_usage": 268
+    }
+  },
+  "expected": {
+    "amount": "33639177",
+    "reference": "native",
+    "recipient": "TRanU8Jt5kr4dAMGSJzwbr7WXGCLv2JEXp"
+  }
+}

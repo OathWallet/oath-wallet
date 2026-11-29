@@ -77,6 +77,10 @@ public enum DiagnosticHTTP {
     public static func response(_ data: Data, status: Int, request: URLRequest,
                                 file: String = #fileID, function: String = #function, line: UInt = #line) {
         if expectedMarketDataAbsence(data, status: status, request: request) { return }
+        if expectedLiFiNoQuote(data, status: status, request: request) { return }
+        if liFiBitcoinFeeReserve(data, status: status, request: request) != nil || liFiSuiCoinShortfall(data, status: status, request: request) { return }
+        if expectedUniswapNoQuote(data, status: status, request: request) { return }
+        if expectedLiFiStatusNotFound(data, status: status, request: request) { return }
         if expectedPolkadotAlreadyImported(data, status: status, request: request) { return }
         if expectedEVMDuplicateBroadcast(data, status: status, request: request) { return }
         if expectedWalletConnectAttestationAbsence(data, status: status, request: request) { return }
@@ -202,12 +206,117 @@ public enum DiagnosticHTTP {
         return identifier.utf8.count == 64 && identifier.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
     }
 
+    /// An empty route or an explicitly rejected input/output token is a quote outcome.
+    /// Match public token identities locally. Never attach the request or its addresses to a report.
+    private static func isLiFi(_ url: URL) -> Bool {
+        guard url.user == nil, url.password == nil, url.fragment == nil else { return false }
+        return url.scheme == "https" && url.port == nil &&
+            ["li.quest", "oath-lifi-swap.thuglifex.workers.dev"].contains(url.host ?? "") ||
+            url.scheme == "http" && url.host == "127.0.0.1" && url.port == 18974
+    }
+
+    /// A Sui builder may reject the native input before returning bytes or a gas budget.
+    /// Restrict the signal to the observed provider envelope and a native-SUI source.
+    public static func liFiSuiCoinShortfall(_ data: Data, status: Int, request: URLRequest) -> Bool {
+        guard status == 422, data.count <= 8192, let url = request.url, isLiFi(url),
+              let reply = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              reply["code"] as? Int == 1001, let message = reply["message"] as? String,
+              message.wholeMatch(of: #/\[sui\] Failed to generate transaction via [a-zA-Z0-9_-]{1,40}: Transaction resolution failed: InsufficientCoinBalance in command [0-9]{1,4}/#) != nil else { return false }
+        let token: String?
+        switch (request.httpMethod, url.path) {
+        case ("GET", "/v1/quote"):
+            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            guard items.first(where: { $0.name == "fromChain" })?.value == "9270000000000000" else { return false }
+            token = items.first(where: { $0.name == "fromToken" })?.value
+        case ("POST", "/v1/advanced/stepTransaction"):
+            guard let body = request.httpBody, body.count <= 524288,
+                  let step = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
+                  let action = step["action"] as? [String: Any], action["fromChainId"] as? UInt64 == 9270000000000000,
+                  let source = action["fromToken"] as? [String: Any] else { return false }
+            token = source["address"] as? String
+        default: return false
+        }
+        return token?.wholeMatch(of: #/0x0{0,63}2::sui::SUI/#) != nil
+    }
+
+    /// Bitcoin transaction construction can reject a funded route before it has a PSBT.
+    /// Only this exact funding reply is expected form validation. Return satoshis, never provider text.
+    public static func liFiBitcoinFeeReserve(_ data: Data, status: Int, request: URLRequest) -> UInt64? {
+        guard status == 422, data.count <= 8_192, let url = request.url, isLiFi(url),
+              let reply = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let code = reply["code"] as? NSNumber, code == 1004,
+              let message = reply["message"] as? String, message.utf8.count <= 160,
+              let match = message.wholeMatch(of: #/Insufficient UTXOs value to cover tx value \(([0-9]{1,16})\) and fees \(([0-9]{1,16})(?:\.([0-9]{1,16}))?\)/#),
+              let value = UInt64(match.1), let wholeFee = UInt64(match.2) else { return nil }
+        let amount: String?
+        switch (request.httpMethod, url.path) {
+        case ("GET", "/v1/quote"):
+            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            guard items.first(where: { $0.name == "fromChain" })?.value == "20000000000001" else { return nil }
+            amount = items.first(where: { $0.name == "fromAmount" })?.value
+        case ("POST", "/v1/advanced/stepTransaction"):
+            guard let body = request.httpBody, body.count <= 524_288,
+                  let step = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
+                  let action = step["action"] as? [String: Any], action["fromChainId"] as? UInt64 == 20_000_000_000_001 else { return nil }
+            amount = action["fromAmount"] as? String
+        default: return nil
+        }
+        // The quoted outputs may include a relay-dust top-up. Round fractional
+        // miner fees up to an actual satoshi. Only use this reserve for a new quote.
+        guard let amount, let requested = UInt64(amount), requested > 0, value >= requested else { return nil }
+        let fee = wholeFee + (match.3?.contains(where: { $0 != "0" }) == true ? 1 : 0)
+        return fee > 0 ? value - requested + fee : nil
+    }
+
+    public static func expectedLiFiNoQuote(_ data: Data, status: Int, request: URLRequest) -> Bool {
+        guard status == 404 || status == 400, data.count <= 1_048_576, let url = request.url, isLiFi(url) else { return false }
+        let routes = request.httpMethod == "POST" && url.path == "/v1/advanced/routes" && url.query == nil
+        let quote = request.httpMethod == "GET" && url.path == "/v1/quote"
+        guard routes || quote else { return false }
+        struct Envelope: Decodable { let code: Int; let message: String }
+        guard let error = try? JSONDecoder().decode(Envelope.self, from: data) else { return false }
+        if status == 404 { return routes && error.code == 1002 && !error.message.isEmpty }
+        guard error.code == 1011 else { return false }
+        func rejected(_ chain: UInt64, _ token: String) -> Bool {
+            guard !token.isEmpty, token.utf8.count <= 512 else { return false }
+            let text = "Token \(chain)-\(token) is invalid or in deny list."
+            if error.message == text { return true }
+            return token.range(of: "^0x[0-9a-fA-F]{40}$", options: .regularExpression) != nil &&
+                error.message.caseInsensitiveCompare(text) == .orderedSame
+        }
+        if routes {
+            struct Pair: Decodable {
+                let fromChainId, toChainId: UInt64
+                let fromTokenAddress, toTokenAddress: String
+            }
+            guard let body = request.httpBody, body.count <= 16_384, let pair = try? JSONDecoder().decode(Pair.self, from: body) else { return false }
+            return rejected(pair.fromChainId, pair.fromTokenAddress) || rejected(pair.toChainId, pair.toTokenAddress)
+        }
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        return ["from", "to"].contains { side in
+            guard let id = items.first(where: { $0.name == side + "Chain" })?.value.flatMap(UInt64.init),
+                  let address = items.first(where: { $0.name == side + "Token" })?.value else { return false }
+            return rejected(id, address)
+        }
+    }
+
+    public static func expectedLiFiStatusNotFound(_ data: Data, status: Int, request: URLRequest) -> Bool {
+        guard status == 404, request.httpMethod == "GET", data.count <= 16_384,
+              let url = request.url, let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              parts.path == "/v1/status", isLiFi(url),
+              parts.queryItems?.contains(where: { $0.name == "txHash" && $0.value?.isEmpty == false }) == true else { return false }
+        struct Envelope: Decodable { let code: Int; let message: String }
+        guard let error = try? JSONDecoder().decode(Envelope.self, from: data) else { return false }
+        return error.code == 1003 && !error.message.isEmpty
+    }
+
     /// Public optional market lookups may legitimately have no listing. Match
     /// the exact observed provider envelope and read endpoint; a proxy 404,
     /// malformed response, catalog failure or any other status still reports.
     /// The response is inspected locally only, never copied to diagnostics.
     public static func expectedMarketDataAbsence(_ data: Data, status: Int, request: URLRequest) -> Bool {
-        guard status == 404, request.httpMethod == nil || request.httpMethod == "GET",
+        let lifiRejection = status == 400 && request.url.map(isLiFi) == true
+        guard status == 404 || lifiRejection, request.httpMethod == nil || request.httpMethod == "GET",
               request.httpBody == nil, let url = request.url, url.scheme == "https",
               url.user == nil, url.password == nil, data.count <= 16_384,
               let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return false }
@@ -216,7 +325,7 @@ public enum DiagnosticHTTP {
             value.count <= 34 && value.range(of: "^[A-Z0-9]+-USD$", options: .regularExpression) != nil
         }
         switch url.host {
-        case "li.quest":
+        case "li.quest", "oath-lifi-swap.thuglifex.workers.dev":
             // Documented /v1/token 404, with the exact live code/message envelope.
             // Match the requested public token exactly; catalog, authentication
             // and proxy failures remain reportable.
@@ -227,8 +336,13 @@ public enum DiagnosticHTTP {
                   chain.range(of: "^[0-9]{1,16}$", options: .regularExpression) != nil,
                   let token = query.first(where: { $0.name == "token" })?.value,
                   !token.isEmpty, token.utf8.count <= 4096,
-                  Set(object.keys) == ["message", "code"], object["code"] as? Int == 1003 else { return false }
-            return object["message"] as? String == "Could not find token '\(token)' on chain '\(chain)' (\(token))"
+                  Set(object.keys) == ["message", "code"],
+                  let providerCode = object["code"] as? Int,
+                  let message = object["message"] as? String else { return false }
+            if status == 400 {
+                return providerCode == 1011 && message == "Token \(chain)-\(token) is invalid or in deny list."
+            }
+            return status == 404 && providerCode == 1003 && message == "Could not find token '\(token)' on chain '\(chain)' (\(token))"
         case "api.geckoterminal.com":
             // Exact optional token-lookup envelope. The provider reference ID
             // stays local; malformed responses and catalog failures still report.
@@ -477,6 +591,18 @@ public enum DiagnosticHTTP {
         }
         return false
     }
+    /// Only Oath's quote gateway's stable no-route envelope is normal absence.
+    /// Authentication, rate limits, proxy 404s and malformed replies still report.
+    public static func expectedUniswapNoQuote(_ data: Data, status: Int, request: URLRequest) -> Bool {
+        guard status == 404, data.count <= 256, request.httpMethod == "POST",
+              let url = request.url, url.scheme == "https", url.path == "/quote", url.query == nil,
+              let host = url.host, host.hasPrefix("oath-uniswap-swap."), host.hasSuffix(".workers.dev"),
+              host.split(separator: ".").count == 4,
+              let body = try? JSONSerialization.jsonObject(with: data) as? [String: String],
+              body.count == 1, let code = body["code"] else { return false }
+        return ["NO_ROUTE", "UNSUPPORTED_ROUTE", "UNSUPPORTED_HOOK", "UNSUPPORTED_COMMAND", "UNSUPPORTED_V4_ACTION"].contains(code)
+    }
+
     public static func data(for request: URLRequest, session: URLSession,
                             file: String = #fileID, function: String = #function, line: UInt = #line) async throws -> (Data, URLResponse) {
         do {

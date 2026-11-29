@@ -75,6 +75,24 @@ final class WalletConnectTronTests: XCTestCase {
         XCTAssertEqual(unknown.action,.contract); XCTAssertEqual(unknown.nativeValue,12)
         XCTAssertEqual(unknown.destination,f["token"].string)
     }
+    func testNativeSwapReadsTronWebWireAndCapsTheAllowance() throws {
+        let f = try fixture(), key = try TronIdentity.hex(XCTUnwrap(f["key"].string))
+        let tx = try XCTUnwrap(f["vectors"].array?.first { $0["kind"].string == "contract" }?["tx"])
+        let raw = try XCTUnwrap(tx["raw_data_hex"].string), owner = try XCTUnwrap(f["account"].string)
+        let router = try XCTUnwrap(f["token"].string), now = Date(timeIntervalSince1970: Double(try XCTUnwrap(f["timestamp"].integer)) / 1000)
+        let call = try WalletConnectTronRequest.swap(rawHex: raw, owner: owner, router: router, now: now)
+        XCTAssertEqual(call.hash, tx["txID"].string)
+        XCTAssertThrowsError(try WalletConnectTronRequest.swap(rawHex: raw, owner: owner, router: owner, now: now))
+        XCTAssertThrowsError(try WalletConnectTronRequest.swap(rawHex: raw + "980101", owner: owner, router: router, now: now))
+        for units in ["0", "120003"] {
+            let approval = try call.swapApproval(token: owner, spender: router, amount: units, now: now)
+            XCTAssertEqual(approval.action, .approval)
+            XCTAssertEqual(approval.amount, units)
+            XCTAssertEqual(approval.destination, router)
+            let signed = try TronSignedSwap(approval.sign(privateKey: key, now: now), request: approval)
+            try signed.validate()
+        }
+    }
     func testTAPOSAllowsSmallNodeLagAcrossHeightWrap() throws {
         XCTAssertEqual(try WalletConnectTronRequest.referenceHeight(head: 72_285_773, bytes: Data([UInt8((72_285_774 >> 8) & 255), UInt8(72_285_774 & 255)])), 72_285_774)
         XCTAssertEqual(try WalletConnectTronRequest.referenceHeight(head: 65_535, bytes: Data([0, 0])), 65_536)

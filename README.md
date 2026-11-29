@@ -1,28 +1,29 @@
-# Oath Wallet 5.1.2
+# Oath Wallet 5.1.3
 
 A native multichain wallet for iPhone and iPad.
 
-**Version 5.1.2 · Build 112** — [source release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.2-build112) for iPhone and iPad, iOS/iPadOS 17 or later. [Get Oath on the App Store](https://apps.apple.com/app/id6780187283).
+**Version 5.1.3 · Build 113** — [source release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.3-build113) for iPhone and iPad, iOS/iPadOS 17 or later. [Get Oath on the App Store](https://apps.apple.com/app/id6780187283).
 
 [Is Oath right for me?](https://oathwallet.org/about#wallet-fit) · [Dated wallet compatibility results](https://oathwallet.org/compatibility)
 
 [Published security review and remaining scope](https://github.com/OathWallet/oath-wallet-security-review) · [Current release metadata](https://oathwallet.org/release-status.json)
 
-[Release notes and verification](releases/5.1.2.md) · [Website](https://oathwallet.org) ·
+[Release notes and verification](releases/5.1.3.md) · [Website](https://oathwallet.org) ·
 [Security model](Documentation/SecurityModel.md) · [Reporting policy](SECURITY.md) · [Build configuration](Documentation/PublicBuild.md) ·
 [MIT license](LICENSE)
 
-## What's new in 5.1.2 (112)
+## What's new in 5.1.3 (113)
 
-- Import valid recovery phrases from numbered lists, bullets, punctuation, blank lines and extra spaces, including formatted QR input.
-- Press and hold an asset on Home to copy its verified receive address, with an asset and network confirmation.
-- See pending transactions on the History tab, scoped to the selected wallet and accounts, with a preference to hide the count.
-- Enjoy refined sidebar motion, toolbar balance transitions and passcode-keypad symbols.
-- Use localized labels for the new address-copy confirmation and transaction-count preference.
+- Swap supported assets and find cross-network routes from the new Swap tab, with LI.FI and Uniswap quotes, account-aware token selection and separate receive-network choices.
+- Review the exact payout minimum, approval limits and network fees before authorization. Max accounts for the source asset, gas, rent and outstanding route steps.
+- Follow swap progress and settlement in Oath. Related approvals, source transactions and verified payouts appear together while retaining their own fees and status.
+- Refresh balances with the wallet-colored refresh band, improved loading behavior and scoped updates after sends and swaps.
+- Open the matching Receive screen from Home's address-copy confirmation, preserving the address format and selected account.
+- Use refined amount entry, balance visibility and transaction details, with translations for the new controls.
 
-The account management, balance charts, browser, additional networks and app icons introduced in [5.1.1](releases/5.1.1.md) remain available.
+The import, pending-transaction count, sidebar and account features from [5.1.2](releases/5.1.2.md) remain available. Swap availability depends on the network, asset pair, account and provider route; a quote is not a completed transfer.
 
-See the [release record](releases/5.1.2.md) for completed validation and scope.
+See the [release record](releases/5.1.3.md) for completed validation and scope.
 
 ## Public source boundaries
 

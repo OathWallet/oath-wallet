@@ -3,7 +3,7 @@ import Foundation
 public enum DAppEVMRequestID {
     /// Separate transport namespaces preserve existing relay IDs and journal recovery.
     public static func isValid(_ value: String) -> Bool {
-        guard let prefix = ["wc:", "browser:"].first(where: value.hasPrefix) else { return false }
+        guard let prefix = ["wc:", "browser:", "swap:"].first(where: value.hasPrefix) else { return false }
         let digest = value.dropFirst(prefix.count)
         return digest.count == 64 && digest.allSatisfy { $0.isASCII && $0.isHexDigit }
     }

@@ -98,6 +98,17 @@ final class WalletConnectStellarTests: XCTestCase {
         do { _ = try await client.walletConnectSubmit(signed, review: review); XCTFail("Wrong chain") } catch { XCTAssertEqual(error as? StellarSendError, .wrongNetwork) }
     }
 
+    func testPayingAccountWithNoSpendableLumensNeedsFeeCoin() async throws {
+        let request = try request(transaction(), method: "stellar_signAndSubmitXDR")
+        let transport = StellarTransportFixture(sender: request.account, recipient: request.account, issuer: request.account)
+        let client = try StellarSendClient(network: .testnet, transport: transport)
+        await transport.configure(native: "0.1000000")
+        do {
+            _ = try await client.walletConnectReview(request)
+            XCTFail("The fee payer cannot cover the fee after reserve and liabilities")
+        } catch { XCTAssertEqual(error as? SendFeeFundingError, .insufficientNativeBalance) }
+    }
+
     func testSequenceRejectionDoesNotDiscardPreviouslyBroadcastTransaction() throws {
         func result(_ body: TransactionResultBodyXDR) throws -> String {
             try Data(XDREncoder.encode(TransactionResultXDR(feeCharged: 100, result: body, ext: .void))).base64EncodedString()

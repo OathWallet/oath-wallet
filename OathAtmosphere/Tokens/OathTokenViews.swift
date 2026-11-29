@@ -59,6 +59,7 @@ struct OathTokenLogo: View {
     var identity: TokenArtworkIdentity? = nil
     var onResolved: ((ArtworkImage) -> Void)? = nil
     private static let loader = OathArtworkPipeline.loader
+    @Environment(\.oathShimmersWhileLoading) private var shimmersWhileLoading
     @Environment(\.oathTokenArtworkResolver) private var resolver
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.displayScale) private var displayScale
@@ -78,7 +79,8 @@ struct OathTokenLogo: View {
     private struct LoadID: Hashable { let request: Request; let active: Bool }
     private var currentArtwork: ArtworkImage? { loadedRequest == request ? artwork : nil }
     var body: some View {
-        OathTokenLogoArtwork(artwork: currentArtwork, symbol: symbol, size: size, identity: identity)
+        OathTokenLogoArtwork(artwork: currentArtwork, symbol: symbol, size: size, identity: identity,
+            loading: shimmersWhileLoading && loadedRequest != request && (identity != nil || !request.sources.isEmpty))
         .task(id: LoadID(request: request, active: scenePhase == .active)) {
             guard scenePhase == .active else { return }
             let requested = request
@@ -148,6 +150,7 @@ struct OathTokenLogoArtwork: View {
     let symbol: String
     var size: CGFloat = 38
     var identity: TokenArtworkIdentity? = nil
+    var loading = false
     var body: some View {
         Group {
             if let artwork { TokenArtworkView(artwork, size: size) }
@@ -156,7 +159,10 @@ struct OathTokenLogoArtwork: View {
                 Image(decorative: bundled).renderingMode(.original).resizable().scaledToFit()
                     .clipShape(RoundedRectangle(cornerRadius: size * TokenArtworkStyle.cornerRadiusFraction, style: .continuous))
             }
-            else {
+            else if loading {
+                RoundedRectangle(cornerRadius: size * TokenArtworkStyle.cornerRadiusFraction)
+                    .fill(Color(uiColor: .secondarySystemFill)).oathLoadingPlaceholder()
+            } else {
                 Text(String(symbol.prefix(2)).uppercased())
                     .font(.system(size: size * 0.3, weight: .medium))
                     .foregroundStyle(Color(uiColor: .secondaryLabel))

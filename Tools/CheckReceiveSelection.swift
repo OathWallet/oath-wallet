@@ -244,7 +244,9 @@ import Vision
             precondition(OathReceiveAsset.feeAddress(for: mismatch, in: snapshot) == nil)
             if chain == .ethereum || chain == .base || chain == .bnb {
                 let copied = try await CheckReceivePreparation.copy(token, walletID: wallet, database: db)
-                precondition(copied == sender.address && copied != token.reference && copied != first.address)
+                precondition(copied.payload == sender.address && copied.payload != token.reference && copied.payload != first.address)
+                precondition(copied.address.accountID == sender.id && copied.address.assetID == token.assetID &&
+                             copied.address.accountIndex == sender.accountIndex && copied.address.path == sender.derivationPath)
                 let wrongOwner = try holding(account: sender.id, network: chain.id, address: first.address, reference: token.reference)
                 for invalid in [foreign, mismatch, wrongOwner] {
                     do {

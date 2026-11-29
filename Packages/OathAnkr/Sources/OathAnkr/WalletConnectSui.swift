@@ -74,8 +74,12 @@ public struct WalletConnectSuiSignature: Sendable {
     }
 }
 public struct WalletConnectSuiReview: Sendable, Equatable, Codable {
+    public struct CoinChange: Sendable, Equatable, Codable {
+        public let owner, coinType, atomicAmount: String
+    }
     public let request:WalletConnectSuiRequest
     public let changes:[String]
+    public var coinChanges: [CoinChange]? = nil
     public var tokens:[String:SuiToken] = [:]
     /// Nil marks a legacy balance-only preview, which must never authorize signing.
     public var objectChanges: [WalletConnectSuiObjectChange]? = nil

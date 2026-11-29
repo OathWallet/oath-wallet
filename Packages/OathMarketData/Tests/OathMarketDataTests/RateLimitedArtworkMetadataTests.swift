@@ -8,7 +8,9 @@ private actor ThrottledArtworkMetadata: MarketTransport {
     private(set) var calls = 0
     let failure: any Error
     init(_ failure: any Error = MarketDataError.rateLimited) { self.failure = failure }
-    func data(from url: URL) async throws -> Data { calls += 1; throw failure }
+    func data(from url: URL) async throws -> Data {
+        calls += 1; throw failure
+    }
 }
 actor PublishedArtworkFeed: ArtworkTransport {
     let data: Data

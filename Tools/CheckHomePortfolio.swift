@@ -2,14 +2,19 @@ import Foundation
 import Observation
 import OathDatabase
 
+private extension OathHomePortfolioModel {
+    var totalText: String { String(total.characters) }
+}
+
 @main struct CheckHomePortfolio {
     static func holding(_ index: Int, amount: String = "123456789", timestamp: Double = 1,
                         network: String = "ethereum", activity: Int = 0, pending: Int = 0,
                         native: Bool = false, decimals: Int = 8, account: String? = nil, price: String? = "12.5",
-                        rate: String? = "1", priceTimestamp: Double? = nil) throws -> Holding {
+                        rate: String? = "1", priceTimestamp: Double? = nil, reference: String? = nil,
+                        name: String? = nil, symbol: String? = nil) throws -> Holding {
         var json: [String: Any] = ["accountID": account ?? "fixture-" + network, "networkID": network,
-            "address": "public-fixture", "assetID": "asset-\(index)", "reference": native ? "native" : "token-\(index)",
-            "name": "Token \(index)", "symbol": "T\(index)", "decimals": decimals, "amountAtomic": amount,
+            "address": "public-fixture", "assetID": "asset-\(index)", "reference": reference ?? (native ? "native" : "token-\(index)"),
+            "name": name ?? "Token \(index)", "symbol": symbol ?? "T\(index)", "decimals": decimals, "amountAtomic": amount,
             "balanceObservedAt": timestamp, "homeVerified": true,
             "priceObservedAt": priceTimestamp ?? timestamp, "priceSource": "fixture", "transactionCount": activity, "pendingTransactionCount": pending]
         json["usdPrice"] = price
@@ -60,8 +65,11 @@ import OathDatabase
                 }, read: { try await db.snapshot(walletID: "wallet", currency: "USD") }, isCurrent: { true }, publish: publish)
                 preconditionFailure("Preserve the provider failure")
             } catch FixtureFailure.provider {}
-            try await waitUntil { model.rows.first?.holding.amountAtomic == "2000000000000000000" && model.rows.first?.fiat == model.total && !model.total.isEmpty }
-            try await waitUntil { model.total.replacingOccurrences(of: "\u{00a0}", with: " ") == expected }
+            try await waitUntil { model.rows.first?.holding.amountAtomic == "2000000000000000000" && model.rows.first?.fiat == model.totalText && !model.totalText.isEmpty }
+            try await waitUntil { model.totalText.replacingOccurrences(of: "\u{00a0}", with: " ") == expected }
+            precondition(model.total.runs.contains { $0.numberPart == .fraction } &&
+                         model.total.runs.contains { $0.numberSymbol == .decimalSeparator },
+                         "Home must keep the currency formatter’s fraction and separator attributes")
             precondition(abs((model.numericTotal ?? .nan) - number) < 1e-12,
                          "Counting direction must use the unrounded accepted currency total")
             precondition(model.rows.first?.fiat.replacingOccurrences(of: "\u{00a0}", with: " ") == expected)
@@ -71,7 +79,7 @@ import OathDatabase
         try await db.selectDisplayCurrency("USD")
         coordinator.observe(stream: { db.observeWallet(walletID: "wallet", currency: "USD") }, isCurrent: { true }, publish: publish, exhausted: { preconditionFailure("Healthy database stream ended") })
         try await db.savePrices([.init(assetID: "ethereum:native", currency: "USD", value: "4", observedAt: 2, source: "fixture")])
-        try await waitUntil { model.total == "$8.00" }
+        try await waitUntil { model.totalText == "$8.00" }
         precondition(model.numericTotal == 8)
         precondition(model.rows.first?.nativeFull == "2 ETH")
         // An inactive Home retains its display while receiving the latest raw
@@ -80,20 +88,20 @@ import OathDatabase
         model.configure(query: "", formattingLocale: "en_US", active: false)
         try await db.saveBalances([.init(accountID: "account", assetID: "ethereum:native", networkID: "ethereum", amountAtomic: "3000000000000000000", observedAt: Date().timeIntervalSince1970 + 1, source: "fixture")])
         model.receive(try await db.snapshot(walletID: "wallet", currency: "USD"))
-        precondition(model.total == "$8.00")
+        precondition(model.totalText == "$8.00")
         precondition(model.numericTotal == 8, "Inactive publication must retain text and numeric total together")
         model.configure(query: "", formattingLocale: "en_US", active: true)
-        try await waitUntil { model.total == "$12.00" && model.rows.first?.nativeFull == "3 ETH" }
+        try await waitUntil { model.totalText == "$12.00" && model.rows.first?.nativeFull == "3 ETH" }
         model.configure(query: "no matching asset", formattingLocale: "en_US", active: true)
         try await waitUntil { model.searchRows.isEmpty }
         model.configure(query: "ETH", formattingLocale: "de_DE", active: true)
-        try await waitUntil { model.searchRows.count == 1 && model.total.contains("12,00") }
+        try await waitUntil { model.searchRows.count == 1 && model.totalText.contains("12,00") }
         precondition(model.numericTotal == 12, "A locale change must not parse or reinterpret formatted money")
         // Lock/reset must not resurrect a retained snapshot when context changes.
         model.receive(nil)
         model.reset()
         model.configure(query: "", formattingLocale: "en_US", active: true)
-        precondition(model.rows.isEmpty && model.total.isEmpty && model.numericTotal == nil)
+        precondition(model.rows.isEmpty && model.totalText.isEmpty && model.numericTotal == nil)
         let startup = try await model.prepare(input([holding(0)], wallet: "startup"))
         model.configure(query: "", formattingLocale: "en_US", active: false)
         try model.publish(startup)
@@ -130,11 +138,11 @@ import OathDatabase
         editor.set(\.self, to: filter)
         await editor.waitForPendingSave()
         precondition(!editor.saveFailed)
-        try await waitUntil { model.rows.count == 1 && model.total == "$6.00" }
+        try await waitUntil { model.rows.count == 1 && model.totalText == "$6.00" }
         let total = model.total
         try await db.setAssetHidden(true, assetID: asset.id, walletID: "wallet")
         try await waitUntil { model.rows.isEmpty }
-        precondition(model.total == "$0.00" && model.numericTotal == 0,
+        precondition(model.totalText == "$0.00" && model.numericTotal == 0,
                      "Hiding an asset must lower both the displayed total and its animation value")
         precondition(model.searchRows.contains { $0.holding.assetID == asset.id }, "Hidden assets remain searchable")
         let hidden = try await db.managedAssets(walletID: "wallet", currency: "USD")
@@ -225,7 +233,7 @@ import OathDatabase
             let visible = try holding(0, amount: "2000000000000000000", native: true, decimals: 18)
             model.update(.init(walletID: "public-fixture", holdings: [visible, b], currency: "USD",
                                total: 50, filter: filter, query: "", formattingLocale: "en_US", sortingLocale: "en_US"))
-            try await waitUntil { first.value.nativeSummary.contains("2") && model.total == "$50.00" }
+            try await waitUntil { first.value.nativeSummary.contains("2") && model.totalText == "$50.00" }
             precondition(one.changed && !two.changed && !order.changed)
             precondition(first === model.cell(a.id) && untouched === model.cell(b.id))
             let added = try holding(2, network: "bitcoin", native: true)
@@ -239,7 +247,73 @@ import OathDatabase
         print("PASS: flat/grouped stable cells, unchanged observation, exact sub-display quantities, coherent totals, insertions and reordering")
     }
 
+    static func verifySwapPickerBalances() async throws {
+        func network(_ id: UInt64, _ chain: OathImportChain, _ decimals: Int) -> OathSwapNetwork {
+            let native = OathLiFiToken(chainId: id, address: "native-fixture", symbol: "COIN", name: "Coin",
+                                       decimals: decimals, logoURI: nil, verificationStatus: nil)
+            return .init(id: id, chain: chain, family: chain.isEVM ? "EVM" : "SVM", nativeToken: native)
+        }
+        func asset(_ network: OathSwapNetwork, _ reference: String, _ decimals: Int) -> OathSwapAsset {
+            let token = OathLiFiToken(chainId: network.id, address: reference, symbol: "USDT", name: "Tether",
+                                      decimals: decimals, logoURI: nil, verificationStatus: nil)
+            return .init(network: network, token: token, walletReference: reference)
+        }
+        let eth = network(1, .ethereum, 18), bnb = network(56, .bnb, 18), sol = network(900, .solana, 9)
+        let arc = network(5042, .arc, 6)
+        let contract = "0x" + String(repeating: "ab", count: 20)
+        let mint = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+        let zeroContract = "0x" + String(repeating: "de", count: 20)
+        let token = asset(eth, contract, 6), otherChain = asset(bnb, contract, 18), solToken = asset(sol, mint, 6)
+        let native = OathSwapAsset(network: arc, token: arc.nativeToken, walletReference: "native")
+        let first = try holding(1, amount: "2000000", pending: 2, decimals: 6, account: "one", rate: "0.8", reference: contract.uppercased())
+        let second = try holding(1, amount: "7000000", decimals: 6, account: "two", rate: "0.8", reference: contract)
+        let bridged = try holding(1, amount: "13000000000000000000", network: "bnb", decimals: 18, reference: contract)
+        let spl = try holding(2, network: "solana", decimals: 6, reference: mint)
+        let nativeHolding = try holding(3, network: "arc", native: true, decimals: 18)
+        let zero = try holding(4, amount: "0", decimals: 6, account: "one", reference: zeroContract)
+        let preview = Holding.catalogPreview(account: .init(id: "one", walletID: "fixture", networkID: "ethereum",
+            address: "public", derivationPath: ""), address: "public", assetID: "preview", reference: "0xbeef",
+            name: "Preview", symbol: "USDT", logo: nil)
+        let holdings = [second, first, bridged, spl, nativeHolding, zero, preview]
+        func balances(_ side: OathSwapDraft.Side, sender: String? = nil) -> OathSwapPickerBalances {
+            .init(networks: [eth, bnb, sol, arc], holdings: holdings, side: side, senderID: sender) { chain in
+                chain == .ethereum ? ["one", "two"] : ["fixture-" + chain.id]
+            }
+        }
+        let pay = balances(.pay), receive = balances(.receive, sender: "two")
+        precondition(pay.walletOrder == [token.walletKey, otherChain.walletKey, solToken.walletKey, native.walletKey, asset(eth, zeroContract, 6).walletKey])
+        precondition(pay.holdings[token.walletKey]?.id == second.id && receive.holdings[token.walletKey]?.id == second.id)
+        precondition(receive.holdings[otherChain.walletKey]?.id == bridged.id, "Select the destination chain's receiving account")
+        precondition(pay.holdings[asset(eth, contract, 18).walletKey] == nil)
+        precondition(pay.holdings[asset(sol, mint.lowercased(), 6).walletKey] == nil)
+        precondition(pay.holdings[asset(eth, "0xbeef", 0).walletKey] == nil)
+        precondition(pay.holdings[asset(eth, zeroContract, 6).walletKey]?.amountAtomic == "0")
+        precondition(pay.matchingNames("Token 1", on: eth.id) == [token.walletKey])
+        let initial = [native.walletKey: native, token.walletKey: token, otherChain.walletKey: otherChain]
+        let listings = [sol.id: [solToken.walletKey: solToken]]
+        let wallet = pay.assets(starter: initial, listings: listings, excluding: token.id, query: "")
+        precondition(wallet.map(\.id) == [otherChain.id, solToken.id, native.id, asset(eth, zeroContract, 6).id])
+        let delisted = pay.assets(starter: initial, listings: [eth.id: [:]], excluding: nil, query: contract)
+        precondition(delisted.map(\.walletKey) == [token.walletKey, otherChain.walletKey])
+        precondition(delisted.first?.token.name == second.name && delisted.first?.walletDiscovered == true)
+        precondition(pay.assets(starter: initial, listings: listings, excluding: nil, query: "Solana").map(\.id) == [solToken.id])
+        let format = OathAssetAmountFormat(locale: Locale(identifier: "en_US"), selectedCurrencyCode: "EUR")
+        let picker = OathHomeAssetPresentation(holding: pay.holdings[token.walletKey]!, format: format)
+        let home = try await OathHomePortfolioBuilder().build(input([second], currency: "EUR"))
+        precondition(home.rows.first == picker && picker.nativeSummary == "7 T1" && picker.fiat == "€70.00")
+        precondition(picker.unitPrice == "€10.00" && picker.holding.pendingTransactionCount == 0)
+        var quoted = token.token
+        quoted.priceUSD = try JSONDecoder().decode(OathLiFiToken.Price.self, from: Data("\"12.5\"".utf8))
+        let priced = OathSwapAsset(network: eth, token: quoted, walletReference: token.walletReference)
+        precondition(priced.unitPrice(currency: "EUR", exchangeRate: 0.8) == 10)
+        precondition(priced.unitPrice(currency: "EUR", exchangeRate: nil) == nil && priced.unitPrice(currency: "USD", exchangeRate: nil) == 12.5)
+        print("PASS: Swap Pay/Receive use complete inventory with exact account/asset balances, zero balances and independent ordering")
+    }
+
     @MainActor static func main() async throws {
+        try await verifySwapResponsiveness()
+        try await verifySwapPickerBalances()
+        try await verifyWalletTokenDiscovery()
         try await verifyRowPublication()
         try verifyNativePickerDisplayEquality()
         try await verifyRefreshPublication()
@@ -463,22 +537,22 @@ import OathDatabase
                 precondition(locale == language.locale, "Explicit app language overrides device language")
                 let source = input([rows[0]], currency: currency, locale: locale.identifier)
                 let detailFormat = OathAssetAmountFormat(locale: locale, selectedCurrencyCode: currency)
-                let expectedTotal = String(detailFormat.fiat(.init(native: nil, fiat: 25, currencyCode: currency)).characters)
+                let expectedTotal = detailFormat.fiat(.init(native: nil, fiat: 25, currencyCode: currency))
                 let expectedRow = String(detailFormat.fiat(.init(native: rows[0].nativeDisplayValue,
                     fiat: rows[0].fiatDisplayValue, currencyCode: currency)).characters)
                 try localizedModel.publish(try await localizedModel.prepare(source))
                 precondition(localizedModel.total == expectedTotal && localizedModel.rows[0].fiat == expectedRow,
                              "Startup must match Asset detail for \(language.rawValue)/\(currency)")
                 localizedModel.update(input([rows[0]], currency: currency, locale: "en_US"))
-                let deviceTotal = String(OathAssetAmountFormat(locale: Locale(identifier: "en_US"),
-                    selectedCurrencyCode: currency).fiat(.init(native: nil, fiat: 25, currencyCode: currency)).characters)
+                let deviceTotal = OathAssetAmountFormat(locale: Locale(identifier: "en_US"),
+                    selectedCurrencyCode: currency).fiat(.init(native: nil, fiat: 25, currencyCode: currency))
                 try await waitUntil { localizedModel.total == deviceTotal }
                 localizedModel.update(source)
                 try await waitUntil { localizedModel.total == expectedTotal && localizedModel.rows[0].fiat == expectedRow }
                 let zero = try await builder.build(.init(walletID: source.walletID, holdings: [], currency: currency,
                     total: .zero, filter: .init(), query: "", formattingLocale: locale.identifier,
                     sortingLocale: locale.identifier))
-                precondition(zero.total == String(detailFormat.fiat(.unavailable).characters),
+                precondition(zero.total == detailFormat.fiat(.unavailable),
                              "Empty Home and fallback must share selected-language zero formatting")
             }
         }

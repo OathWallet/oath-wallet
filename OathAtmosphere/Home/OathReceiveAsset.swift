@@ -13,14 +13,20 @@ struct OathReceiveAsset: Identifiable {
     /// A fee deposit belongs to the sending account, even when another account
     /// on the same network appears first or the native asset is hidden.
     static func feeAddress(for holding: Holding, in snapshot: WalletSnapshot) -> OathWalletAddress? {
-        guard let chain = OathImportChain(rawValue: holding.networkID),
-              let account = snapshot.accounts.first(where: {
+        guard let account = snapshot.accounts.first(where: {
                   $0.id == holding.accountID && $0.walletID == snapshot.wallet.id && $0.networkID == holding.networkID
               }) else { return nil }
+        return feeAddress(for: account, address: holding.address, in: snapshot)
+    }
+
+    static func feeAddress(for account: AccountRecord, address: String, in snapshot: WalletSnapshot) -> OathWalletAddress? {
+        guard snapshot.wallet.supportsActiveUse, account.walletID == snapshot.wallet.id,
+              account.supportsActiveUse, snapshot.accounts.contains(account),
+              let chain = OathImportChain(rawValue: account.networkID) else { return nil }
         let native = snapshot.holdings.first {
             $0.accountID == account.id && $0.networkID == account.networkID && $0.reference == "native"
         }
-        return OathWalletAddress(chain: chain, address: holding.address, path: account.derivationPath,
+        return OathWalletAddress(chain: chain, address: address, path: account.derivationPath,
                                  accountIndex: account.accountIndex, accountID: account.id,
                                  assetID: native?.assetID ?? chain.id + ":native")
     }
@@ -63,28 +69,54 @@ struct OathReceiveAsset: Identifiable {
     }
 }
 
+struct OathCopiedReceiveAddress {
+    enum Variant {
+        case bitcoin(BitcoinAccountState)
+        case solana(SolanaReceiveState)
+    }
+
+    let address: OathWalletAddress
+    let payload: String
+    let variant: Variant?
+}
+
 /// Receive uses persisted public address policy first. Only first-time setup
 /// enters the unlocked vault; neither prices nor network discovery gate the QR.
 /// Errors propagate to the receive flow's shared diagnostics boundary.
 enum OathReceivePreparation {
-    static func copyPayload(for holding: Holding, walletID: String, database: OathDatabase,
+    static func prepareCopy(for holding: Holding, in snapshot: WalletSnapshot, database: OathDatabase,
                             prepareBitcoin: @Sendable () async throws -> Void,
-                            prepareSolana: @Sendable () async throws -> SolanaReceiveState) async throws -> String {
+                            prepareSolana: @Sendable () async throws -> SolanaReceiveState) async throws -> OathCopiedReceiveAddress {
         let accountID = holding.accountID
-        let address: String
+        let walletID = snapshot.wallet.id
+        guard let chain = OathImportChain(rawValue: holding.networkID),
+              let account = snapshot.accounts.first(where: {
+                  $0.id == accountID && $0.walletID == walletID && $0.networkID == chain.id
+              }) else { throw StoreError.conflictingIdentity }
+        let destination: (address: String, path: String)
+        let variant: OathCopiedReceiveAddress.Variant?
         if let network = UTXONetwork(rawValue: holding.networkID) {
             let prepared = try await bitcoin(database: database, accountID: accountID, walletID: walletID,
                                              network: network, prepare: prepareBitcoin)
-            address = prepared.address.address
+            destination = (prepared.address.address, prepared.address.path)
+            variant = .bitcoin(prepared.state)
         } else if holding.networkID == OathImportChain.solana.id {
             let state = try await solana(database: database, accountID: accountID, walletID: walletID,
                                          prepare: prepareSolana)
-            address = state.selected.address
+            destination = (state.selected.address, state.selected.path)
+            variant = .solana(state)
         } else {
             try await validateAccount(database, accountID: accountID, walletID: walletID, networkID: holding.networkID)
-            address = holding.address
+            destination = (holding.address, account.derivationPath)
+            variant = nil
         }
-        return try await database.receiveAddressPayload(accountID: accountID, address: address)
+        let network = snapshot.networks.first { $0.id == chain.id }
+        let address = OathWalletAddress(chain: chain, address: destination.address, path: destination.path,
+            accountIndex: account.accountIndex, accountID: accountID, assetID: holding.assetID,
+            storedNetworkName: network?.name, storedTicker: network?.symbol, storedLogo: network?.logo)
+        // Some networks encode the stored address differently for display and the QR.
+        let payload = try await database.receiveAddressPayload(accountID: accountID, address: destination.address)
+        return OathCopiedReceiveAddress(address: address, payload: payload, variant: variant)
     }
 
     static func bitcoin(database: OathDatabase, accountID: String, walletID: String,

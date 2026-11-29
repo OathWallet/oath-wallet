@@ -44,6 +44,113 @@ extension BitcoinConnectFixture {
 }
 
 final class BitcoinConnectTests: XCTestCase, BitcoinConnectFixture {
+    func testPayoutChecksExactTransactionOutputsAndConfirmedInclusion() async throws {
+        let funding = try coin(12_345), raw = funding.previousTransaction, hash = funding.txid, recipient = funding.address.address
+        func client(confirmed: Bool, bytes: Data) -> BitcoinConnectClient {
+            BitcoinConnectClient(transport: { request, _ in
+                XCTAssertNil(request.httpBody)
+                XCTAssertTrue(request.url!.path.contains(hash))
+                return request.url!.lastPathComponent == "raw" ? bytes : Data("{\"confirmed\":\(confirmed)}".utf8)
+            })
+        }
+        let accepted = try await client(confirmed: false, bytes: raw).confirmedSwapPayout(hash: hash, recipient: recipient, amount: "12345")
+        XCTAssertFalse(accepted)
+        let paid = try await client(confirmed: true, bytes: raw).confirmedSwapPayout(hash: hash, recipient: recipient, amount: "12345")
+        XCTAssertTrue(paid)
+        let wrongAmount = try await client(confirmed: true, bytes: raw).confirmedSwapPayout(hash: hash, recipient: recipient, amount: "12344")
+        XCTAssertFalse(wrongAmount)
+        let wrongOwner = try await client(confirmed: true, bytes: raw).confirmedSwapPayout(hash: hash, recipient: address(index: 1).address, amount: "12345")
+        XCTAssertFalse(wrongOwner)
+        do {
+            _ = try await client(confirmed: true, bytes: coin(12_346).previousTransaction).confirmedSwapPayout(hash: hash, recipient: recipient, amount: "12345")
+            XCTFail("Different transaction bytes accepted")
+        } catch BitcoinConnectError.wrongInput { }
+    }
+
+    func testQuotedBitcoinFeeCanOnlyRoundUpToAnExactRelayDustOutput() throws {
+        let base = try plan([coin(200_000)])
+        let witness = Data([0, 20]) + Data(repeating: 3, count: 20)
+        func split(feeOutput: UInt64, payment: UInt64, owned: Bool = false) -> BitcoinConnectPlan {
+            let outputs = [BitcoinConnectOutput(address: "fee", script: witness, value: feeOutput, owned: owned),
+                           BitcoinConnectOutput(address: "deposit", script: witness, value: payment, owned: false)]
+            return BitcoinConnectPlan(request: base.request, psbt: base.psbt, inputs: base.inputs, ownedInputs: base.ownedInputs,
+                                      reviewedAddresses: base.reviewedAddresses, outputs: outputs, fee: 1606,
+                                      debit: payment + feeOutput + 1606, createdAt: base.createdAt)
+        }
+        let exact = split(feeOutput: 294, payment: 99_750)
+        XCTAssertEqual(try exact.swapFeeTopUp(input: 100_000, extra: 0, includedFee: 250), 44)
+        XCTAssertThrowsError(try exact.swapFeeTopUp(input: 100_000, extra: 0, includedFee: nil))
+        XCTAssertThrowsError(try split(feeOutput: 295, payment: 99_750).swapFeeTopUp(input: 100_000, extra: 0, includedFee: 250))
+        XCTAssertThrowsError(try split(feeOutput: 294, payment: 99_751).swapFeeTopUp(input: 100_000, extra: 0, includedFee: 250))
+        XCTAssertThrowsError(try split(feeOutput: 294, payment: 99_750, owned: true).swapFeeTopUp(input: 100_000, extra: 0, includedFee: 250))
+        XCTAssertEqual(try split(feeOutput: 300, payment: 99_700).swapFeeTopUp(input: 100_000, extra: 0, includedFee: nil), 0)
+    }
+
+    func testSwapUsesReceivingAndChangeInputsWithTheirOwnSigningPaths() throws {
+        for type in BitcoinAddressType.allCases {
+            let receiving = try coin(16_473), change = try coin(21_832, type: type, index: 3, change: 1)
+            let transfer = try plan([receiving, change], request: request(network: .mainnet, extra: ["amount": "33400"]))
+            let previous = [receiving.txid: receiving.previousTransaction, change.txid: change.previousTransaction]
+            let source = receiving.address.address + ";" + change.address.address
+            let selected = try BitcoinConnectSigning.swapSourceAddresses(source, addresses: transfer.reviewedAddresses)
+            let inputs = try BitcoinConnectSigning.swapInputs(psbt: transfer.psbt, addresses: selected, previous: previous, network: .mainnet)
+            XCTAssertEqual(Set(inputs.map(\.address)), Set([receiving.address.address, change.address.address]))
+            XCTAssertTrue(inputs.allSatisfy { $0.sighashTypes == [1] })
+            func review(_ signingInputs: [BitcoinConnectRequest.Input]) throws -> BitcoinConnectPlan {
+                struct Parameters: Encodable {
+                    let account, psbt: String
+                    let signInputs: [BitcoinConnectRequest.Input]
+                    let broadcast = true
+                }
+                let request = try BitcoinConnectRequest(method: "signPsbt", chain: BitcoinConnectNetwork.mainnet.chain,
+                    account: receiving.address.address, params: JSONEncoder().encode(Parameters(account: receiving.address.address,
+                        psbt: transfer.psbt, signInputs: signingInputs)))
+                return try BitcoinConnectSigning.review(request: request, psbt: transfer.psbt, inputs: signingInputs,
+                    addresses: transfer.reviewedAddresses, previous: previous)
+            }
+            // The old single-owner mapping fails even though the account has 38,305 sats.
+            XCTAssertThrowsError(try review(inputs.map { .init(address: receiving.address.address, index: $0.index, sighashTypes: [1]) }))
+            let reviewed = try review(inputs)
+            XCTAssertEqual(reviewed.debit - reviewed.fee, 33_400)
+            let signed = try BitcoinConnectSigning.sign(reviewed, source: .seed(seed, account: 0))
+            try BitcoinConnectSigning.verify(signed, plan: reviewed)
+            XCTAssertNotNil(signed.txid)
+            XCTAssertEqual(try BitcoinConnectPSBT(signed.psbt).transaction.serialize(), try BitcoinConnectPSBT(transfer.psbt).transaction.serialize())
+            XCTAssertThrowsError(try BitcoinConnectSigning.swapInputs(psbt: transfer.psbt, addresses: [receiving.address], previous: previous, network: .mainnet))
+            var wrongParent = previous
+            wrongParent[change.txid] = receiving.previousTransaction
+            XCTAssertThrowsError(try BitcoinConnectSigning.swapInputs(psbt: transfer.psbt, addresses: selected, previous: wrongParent, network: .mainnet))
+        }
+    }
+
+    func testSwapSourcePoolRejectsMissingForeignAndDuplicateAddresses() throws {
+        let own = try address(), change = try address(change: 1), foreign = try address(index: 10)
+        for source in ["", own.address + ";", own.address + ";" + own.address, own.address + ";" + foreign.address] {
+            XCTAssertThrowsError(try BitcoinConnectSigning.swapSourceAddresses(source, addresses: [own, change]))
+        }
+        let sources = try BitcoinConnectSigning.swapSourceAddresses(own.address + ";" + change.address, addresses: [change, own, own])
+        XCTAssertEqual(sources, [own, change])
+    }
+
+    func testCoinReadIncludesFundedChangeAndReceivingAddresses() async throws {
+        let receiving = try address(index: 7), change = try address(change: 1, index: 4)
+        let firstHash = String(repeating: "12", count: 32), secondHash = String(repeating: "34", count: 32)
+        let client = BitcoinConnectClient(transport: { request, _ in
+            XCTAssertNil(request.httpBody)
+            let path = request.url!.path
+            let value: UInt64, hash: String
+            if path == "/api/address/\(receiving.address)/utxo" { value = 16_473; hash = firstHash }
+            else if path == "/api/address/\(change.address)/utxo" { value = 21_832; hash = secondHash }
+            else { throw BitcoinConnectError.wrongAccount }
+            return try JSONSerialization.data(withJSONObject: [["txid": hash, "vout": 0, "value": value]])
+        })
+        let sources = try BitcoinConnectSigning.swapSourceAddresses(receiving.address + ";" + change.address, addresses: [receiving, change])
+        let coins = try await client.coins(addresses: sources + [receiving], network: .mainnet)
+        XCTAssertEqual(coins.count, 2)
+        XCTAssertEqual(coins.reduce(UInt64(0)) { $0 + $1.value }, 38_305)
+        XCTAssertEqual(Set(coins.map { $0.address.address }), [receiving.address, change.address])
+    }
+
     func testAllAddressTypesAndNetworks() throws {
         for network in BitcoinConnectNetwork.allCases {
             for type in BitcoinAddressType.allCases {

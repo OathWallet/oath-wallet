@@ -11,8 +11,8 @@ settings:
     SWIFT_VERSION: '6.0'
     DEVELOPMENT_TEAM: ''
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: '5.1.2'
-    CURRENT_PROJECT_VERSION: '112'
+    MARKETING_VERSION: '5.1.3'
+    CURRENT_PROJECT_VERSION: '113'
     ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: true
     STRING_CATALOG_GENERATE_SYMBOLS: true
     ENABLE_USER_SCRIPT_SANDBOXING: true
@@ -136,6 +136,7 @@ targets:
         - UIInterfaceOrientationPortrait
         UISupportedInterfaceOrientations~ipad:
         - UIInterfaceOrientationPortrait
+        UIAppFonts: [Inter-Bold.ttf]
         UIRequiresFullScreen: true
         UIBackgroundModes:
         - fetch

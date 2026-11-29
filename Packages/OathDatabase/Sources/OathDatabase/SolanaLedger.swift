@@ -182,8 +182,13 @@ extension OathDatabase {
                 let timestamp = value.timestamp ?? page.signatures.first(where: { $0.signature == value.signature })?.blockTime ?? 0
                 try TransactionRecord(id: id, networkID: "solana", hash: value.signature, state: value.failed ? "failed" : "confirmed",
                     blockHeight: Int64(value.slot), timestamp: timestamp, feeAtomic: value.fee, updatedAt: now).upsert(db)
-                try db.execute(sql: "INSERT OR REPLACE INTO solanaTransactions(accountID,owner,signature,detail) VALUES(?,?,?,?)",
-                    arguments: [ticket.account.id,ticket.owner,value.signature,try JSONEncoder().encode(value)])
+                try db.execute(sql: """
+                    INSERT INTO solanaTransactions(accountID,owner,signature,detail,liFiInstruction) VALUES(?,?,?,?,?)
+                    ON CONFLICT(accountID,owner,signature) DO UPDATE SET detail=excluded.detail,liFiInstruction=excluded.liFiInstruction,
+                        nextBridgeLookup=CASE WHEN EXISTS(SELECT 1 FROM solanaBridgeReceipts r WHERE r.accountID=excluded.accountID
+                            AND r.owner=excluded.owner AND r.signature=excluded.signature AND r.slot<>?) THEN 0 ELSE nextBridgeLookup END
+                    """, arguments: [ticket.account.id, ticket.owner, value.signature, try JSONEncoder().encode(value),
+                                     try SolanaDecoding.hasLiFiInstruction(value, owner: ticket.owner), Int64(value.slot)])
                 for change in value.changes {
                     let info = catalog[change.mint].flatMap { $0.decimals == change.decimals ? $0 : nil }
                     let asset = try Self.solanaAsset(mint: change.mint, decimals: change.decimals, info: info, db: db)

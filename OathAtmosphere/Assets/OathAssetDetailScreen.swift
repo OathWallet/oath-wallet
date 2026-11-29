@@ -282,8 +282,8 @@ struct OathAssetDetailScreen: View {
     private func summary() -> some View {
         let format = OathAssetAmountFormat(locale: strings.language.locale, selectedCurrencyCode: currency)
         return OathWalletSummary {
-            OathWalletBalance(value: String(format.fiat(.init(native: holding.nativeDisplayValue ?? .zero,
-                fiat: holding.fiatDisplayValue ?? .zero, currencyCode: currency)).characters),
+            OathWalletBalance(value: format.fiat(.init(native: holding.nativeDisplayValue ?? .zero,
+                fiat: holding.fiatDisplayValue ?? .zero, currencyCode: currency)),
                 concealed: session.balancesHidden, valueIdentifier: "asset.fiatBalance", title: strings.text(.totalBalance))
         } detail: {
             OathBalanceText(value: strings.invariant(format.native(holding.nativeDisplayValue, ticker: holding.symbol)), font: .title3)

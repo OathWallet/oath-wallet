@@ -118,6 +118,7 @@ import OathBitcoin
     @ObservationIgnored private var bitcoinAddressSnapshots: [String: Data] = [:]
     @ObservationIgnored private var xrplRecovery: Task<Void, Never>?
     @ObservationIgnored private var stellarRecovery: Task<Void, Never>?
+    @ObservationIgnored private var tronSwapRecovery: Task<Void, Never>?
     @ObservationIgnored private var nearRecovery: Task<Void, Never>?
     @ObservationIgnored private var suiRecovery: Task<Void, Never>?
     @ObservationIgnored private var tonRecovery: Task<Void, Never>?
@@ -773,17 +774,48 @@ import OathBitcoin
         }
     }
     func resumeRequests() {
-        resumeSolanaSubmissions()
+        resumeChainSubmissions()
         resumeTonSubmissions()
-        resumeSuiSubmissions()
         resumeXrplSubmissions()
-        resumeStellarSubmissions()
         resumeNearSubmissions()
-        resumeBitcoinSubmissions()
         guard configured, session?.isUnlocked == true, !working, !signingRequest, proposal == nil,
               pendingRequest == nil, !preparingRequest, presentationIssue == nil else { return }
         refreshSessions()
         for item in Sign.instance.getPendingRequests().prefix(8) { receive(item.request, context: item.context); if pendingRequest != nil || preparingRequest || presentationIssue != nil { break } }
+    }
+
+    /// These workers resume locally signed chain transactions independently of a relay session.
+    func resumeChainSubmissions() {
+        resumeSolanaSubmissions()
+        resumeSuiSubmissions()
+        resumeStellarSubmissions()
+        resumeBitcoinSubmissions()
+        resumeTronSwaps()
+    }
+
+    private func resumeTronSwaps() {
+        guard tronSwapRecovery == nil, let session, session.isUnlocked, let wallet = session.displayedProfile?.id.uuidString else { return }
+        tronSwapRecovery = Task {
+            defer { tronSwapRecovery = nil }
+            await OathDiagnostics.withChain("tron") {
+                await OathDiagnostics.$operationID.withValue(UUID()) {
+                    do {
+                        let db = try await session.vault.database()
+                        let orders = try await db.nativeSwapOrders(walletID: wallet)
+                        for order in orders.lazy.filter({ $0.network == "tron" && $0.outcome == "pending" }).prefix(8) {
+                            guard session.isUnlocked, session.displayedProfile?.id.uuidString == wallet, !Task.isCancelled else { return }
+                            guard OathSwapBroadcastGate.shared.claim(order.id) else { continue }
+                            defer { OathSwapBroadcastGate.shared.release(order.id) }
+                            guard let signed = try await db.signedTronSwap(id: order.id) else { continue }
+                            let client = try OathTokenRPCConfiguration.bundled().makeTronSendClient()
+                            try await db.settleTronSwap(id: order.id, outcome: client.reconcileSwap(signed))
+                        }
+                    } catch {
+                        if !Task.isCancelled { OathDiagnostics.record(error, component: "swap", operation: "resume_tron_submission") }
+                    }
+                }
+            }
+        }
     }
     private func authorized(_ request: Request, walletID: String, account: String) -> Bool {
         guard session?.isUnlocked == true, walletMapping[request.topic] == walletID,
@@ -880,7 +912,13 @@ import OathBitcoin
                             if rows.isEmpty { return }
                             for row in rows {
                                 guard session.wallets.contains(where: { $0.id == row.walletID }) else { continue }
+                                let swap = row.id.hasPrefix("swap:")
+                                guard !swap || OathSwapBroadcastGate.shared.claim(row.id) else { continue }
+                                defer { if swap { OathSwapBroadcastGate.shared.release(row.id) } }
                                 do {
+                                    if swap {
+                                        guard let current = try await db.walletConnectSolanaSubmission(row.id), current.state == row.state else { continue }
+                                    }
                                     guard let network = SolanaSendNetwork(walletConnectChain: row.chain) else { throw SolanaSendError.wrongNetwork }
                                     let client = try solanaClient(network)
                                     var outcome = try await client.walletConnectStatus(row.signature)
@@ -1825,7 +1863,13 @@ extension OathWalletConnectService {
                             if rows.isEmpty { return }
                             for row in rows {
                                 guard session.wallets.contains(where: { $0.id == row.walletID }) else { continue }
+                                let swap = row.id.hasPrefix("swap:")
+                                guard !swap || OathSwapBroadcastGate.shared.claim(row.id) else { continue }
+                                defer { if swap { OathSwapBroadcastGate.shared.release(row.id) } }
                                 do {
+                                    if swap {
+                                        guard let current = try await db.walletConnectBitcoinSubmission(row.id), current.state == row.state else { continue }
+                                    }
                                     let (plan,signed) = try row.decoded()
                                     var status = try await client.status(hash:row.hash,network:plan.request.network)
                                     if status == .unknown && iteration % 6 == 0 { status = try await client.broadcast(signed,network:plan.request.network) }
@@ -2067,7 +2111,13 @@ extension OathWalletConnectService {
                             if rows.isEmpty { return }
                             for row in rows {
                                 guard session.wallets.contains(where:{$0.id == row.walletID}) else { continue }
+                                let swap = row.id.hasPrefix("swap:")
+                                guard !swap || OathSwapBroadcastGate.shared.claim(row.id) else { continue }
+                                defer { if swap { OathSwapBroadcastGate.shared.release(row.id) } }
                                 do {
+                                    if swap {
+                                        guard let current = try await db.walletConnectSuiSubmission(row.id), current.state == row.state else { continue }
+                                    }
                                     let (plan,signed) = try row.decoded(), client = try suiClient(plan.request.network)
                                     var result = try await client.status(digest:signed.digest)
                                     if result.outcome == .unknown { result = try await client.submit(signed,sender:plan.request.account) }
@@ -2252,7 +2302,13 @@ extension OathWalletConnectService {
                             if rows.isEmpty { return }
                             for row in rows {
                                 guard session.wallets.contains(where:{$0.id == row.walletID}) else { continue }
+                                let swap = row.id.hasPrefix("swap:")
+                                guard !swap || OathSwapBroadcastGate.shared.claim(row.id) else { continue }
+                                defer { if swap { OathSwapBroadcastGate.shared.release(row.id) } }
                                 do {
+                                    if swap {
+                                        guard let current = try await db.walletConnectStellarSubmission(row.id), current.state == row.state else { continue }
+                                    }
                                     let (plan,signed) = try row.decoded()
                                     let outcome = try await stellarClient(plan.request.network).walletConnectSubmit(signed,review:plan)
                                     try await db.settleWalletConnectStellar(row.id,outcome:outcome)

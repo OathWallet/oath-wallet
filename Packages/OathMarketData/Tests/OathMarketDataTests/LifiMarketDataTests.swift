@@ -22,7 +22,7 @@ private actor LifiFeed: MarketTransport {
     }
     func data(from url: URL) async throws -> Data {
         hosts.append(url.host!)
-        if url.host == "li.quest" {
+        if url.host == "oath-lifi-swap.thuglifex.workers.dev" {
             try await Task.sleep(for: delay)
             if let error { throw error }
             return response
@@ -94,7 +94,7 @@ private actor LifiFeed: MarketTransport {
         XCTAssertEqual(results.1.value.name, "USD Coin")
         XCTAssertEqual(results.1.value.imageURL, "https://example.org/usdc.png")
         XCTAssertEqual(results.2.value.status, .verified)
-        let hosts = await feed.hosts; XCTAssertEqual(hosts, ["li.quest"])
+        let hosts = await feed.hosts; XCTAssertEqual(hosts, ["oath-lifi-swap.thuglifex.workers.dev"])
         let reopened = try await OathDatabase.open(at: folder.appendingPathComponent("test.sqlite"))
         let offline = LifiFeed(Data(), error: URLError(.notConnectedToInternet))
         let restored = MarketDataService(database: reopened, transport: offline, now: { now.addingTimeInterval(30) }, tokenCatalog: nil)
@@ -113,7 +113,7 @@ private actor LifiFeed: MarketTransport {
             let quote = try await service.quote(for: asset)
             XCTAssertEqual(quote.value.usd, "0.99")
             let hosts = await feed.hosts
-            XCTAssertEqual(hosts.first, "li.quest"); XCTAssertTrue(hosts.contains("api.geckoterminal.com"))
+            XCTAssertEqual(hosts.first, "oath-lifi-swap.thuglifex.workers.dev"); XCTAssertTrue(hosts.contains("api.geckoterminal.com"))
             let metadata = try await service.cachedLifiToken(for: asset)
             XCTAssertEqual(metadata?.value.status, fail ? nil : .unverified)
         }
@@ -129,7 +129,7 @@ private actor LifiFeed: MarketTransport {
         XCTAssertEqual(quote.value.usd, "1.01")
         let metadata = try await service.cachedLifiToken(for: asset)
         XCTAssertEqual(metadata?.value.status, .flagged)
-        let calls = await feed.hosts; XCTAssertEqual(calls, ["li.quest"])
+        let calls = await feed.hosts; XCTAssertEqual(calls, ["oath-lifi-swap.thuglifex.workers.dev"])
     }
 
     func testFallbackReadAndHomeAgreeWhilePreviousPrimaryIsStillFresh() async throws {
@@ -165,11 +165,17 @@ private actor LifiFeed: MarketTransport {
         let (db, folder) = try await fixture(); defer { try? FileManager.default.removeItem(at: folder) }
         let feed = LifiFeed(try lifiResponse(), delay: .seconds(2))
         let service = MarketDataService(database: db, transport: feed, tokenCatalog: nil)
-        let work = Task { try await service.quote(for: asset) }
-        try await Task.sleep(for: .milliseconds(25)); work.cancel()
+        let work = Task { try await service.lifiToken(for: asset) }
+        // Cancel an actual in-flight read, not a database task which has not
+        // reached the provider yet on a busy build host.
+        let deadline = ContinuousClock.now.advanced(by: .seconds(10))
+        while await feed.hosts.isEmpty, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        work.cancel()
         do { _ = try await work.value; XCTFail("Cancelled work succeeded") } catch { XCTAssertTrue(error is CancellationError) }
         let saved = try await service.cachedLifiToken(for: asset); XCTAssertNil(saved)
-        let calls = await feed.hosts; XCTAssertEqual(calls, ["li.quest"])
+        let calls = await feed.hosts; XCTAssertEqual(calls, ["oath-lifi-swap.thuglifex.workers.dev"])
         let recovered = try await MarketDataService(database: db, transport: LifiFeed(try lifiResponse()), tokenCatalog: nil).quote(for: asset)
         XCTAssertEqual(recovered.value.usd, "1.002")
     }
@@ -209,7 +215,7 @@ private actor LifiFeed: MarketTransport {
         XCTAssertTrue(LifiTokenMetadata.accepts(url))
         XCTAssertTrue(PublicMarketRequests.accepts(URLRequest(url: url)))
         for path in ["/v1/quote", "/v1/token?chain=1&token=USDC", "/v1/token?chain=1&token=USDC&apiKey=secret"] {
-            XCTAssertFalse(LifiTokenMetadata.accepts(URL(string: "https://li.quest" + path)!))
+            XCTAssertFalse(LifiTokenMetadata.accepts(URL(string: "https://oath-lifi-swap.thuglifex.workers.dev" + path)!))
         }
         var authenticated = URLRequest(url: url); authenticated.setValue("fixture", forHTTPHeaderField: "x-lifi-api-key")
         XCTAssertFalse(PublicMarketRequests.accepts(authenticated))
@@ -244,11 +250,22 @@ private actor LifiFeed: MarketTransport {
             name: "Token", symbol: "TKN", decimals: 6), walletID: "fixture")
         _ = try await service.quote(for: preview)
         let price = try await db.latestPrice(assetID: preview.id, currency: "USD"); XCTAssertEqual(price?.value, "2")
-        let calls = await feed.hosts; XCTAssertEqual(calls, ["li.quest"])
+        let calls = await feed.hosts; XCTAssertEqual(calls, ["oath-lifi-swap.thuglifex.workers.dev"])
+    }
+
+    func testLiveRejectedContractIsOptionalMarketAbsence() async throws {
+        guard ProcessInfo.processInfo.environment["OATH_LIFI_MARKET_LIVE"] == "1" else { throw XCTSkip("Opt-in authenticated gateway lookup") }
+        let url = try XCTUnwrap(LifiTokenMetadata.url(network: "ethereum", reference: "0x0000000000000000000000000000000000000001"))
+        do {
+            _ = try await URLSessionMarketTransport().data(from: url)
+            XCTFail("Known rejected contract unexpectedly returned metadata")
+        } catch {
+            XCTAssertEqual(error as? MarketDataError, .notListed)
+        }
     }
 
     func testLiveLifiTokenResponseAndDiskCache() async throws {
-        guard ProcessInfo.processInfo.environment["OATH_LIFI_MARKET_LIVE"] == "1" else { throw XCTSkip("Opt-in anonymous public token check") }
+        guard ProcessInfo.processInfo.environment["OATH_LIFI_MARKET_LIVE"] == "1" else { throw XCTSkip("Opt-in authenticated gateway metadata and cache check") }
         let (db, folder) = try await fixture(); defer { try? FileManager.default.removeItem(at: folder) }
         let service = MarketDataService(database: db, tokenCatalog: nil)
         // Call the primary explicitly: a fallback cannot make this test pass.

@@ -45,10 +45,41 @@ extension OathDatabase {
                 """)
         }
     }
-    public func walletConnectBitcoinAddresses(accountID: String) async throws -> [BitcoinDerivedAddress] {
+    public func bitcoinSwapUnavailableInputs(_ outpoints: [String]) async throws -> Set<String> {
+        guard outpoints.count <= 4_000 else { throw BitcoinConnectError.tooLarge }
+        let ids = Array(Set(outpoints.map { String($0.prefix(64)) }))
+        return try await pool.read { db in
+            var unavailable = Set<String>()
+            for start in stride(from: 0, to: ids.count, by: 300) {
+                let batch = Array(ids[start..<min(start + 300, ids.count)])
+                let parameters = Array(repeating: "?", count: batch.count).joined(separator: ",")
+                let rows = try String.fetchAll(db, sql: """
+                    SELECT transactionHash || ':' || outputIndex FROM utxos
+                    WHERE networkID='bitcoin' AND transactionHash IN (\(parameters)) AND (reservedBy IS NOT NULL OR spent=1)
+                    UNION SELECT i.txid || ':' || i.vout FROM walletConnectBitcoinInputs i
+                    JOIN walletConnectBitcoinSubmissions s ON s.id=i.submissionID
+                    WHERE i.chain=? AND i.txid IN (\(parameters)) AND s.state IN ('signed','unknown','accepted')
+                    """, arguments: StatementArguments(batch + [BitcoinConnectNetwork.mainnet.chain] + batch))
+                unavailable.formUnion(rows)
+            }
+            return unavailable.intersection(outpoints)
+        }
+    }
+
+    public func walletConnectBitcoinAddresses(accountID: String, including requested: [String] = []) async throws -> [BitcoinDerivedAddress] {
+        guard requested.count <= 4_000 else { throw BitcoinConnectError.tooLarge }
         guard let state = try await bitcoinState(accountID:accountID), state.descriptor.network == .bitcoin else { throw BitcoinConnectError.wrongAccount }
         return try await pool.read { db in
             var result: [BitcoinDerivedAddress] = []
+            // A reviewed quote can outlive a scan that spends one of its addresses.
+            // Retain ownership of explicitly pinned, previously derived addresses;
+            // coin availability/reservations are checked separately before signing.
+            for start in stride(from: 0, to: requested.count, by: 300) {
+                let batch = Array(requested[start..<min(start + 300, requested.count)])
+                let placeholders = Array(repeating: "?", count: batch.count).joined(separator: ",")
+                result += try Data.fetchAll(db, sql: "SELECT detail FROM bitcoinAddresses WHERE accountID=? AND address IN (\(placeholders))",
+                    arguments: StatementArguments([accountID] + batch)).map { try JSONDecoder().decode(BitcoinDerivedAddress.self, from: $0) }
+            }
             for branch in state.descriptor.branches {
                 let funded = try Data.fetchAll(db,sql:"""
                     SELECT DISTINCT b.detail FROM bitcoinAddresses b JOIN utxos u ON u.script=b.script AND u.networkID='bitcoin'
@@ -61,10 +92,14 @@ extension OathDatabase {
                 let first = try BitcoinKeys.addresses(branch:branch,range:0..<1)
                 let next = branch.isHD ? try BitcoinKeys.addresses(branch:branch,range:through..<(through + 2)) : []
                 result += first + next
-                guard result.count <= 4_000 else { throw BitcoinConnectError.tooLarge }
+                // Funded and explicitly pinned rows overlap. Bound distinct
+                // ownership entries without rejecting their duplicate rows.
+                guard Set(result.map(\.script)).count <= 4_000 else { throw BitcoinConnectError.tooLarge }
             }
             var seen = Set<String>()
-            return result.filter { seen.insert($0.script).inserted }.sorted {
+            let unique = result.filter { seen.insert($0.script).inserted }
+            guard unique.count <= 4_000 else { throw BitcoinConnectError.tooLarge }
+            return unique.sorted {
                 let left = $0.type == .nativeSegwit && $0.change == 0 && $0.index == 0
                 let right = $1.type == .nativeSegwit && $1.change == 0 && $1.index == 0
                 return left != right ? left : $0.path < $1.path

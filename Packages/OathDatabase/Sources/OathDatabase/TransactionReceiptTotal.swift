@@ -64,14 +64,17 @@ struct ReceiptParties {
 
 extension OathDatabase {
     static func receiptTotal(_ db: Database, transaction: TransactionRecord, state: String, entries: [HistoryEntry],
-                             transfers: [TransferRecord], feeAsset: AssetRecord?, parties: ReceiptParties,
+                             transfers: [TransferRecord], feeAsset: AssetRecord?, parties: ReceiptParties, executedSwap: HistoryEntry? = nil,
                              value: (AtomicAmount, AssetRecord) throws -> Decimal?) throws -> TransactionReceiptTotal? {
         let sends = entries.filter { (parties.scopedEntryIDs?.contains($0.id) ?? true) && $0.showsSenderTotal }
-        guard !sends.isEmpty,
+        guard executedSwap != nil || !sends.isEmpty,
               let feeAsset, let rawFee = parties.senderFee, let fee = try? AtomicAmount(rawFee) else { return nil }
         var amounts: [String: String] = [:]
         if state != "failed" {
-            if UTXONetwork(rawValue: transaction.networkID) != nil {
+            if let executedSwap {
+                // The proven input already nets refunds and duplicate indexed/journal entries.
+                amounts[executedSwap.assetID] = executedSwap.amountAtomic
+            } else if UTXONetwork(rawValue: transaction.networkID) != nil {
                 guard let principal = parties.bitcoinRecipientAmount else { return nil }
                 amounts[feeAsset.id] = principal
             } else {

@@ -8,6 +8,13 @@ public enum SendFeeFundingError: Error, Sendable, Equatable {
     case insufficientNativeBalance
 }
 
+/// The wallet can pay the fee, but the requested swap value leaves too little for it.
+/// The router must encode a new call for a reduced input before review or signing.
+public struct EVMSwapFeeShortfall: Error, Sendable, DiagnosticControlFlowError {
+    public let fee: UInt64
+    public var isExpectedDiagnosticControlFlow: Bool { true }
+}
+
 // This is an expected funding prerequisite shown to the user, not an app
 // failure. Keep throwing it so quoting/signing stay blocked and the fee-funding
 // message survives every boundary. Only this typed outcome is excluded; RPC
@@ -22,6 +29,16 @@ extension SendFeeFundingError: DiagnosticControlFlowError {
 }
 
 extension SendFeeFundingError {
+    // Besu's Linea estimate reports this node-generated balance error with -32004.
+    static func isLineaTransferShortfall(_ message: String?) -> Bool {
+        guard let message, message.utf8.count <= 512 else { return false }
+        guard message.hasSuffix(")") else { return false }
+        return (message.hasPrefix("Insufficient funds for transfer (Cannot remove ") &&
+                message.contains(" wei from account, balance is only ")) ||
+               (message.hasPrefix("Insufficient funds for transfer (transfer value 0x") &&
+                message.contains(" exceeds transaction sender account balance 0x"))
+    }
+
     static func isEVMFundingMessage(_ message: String?) -> Bool {
         guard let message, message.utf8.count <= 2_048 else { return false }
         let value = message.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

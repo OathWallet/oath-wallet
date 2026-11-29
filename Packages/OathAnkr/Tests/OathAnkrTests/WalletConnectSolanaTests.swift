@@ -94,6 +94,75 @@ final class WalletConnectSolanaTests: XCTestCase {
         let duplicate = Data("{\"transaction\":\"x\",\"transaction\":\"y\"}".utf8)
         XCTAssertThrowsError(try WalletConnectSolanaRequest(method: "solana_signTransaction", chain: SolanaSendNetwork.devnet.walletConnectChain, account: v.account, params: duplicate))
     }
+    func testSOLBridgeMaximumFromFullBalanceIsRepricedBeforeSimulation() async throws {
+        let request = try input(vectors()[0])
+        let balance: UInt64 = 93_900_119, fee: UInt64 = 36_106, rent: UInt64 = 890_880
+        let laterFee: UInt64 = 10_000
+        let candidate = balance - rent - laterFee - 2 * fee
+        func account(_ amount: UInt64) -> SolanaJSON { .object(["lamports": .number(String(amount))]) }
+        let transport = SolanaWCResponses([
+            "isBlockhashValid": .object(["context": .object(["slot": .number("123")]), "value": .bool(true)]),
+            "getMultipleAccounts": .object(["context": .object(["slot": .number("123")]), "value": .array([account(balance), .null])]),
+            "getMinimumBalanceForRentExemption": .number(String(rent)),
+            "getFeeForMessage": .object(["context": .object(["slot": .number("123")]), "value": .number(String(fee))]),
+            "simulateTransaction": .object(["context": .object(["slot": .number("123")]), "value": .object(["err": .null, "accounts": .array([account(balance - candidate - fee), .null])])])
+        ])
+        let client = try SolanaSendClient(network: .devnet, transport: transport)
+        do {
+            _ = try await client.walletConnectReview(request, swapSpend: .init(nativeInput: balance, additionalSOL: 0, maximum: true, retainedForRoute: laterFee))
+            XCTFail("Max must account for the fee before simulation")
+        } catch let shortfall as SolanaSwapFundingShortfall {
+            XCTAssertEqual(shortfall.suggestedInput, candidate)
+            XCTAssertEqual(shortfall.reason, .networkFee)
+        }
+        let beforeAdjustment = await transport.requests
+        XCTAssertFalse(beforeAdjustment.contains { $0["method"].string == "simulateTransaction" })
+        let review = try await client.walletConnectReview(request, swapSpend: .init(nativeInput: candidate, additionalSOL: 0, maximum: true, retainedForRoute: laterFee))[0]
+        XCTAssertEqual(review.fee, fee)
+        XCTAssertEqual(review.changes.first?.after, rent + laterFee + fee)
+        let afterAdjustment = await transport.requests
+        XCTAssertEqual(afterAdjustment.filter { $0["method"].string == "simulateTransaction" }.count, 1)
+        XCTAssertFalse(afterAdjustment.contains { $0["method"].string == "sendTransaction" })
+    }
+
+    func testSwapFundingRespectsManualAmountExtraCostsAndSponsoredFees() throws {
+        let manual = SolanaSwapSpend(nativeInput: 93_900_119, additionalSOL: 0, maximum: false)
+        XCTAssertThrowsError(try manual.check(balance: 93_900_119, fee: 5_000, retainedRent: 0)) {
+            XCTAssertEqual(($0 as? SolanaSwapFundingShortfall)?.reason, .networkFee)
+        }
+        XCTAssertNoThrow(try manual.check(balance: 93_900_119, fee: 0, retainedRent: 0))
+        XCTAssertThrowsError(try manual.check(balance: 93_900_118, fee: 0, retainedRent: 0)) {
+            XCTAssertEqual(($0 as? SolanaSwapFundingShortfall)?.reason, .amount)
+        }
+        XCTAssertThrowsError(try manual.check(balance: 93_900_119, fee: 0, retainedRent: 650_240)) {
+            XCTAssertEqual(($0 as? SolanaSwapFundingShortfall)?.reason, .minimumBalance)
+        }
+        let token = SolanaSwapSpend(nativeInput: 0, additionalSOL: 1_000, maximum: false)
+        XCTAssertThrowsError(try token.check(balance: 5_999, fee: 5_000, retainedRent: 0)) {
+            XCTAssertEqual(($0 as? SolanaSwapFundingShortfall)?.reason, .additionalCosts)
+        }
+        XCTAssertNoThrow(try token.check(balance: 6_000, fee: 5_000, retainedRent: 0))
+        let oversized = SolanaSwapSpend(nativeInput: 1, additionalSOL: .max, maximum: true)
+        XCTAssertThrowsError(try oversized.check(balance: .max, fee: .max, retainedRent: .max))
+    }
+
+    func testOnlyOwnerFundingErrorsCanReduceSwapMaximum() throws {
+        let request = try input(vectors()[0]), transaction = request.transactions[0]
+        let spend = SolanaSwapSpend(nativeInput: 100_000, additionalSOL: 0, maximum: true)
+        let error = SolanaJSON.object(["InstructionError": .array([.number("0"), .object(["Custom": .number("1")])])])
+        let runtime = "Transfer: insufficient lamports 95000, need 100000"
+        func suggestion(_ error: SolanaJSON, _ log: String, owner: String? = nil) -> UInt64? {
+            spend.shortfall(error, logs: .array([.string(log)]), transaction: transaction, keys: transaction.keys,
+                            owner: owner ?? request.account, retainedRent: 10_000)?.suggestedInput
+        }
+        XCTAssertEqual(suggestion(error, runtime), 85_000)
+        XCTAssertNil(suggestion(error, "Program log: " + runtime))
+        XCTAssertNil(suggestion(error, runtime, owner: transaction.keys[1]))
+        XCTAssertNil(suggestion(.string("BlockhashNotFound"), runtime))
+        XCTAssertEqual(suggestion(.object(["InsufficientFundsForRent": .object(["account_index": .number("0")])]), ""), 90_000)
+        XCTAssertNil(suggestion(.object(["InsufficientFundsForRent": .object(["account_index": .number("1")])]), ""))
+    }
+
     func testSignedBytesMustMatchExactReviewAndPreserveCosigner() throws {
         let v = try vectors()[2], request = try input(v), signed = try request.sign(privateKey: Data(repeating: 1, count: 32))
         var corrupt = signed.transactions[0]; corrupt[1] ^= 1

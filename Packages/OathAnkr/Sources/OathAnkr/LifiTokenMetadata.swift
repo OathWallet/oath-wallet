@@ -27,13 +27,13 @@ public struct LifiTokenMetadata: Codable, Equatable, Sendable {
         guard reference != "native", let chain = networks.first(where: { $0.value == network })?.key,
               let canonical = try? TokenDiscoveryNetworks.canonical(reference, network: network),
               canonical != "native" else { return nil }
-        var url = URLComponents(string: "https://li.quest/v1/token")!
+        var url = URLComponents(url: LiFiGateway.origin.appendingPathComponent("v1/token"), resolvingAgainstBaseURL: false)!
         url.queryItems = [.init(name: "chain", value: String(chain)), .init(name: "token", value: canonical)]
         return url.url
     }
 
     public static func accepts(_ url: URL) -> Bool {
-        guard url.scheme == "https", url.host == "li.quest", url.path == "/v1/token",
+        guard url.scheme == "https", url.host == LiFiGateway.origin.host, url.path == "/v1/token",
               url.port == nil, url.fragment == nil, url.user == nil, url.password == nil,
               let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
               query.count == 2, Set(query.map(\.name)) == ["chain", "token"],

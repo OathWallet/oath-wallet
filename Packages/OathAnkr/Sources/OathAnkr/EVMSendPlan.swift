@@ -5,6 +5,20 @@ public enum EVMSendError: Error, Sendable, Equatable {
     case feeTooHigh, expired, changed, signing, busy, transport, http(Int), rpc(Int), simulationFailed, execution
     case multisigSetupRequired, multisigFunding, sameRecipient
 }
+
+extension EVMSendPlan {
+    /// Reserve provider-recommended gas for a future call that cannot yet be simulated.
+    /// Already simulated calls use `fee`, which includes their gas margin and rollup data fee.
+    public func swapFeeBudget(quotedGasLimit: UInt64?) throws -> UInt64 {
+        let limit = min(network.maximumGas, max(gasLimit, quotedGasLimit ?? gasLimit))
+        let execution = limit.multipliedReportingOverflow(by: maxFeePerGas)
+        let total = execution.partialValue.addingReportingOverflow(extraFee)
+        guard !execution.overflow, !total.overflow, total.partialValue <= Self.maximumFee else {
+            throw EVMSendFeeFailure.feeLimitExceeded
+        }
+        return total.partialValue
+    }
+}
 /// Exact uint256 arithmetic, independent of token decimals and fiat display.
 public enum EVMSendAmount {
     public static func checked(_ value:String) throws -> String {

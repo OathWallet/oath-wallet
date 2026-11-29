@@ -65,7 +65,11 @@ import OathAnkr
     }
     func testVersionTwoSchemaUpgradesProjectionViewsInPlace() throws {
         var configuration = Configuration()
-        configuration.prepareDatabase { db in db.add(function: HistorySafety.metadataFunction) }
+        configuration.prepareDatabase { db in
+            db.add(function: HistorySafety.metadataFunction)
+            db.add(function: HistoryNetAmount.function)
+            db.add(function: HistoryAtomicScale.function)
+        }
         let queue = try DatabaseQueue(configuration: configuration)
         try Schema.migrator.migrate(queue, upTo: "v74_evm_bridge_history")
         try queue.read { db in
@@ -78,7 +82,7 @@ import OathAnkr
         try queue.read { db in
             for name in ["validHistorySwaps", "validHistoryBridges"] {
                 let sql = try XCTUnwrap(String.fetchOne(db,sql:"SELECT sql FROM sqlite_master WHERE name=?",arguments:[name]))
-                XCTAssertTrue(sql.contains("c.version IN (4,5,6)"))
+                XCTAssertTrue(sql.contains("c.version IN (4,5,6,7)"))
             }
             XCTAssertEqual(try Int.fetchOne(db,sql:"SELECT COUNT(*) FROM projectedHistoryActivity"),0)
         }

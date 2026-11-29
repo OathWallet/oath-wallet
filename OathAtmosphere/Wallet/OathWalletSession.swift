@@ -33,6 +33,7 @@ final class OathWalletSession {
     private(set) var unlockBiometrics: OathBiometricKind?
     private(set) var lockVisitID = UUID()
     @ObservationIgnored private var automaticPrompt = OathAutomaticBiometricPrompt()
+    @ObservationIgnored private(set) var foregroundVisit = UUID()
     @ObservationIgnored private var isInBackground = false
     @ObservationIgnored private let availableUnlockBiometrics: @MainActor () -> OathBiometricKind?
     var notice: OathStringKey?
@@ -51,6 +52,7 @@ final class OathWalletSession {
             withMutation(keyPath: \.portfolio) { storedPortfolio = newValue }
             let selection = newValue?.selectedAccount
             if selectedHomeAccount != selection { selectedHomeAccount = selection }
+            swapScreen.setWallet(newValue?.wallet.id, selection: selection)
             portfolioRevision &+= 1
             let hidden = portfolio?.settings["balancesHidden"] == "true"
             if balancesHidden != hidden { balancesHidden = hidden }
@@ -63,6 +65,9 @@ final class OathWalletSession {
         }
     }
     let homePortfolio = OathHomePortfolioModel()
+    let swapActivity = OathSwapActivityModel()
+    let swapPreparation = OathSwapPreparationCoordinator()
+    let swapScreen = OathSwapScreenState()
     // Cache the durable per-wallet UI preference. It contains no credentials
     // and does not change signing rules or wallet protection.
     private(set) var multisigNoticeStates: [UUID: MultisigNoticeState] = [:]
@@ -395,6 +400,7 @@ final class OathWalletSession {
     }
 
     func enteredBackground(delay: OathLockDelay, now: ContinuousClock.Instant = .now) {
+        foregroundVisit = UUID()
         isInBackground = true
         if isUpgrading {
             if resetting || legacyPhase == .failed { return }

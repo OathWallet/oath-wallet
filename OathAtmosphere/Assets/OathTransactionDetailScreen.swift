@@ -5,12 +5,83 @@ import OathDatabase
 import OathAnkr
 import OathTokenImages
 
+/// Journal links enter the same details screen as indexed History rows. This
+/// adapter only resolves the transaction; the swap status sheet belongs to Swap.
+struct OathSubmittedTransactionDetail: View {
+    let order: NativeSwapOrder
+    let session: OathWalletSession
+    @Environment(\.oathLocalizer) private var strings
+    @State private var item: ChainHistoryItem?
+    @State private var resolved = false
+    @State private var failed = false
+    @State private var retry = 0
+
+    private var currency: String { session.portfolio?.currency ?? "USD" }
+    private var currentWallet: Bool {
+        session.isUnlocked && !session.changingWallet && !session.resetting &&
+            session.displayedProfile?.id.uuidString == order.walletID
+    }
+    private var cachedItem: ChainHistoryItem? {
+        guard currentWallet, let cached = session.homeHistory, cached.walletID == order.walletID,
+              cached.currency == currency else { return nil }
+        return cached.items.first { $0.entry.accountID == order.accountID &&
+            $0.entry.networkID == order.network && $0.entry.hash == order.hash }
+    }
+
+    var body: some View {
+        Group {
+            if currentWallet, let selected = item ?? (resolved ? nil : cachedItem) {
+                OathTransactionDetailScreen(entry: selected.entry, holding: selected.holding,
+                    networkName: OathImportChain(rawValue: selected.entry.networkID)?.name ?? selected.entry.networkID,
+                    currency: currency, balancesHidden: session.balancesHidden)
+            } else {
+                OathEmptyStateScrollView {
+                    OathEmptyState(title: strings.text(.assetTransaction), systemImage: "doc.text.magnifyingglass",
+                        description: strings.text(failed ? .sendLoadFailed : .swapWaitingForIndex), isError: failed) {
+                        if failed { OathButton(strings.text(.tryAgain)) { retry += 1 } }
+                        if currentWallet, let url = OathImportChain(rawValue: order.network)?.transactionExplorerURL(hash: order.hash) {
+                            Link(strings.text(.transactionViewExplorer), destination: url)
+                        }
+                    }
+                }
+                .navigationTitle(strings.text(.assetTransaction))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar(.hidden, for: .bottomBar, .tabBar)
+            }
+        }
+        .task(id: "\(order.id):\(currency):\(currentWallet):\(retry)") {
+            item = nil
+            resolved = false
+            failed = false
+            guard currentWallet else { return }
+            await OathDiagnostics.withChain(order.network) {
+                await OathDiagnostics.$operationID.withValue(UUID()) {
+                    do {
+                        let database = try await session.vault.database()
+                        for try await value in database.observeNativeSwapTransaction(walletID: order.walletID, id: order.id, currency: currency) {
+                            guard !Task.isCancelled, currentWallet else { return }
+                            item = value
+                            resolved = true
+                        }
+                    } catch {
+                        guard !Task.isCancelled, currentWallet else { return }
+                        OathDiagnostics.record(error, component: "history", operation: "resolve_submitted_transaction")
+                        resolved = true
+                        failed = true
+                    }
+                }
+            }
+        }
+    }
+}
+
 struct OathTransactionDetailScreen: View {
     let entry: HistoryEntry
     let holding: Holding
     let networkName: String
     let currency: String
     let balancesHidden: Bool
+    var includesSwap = true
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -101,7 +172,7 @@ struct OathTransactionDetailScreen: View {
             do {
                 let database = try await OathDataEnvironment.shared.database()
                 for try await value in database.observeTransactionDetails(accountID: entry.accountID,
-                    transactionID: entry.transactionID, currency: currency) {
+                    transactionID: entry.transactionID, currency: currency, assetID: entry.assetID, includeSwap: includesSwap) {
                     try Task.checkCancellation()
                     details = value
                 }
@@ -129,6 +200,21 @@ struct OathTransactionDetailScreen: View {
             guard !Task.isCancelled else { return }
             swapProgress = progress
         }
+        .task(id: [entry.accountID, entry.hash, scenePhase == .active ? "active" : "inactive"]) {
+            guard entry.networkID == "solana", scenePhase == .active else { return }
+            do {
+                let db = try await OathDataEnvironment.shared.database()
+                guard let wallet = try await db.account(entry.accountID)?.walletID else { return }
+                while !Task.isCancelled {
+                    await OathSwapHistoryEnrichment.shared.refreshSolana(walletID: wallet, signature: entry.hash, db: db)
+                    guard let next = try await db.nextSolanaBridgeLookup(accountID: entry.accountID, signature: entry.hash) else { return }
+                    try await Task.sleep(for: .seconds(max(10, next.timeIntervalSinceNow)))
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                OathDiagnostics.record(error, component: "swap_history", operation: "open_solana_receipt", context: ["chain": "solana"])
+            }
+        }
 
     }
 
@@ -137,8 +223,14 @@ struct OathTransactionDetailScreen: View {
         let entry = currentEntry
         let evidence = entry.networkID == "bitcoin" && bitcoinEvidence?.hash == entry.hash ? bitcoinEvidence : nil
         let nextReplacement = evidence?.replacement?.replacedBy ?? details?.replacementHash
-        return OathTransactionReceiptContent(state: details?.state ?? entry.state, timestamp: details?.transaction.timestamp ?? entry.timestamp,
-            networkName: networkName, fee: details?.transaction.feeAtomic == nil ? nil : feeText,
+        let route = details?.swap
+        let networks = route.flatMap { item -> String? in
+            guard item.bridgeProtocol != nil, let from = OathImportChain(rawValue: item.holding.networkID),
+                  let output = item.outputHolding, let to = OathImportChain(rawValue: output.networkID) else { return nil }
+            return from.name + " → " + to.name
+        }
+        return OathTransactionReceiptContent(state: details?.state ?? entry.state, routeOutcome: details?.swap?.routeOutcome, timestamp: details?.transaction.timestamp ?? entry.timestamp,
+            networkName: networks ?? networkName, fee: details?.transaction.feeAtomic == nil ? nil : feeText,
             showsSenderTotal: entry.showsSenderTotal && entry.transactionID == self.entry.transactionID,
             total: details?.totalAmount, currency: currency,
             fromAddresses: details?.fromAddresses ?? [], toAddresses: details?.toAddresses ?? [],
@@ -166,12 +258,23 @@ struct OathTransactionDetailScreen: View {
             }
         } supplement: {
             if let bridge = details?.swap, bridge.bridgeProtocol != nil,
-               let output = bridge.outputHolding, let hash = bridge.outputTransactionHash,
-               let chain = OathImportChain(rawValue: output.networkID),
-               let url = chain.transactionExplorerURL(hash: hash), output.networkID != self.entry.networkID {
+               let output = bridge.outputHolding, let outputHash = bridge.outputTransactionHash,
+               let chain = OathImportChain(rawValue: output.networkID == self.entry.networkID ? bridge.holding.networkID : output.networkID),
+               let url = chain.transactionExplorerURL(hash: output.networkID == self.entry.networkID ? bridge.entry.hash : outputHash) {
                 OathButton { openURL(url) } label: {
                     OathSettingsRow(title: strings.text(.assetTransaction), value: chain.name)
                 }.buttonStyle(OathSettingsRowButtonStyle())
+            }
+            ForEach(details?.relatedTransactions ?? []) { transaction in
+                NavigationLink {
+                    OathTransactionDetailScreen(entry: transaction.entry, holding: transaction.holding,
+                        networkName: OathImportChain(rawValue: transaction.entry.networkID)?.name ?? transaction.entry.networkID,
+                        currency: currency, balancesHidden: balancesHidden, includesSwap: false)
+                } label: {
+                    OathSettingsRow(title: OathAssetHistoryFormatting.title(transaction.entry, holding: transaction.holding, strings: strings),
+                        value: OathImportChain(rawValue: transaction.entry.networkID)?.name)
+                }.buttonStyle(OathSettingsRowButtonStyle())
+                    .accessibilityIdentifier("transaction.routeMember")
             }
             if let swapProgress {
                 NavigationLink { OathWCThorchainProgress(initial: swapProgress) } label: {
@@ -204,6 +307,7 @@ struct OathTransactionDetailScreen: View {
 /// copy feedback, typography, row order and accessibility for both entry points.
 struct OathTransactionReceiptContent<Header: View, Supplement: View>: View {
     let state: String
+    var routeOutcome: String? = nil
     let timestamp: Double
     let networkName: String
     let fee: String?
@@ -249,7 +353,7 @@ struct OathTransactionReceiptContent<Header: View, Supplement: View>: View {
         VStack(spacing: 0) {
             header().padding(.horizontal, 20).padding(.bottom, 12)
             VStack(spacing: 0) {
-                row(.transactionStatus, strings.text(OathAssetHistoryFormatting.status(state)))
+                row(.transactionStatus, strings.text(OathAssetHistoryFormatting.status(routeOutcome ?? state)))
                 if timestamp > 0 {
                     row(.assetTime, Date(timeIntervalSince1970: timestamp).formatted(
                         .dateTime.day().month(.abbreviated).year().hour().minute().locale(strings.language.locale)))
@@ -711,7 +815,14 @@ enum OathAssetHistoryFormatting {
         case "replaced": .assetReplaced
         case "failed": .assetFailed
         case "reorged": .assetReorged
-        default: direction == "swap" ? .historySwap : ["incoming", "bridgeIncoming"].contains(direction) ? .assetReceived : ["outgoing", "bridgeOutgoing"].contains(direction) ? .assetSent : .assetSelfTransfer
+        default:
+            switch direction {
+            case "bridge", "bridgeIncoming", "bridgeOutgoing": .historyBridge
+            case "swap": .historySwap
+            case "incoming": .assetReceived
+            case "outgoing": .assetSent
+            default: .assetSelfTransfer
+            }
         }
     }
     static func icon(_ entry: HistoryEntry) -> String {
@@ -758,6 +869,9 @@ enum OathAssetHistoryFormatting {
     }
     static func status(_ state: String) -> OathStringKey {
         switch state {
+        case "complete": .assetConfirmed
+        case "partial": .swapPartiallyCompleted
+        case "refunded": .wcSwapRefunded
         case "confirmed": .assetConfirmed
         case "failed": .assetFailed
         case "canceled": .assetCanceled

@@ -206,3 +206,43 @@ public struct EVMHistoryBridge: Codable, Sendable, Equatable {
         59144:"0x7e63a5f1a8f0b4d0934b2f2327daed3f6bb2ee75",
     ]
 }
+
+extension EVMHistoryEvidence {
+    /// Nil means an internal native payment needs a trace. ERC-20 payments are
+    /// identified by the emitting contract, indexed recipient and exact units.
+    public func bridgePayout(hash: String, chainID: UInt64, reference: String, recipient: String, amount: String) throws -> Bool? {
+        let owner = try EVMSendIdentity.address(recipient)
+        let recipientWord = String(repeating: "0", count: 24) + owner.dropFirst(2)
+        guard try EVMSendAmount.checked(amount) != "0", AnkrQuantity.hash(hash),
+              transaction["hash"].string?.lowercased() == hash, receipt["transactionHash"].string?.lowercased() == hash,
+              let block = transaction["blockHash"].string?.lowercased(), AnkrQuantity.hash(block),
+              receipt["blockHash"].string?.lowercased() == block, receipt["status"].string == "0x1",
+              let logs = receipt["logs"].array, logs.count <= 2048 else { return false }
+        if let reportedChain = transaction["chainId"].string, try AnkrQuantity.decimal(reportedChain) != String(chainID) { return false }
+        if reference == "native", transaction["to"].string?.lowercased() == owner,
+           let raw = transaction["value"].string, try AnkrQuantity.decimal(raw) == amount { return true }
+        var incoming = "0", outgoing = "0"
+        for log in logs {
+            guard log["removed"] != .bool(true), let emitter = log["address"].string?.lowercased(),
+                  let topics = log["topics"].array?.compactMap(\.string), topics.count == 3,
+                  let data = log["data"].string?.lowercased() else { continue }
+            if reference == "native" {
+                // NEAR Omni Bridge's BNB deployment emits FinTransfer with
+                // (tokenAddress, uint128 amount, recipient, feeRecipient) in data.
+                if chainID == 56, emitter == "0x073c8a225c8cf9d3f9157f5c1a1dbe02407f5720",
+                   topics[0] == EVMHistorySwap.topic("FinTransfer(uint8,uint64,address,uint128,address,string)"),
+                   data.hasPrefix("0x" + String(repeating: "0", count: 64)), data.count >= 258 {
+                    let words = data.dropFirst(66)
+                    if words.dropFirst(64).prefix(64) == recipientWord,
+                       try AnkrQuantity.decimal("0x" + words.prefix(64)) == amount { return true }
+                }
+            } else if emitter == reference, topics[0] == EVMHistorySwap.transferTopic, data.count == 66 {
+                let units = try AnkrQuantity.decimal(data)
+                if topics[2].lowercased() == "0x" + recipientWord { incoming = try EVMSendAmount.add(incoming, units) }
+                if topics[1].lowercased() == "0x" + recipientWord { outgoing = try EVMSendAmount.add(outgoing, units) }
+            }
+        }
+        if reference == "native" { return nil }
+        return try incoming == EVMSendAmount.add(outgoing, amount)
+    }
+}

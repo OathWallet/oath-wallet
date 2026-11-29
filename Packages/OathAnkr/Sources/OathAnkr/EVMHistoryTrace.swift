@@ -73,6 +73,19 @@ public struct EVMHistoryTrace: Codable, Sendable {
 }
 
 extension EVMSendClient {
+    public func confirmedBridgePayoutBlock(hash: String, reference: String, recipient: String, amount: String) async throws -> String? {
+        let evidence = try await historyEvidence(hash: hash, includeExecution: false)
+        let block = evidence.receipt["blockHash"].string?.lowercased()
+        if let confirmed = try evidence.bridgePayout(hash: hash, chainID: network.chainID, reference: reference, recipient: recipient, amount: amount) {
+            return confirmed ? block : nil
+        }
+        // A contract can pay native currency internally without emitting a standard event.
+        guard let trace = try await historyTrace(evidence, owner: recipient),
+              let movement = try trace.movements(transaction: evidence.transaction, receipt: evidence.receipt, owner: recipient, chainID: network.chainID),
+              try movement.credits == EVMSendAmount.add(amount, movement.debits) else { return nil }
+        return try await rpc("eth_getTransactionReceipt", [.string(hash)]) == evidence.receipt ? block : nil
+    }
+
     /// Enrich only unresolved swap/bridge receipts. Providers without tracing
     /// retain receipt-based history; the RPC boundary already reports failures.
     public func historyExecutionEvidence(_ evidence: EVMHistoryEvidence) async throws -> EVMHistoryEvidence {
@@ -81,7 +94,7 @@ extension EVMSendClient {
               evidence.receipt["status"].string == "0x1",
               let logs = evidence.receipt["logs"].array,
               logs.contains(where: { log in
-                  [EVMHistorySwap.v2Topic, EVMHistorySwap.v3Topic, EVMHistorySwap.pancakeV3Topic, EVMHistorySwap.v4Topic,
+                  [EVMHistorySwap.v2Topic, EVMHistorySwap.v3Topic, EVMHistorySwap.pancakeV3Topic, EVMHistorySwap.v4Topic, LiFiHistoryCompletion.topic,
                    EVMHistoryBridge.deposited, EVMHistoryBridge.filled,
                    EVMHistoryBridge.relayDeposit, EVMHistoryBridge.relayExecution].contains(log["topics"].array?.first?.string ?? "")
               }) else { return evidence }
@@ -102,7 +115,7 @@ extension EVMSendClient {
             return evidence
         }
     }
-    private func historyTrace(_ evidence: EVMHistoryEvidence, owner: String) async throws -> EVMHistoryTrace? {
+    func historyTrace(_ evidence: EVMHistoryEvidence, owner: String) async throws -> EVMHistoryTrace? {
         if let trace = evidence.trace { return trace }
         guard let hash = evidence.transaction["hash"].string, let block = evidence.receipt["blockHash"].string else { return nil }
         do {

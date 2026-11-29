@@ -21,6 +21,49 @@ public struct ManagedAssetsSnapshot: Sendable, Equatable {
 }
 
 extension OathDatabase {
+    /// Transaction pickers use the wallet inventory, not Home's visibility,
+    /// verification, network, value-range or sorting preferences. Read and rank
+    /// on the database reader queue; the UI only publishes the resulting rows.
+    public func swapHoldings(walletID: String, currency: String) async throws -> [Holding] {
+        try await pool.read { try Self.swapHoldings($0, walletID: walletID, currency: currency) }
+    }
+
+    public func observeSwapHoldings(walletID: String, currency: String) -> AsyncThrowingStream<[Holding], Error> {
+        // A stable region lets GRDB coalesce work on a reader. Dynamic tracking
+        // re-ran this full inventory/history projection on the serialized writer
+        // for every balance commit made during a swap.
+        stream(observing: Self.portfolioObservationTables + ["bitcoinAddresses", "utxos"]) {
+            try Self.swapHoldings($0, walletID: walletID, currency: currency)
+        }
+    }
+
+    /// Public receiving/change addresses with unspent outputs, scoped to each
+    /// Bitcoin account. Quotes must see the same HD address pool as its balance.
+    /// This reads indexed addresses without deriving keys on the UI thread.
+    public func bitcoinSwapSourceAddresses(walletID: String) async throws -> [String: [String]] {
+        try await pool.read { db in
+            let rows = try Row.fetchAll(db, sql: """
+                SELECT DISTINCT b.accountID, b.address FROM bitcoinAddresses b
+                JOIN walletAccounts a ON a.id=b.accountID
+                JOIN wallets w ON w.id=a.walletID
+                JOIN utxos u ON u.script=b.script AND u.networkID='bitcoin' AND u.spent=0
+                WHERE a.walletID=? AND a.networkID='bitcoin' AND w.deletedAt IS NULL
+                ORDER BY b.accountID,b.address LIMIT 4001
+                """, arguments: [walletID])
+            guard rows.count <= 4_000 else { throw StoreError.invalidValue("bitcoinSwapSourceAddresses") }
+            var result: [String: [String]] = [:]
+            for row in rows { result[row["accountID"], default: []].append(row["address"]) }
+            return result
+        }
+    }
+
+    private static func swapHoldings(_ db: Database, walletID: String, currency: String) throws -> [Holding] {
+        guard let wallet = try WalletRecord.fetchOne(db, key: walletID), wallet.deletedAt == nil else { throw StoreError.missingRecord }
+        try Validation.currency(currency)
+        return AssetOrdering.sorted(try holdings(db, walletID: walletID, currency: currency,
+            hidesUnverifiedTokens: false, includeAllAssets: false), by: \.sortKey)
+    }
+
     public func managedAssets(walletID: String, currency: String) async throws -> ManagedAssetsSnapshot {
         try await pool.read { try Self.managedAssets($0, walletID: walletID, currency: currency) }
     }

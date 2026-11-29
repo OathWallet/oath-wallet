@@ -18,6 +18,75 @@ import GRDB
     private var token: AssetRecord {
         .init(id: "legacy-token-id", networkID: "ethereum", reference: "0xabcdef0000000000000000000000000000000001", name: "Fixture", symbol: "FXT", decimals: 6)
     }
+
+    func testSwapInventoryIgnoresHomeFiltersWithoutChangingHomeOrWalletScope() async throws {
+        let (db, url) = try await fixture(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let asset = token
+        try await db.pool.write { sql in
+            try asset.insert(sql)
+            try sql.execute(sql: "INSERT INTO ankrAssets(accountID,assetID,detail,balanceUsd,fetchedAt,onlyWhitelisted) VALUES('one0',?,?,'',1,0)",
+                arguments: [asset.id, Data()])
+        }
+        try await db.saveBalances([
+            .init(accountID: "one0", assetID: asset.id, networkID: "ethereum", amountAtomic: "1234567", observedAt: 1, source: "ankr"),
+            .init(accountID: "one0", assetID: "ethereum:native", networkID: "ethereum", amountAtomic: "0", observedAt: 1, source: "fixture")])
+        try await db.setAssetHidden(true, assetID: asset.id, walletID: "one")
+        var filter = PortfolioFilter()
+        filter.networkIDs = ["bitcoin"]
+        filter.hidesZeroBalances = true
+        filter.hidesUnverifiedTokens = true
+        filter.minimumValue = 1000
+        filter.maximumValue = 2000
+        filter.rangeCurrency = "USD"
+        filter.sort = .nameDescending
+        filter.groupsTokensByChain = true
+        try await db.savePortfolioFilter(filter, walletID: "one")
+        let home = try await db.snapshot(walletID: "one", currency: "USD")
+        XCTAssertFalse(home.holdings.contains { $0.assetID == asset.id })
+
+        let rows = try await db.swapHoldings(walletID: "one", currency: "USD")
+        let held = try XCTUnwrap(rows.first { $0.assetID == asset.id })
+        XCTAssertEqual(held.amountAtomic, "1234567")
+        XCTAssertNil(held.usdPrice)
+        XCTAssertFalse(held.isVerifiedForHome, "Being selectable never grants token verification")
+        XCTAssertEqual(rows.first { $0.accountID == "one0" && $0.reference == "native" }?.amountAtomic, "0")
+        XCTAssertNil(rows.first { $0.accountID == "one1" && $0.reference == "native" }?.amountAtomic)
+        let other = try await db.swapHoldings(walletID: "two", currency: "USD")
+        XCTAssertFalse(other.contains { $0.assetID == asset.id })
+        XCTAssertTrue(other.allSatisfy { $0.accountID.hasPrefix("two") })
+        let unchanged = try await db.snapshot(walletID: "one", currency: "USD")
+        XCTAssertEqual(unchanged.assetFilter, filter)
+        XCTAssertEqual(unchanged.hiddenAssetIDs, [asset.id])
+        XCTAssertEqual(unchanged.totalFiat, home.totalFiat)
+    }
+
+    func testSwapInventoryObservationReceivesBalancesWhileHomeHidesToken() async throws {
+        let (db, url) = try await fixture(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let asset = token
+        try await db.enableManagedToken(asset, walletID: "one")
+        try await db.setAssetHidden(true, assetID: asset.id, walletID: "one")
+        let initial = expectation(description: "Unfiltered wallet inventory")
+        let updated = expectation(description: "Background balance update")
+        let reader = Task { @MainActor in
+            do {
+                var observedInitial = false
+                for try await rows in db.observeSwapHoldings(walletID: "one", currency: "USD") {
+                    guard let held = rows.first(where: { $0.assetID == asset.id && $0.accountID == "one0" }) else { continue }
+                    if !observedInitial { observedInitial = true; initial.fulfill() }
+                    if held.amountAtomic == "7654321" { updated.fulfill(); return }
+                }
+            } catch { XCTFail("Inventory observation failed: \(error)") }
+        }
+        defer { reader.cancel() }
+        await fulfillment(of: [initial], timeout: 5)
+        try await db.saveBalances([.init(accountID: "one0", assetID: asset.id, networkID: "ethereum",
+            amountAtomic: "7654321", observedAt: 2, source: "fixture")])
+        await fulfillment(of: [updated], timeout: 5)
+        let home = try await db.snapshot(walletID: "one", currency: "USD")
+        XCTAssertTrue(home.hiddenAssetIDs.contains(asset.id))
+        XCTAssertTrue(home.assetFilter.hidesUnverifiedTokens)
+    }
+
     func testEmptyWalletNativeSelectionPersistsWithoutInventingBalances() async throws {
         let (db, url) = try await fixture(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
         let initial = try await db.managedAssets(walletID: "one", currency: "USD")

@@ -8,7 +8,7 @@ public enum TronDecoding {
               let contracts = body["raw_data"]["contract"].array, !contracts.isEmpty else { throw TronError.incomplete }
         let results = body["ret"].array ?? []
         guard !results.isEmpty, results.allSatisfy({ $0["contractRet"].string != nil }) else { throw TronError.malformed }
-        let failed = results.contains { $0["contractRet"].string != "SUCCESS" }
+        let failed = receipt["result"].string == "FAILED" || results.contains { $0["contractRet"].string != "SUCCESS" }
             || (!receipt["receipt"]["result"].isNull && receipt["receipt"]["result"].string != "SUCCESS")
         guard let owner = contracts.first?["parameter"]["value"]["owner_address"].string else { throw TronError.malformed }
         let payer = try TronIdentity.address(owner)
@@ -55,7 +55,9 @@ public enum TronDecoding {
                 guard let from = call["caller_address"].string, let to = call["transferTo_address"].string,
                       let values = call["callValueInfo"].array, values.count < 1_000 else { throw TronError.malformed }
                 for (j, value) in values.enumerated() {
-                    let ref = value["tokenId"].string ?? "native"
+                    // Protobuf JSON may omit the native TRX token ID or encode it as "".
+                    let id = value["tokenId"].string ?? ""
+                    let ref = id.isEmpty ? "native" : id
                     try add(1_000_000+i*1_000+j,ref,from,to,value["callValue"].isNull ? .number("0") : value["callValue"])
                 }
             }

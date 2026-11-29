@@ -6,6 +6,7 @@ public struct BitcoinConnectOutput: Codable, Equatable, Sendable {
     public let script: Data
     public let value: UInt64
     public let owned: Bool
+    public var relayDust: UInt64 { UInt64(BitcoinSendPlan.dust(script)) }
     public var dataOutput: BitcoinDataOutput? { BitcoinDataOutput(script: script) }
 }
 
@@ -19,6 +20,22 @@ public struct BitcoinConnectPlan: Codable, Equatable, Sendable {
     public let fee: UInt64
     public let debit: UInt64
     public let createdAt: Date
+    /// A Bitcoin fee output may need to exceed its quoted share to meet relay dust.
+    /// Only admit the exact difference on a two-output split whose other payment matches the quote.
+    public func swapFeeTopUp(input: UInt64, extra: UInt64, includedFee: UInt64?) throws -> UInt64 {
+        let (cap, overflow) = input.addingReportingOverflow(extra)
+        guard !overflow, debit >= fee, debit - fee >= input else { throw BitcoinConnectError.changed }
+        let spend = debit - fee
+        if spend <= cap { return 0 }
+        guard let includedFee, includedFee > 0, includedFee < input else { throw BitcoinConnectError.changed }
+        let payments = outputs.filter { !$0.owned && $0.value > 0 }
+        guard payments.count == 2, payments.allSatisfy({ $0.address != nil }) else { throw BitcoinConnectError.changed }
+        for (i, output) in payments.enumerated() where output.value == output.relayDust && includedFee < output.value {
+            let topUp = output.value - includedFee
+            if spend - cap == topUp, payments[1 - i].value == cap - includedFee { return topUp }
+        }
+        throw BitcoinConnectError.changed
+    }
     public var outpoints: [String] {
         (try? BitcoinConnectPSBT(psbt).transaction.input().map { $0.previousOutput.txid.description + ":" + String($0.previousOutput.vout) }) ?? []
     }
@@ -102,6 +119,46 @@ struct BitcoinConnectPSBT {
 }
 
 public enum BitcoinConnectSigning {
+    /// Bind the provider's multi-address Bitcoin source to this account's known
+    /// derivations. A missing/foreign address is not a zero balance or permission
+    /// to substitute another account.
+    public static func swapSourceAddresses(_ source: String, addresses: [BitcoinDerivedAddress]) throws -> [BitcoinDerivedAddress] {
+        let requested = source.split(separator: ";", omittingEmptySubsequences: false).map(String.init)
+        guard !requested.isEmpty, requested.count <= 4_000, Set(requested).count == requested.count else {
+            throw BitcoinConnectError.wrongAccount
+        }
+        let owned = Dictionary(addresses.map { ($0.address, $0) }, uniquingKeysWith: { first, _ in first })
+        return try requested.map {
+            guard let address = owned[$0] else { throw BitcoinConnectError.wrongAccount }
+            return address
+        }
+    }
+
+    /// Resolve each input from its hash-checked funding transaction, rather than
+    /// assigning every input to the account's first receiving address. Swaps sign
+    /// all their inputs with SIGHASH_ALL; foreign or missing inputs are rejected.
+    public static func swapInputs(psbt: String, addresses: [BitcoinDerivedAddress], previous: [String: Data],
+                                  network: BitcoinConnectNetwork) throws -> [BitcoinConnectRequest.Input] {
+        let parsed = try BitcoinConnectPSBT(psbt)
+        _ = try previousTransactions(psbt)
+        let inputs = parsed.transaction.input()
+        guard (1...128).contains(inputs.count), addresses.count <= 4_000 else { throw BitcoinConnectError.wrongInput }
+        let owned = Dictionary(addresses.map { ($0.script, $0) }, uniquingKeysWith: { first, _ in first })
+        return try inputs.enumerated().map { index, input in
+            let hash = input.previousOutput.txid.description
+            guard let raw = previous[hash], raw.count <= 4_000_000 else { throw BitcoinConnectError.wrongInput }
+            let parent = try Transaction(transactionBytes: raw)
+            guard parent.computeTxid().description == hash, Int(input.previousOutput.vout) < parent.output().count,
+                  let address = owned[parent.output()[Int(input.previousOutput.vout)].scriptPubkey.toBytes().hex]
+            else { throw BitcoinConnectError.wrongInput }
+            return .init(address: try network.address(mainnetAddress: address.address), index: index, sighashTypes: [1])
+        }
+    }
+
+    public static func inputCount(_ base64: String) throws -> Int {
+        try BitcoinConnectPSBT(base64).transaction.input().count
+    }
+
     public static func previousTransactions(_ psbt: String) throws -> [String] {
         let parsed = try BitcoinConnectPSBT(psbt)
         let hashes = parsed.transaction.input().map { $0.previousOutput.txid.description }

@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-enum OathHomeTab: Hashable { case wallet, history, browser, search }
+enum OathHomeTab: Hashable { case wallet, swap, history, browser, search }
 
 /// Install inside the Wallet tab, before Search can be selected. SwiftUI's tab
 /// selection transaction does not animate the UIKit content-controller change.

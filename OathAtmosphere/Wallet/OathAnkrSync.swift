@@ -193,6 +193,7 @@ actor OathAnkrSync {
 actor OathSwapHistoryEnrichment {
     static let shared = OathSwapHistoryEnrichment()
     private var running = Set<String>()
+    private var checkingSolana = Set<String>()
 
     func observe(walletID: String) async {
         while !Task.isCancelled {
@@ -207,6 +208,7 @@ actor OathSwapHistoryEnrichment {
         defer { running.remove(walletID) }
         do {
             let db = try await OathDataEnvironment.shared.database()
+            async let solana: Void = refreshSolana(walletID: walletID, db: db)
             let candidates = try await db.swapHistoryCandidates(walletID: walletID)
             for start in stride(from: 0, to: candidates.count, by: 3) {
                 try Task.checkCancellation()
@@ -239,7 +241,103 @@ actor OathSwapHistoryEnrichment {
                     }
                 }
             }
+            await solana
         } catch is CancellationError { return }
         catch { OathDiagnostics.record(error, component: "swap_history", operation: "candidates") }
+    }
+
+    func refreshSolana(walletID: String, signature: String? = nil, db: OathDatabase) async {
+        do {
+            let candidates = try await db.solanaBridgeCandidates(walletID: walletID, signature: signature)
+            for candidate in candidates {
+                try Task.checkCancellation()
+                let key = candidate.accountID + ":" + candidate.owner + ":" + candidate.signature
+                guard checkingSolana.insert(key).inserted else { continue }
+                defer { checkingSolana.remove(key) }
+                await OathDiagnostics.$operationID.withValue(UUID()) {
+                    await OathDiagnostics.withChain("solana") {
+                        do {
+                            try await resolve(candidate, db: db)
+                        } catch {
+                            guard !Task.isCancelled, !(error is CancellationError) else { return }
+                            OathDiagnostics.record(error, component: "swap_history", operation: "solana_bridge_receipt")
+                            _ = await OathDiagnostics.attempt("bridge_lookup_backoff") {
+                                try await db.deferSolanaBridgeLookup(candidate, until: .now.addingTimeInterval(300))
+                            }
+                        }
+                    }
+                }
+            }
+        } catch {
+            guard !Task.isCancelled, !(error is CancellationError) else { return }
+            OathDiagnostics.record(error, component: "swap_history", operation: "solana_bridge_candidates", context: ["chain": "solana"])
+        }
+    }
+
+    private func resolve(_ candidate: SolanaBridgeCandidate, db: OathDatabase) async throws {
+        let catalog = OathLiFiCatalog.shared
+        let solana: UInt64 = 1_151_111_081_099_710
+        let report = try await catalog.status(hash: candidate.signature, source: solana)
+        try Task.checkCancellation()
+        // An indexer can see the deposit before it knows the route.
+        guard report.status != "NOT_FOUND", let target = report.destinationChain(from: solana, requested: candidate.requestedDestination),
+              let send = report.sending, let input = send.token, let spent = send.amount else {
+            try await db.deferSolanaBridgeLookup(candidate, until: .now.addingTimeInterval(60))
+            return
+        }
+        guard send.txHash == candidate.signature, send.chainId == solana, report.fromAddress == candidate.owner,
+              input.chainId == solana, input.usable, let tool = report.tool, OathLiFiToken.usableText(tool) else {
+            throw OathSwapFailure.changed
+        }
+        guard target != solana else {
+            // The same tracking program is also used for ordinary on-chain swaps.
+            try await db.deferSolanaBridgeLookup(candidate, until: report.status == "DONE" ? .distantFuture : .now.addingTimeInterval(120))
+            return
+        }
+        let outcome = try report.outcome(hash: candidate.signature, source: solana, destination: target, caseInsensitive: false)
+        let networks = try await catalog.networks()
+        guard let source = networks.first(where: { $0.id == solana }),
+              let destination = networks.first(where: { $0.id == target }) else {
+            try await db.deferSolanaBridgeLookup(candidate, until: .now.addingTimeInterval(3600))
+            return
+        }
+        let reference = source.isNative(input.address) ? "native" : try TokenDiscoveryNetworks.canonical(input.address, network: "solana")
+        var payout: BridgePayout?
+        if outcome == .complete || outcome == .partial {
+            // Commit the independently identified deposit before checking delivery.
+            try await db.saveSolanaBridge(candidate, sourceReference: reference, decimals: input.decimals, spent: spent,
+                                          tool: tool, outcome: "pending", payout: nil)
+            guard let leg = report.receiving, leg.chainId == target, let token = leg.token, token.usable, token.chainId == target,
+                  let amount = leg.amount, let hash = leg.txHash, let rawOwner = report.toAddress,
+                  let owner = OathScanAddress.decode(rawOwner, chain: destination.chain)?.address,
+                  destination.chain.transactionExplorerURL(hash: hash) != nil else { throw OathSwapFailure.changed }
+            let network = destination.chain.id
+            let output = destination.isNative(token.address) ? "native" : try TokenDiscoveryNetworks.canonical(token.address, network: network)
+            let recipient = destination.addressKey(owner)
+            let asset = AssetRecord(id: network + ":" + output, networkID: network, reference: output, name: token.name,
+                                    symbol: token.symbol, decimals: token.decimals)
+            let delivery = try BridgePayout(asset: asset, recipient: recipient,
+                hash: OathSwapSettlementIdentity.hash(hash, network: network, evm: destination.chain.isEVM),
+                amount: amount).ledgerUnits(isEVM: destination.chain.isEVM)
+            var blockHash: String?
+            if destination.chain.isEVM {
+                guard let chain = EVMSendNetwork(rawValue: network), chain.chainID == target else { throw OathSwapFailure.unsupported }
+                let client = try OathTokenRPCConfiguration.bundled().makeEVMSendClient(network: chain)
+                blockHash = try await client.confirmedBridgePayoutBlock(hash: delivery.hash, reference: output,
+                    recipient: recipient, amount: delivery.amount)
+                guard blockHash != nil else { return }
+            }
+            if !destination.chain.isEVM {
+                let indexed = try await db.hasIndexedBridgePayout(delivery, sourceAccountID: candidate.accountID)
+                if !indexed {
+                    guard try await OathSwapSettlement.confirmedPayout(delivery, network: destination) else { return }
+                }
+            }
+            payout = BridgePayout(asset: delivery.asset, recipient: recipient, hash: delivery.hash,
+                amount: delivery.amount, blockHash: blockHash)
+        }
+        try Task.checkCancellation()
+        try await db.saveSolanaBridge(candidate, sourceReference: reference, decimals: input.decimals, spent: spent,
+                                      tool: tool, outcome: outcome.rawValue, payout: payout)
     }
 }

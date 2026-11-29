@@ -246,6 +246,7 @@ struct OathTokenRPCConfiguration: Sendable {
     func makeSolanaSendClient(network: SolanaSendNetwork = .mainnet) throws -> SolanaSendClient {
         try SolanaSendClient(network: network, apiKey: network == .testnet ? nil : ankrKey)
     }
+    func makeSolanaReceiptClient() throws -> SolanaClient { try SolanaClient(apiKey: ankrKey) }
     func makeEVMSendClient(network:EVMSendNetwork, balanceRead:Bool = false) throws -> EVMSendClient {
         guard !network.isTestnet,let chain=OathImportChain(rawValue:network.rawValue),
               let entry=OathTokenNetwork.registered.first(where: { $0.chain == chain }),entry.chainID==network.chainID else { throw EVMSendError.wrongNetwork }

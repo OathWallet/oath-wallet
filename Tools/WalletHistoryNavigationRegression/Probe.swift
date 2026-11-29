@@ -3,6 +3,7 @@ import SwiftUI
 private enum OathHomeTab: Hashable { case wallet, history }
 private struct Profile { let id: UUID; var revision = 0 }
 private struct OathWalletSession { let balancesHidden = false }
+private struct NativeSwapOrder: Hashable { let walletID: String }
 private struct OathHistoryFilterSelection {}
 private struct Entry { let networkID = "ethereum"; let wallet: String }
 private struct Holding {}
@@ -24,6 +25,15 @@ private struct OathTransactionDetailScreen: View {
     var body: some View {
         Text(entry.wallet + " receipt").accessibilityIdentifier("receipt")
             .navigationTitle("Transaction details")
+    }
+}
+
+private struct OathSubmittedTransactionDetail: View {
+    let order: NativeSwapOrder
+    let session: OathWalletSession
+    var body: some View {
+        OathTransactionDetailScreen(entry: .init(wallet: Wallets.name(order.walletID)), holding: .init(),
+            networkName: "Ethereum", currency: "USD", balancesHidden: session.balancesHidden)
     }
 }
 
@@ -59,6 +69,7 @@ private struct Probe: View {
     @State private var selectedTab = OathHomeTab.wallet
     @State private var historyQuery = ""
     @State private var historyFilters = OathHistoryFilterSelection()
+    @State private var receiptPath: [NativeSwapOrder] = []
     private let session = OathWalletSession()
     private let strings = Strings()
     private var historyVisible: Bool { selectedTab == .history }

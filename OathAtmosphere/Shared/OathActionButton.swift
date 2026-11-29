@@ -273,15 +273,21 @@ struct OathActionLabel: View {
     var isWorking = false
     var progressColor: Color = .white
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.oathShimmersWhileLoading) private var shimmersWhileLoading
 
     var body: some View {
         HStack(spacing: OathActionMetrics.labelSpacing) {
-            if isWorking {
-                ProgressView().controlSize(.small)
-                    .tint(isEnabled ? progressColor : Color(uiColor: .secondaryLabel))
+            if isWorking && shimmersWhileLoading {
+                ZStack { Text(title).oathLoadingPlaceholder() }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: title))
+            } else {
+                if isWorking {
+                    ProgressView().controlSize(.small)
+                        .tint(isEnabled ? progressColor : Color(uiColor: .secondaryLabel))
+                } else if let icon { Image(systemName: icon).accessibilityHidden(true) }
+                Text(title)
             }
-            else if let icon { Image(systemName: icon).accessibilityHidden(true) }
-            Text(title)
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)

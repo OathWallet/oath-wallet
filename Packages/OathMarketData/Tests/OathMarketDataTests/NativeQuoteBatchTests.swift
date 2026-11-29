@@ -19,7 +19,7 @@ private actor NativeBatchFeed: MarketTransport {
             let response = try await scheduler.send(URLRequest(url: url)) { try await self.fetch(url) }
             return response.data
         }
-        if !live, url.host == "li.quest" {
+        if !live, url.host == LiFiGateway.origin.host {
             return Data(#"{"chainId":100,"address":"0xe91d153e0b41518a2ce8dd3d7944fa863463a97d","decimals":18,"name":"Wrapped xDAI","symbol":"WXDAI","priceUSD":"0.997"}"#.utf8)
         }
         throw MarketDataError.notListed

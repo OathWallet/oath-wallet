@@ -1,5 +1,6 @@
 import OathDiagnostics
 import XCTest
+import OathAnkr
 @testable import OathMarketData
 
 private final class RequestCounts: @unchecked Sendable {
@@ -17,6 +18,7 @@ private final class RateLimitProtocol: URLProtocol, @unchecked Sendable {
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
         let url = request.url!
+        XCTAssertNil(request.value(forHTTPHeaderField: "x-oath-signature"), "Other market providers must not receive LI.FI gateway proofs")
         Self.counts.record(url.host!)
         let throttled = url.host == "api.coingecko.com"
         let response = HTTPURLResponse(url: url, statusCode: throttled ? 429 : 200,
@@ -47,7 +49,45 @@ private final class MissingMarketProtocol: URLProtocol, @unchecked Sendable {
     override func stopLoading() { }
 }
 
+private final class LiFiGatewayProtocol: URLProtocol, @unchecked Sendable {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        XCTAssertEqual(request.url?.host, LiFiGateway.origin.host)
+        XCTAssertEqual(request.value(forHTTPHeaderField: "x-oath-signature")?.count, 88)
+        XCTAssertNotNil(request.value(forHTTPHeaderField: "x-oath-nonce"))
+        XCTAssertNil(request.value(forHTTPHeaderField: "x-lifi-api-key"))
+        let denied = request.url!.absoluteString.hasSuffix("0002")
+        let body = denied ? #"{"code":1010,"message":"LI.FI authentication failed"}"# : "{}"
+        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: denied ? 401 : 200,
+            httpVersion: "HTTP/1.1", headerFields: [:])!, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}
+
 @MainActor final class MarketTransportTests: XCTestCase {
+    func testLiFiMetadataUsesGatewayProofAndNeverFallsBackToPublicAPI() async throws {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [LiFiGatewayProtocol.self]
+        let session = URLSession(configuration: config)
+        defer { session.invalidateAndCancel() }
+        let transport = URLSessionMarketTransport(session: session)
+        let reference = "0x0000000000000000000000000000000000000001"
+        let url = try XCTUnwrap(LifiTokenMetadata.url(network: "ethereum", reference: reference))
+        let bytes = try await transport.data(from: url)
+        XCTAssertEqual(bytes, Data("{}".utf8))
+        let rejected = try XCTUnwrap(LifiTokenMetadata.url(network: "ethereum", reference: reference.dropLast() + "2"))
+        do { _ = try await transport.data(from: rejected); XCTFail("Authentication failure became metadata") }
+        catch { XCTAssertEqual(error as? MarketDataError, .unavailable) }
+        let publicURL = URL(string: "https://li.quest/v1/token?chain=1&token=" + reference)!
+        XCTAssertFalse(LifiTokenMetadata.accepts(publicURL))
+        XCTAssertFalse(PublicMarketRequests.accepts(URLRequest(url: publicURL)))
+        do { _ = try await transport.data(from: publicURL); XCTFail("Anonymous LI.FI was requested") }
+        catch { XCTAssertEqual(error as? MarketDataError, .invalidResponse) }
+    }
+
     func testRealTransportPreservesStaleQuoteAsFallbackOutcome() async throws {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [MissingMarketProtocol.self]

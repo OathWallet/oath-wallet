@@ -166,6 +166,10 @@ final class WalletConnectSolanaPermissionTests: XCTestCase {
         let newSlot = WalletConnectSolanaReview(fee: original.fee, programs: original.programs, changes: original.changes,
             slot: original.slot+1, delegations: original.delegations, inspectedAccounts: original.inspectedAccounts, totalWritableAccounts: original.totalWritableAccounts)
         XCTAssertTrue(original.matchesConsent(newSlot))
+        let changedRent = WalletConnectSolanaReview(fee: original.fee, programs: original.programs, changes: original.changes,
+            slot: original.slot, delegations: original.delegations, inspectedAccounts: original.inspectedAccounts,
+            totalWritableAccounts: original.totalWritableAccounts, newTokenAccountRent: original.newTokenAccountRent + 1)
+        XCTAssertFalse(original.matchesConsent(changedRent), "A changed rent debit requires a new review")
     }
 
     func testMalformedPermissionStateAndUnsupportedAuthorityChangesFailClosed() async throws {

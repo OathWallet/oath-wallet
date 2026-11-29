@@ -18,7 +18,12 @@ struct OathReceiveSheet: View {
     let session: OathWalletSession
     var holding: Holding? = nil
     var allowsAddressChoice = true
-    var body: some View { OathReceiveFlow(addresses: [address], initialAddress: address, session: session, initialHolding: holding, allowsAddressChoice: allowsAddressChoice) }
+    var usesExactAddress = false
+    var initialVariant: OathCopiedReceiveAddress.Variant?
+    var body: some View {
+        OathReceiveFlow(addresses: [address], initialAddress: address, session: session, initialHolding: holding,
+                        allowsAddressChoice: allowsAddressChoice, initialVariant: initialVariant, usesExactAddress: usesExactAddress)
+    }
 }
 
 private struct OathReceiveFlow: View {
@@ -26,6 +31,7 @@ private struct OathReceiveFlow: View {
     let session: OathWalletSession
     private let startsWithAddress: Bool
     private let allowsAddressChoice: Bool
+    private let preparedAddress: OathWalletAddress?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.scenePhase) private var scenePhase
@@ -77,16 +83,23 @@ private struct OathReceiveFlow: View {
     }
 
     init(addresses: [OathWalletAddress], initialAddress: OathWalletAddress?, session: OathWalletSession,
-         initialHolding: Holding? = nil, allowsAddressChoice: Bool = true) {
+         initialHolding: Holding? = nil, allowsAddressChoice: Bool = true,
+         initialVariant: OathCopiedReceiveAddress.Variant? = nil, usesExactAddress: Bool = false) {
         self.addresses = addresses
         self.session = session
-        self.allowsAddressChoice = allowsAddressChoice
+        self.allowsAddressChoice = allowsAddressChoice && !usesExactAddress
         let initialAddress = initialAddress ?? OathReceiveAsset.directAddress(in: addresses)
+        preparedAddress = usesExactAddress || initialVariant != nil ? initialAddress : nil
         startsWithAddress = initialAddress != nil
         _selected = State(initialValue: initialAddress)
         _selectedHolding = State(initialValue: initialHolding ?? session.portfolio?.holdings.first {
             $0.accountID == initialAddress?.accountID && $0.assetID == initialAddress?.assetID
         })
+        switch initialVariant {
+        case .bitcoin(let state): _bitcoin = State(initialValue: state)
+        case .solana(let state): _solana = State(initialValue: state)
+        case nil: break
+        }
     }
 
     private var receiving: Bool { startsWithAddress || path.contains(.receive) }
@@ -125,7 +138,7 @@ private struct OathReceiveFlow: View {
     }
 
     private var preparingAddress: Bool {
-        guard let selected else { return false }
+        guard let selected, selected != preparedAddress else { return false }
         return (UTXONetwork(rawValue: selected.chain.id) != nil && bitcoin == nil)
             || (selected.chain == .solana && solana == nil)
     }
@@ -230,10 +243,12 @@ private struct OathReceiveFlow: View {
             qrFailed = false
             let completed = await perform("prepare_receive", chain: selected.chain) {
                 guard let id = request.accountID else { throw StoreError.missingRecord }
-                if selected.chain == .solana {
-                    try await loadSolanaAddress(accountID: id)
-                } else if UTXONetwork(rawValue: selected.chain.id) != nil {
-                    try await loadBitcoinAddress(accountID: id)
+                if selected != preparedAddress {
+                    if selected.chain == .solana {
+                        try await loadSolanaAddress(accountID: id)
+                    } else if UTXONetwork(rawValue: selected.chain.id) != nil {
+                        try await loadBitcoinAddress(accountID: id)
+                    }
                 }
                 try Task.checkCancellation()
                 guard qrRequest == request else { return }

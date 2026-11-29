@@ -102,6 +102,9 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
     private var resetAuthorization: (id: UUID, deadline: ContinuousClock.Instant)?
     private let permissionClock: @Sendable () -> ContinuousClock.Instant
     private var permissionAuthorization: (id: UUID, walletID: String, scopes: [String: PermissionBatchScope], deadline: ContinuousClock.Instant)?
+    @TaskLocal private static var directSwapID: UUID?
+    private var directSwapGrants: [UUID: (draft: OathSwapPreparation, expiry: ContinuousClock.Instant?)] = [:]
+    private var pendingSwapConsents: [UUID: OathSwapConsent] = [:]
     private var resetting = false
     private var resetWorkInProgress = false
     private var legacyMigrationInProgress = false
@@ -411,6 +414,8 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         accountRemovalRequest = UUID(); accountRemovalAuthorization = nil
         signingRevocations.removeAll()
         permissionAuthorization = nil
+        directSwapGrants.removeAll()
+        pendingSwapConsents.removeAll()
         securityAuthorization = nil
         biometricEnrollment = nil
         resetAuthorization = nil
@@ -854,12 +859,115 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         return result
     }
 
+    private func swapRouteKey(walletID: String) throws -> SymmetricKey {
+        guard !resetting, walletMutation == nil, let encryptionKey, profile != nil,
+              contents?.activeWallets.contains(where: { $0.id.uuidString == walletID }) == true else { throw OathWalletError.locked }
+        return OathSwapRouteSeal.key(walletID: walletID, master: encryptionKey)
+    }
+
+    func authorizeSwapRoute(_ data: Data, walletID: String, digits: [UInt8]?, reason: String) async throws -> Data {
+        guard data.count <= 2_000_000, profile?.id.uuidString == walletID else { throw OathWalletError.locked }
+        let generation = authenticationGeneration
+        try await authenticateSecurityAccess(digits: digits, reason: reason)
+        try checkAuthentication(generation)
+        let terms = try JSONDecoder().decode(OathSwapRouteTerms.self, from: data)
+        guard terms.walletID == walletID, profile?.id.uuidString == walletID else { throw OathSwapFailure.changed }
+        try terms.check(now: .now)
+        return OathSwapRouteSeal.create(data, key: try swapRouteKey(walletID: walletID))
+    }
+
+    func verifiedSwapRoute(_ record: NativeSwapRouteRecord) throws -> OathSwapRouteTerms {
+        guard record.terms.count <= 2_000_000, record.state == "active",
+              OathSwapRouteSeal.verifies(record.seal, data: record.terms, key: try swapRouteKey(walletID: record.walletID))
+        else { throw OathSwapFailure.changed }
+        let terms = try JSONDecoder().decode(OathSwapRouteTerms.self, from: record.terms)
+        guard terms.id.uuidString == record.id, terms.walletID == record.walletID else { throw OathSwapFailure.changed }
+        return terms
+    }
+
+    /// No signing authority exists until the exact, validated plan fits these terms.
+    func withSwapConsent(_ terms: OathSwapConsent, digits: [UInt8]?, reason: String,
+                         perform: @Sendable (UUID) async throws -> Void) async throws {
+        guard profile?.id.uuidString == terms.order.sender.walletID else { throw OathSwapFailure.changed }
+        let generation = authenticationGeneration
+        try await authenticateSecurityAccess(digits: digits, reason: reason)
+        try checkAuthentication(generation)
+        // Expiry during authentication still dismisses the sheet. Refinement checks
+        // the original deadline and offers fresh terms before creating a signing grant.
+        guard profile?.id.uuidString == terms.order.sender.walletID else { throw OathSwapFailure.changed }
+        let id = UUID()
+        pendingSwapConsents[id] = terms
+        defer { pendingSwapConsents.removeValue(forKey: id) }
+        try await perform(id)
+    }
+
+    func withValidatedSwap(_ id: UUID, selection: OathReviewedSwap,
+                           perform: @Sendable (Data?) async throws -> Void) async throws {
+        guard let consent = pendingSwapConsents.removeValue(forKey: id),
+              profile?.id.uuidString == consent.order.sender.walletID else { throw OathSwapFailure.changed }
+        try consent.validate(selection)
+        switch selection {
+        case .direct(let draft):
+            directSwapGrants[id] = (draft, consent.expiry)
+            defer { directSwapGrants.removeValue(forKey: id) }
+            try await Self.$directSwapID.withValue(id) { try await perform(nil) }
+        case .route(let draft):
+            let seal = OathSwapRouteSeal.create(draft.encodedTerms, key: try swapRouteKey(walletID: consent.order.sender.walletID))
+            try await perform(seal)
+        }
+    }
+
+    /// Authenticate once for this exact prepared transaction. Only this task's vault signing
+    /// call can consume the grant. Nothing is persisted and no credential leaves the vault.
+    func withDirectSwapAuthorization(_ draft: OathSwapPreparation, digits: [UInt8]?, reason: String,
+                                     perform: @Sendable () async throws -> Void) async throws {
+        let walletID = draft.checkout.sender.walletID
+        guard draft.plan.stage == .swap, draft.matches(draft.checkout, maximumAge: .seconds(90)),
+              profile?.id.uuidString == walletID else { throw OathSwapFailure.changed }
+        let generation = authenticationGeneration
+        try await authenticateSecurityAccess(digits: digits, reason: reason)
+        try checkAuthentication(generation)
+        guard profile?.id.uuidString == walletID, draft.matches(draft.checkout, maximumAge: .seconds(90)) else {
+            throw OathSwapFailure.changed
+        }
+        let id = UUID()
+        directSwapGrants[id] = (draft, nil)
+        defer { directSwapGrants.removeValue(forKey: id) }
+        try await Self.$directSwapID.withValue(id) { try await perform() }
+    }
+
+    private func swapSigningContents(walletID: String, accountID: String, sendID: String? = nil,
+                                     matches: (OathSwapSigner.Plan) -> Bool) throws -> OathVaultContents? {
+        if let id = Self.directSwapID {
+            guard let grant = directSwapGrants.removeValue(forKey: id) else { throw OathSwapFailure.changed }
+            if let expiry = grant.expiry, expiry <= .now { throw OathSwapFailure.expired }
+            let draft = grant.draft
+            guard profile?.id.uuidString == walletID,
+                  draft.checkout.sender.walletID == walletID, draft.checkout.sender.id == accountID,
+                  sendID == nil || sendID == draft.plan.id, draft.matches(draft.checkout, maximumAge: .seconds(90)),
+                  matches(draft.plan.plan), let contents else { throw OathSwapFailure.changed }
+            return contents
+        }
+        guard let ticket = OathSwapRouteTicket.current else { return nil }
+        let terms = try verifiedSwapRoute(ticket.record)
+        try terms.check(now: .now)
+        guard terms.walletID == walletID, ticket.account == accountID, terms.legs.indices.contains(ticket.leg),
+              terms.legs[ticket.leg].senderID == accountID, sendID == nil || sendID == ticket.id,
+              matches(ticket.plan), let contents else { throw OathSwapFailure.changed }
+        return contents
+    }
+
     func signWalletConnectStellar(walletID: String, accountID: String, request: WalletConnectStellarRequest,
         review: WalletConnectStellarReview, digits: [UInt8]?, reason: String) async throws -> WalletConnectStellarSigned {
         guard encryptionKey != nil, let envelope, profile != nil, walletMutation == nil, !resetting else { throw OathWalletError.locked }
         let token = signingAuthorization(walletID: walletID)
         let opened: OathVaultContents
-        if envelope.passcodeEnabled {
+        if let approved = try swapSigningContents(walletID: walletID, accountID: accountID, matches: {
+            if case .stellar(let plan) = $0 { return plan == review && plan.request == request }
+            return false
+        }) {
+            opened = approved
+        } else if envelope.passcodeEnabled {
             if let digits { opened = try openWithPasscode(digits,now:.now).2 }
             else { opened = try await openWithBiometrics(reason:reason).2 }
         } else { guard let contents else { throw OathWalletError.locked }; opened = contents }
@@ -897,7 +1005,12 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         guard encryptionKey != nil, let envelope, profile != nil, walletMutation == nil, !resetting else { throw OathWalletError.locked }
         let token = signingAuthorization(walletID: walletID)
         let opened: OathVaultContents
-        if envelope.passcodeEnabled {
+        if let approved = try swapSigningContents(walletID: walletID, accountID: accountID, matches: {
+            if case .sui(let plan) = $0 { return plan == review && plan.request == request }
+            return false
+        }) {
+            opened = approved
+        } else if envelope.passcodeEnabled {
             if let digits { opened = try openWithPasscode(digits,now:.now).2 }
             else { opened = try await openWithBiometrics(reason:reason).2 }
         } else { guard let contents else { throw OathWalletError.locked }; opened = contents }
@@ -944,7 +1057,12 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         guard encryptionKey != nil, let envelope, profile != nil, walletMutation == nil, !resetting else { throw OathWalletError.locked }
         let token = signingAuthorization(walletID: walletID)
         let opened: OathVaultContents
-        if envelope.passcodeEnabled {
+        if let approved = try swapSigningContents(walletID: walletID, accountID: accountID, matches: {
+            if case .tron(let plan) = $0 { return plan == review && plan.request == request }
+            return false
+        }) {
+            opened = approved
+        } else if envelope.passcodeEnabled {
             if let digits { opened = try openWithPasscode(digits,now:.now).2 }
             else { opened = try await openWithBiometrics(reason:reason).2 }
         } else { guard let contents else { throw OathWalletError.locked }; opened = contents }
@@ -963,7 +1081,12 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         guard encryptionKey != nil, let envelope, profile != nil, walletMutation == nil, !resetting else { throw OathWalletError.locked }
         let token = signingAuthorization(walletID: walletID)
         let opened: OathVaultContents
-        if envelope.passcodeEnabled {
+        if let approved = try swapSigningContents(walletID: walletID, accountID: accountID, matches: {
+            if case .bitcoin(let approved) = $0 { return address == nil && approved == plan && approved.request == request }
+            return false
+        }) {
+            opened = approved
+        } else if envelope.passcodeEnabled {
             if let digits { opened = try openWithPasscode(digits,now:.now).2 }
             else { opened = try await openWithBiometrics(reason:reason).2 }
         } else { guard let contents else { throw OathWalletError.locked }; opened = contents }
@@ -1025,7 +1148,12 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         guard encryptionKey != nil, let envelope, profile != nil, walletMutation == nil, !resetting else { throw OathWalletError.locked }
         let token = signingAuthorization(walletID: walletID)
         let opened: OathVaultContents
-        if envelope.passcodeEnabled {
+        if let approved = try swapSigningContents(walletID: walletID, accountID: accountID, matches: {
+            if case .solana(let approved, _) = $0 { return approved == request }
+            return false
+        }) {
+            opened = approved
+        } else if envelope.passcodeEnabled {
             if let digits { opened = try openWithPasscode(digits, now: .now).2 }
             else { opened = try await openWithBiometrics(reason: reason).2 }
         } else {
@@ -1197,7 +1325,12 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         // Authentication stays inside this invocation and cannot be reused.
         async let prepared: Void? = prepare?()
         let opened: OathVaultContents
-        if let permissionAuthorization {
+        if let approved = try swapSigningContents(walletID: quote.walletID, accountID: quote.accountID, sendID: sendID, matches: {
+            if case .evm(let approved) = $0 { return approved == quote }
+            return false
+        }) {
+            opened = approved
+        } else if let permissionAuthorization {
             let scope = try PermissionBatchScope.evm(sendID: sendID, walletID: quote.walletID,
                 accountID: quote.accountID, plan: quote.plan)
             try consumePermissionAuthorization(permissionAuthorization, scope: scope)
@@ -2336,6 +2469,8 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         try storage.update(JSONEncoder().encode(updated), account: "vault-v1")
         self.envelope = updated; self.encryptionKey = key
         permissionAuthorization = nil
+        directSwapGrants.removeAll()
+        pendingSwapConsents.removeAll()
         securityAuthorization = nil
         biometricEnrollment = nil
         resetAuthorization = nil
@@ -2351,6 +2486,8 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         // A late enrollment reply must not undo the user's newer choice.
         biometricEnrollment = nil
         permissionAuthorization = nil
+        directSwapGrants.removeAll()
+        pendingSwapConsents.removeAll()
         securityAuthorization = nil
         try await biometricStore.disable()
     }
@@ -2387,6 +2524,8 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         try storage.update(JSONEncoder().encode(envelope), account: "vault-v1")
         self.envelope = envelope
         permissionAuthorization = nil
+        directSwapGrants.removeAll()
+        pendingSwapConsents.removeAll()
         resetAuthorization = nil
         removalAuthorization = nil
         accountRemovalRequest = UUID(); accountRemovalAuthorization = nil

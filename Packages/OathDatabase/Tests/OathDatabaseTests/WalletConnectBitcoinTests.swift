@@ -66,6 +66,72 @@ private struct ConnectFunding: BitcoinAddressQuerying {
         pending = try await reopened.pendingWalletConnectBitcoinSubmissions(); XCTAssertTrue(pending.isEmpty)
         let spent = try await reopened.pool.read { try Int.fetchOne($0,sql:"SELECT spent FROM utxos LIMIT 1") }; XCTAssertEqual(spent,1)
     }
+    func testSwapMaxExcludesReservedOrSpentOutputsOnly() async throws {
+        let (db, folder, plan, signed, _) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let point = try XCTUnwrap(plan.outpoints.first)
+        let sibling = String(point.prefix(64)) + ":7"
+        let candidates = [point, sibling]
+        let available = try await db.bitcoinSwapUnavailableInputs(candidates)
+        XCTAssertTrue(available.isEmpty)
+        _ = try await db.journalWalletConnectBitcoin(id: "swap", walletID: "w", accountID: "a", plan: plan, signed: signed)
+        let pending = try await db.bitcoinSwapUnavailableInputs(candidates)
+        XCTAssertEqual(pending, [point])
+        try await db.settleWalletConnectBitcoin("swap", status: .confirmed)
+        let settled = try await db.bitcoinSwapUnavailableInputs(candidates)
+        XCTAssertEqual(settled, [point])
+    }
+
+    func testSwapAddressPoolIncludesFundedReceivingAndChangeWithinOneWallet() async throws {
+        let (db, folder, _, _, _) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let descriptor = try BitcoinKeys.wallet(seed: seed)
+        let receiveBranch = descriptor.branches.first { $0.type == .nativeSegwit && $0.change == 0 }!
+        let changeBranch = descriptor.branches.first { $0.type == .nativeSegwit && $0.change == 1 }!
+        let receiving = try BitcoinKeys.addresses(branch: receiveBranch, range: 7..<8)[0]
+        let change = try BitcoinKeys.addresses(branch: changeBranch, range: 4..<5)[0]
+        struct Funding: BitcoinAddressQuerying {
+            let outputs: [String: (hash: String, value: Int64)]
+            func query(scriptHashes: [String]) async throws -> [BitcoinAddressState] {
+                scriptHashes.map { hash in
+                    guard let output = outputs[hash] else { return .init(confirmed: 0, unconfirmed: 0, history: [], unspent: []) }
+                    return .init(confirmed: output.value, unconfirmed: 0, history: [.init(txid: output.hash, height: 100)],
+                        unspent: [.init(txid: output.hash, vout: 0, value: output.value, height: 100)])
+                }
+            }
+        }
+        var previous: [String: Data] = [:], outputs: [String: (hash: String, value: Int64)] = [:]
+        for (address, amount) in [(receiving, Int64(16_473)), (change, Int64(21_832))] {
+            var raw = BitcoinWire.little(UInt32(2)) + Data([1]) + Data(repeating: 19, count: 32)
+            raw += BitcoinWire.little(UInt32(0)) + Data([0]) + BitcoinWire.little(UInt32.max) + Data([1])
+            raw += BitcoinWire.little(UInt64(amount)) + BitcoinWire.vector(Data(hex: address.script)!) + BitcoinWire.little(UInt32(0))
+            let hash = try BitcoinTransactions.txid(raw)
+            previous[hash] = raw
+            outputs[address.scriptHash] = (hash, amount)
+        }
+        let scan = try await BitcoinDiscovery(query: Funding(outputs: outputs)).scan(descriptor)
+        let scanID = try await db.beginBitcoinScan(accountID: "a")
+        try await db.commitBitcoinScan(accountID: "a", scanID: scanID, scan: scan, transactions: previous, tipHeight: 150)
+        let holdings = try await db.swapHoldings(walletID: "w", currency: "USD")
+        XCTAssertEqual(holdings.first { $0.accountID == "a" && $0.reference == "native" }?.amountAtomic, "38305")
+        let sources = try await db.bitcoinSwapSourceAddresses(walletID: "w")
+        XCTAssertEqual(Set(sources.keys), ["a"])
+        XCTAssertEqual(Set(sources["a"] ?? []), [receiving.address, change.address])
+        let owned = try await db.walletConnectBitcoinAddresses(accountID: "a")
+        let quoteSource = receiving.address + ";" + change.address
+        XCTAssertEqual(try BitcoinConnectSigning.swapSourceAddresses(quoteSource, addresses: owned), [receiving, change])
+        let other = try await db.bitcoinSwapSourceAddresses(walletID: "other")
+        XCTAssertNil(other["a"])
+        // A scan can spend an address while a pinned quote is still being checked.
+        // It remains an owned address, but its spent inputs must remain excluded.
+        try await db.pool.write { try $0.execute(sql: "UPDATE utxos SET spent=1") }
+        let empty = try await db.bitcoinSwapSourceAddresses(walletID: "w")
+        XCTAssertTrue(empty.isEmpty)
+        let pinned = try await db.walletConnectBitcoinAddresses(accountID: "a", including: [receiving.address, change.address])
+        XCTAssertEqual(try BitcoinConnectSigning.swapSourceAddresses(quoteSource, addresses: pinned), [receiving, change])
+        let excluded = try await db.bitcoinSwapUnavailableInputs(previous.keys.map { $0 + ":0" })
+        XCTAssertEqual(excluded.count, 2)
+    }
     func testOrdinarySendReservationBothDirections() async throws {
         for ordinaryFirst in [false,true] {
             let (db,folder,plan,signed,ordinary) = try await fixture(); defer { try? FileManager.default.removeItem(at:folder) }
