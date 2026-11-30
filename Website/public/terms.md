@@ -1,6 +1,6 @@
 # Terms of Service
 
-Last updated: September 23, 2026
+Last updated: November 30, 2026
 
 **In short:** Oath is software. You hold your keys and your funds. We can’t recover, reverse or freeze anything for you. Your local consumer rights always still apply.
 
@@ -16,6 +16,14 @@ You must be at least 18 years old, or the age of legal majority where you live, 
 
 - You confirm you are not located in, or a resident of, a country or region subject to comprehensive sanctions, and are not on any government sanctions list.
 - You are responsible for complying with the laws that apply to you, including laws on digital assets, taxes, foreign exchange and reporting.
+
+When you use Swap or Bridge, you make each of the following commitments for yourself and any organisation you represent.
+
+- Neither you nor an organisation you represent lives in, holds citizenship in, is incorporated in, has a registered office in or is otherwise located in a prohibited locality. You will not use Swap or Bridge in any of those circumstances.
+- The laws where you live and where you are physically located permit you to use Swap and Bridge.
+- You understand the risks of swapping and bridging digital assets and have the knowledge and skills to use these features securely and responsibly.
+
+A prohibited locality is a country, territory or region covered by comprehensive trade or economic sanctions, an embargo or comparable restrictions, or designated on an applicable sanctions list. Relevant lists include those of the United Nations, the United States (including OFAC), the European Union, the United Kingdom and the British Virgin Islands. Each route provider may impose additional eligibility restrictions. You may not evade these restrictions by disguising your location.
 
 ## 3. What the Service is
 

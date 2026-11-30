@@ -73,7 +73,8 @@ test('all core pages deliver readable content and navigation before JavaScript',
 test('privacy copies scope app reporting to the App Store release and retain separate service disclosures', async () => {
   const copies=await Promise.all(['Oath Legal Doc.dc.html','privacy.md','privacy.html','llms-full.txt'].map(p=>readFile(new URL(p,publicURL),'utf8')));
   for (const text of copies) {
-    assert.match(text,/October 30, 2026/);
+    assert.match(text,/November 30, 2026/);
+    assert.match(text,/acceptance marker in the device Keychain/);
     assert.match(text,/App Store version of Oath Wallet does not automatically upload app errors/);
     assert.doesNotMatch(text,/supabase|automatically sends limited technical reports|limited diagnostics|operational diagnostics|optional diagnostics/i);
     assert.match(text,/first-party website analytics/);
@@ -82,6 +83,15 @@ test('privacy copies scope app reporting to the App Store release and retain sep
     assert.match(text,/both the encrypted backup file and its backup password/);
     assert.match(text,/outside the app-reset boundary/);
     assert.doesNotMatch(text,/Your keys and recovery phrase never leave your device/);
+  }
+});
+
+test('swap and bridge eligibility appears in every published terms format', async () => {
+  for (const path of ['terms.md','terms.html','Oath Legal Doc.dc.html','llms-full.txt']) {
+    const text=await readFile(new URL(path,publicURL),'utf8');
+    for (const clause of ['prohibited locality','holds citizenship','registered office','physically located','securely and responsibly']) {
+      assert.ok(text.includes(clause),path+' includes '+clause);
+    }
   }
 });
 

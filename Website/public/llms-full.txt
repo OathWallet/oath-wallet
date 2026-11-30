@@ -8250,7 +8250,7 @@ Current Oath release: 5.1.3 (build 113).
 
 # Terms of Service
 
-Last updated: September 23, 2026
+Last updated: November 30, 2026
 
 **In short:** Oath is software. You hold your keys and your funds. We can’t recover, reverse or freeze anything for you. Your local consumer rights always still apply.
 
@@ -8266,6 +8266,14 @@ You must be at least 18 years old, or the age of legal majority where you live, 
 
 - You confirm you are not located in, or a resident of, a country or region subject to comprehensive sanctions, and are not on any government sanctions list.
 - You are responsible for complying with the laws that apply to you, including laws on digital assets, taxes, foreign exchange and reporting.
+
+When you use Swap or Bridge, you make each of the following commitments for yourself and any organisation you represent.
+
+- Neither you nor an organisation you represent lives in, holds citizenship in, is incorporated in, has a registered office in or is otherwise located in a prohibited locality. You will not use Swap or Bridge in any of those circumstances.
+- The laws where you live and where you are physically located permit you to use Swap and Bridge.
+- You understand the risks of swapping and bridging digital assets and have the knowledge and skills to use these features securely and responsibly.
+
+A prohibited locality is a country, territory or region covered by comprehensive trade or economic sanctions, an embargo or comparable restrictions, or designated on an applicable sanctions list. Relevant lists include those of the United Nations, the United States (including OFAC), the European Union, the United Kingdom and the British Virgin Islands. Each route provider may impose additional eligibility restrictions. You may not evade these restrictions by disguising your location.
 
 ## 3. What the Service is
 
@@ -8368,7 +8376,7 @@ Current Oath release: 5.1.3 (build 113).
 
 # Privacy Policy
 
-Last updated: October 30, 2026
+Last updated: November 30, 2026
 
 **In short:** No account signup, email or KYC is required to use the wallet. You control the wallet credentials. The App Store version of Oath Wallet does not send us app analytics or automatic error reports. Optional encrypted backups, deliberate exports, WalletConnect and network services and the website's separate features have the data boundaries described below. We do not sell personal data or share it for cross-context behavioural advertising.
 
@@ -8391,6 +8399,8 @@ Optional encrypted iCloud backup can store eligible wallet material at your requ
 Explicit copies of recovery phrases, private keys and passphrases stay on the current device and expire from the system clipboard after 60 seconds. Information already pasted into another app is outside that expiry.
 
 Face ID and Touch ID are handled by iOS; Oath does not receive your biometric templates. Public source publication does not independently establish a match to a distributed App Store binary. See [the security evidence and version scope](https://oathwallet.org/security).
+
+In app versions that show the Swap and Bridge agreement, checking the agreement box and selecting Continue saves a single acceptance marker in the device Keychain. It contains no wallet address, account identifier or signature. The app keeps it through an in-app reset and uses it for both actions on this device. The marker stays on the device and is excluded from iCloud sync and migration to another device. Closing the agreement saves nothing.
 
 ## 4. Password-encrypted backup and WalletConnect
 

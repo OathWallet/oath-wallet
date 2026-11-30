@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: October 30, 2026
+Last updated: November 30, 2026
 
 **In short:** No account signup, email or KYC is required to use the wallet. You control the wallet credentials. The App Store version of Oath Wallet does not send us app analytics or automatic error reports. Optional encrypted backups, deliberate exports, WalletConnect and network services and the website's separate features have the data boundaries described below. We do not sell personal data or share it for cross-context behavioural advertising.
 
@@ -23,6 +23,8 @@ Optional encrypted iCloud backup can store eligible wallet material at your requ
 Explicit copies of recovery phrases, private keys and passphrases stay on the current device and expire from the system clipboard after 60 seconds. Information already pasted into another app is outside that expiry.
 
 Face ID and Touch ID are handled by iOS; Oath does not receive your biometric templates. Public source publication does not independently establish a match to a distributed App Store binary. See [the security evidence and version scope](https://oathwallet.org/security).
+
+In app versions that show the Swap and Bridge agreement, checking the agreement box and selecting Continue saves a single acceptance marker in the device Keychain. It contains no wallet address, account identifier or signature. The app keeps it through an in-app reset and uses it for both actions on this device. The marker stays on the device and is excluded from iCloud sync and migration to another device. Closing the agreement saves nothing.
 
 ## 4. Password-encrypted backup and WalletConnect
 
