@@ -8,7 +8,7 @@ import {reviewedAssets, checkedIdentity, productIdentity, guidePreview} from './
 import {priorityHTML,priorityOverviewHTML,priorityUpdated,priorityDescription} from './seo-guidance.js';
 import {transferPath, transferSlug, transferKey, transferURL, identifierLabel} from './transfer-preparation.js';
 import manifest from './tokens-manifest.json' with {type:'json'};
-import {wantsMarkdown} from './agent-content.js';
+import {searchFrontMatter, wantsMarkdown} from './agent-content.js';
 
 const origin='https://oathwallet.org';
 const download='https://apps.apple.com/us/app/oath-bitcoin-crypto-wallet/id6780187283';
@@ -159,7 +159,12 @@ async function pageResponse(request,env,model,path,{status=200,privateCache=fals
   model={...model,description:priorityDescription(path)||model.description};
   const headers={'Content-Type':md?'text/markdown; charset=utf-8':'text/html; charset=utf-8','Cache-Control':privateCache||status!==200?'no-store':'public, max-age=300, stale-while-revalidate=3600','Vary':'Accept','X-Content-Type-Options':'nosniff','Link':`<${canonical}>; rel="canonical"`};
   headers['X-Oath-Catalog-Version']=manifest.version;
-  if(md){headers['Access-Control-Allow-Origin']='*';return new Response(request.method==='HEAD'?null:`Canonical: ${canonical}\n\n${markdown(model.content)}\n`,{status,headers});}
+  if (md) {
+    headers['Access-Control-Allow-Origin'] = '*';
+    const discovery = status === 200 && !privateCache ? searchFrontMatter(origin) : '';
+    const body = request.method === 'HEAD' ? null : `${discovery}Canonical: ${canonical}\n\n${markdown(model.content)}\n`;
+    return new Response(body, {status, headers});
+  }
   const chrome=await data(env,'chrome.json');
   const trail=[['/', 'Home'],['/tokens','Tokens'],...crumbs];
   const updated=model.updated||priorityUpdated(path);

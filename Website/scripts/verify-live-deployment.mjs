@@ -120,7 +120,7 @@ for(let offset=0;offset<titleSamples.length;offset+=5)await Promise.all(titleSam
 console.log(`Verified ${titleSamples.length} live title checks across every token network and every USDT/USDC page, including social and structured metadata.`);
 
 // Compare the deployed text with the Markdown generated from this checkout.
-const {documents,documentText} = await import('../src/agent-content.js');
+const {documents,documentMarkdown} = await import('../src/agent-content.js');
 const {readFile} = await import('node:fs/promises');
 
 const notesURL = 'https://news.oathwallet.org/';
@@ -144,7 +144,7 @@ for (const article of catalog.articles.filter(a=>a.github_editorial)) {
   const doc = documents.find(d=>d.url===article.url);
   assert.ok(doc, article.url);
   const file = new URL('../public'+doc.file,import.meta.url);
-  const expected = await documentText(doc,{},new Response(await readFile(file)));
+  const expected = await documentMarkdown(doc,{},new Response(await readFile(file)));
   const res = await fetch(doc.markdown_url,{signal:AbortSignal.timeout(20000)});
   assert.equal(res.status,200,doc.markdown_url);
   assert.equal(await res.text(),expected,doc.markdown_url+' differs from the deployed commit');
@@ -167,7 +167,7 @@ for(const feature of features.features){
  const localHTML=await readFile(new URL('../public'+feature.path+'.html',import.meta.url),'utf8');
  assert.equal(html.match(/<main\b[\s\S]*?<\/main>/)?.[0],localHTML.match(/<main\b[\s\S]*?<\/main>/)?.[0],url+' initial HTML differs from commit');
  const doc=documents.find(d=>d.url===url);
- const expected=await documentText(doc,{},new Response(await readFile(new URL('../public'+doc.file,import.meta.url))));
+ const expected=await documentMarkdown(doc,{},new Response(await readFile(new URL('../public'+doc.file,import.meta.url))));
  const markdown=await fetch(doc.markdown_url,{signal:AbortSignal.timeout(20000)});
  assert.equal(markdown.status,200);assert.equal(await markdown.text(),expected,url+' content differs from commit');
  const image=await fetch('https://oathwallet.org'+feature.image.path,{signal:AbortSignal.timeout(20000)});
@@ -343,7 +343,7 @@ for(const page of compatibility.pages){
  assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
  assert.doesNotMatch(html.match(/<main\b[\s\S]*?<\/main>/)?.[0]||'',/<(?:input|textarea|iframe)\b/i);
  const doc=documents.find(d=>d.url===url),md=await fetch(doc.markdown_url,{signal:AbortSignal.timeout(20000)});
- assert.equal(md.status,200);assert.equal(await md.text(),await documentText(doc,{},new Response(await readFile(new URL('../public'+doc.file,import.meta.url)))));
+ assert.equal(md.status,200);assert.equal(await md.text(),await documentMarkdown(doc,{},new Response(await readFile(new URL('../public'+doc.file,import.meta.url)))));
 }
 for(const edition of compatibility.editions)for(const extension of ['json','csv']){
  const path=`/compatibility/${edition}.${extension}`,response=await fetch('https://oathwallet.org'+path,{signal:AbortSignal.timeout(20000)});

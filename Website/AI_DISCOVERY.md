@@ -28,6 +28,14 @@ and Markdown pair. It verifies content and delivery, not search-engine indexing.
 
 ## HTTP and MCP
 
+Cloudflare Search for Agents serves `/.well-known/search` at the edge of the
+`oathwallet.org` zone. Its AI Search instance uses keyword and vector retrieval
+and syncs daily from the main, Help, Articles and News sitemaps. These sitemaps
+define the public documents in scope, including the paginated token catalog.
+Cloudflare adds the discovery tags to HTML. The Website Worker adds matching
+YAML front matter to its public Markdown pages. Verify both representations
+and run a public query after changing the zone setting or the Worker.
+
 Explicit `.md` URLs and `Accept: text/markdown` return Markdown with a canonical
 HTML Link header. Ordinary browser requests return HTML. Discovery files support
 GET and bodyless HEAD. Missing resources use 404; temporary failures use 503.

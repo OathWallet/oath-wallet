@@ -139,9 +139,15 @@ test('rendering, canonical and Markdown work across every network and page type'
   assert.match(html,/href="https:\/\/oathwallet.org\/tokens"/);
   assert.ok(html.includes('Oath '+manifest.source.version));
   const json=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);assert.equal(json['@graph'][0].url,main+path);
-  const md=await get(path,{headers:{Accept:'text/markdown'}});assert.equal(md.status,200);assert.match(md.headers.get('Content-Type'),/text\/markdown/);assert.equal(md.headers.get('X-Robots-Tag'),null);assert.ok((await md.text()).startsWith('Canonical: '+main+path));
+  const md=await get(path,{headers:{Accept:'text/markdown'}});assert.equal(md.status,200);assert.match(md.headers.get('Content-Type'),/text\/markdown/);assert.equal(md.headers.get('X-Robots-Tag'),null);
+  const text = await md.text();
+  const frontMatter = text.match(/^---\nagent:\n([\s\S]*?)\n---\n\n/);
+  assert.ok(frontMatter, path);
+  assert.ok(frontMatter[1].includes('endpoint: "https://oathwallet.org/.well-known/search?q={query}"'));
+  assert.ok(text.slice(frontMatter[0].length).startsWith('Canonical: '+main+path+'\n'));
   const separate=new URL(main+path);separate.pathname+='.md';
   const alternate=await worker.fetch(new Request(separate),env);assert.equal(alternate.status,200);assert.equal(alternate.headers.get('X-Robots-Tag'),null);assert.equal(alternate.headers.get('Link'),`<${main+path}>; rel="canonical"`);
+  assert.equal(await alternate.text(), text);
   const head=await get(path,{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
  }
 });

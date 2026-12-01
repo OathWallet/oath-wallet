@@ -43,6 +43,10 @@ Oath does not take custody of recovery phrases or private keys through these int
 
 Security descriptions must preserve the stated review scope and limitations. A maintainer-commissioned Codex-led review is not an independent certification. Public source availability alone does not prove that an installed binary reproduces that source. Contact [Oath support](mailto:care@oathwallet.org) for product questions; use the [security reporting policy](https://oathwallet.org/security.txt) for vulnerability reports.
 
+## Search public Oath pages
+
+Use a keyword or a question to find relevant passages across Oath’s website, Help Center, articles and newsletter signup page. For example, [search for wallet backup](https://oathwallet.org/.well-known/search?q=wallet+backup). The endpoint accepts a URL-encoded `q` parameter with GET, or an HTTP QUERY request with plain text or a JSON object containing `q`. Read the sources returned in Markdown and cite the page that supports your answer.
+
 ## Discover every public document
 
 Each public host supplies `/llms.txt`, `/agent-documents.json`, `/llms-full.txt` and `/sitemap.xml`. The main document index includes the editorial documents across all four hosts and a link to the separate token catalog. Host indexes contain that host's editorial pages. The full-text bundles contain editorial and Help documents; the token catalog remains paginated so a reader need not download the entire catalog.
