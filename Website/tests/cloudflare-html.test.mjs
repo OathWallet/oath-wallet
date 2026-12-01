@@ -2,9 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {stripCloudflareLabyrinth} from '../scripts/cloudflare-html.mjs';
+import {stripAgentSearchTags, stripCloudflareLabyrinth} from '../scripts/cloudflare-html.mjs';
 
 const origin = 'https://oathwallet.org';
+test('the asset check recognizes only the documented search tags in the head', () => {
+  const tags = '<meta name="agent:instructions" content="Search public pages for Markdown excerpts.">'
+    + '<meta name="agent:endpoint" content="https://oathwallet.org/.well-known/search?q={query}">'
+    + '<meta name="agent:method" content="GET">'
+    + '<meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/">';
+  const document = (head, body = '') => `<head>${head}<title>Oath</title></head><body>${body}</body>`;
+  assert.equal(stripAgentSearchTags(document(tags), origin), document(''));
+  assert.equal(stripAgentSearchTags(document(tags + tags), origin), document(tags));
+  for (const changed of [
+    document('', tags),
+    document(tags.replace('oathwallet.org', 'other.example')),
+    document(tags.replace('content="GET"', 'content="POST"')),
+    document(tags.replace('name="agent:method"', 'data-extra="yes" name="agent:method"')),
+  ]) assert.equal(stripAgentSearchTags(changed, origin), changed);
+});
 const trap = '<a href="https://oathwallet.org/cdn-cgi/content?id=example-123.abc_DEF" aria-hidden="true" rel="nofollow noopener" style="display: none !important; visibility: hidden !important"></a>';
 const content = '<main><h1>Oath</h1><a href="/security">Security</a></main>';
 
