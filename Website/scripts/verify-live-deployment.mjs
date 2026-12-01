@@ -1,7 +1,7 @@
 import {verifySearchRelease} from './verify-search-release.mjs';
 import {verifyIndexingPolicy} from './verify-indexing-policy.mjs';
 import assert from 'node:assert/strict';
-import {stripCloudflareLabyrinth} from './cloudflare-html.mjs';
+import {stripAgentSearchTags, stripCloudflareLabyrinth} from './cloudflare-html.mjs';
 import {tokenPageTitle} from '../src/token-titles.js';
 import {escapeHTML} from '../src/tokens.js';
 import {renderSecurityTxt, securityHosts, securityTxtPath} from '../src/security-txt.js';
@@ -256,7 +256,10 @@ for(const path of ['/assets/home-preview/wallet-motion.js','/assets/home-preview
  // Compare the exact served representation, including that deliberate transform.
  if(path.endsWith('.html')) {
   expected=Buffer.from(expected.toString().replace('</head>','<script src="/visitor-events.js" defer></script><link rel="stylesheet" href="/newsletter.css"><script src="/newsletter.js" defer></script></head>'));
-  actual=Buffer.from(stripCloudflareLabyrinth(actual.toString(), 'https://oathwallet.org'));
+  const html = stripCloudflareLabyrinth(actual.toString(), 'https://oathwallet.org');
+  const original = stripAgentSearchTags(html, 'https://oathwallet.org');
+  assert.notEqual(original, html, path+' is missing the expected Cloudflare search metadata');
+  actual = Buffer.from(original);
  }
  assert.equal(createHash('sha256').update(actual).digest('hex'),createHash('sha256').update(expected).digest('hex'),path+' differs from the deployed commit');
 }
