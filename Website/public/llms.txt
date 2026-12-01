@@ -13,6 +13,7 @@ Historical captures illustrate workflows; their dates do not establish current r
 
 ## Start here
 
+- [Search public Oath pages](https://oathwallet.org/.well-known/search?q=wallet+backup) with keywords or a question in the q parameter. Results include source excerpts in Markdown.
 - [AI reader and developer guide](https://oathwallet.org/ai.md): source selection, limitations and MCP examples.
 - [This host's document index](https://oathwallet.org/agent-documents.json): complete local editorial inventory, including all public hosts.
 - [All public documents](https://oathwallet.org/agent-documents.json): editorial documents plus the paginated token catalog.

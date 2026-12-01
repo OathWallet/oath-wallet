@@ -56,6 +56,9 @@ await Promise.all(Array.from({length:4},async()=>{while(queue.length){
  const md=await worker.fetch(new Request(d.markdown_url),env);
  assert.equal(md.status,200,d.markdown_url);assert.match(md.headers.get('Content-Type'),/text\/markdown/);
  const text=await md.text();assert.ok(text.includes('Canonical: '+d.url),d.markdown_url);assert.ok(text.length>80,d.markdown_url);
+ const frontMatter = text.match(/^---\n([\s\S]*?)\n---\n/)?.[1];
+ assert.ok(frontMatter?.includes(`  endpoint: "${new URL(d.url).origin}/.well-known/search?q={query}"`), d.markdown_url);
+ assert.ok(frontMatter.includes('  method: "GET"'), d.markdown_url);
  assert.ok(md.headers.get('Link')?.includes(`<${d.url}>; rel="canonical"`));
  assert.doesNotMatch(html.headers.get('X-Robots-Tag')||'',/noindex|none/i);
  if(++checked%5000===0)console.log(`Checked ${checked}/${all.length} HTML and Markdown document pairs.`);

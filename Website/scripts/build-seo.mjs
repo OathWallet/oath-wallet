@@ -1,4 +1,4 @@
-import {currentStatus as release} from '../src/agent-content.js';
+import {aiGuideUpdated, currentStatus as release} from '../src/agent-content.js';
 import {renderMarkdown} from './markdown.mjs';
 import bountyPolicy from '../content/bug-bounty.json' with {type:'json'};
 import compatibility from '../content/compatibility/catalog.json' with {type:'json'};
@@ -176,7 +176,7 @@ const dates=new Map([...oldSitemap.matchAll(/<url>[\s\S]*?<loc>([^<]+)<\/loc>[\s
 dates.set('https://oathwallet.org/press','2026-10-31');
 for (const path of mainPaths) {
  const lab=compatibility.pages.find(p=>p.path===path);
- if(path==='/ai'){dates.set('https://oathwallet.org'+path,'2026-11-25');continue;}
+ if(path==='/ai'){dates.set('https://oathwallet.org'+path,aiGuideUpdated);continue;}
  if(lab){dates.set('https://oathwallet.org'+path,lab.updated);continue;}
  if(priorityGuidance.pages[path]?.updated) dates.set('https://oathwallet.org'+path,priorityGuidance.pages[path].updated);
  else if(decisionGuides.pages.some(p=>p.path===path)||priorityGuidance.pages[path]) dates.set('https://oathwallet.org'+path,'2026-11-06');

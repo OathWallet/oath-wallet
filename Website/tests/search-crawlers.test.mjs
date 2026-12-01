@@ -20,6 +20,15 @@ for(const host of ['oathwallet.org','help.oathwallet.org','articles.oathwallet.o
     assert.doesNotMatch(response.headers.get('X-Robots-Tag')||'',/noindex/);
   });
 }
+test('newsletter robots allows the search endpoint and its query within the public allowlist', async () => {
+  const response = await worker.fetch(new Request('https://news.oathwallet.org/robots.txt'), env);
+  const rules = (await response.text()).split('User-agent: *\n').at(-1).split('\n');
+  assert.ok(rules.includes('Disallow: /'));
+  assert.ok(rules.includes('Allow: /.well-known/search$'));
+  assert.ok(rules.includes('Allow: /.well-known/search?'));
+  assert.ok(!rules.includes('Allow: /.well-known/'));
+});
+
 test('training permission remains unchanged and separate from search',async()=>{
   const text=await readFile(new URL('../public/robots.txt',import.meta.url),'utf8');
   assert.match(text,/User-agent: GPTBot\nAllow: \/\n/);
