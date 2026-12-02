@@ -452,6 +452,21 @@
   ],
   "articles": [
     {
+      "title": "Withdraw Bitcoin Cash from Kraken to Oath",
+      "excerpt": "Receive BCH from Kraken in Oath. Match the Bitcoin Cash network and CashAddr address, then trace the withdrawal to its on-chain payment.",
+      "category": "Exchange withdrawals",
+      "author_name": "Oath Editorial",
+      "published_at": "2026-12-02T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
+      "locale": "en",
+      "language_name": "English",
+      "reading_minutes": 3,
+      "url": "https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath",
+      "cover_image_url": "https://articles.oathwallet.org/assets/articles/editorials/withdraw-bitcoin-cash-kraken-to-oath/cover.png",
+      "markdown_url": "https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath.md",
+      "github_editorial": true
+    },
+    {
       "title": "Send USDC from Coinbase to Oath on Base",
       "excerpt": "Send native USDC from Coinbase to Oath on Base. Match the network, review the fee, check the transaction and troubleshoot a pending withdrawal.",
       "category": "Exchange withdrawals",

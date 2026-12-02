@@ -199,6 +199,9 @@ Read, check and share transaction information.
 - [Filter transaction history](https://help.oathwallet.org/articles/filter-transactions.md): Narrow activity by network, asset, direction, status, date and quantity without changing the underlying records.
 - [View all transactions for one coin or token](https://help.oathwallet.org/articles/asset-transaction-history.md): Move from an asset’s five-entry preview to a dedicated history for that exact asset and account.
 - [Why can a transaction show zero?](https://help.oathwallet.org/articles/zero-value-transactions.md): Distinguish a rounded fiat amount, a zero-value contract action and a hidden spam transfer.
+- [Find a missing crypto transfer](https://help.oathwallet.org/articles/find-missing-transfer.md): Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.
+- [Check an XRP exchange deposit with a missing tag](https://help.oathwallet.org/articles/xrp-exchange-deposit-missing-tag.md): Read a confirmed XRP receipt, compare its destination tag with your exchange instructions and contact the receiving service about missing credit.
+- [Identify the owner of a Solana token account](https://help.oathwallet.org/articles/solana-token-account-owner.md): Read a Solana token transfer by checking its mint, destination token account and wallet owner, then find the matching account in Oath.
 
 ---
 
@@ -1582,7 +1585,7 @@ Manual address lookup supports the app’s EVM networks, TRON and Solana. Result
 
 Canonical: https://help.oathwallet.org/articles/token-not-found
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-10-28T00:00:00Z
+Updated: 2026-12-02T00:00:00Z
 Applies to app version: Oath 5.1.3 (113)
 
 # Why isn’t a token appearing?
@@ -1610,6 +1613,8 @@ Some automatically discovered tokens are filtered using provider verification li
 - [Understand verified and manually added tokens](https://help.oathwallet.org/articles/unverified-tokens.md): Learn why automatic discovery can omit a token and what changes when you choose to track it.
 - [How Oath hides spam and phishing activity](https://help.oathwallet.org/articles/spam-history.md): Understand why suspicious or unverified token entries can be absent from your activity lists.
 - [Find and add a token by address](https://help.oathwallet.org/articles/add-custom-token.md): Look up a supported contract or mint address and review its details before adding it.
+- [Identify the owner of a Solana token account](https://help.oathwallet.org/articles/solana-token-account-owner.md): Read a Solana token transfer by checking its mint, destination token account and wallet owner, then find the matching account in Oath.
+- [Find a missing crypto transfer](https://help.oathwallet.org/articles/find-missing-transfer.md): Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.
 
 ---
 
@@ -1984,7 +1989,7 @@ The scanner uses a gap of 20 unused addresses per supported branch. Addresses fa
 
 Canonical: https://help.oathwallet.org/articles/solana-address-path
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-10-28T00:00:00Z
+Updated: 2026-12-02T00:00:00Z
 Applies to app version: Oath 5.1.3 (113)
 
 # Choose Phantom or Trust Wallet’s Solana path
@@ -2013,6 +2018,7 @@ The paths derive different accounts from the same phrase. Changing paths does no
 - [Receive crypto with a QR code](https://help.oathwallet.org/articles/receive-crypto.md): Share the receiving address for the wallet and network you intend to use.
 - [Copy or share your receiving address](https://help.oathwallet.org/articles/copy-share-address.md): Use Oath’s receive actions instead of retyping a long address.
 - [What does “and more” mean on Receive?](https://help.oathwallet.org/articles/receive-network-tokens.md): The example logos illustrate tokens on a network; they are not a limit on what its address can receive.
+- [Identify the owner of a Solana token account](https://help.oathwallet.org/articles/solana-token-account-owner.md): Read a Solana token transfer by checking its mint, destination token account and wallet owner, then find the matching account in Oath.
 
 ---
 
@@ -2116,7 +2122,7 @@ Missing provider fields are not fabricated. A displayed local-currency fee is a 
 
 Canonical: https://help.oathwallet.org/articles/transaction-status
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-10-28T00:00:00Z
+Updated: 2026-12-02T00:00:00Z
 Applies to app version: Oath 5.1.3 (113)
 
 # Understand pending, confirmed and failed activity
@@ -2146,6 +2152,7 @@ A failed transaction may still incur a network fee on some chains. A pending inc
 - [Read your transaction activity](https://help.oathwallet.org/articles/transaction-list.md): See the direction, time and amount for an asset’s transactions.
 - [Open transaction details](https://help.oathwallet.org/articles/transaction-details.md): Review the useful details without navigating raw blockchain data.
 - [What do Canceled and Replaced mean?](https://help.oathwallet.org/articles/canceled-replaced.md): These labels are shown only when the app has evidence of the corresponding transaction state.
+- [Find a missing crypto transfer](https://help.oathwallet.org/articles/find-missing-transfer.md): Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.
 
 ---
 
@@ -3785,7 +3792,7 @@ A displayed portfolio total is a valuation, not a promise that all of it is spen
 
 Canonical: https://help.oathwallet.org/articles/send-tags-and-memos
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-10-28T00:00:00Z
+Updated: 2026-12-02T00:00:00Z
 Applies to app version: Oath 5.1.3 (113)
 
 # Enter destination tags and memos
@@ -3813,6 +3820,7 @@ Memos and on-chain messages can become public. Never put a recovery phrase, priv
 
 - [Send coins and tokens](https://help.oathwallet.org/articles/send-availability.md): Choose the right wallet, network, recipient and amount, then review and authorize a transfer.
 - [Check the network before a transfer](https://help.oathwallet.org/articles/wrong-network.md): Prevent address and network mismatches before the sender broadcasts.
+- [Check an XRP exchange deposit with a missing tag](https://help.oathwallet.org/articles/xrp-exchange-deposit-missing-tag.md): Read a confirmed XRP receipt, compare its destination tag with your exchange instructions and contact the receiving service about missing credit.
 
 ---
 
@@ -3852,7 +3860,7 @@ Never put secrets in an on-chain message. Confirmed blockchain content cannot be
 
 Canonical: https://help.oathwallet.org/articles/send-troubleshooting
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-10-28T00:00:00Z
+Updated: 2026-12-02T00:00:00Z
 Applies to app version: Oath 5.1.3 (113)
 
 # Resolve a transfer that cannot be sent
@@ -3881,6 +3889,7 @@ Do not send recovery words, private keys, passcodes or raw signing payloads to s
 - [Send coins and tokens](https://help.oathwallet.org/articles/send-availability.md): Choose the right wallet, network, recipient and amount, then review and authorize a transfer.
 - [Understand pending, confirmed and failed activity](https://help.oathwallet.org/articles/transaction-status.md): Use status to distinguish a submitted transaction from a settled one.
 - [Read the network fee](https://help.oathwallet.org/articles/network-fee.md): See a transaction’s available fee converted to your chosen currency.
+- [Find a missing crypto transfer](https://help.oathwallet.org/articles/find-missing-transfer.md): Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.
 
 ---
 
@@ -4724,3 +4733,166 @@ Check both networks and the minimum receive amount. Keep the required native ass
 - [Use Max and understand spendable balance](https://help.oathwallet.org/articles/send-max-and-fees.md): See why the maximum you can send may be lower than the total displayed on Home.
 - [Understand pending, confirmed and failed activity](https://help.oathwallet.org/articles/transaction-status.md): Use status to distinguish a submitted transaction from a settled one.
 - [Review a token swap from a dApp](https://help.oathwallet.org/articles/dapp-swap.md): Understand which asset you pay, which asset you expect, and the network and limits you are authorizing.
+
+---
+
+Canonical: https://help.oathwallet.org/articles/find-missing-transfer
+Current Oath release: 5.1.3 (build 113).
+Updated: 2026-12-02T00:00:00Z
+Applies to app version: Oath 5.1.3 (113)
+
+# Find a missing crypto transfer
+
+Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.
+
+## The exchange has no public transaction ID
+
+An internal withdrawal reference lets the exchange locate your request. A network explorer needs a blockchain transaction ID. Account holds, security checks and disabled withdrawals are handled by the sending service.
+
+Read: [Kraken Bitcoin Cash withdrawal steps](https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath)
+
+## The blockchain shows pending or failed
+
+Keep the transaction ID while checking its status. A lost response can happen after broadcast. Read the execution result as well as the block confirmation because a confirmed failed execution can still charge a fee.
+
+Read: [Understand transaction status](https://help.oathwallet.org/articles/transaction-status)
+
+## The blockchain confirms delivery to your wallet
+
+Check the destination and amount of the specific transfer. An exchange can batch withdrawals to multiple recipients. On token networks, inspect the transferred contract or mint and the receiving token account owner.
+
+Read: [Check token visibility](https://help.oathwallet.org/articles/token-not-found)
+
+Read: [Identify a Solana token account owner](https://help.oathwallet.org/articles/solana-token-account-owner)
+
+## The blockchain confirms delivery to an exchange
+
+The receiving service credits its own customer ledger after applying its deposit rules. For XRP, a missing or incorrect tag can prevent automatic attribution. Keep the public receipt and use that service’s official support.
+
+Read: [Investigate an XRP exchange deposit](https://help.oathwallet.org/articles/xrp-exchange-deposit-missing-tag)
+
+## Worked decision example
+
+A synthetic withdrawal record shows a completed request and a public transaction ID. Its explorer confirms a successful transfer to the address in your Oath Receive screen. The next checks are the selected wallet, token identity and display refresh. If the record instead contains only an exchange request number, the next check is the sending service’s withdrawal history.
+
+Read: [Check a network mismatch](https://help.oathwallet.org/articles/wrong-network)
+
+## Steps
+
+1. Open the original withdrawal or payment record. Check the exact asset, network and intended receiving address.
+2. Look for a public blockchain transaction ID. If the service only shows an internal request reference, open its withdrawal notices and contact that sending service if its stated processing window has passed.
+3. If a public transaction ID exists, open it on the explorer for the same network. Read the actual execution result and the receiving address or output.
+4. For a pending or uncertain result, track the same ID. For a failed or replaced result, inspect the replacement and any fees before considering a new transfer.
+5. For a successful transfer to Oath, compare the receiving address with the active wallet and network, then check the token contract or mint and refresh that account.
+6. For a successful transfer to an exchange, compare its current deposit network, required tag or memo and confirmation requirements. Ask the receiving exchange to investigate the public receipt if credit is missing.
+
+Use your own receipt. Share only the public network and transaction details needed for support. Keep recovery words, private keys, passwords and authentication codes private.
+
+## Related
+
+- [Understand pending, confirmed and failed activity](https://help.oathwallet.org/articles/transaction-status.md): Use status to distinguish a submitted transaction from a settled one.
+- [Why isn’t a token appearing?](https://help.oathwallet.org/articles/token-not-found.md): Check the wallet, network, address and lookup result before assuming funds are missing.
+- [Resolve a transfer that cannot be sent](https://help.oathwallet.org/articles/send-troubleshooting.md): Work out whether the problem is validation, fees, authorization, provider access or an uncertain submission.
+- [Check an XRP exchange deposit with a missing tag](https://help.oathwallet.org/articles/xrp-exchange-deposit-missing-tag.md): Read a confirmed XRP receipt, compare its destination tag with your exchange instructions and contact the receiving service about missing credit.
+- [Identify the owner of a Solana token account](https://help.oathwallet.org/articles/solana-token-account-owner.md): Read a Solana token transfer by checking its mint, destination token account and wallet owner, then find the matching account in Oath.
+
+---
+
+Canonical: https://help.oathwallet.org/articles/xrp-exchange-deposit-missing-tag
+Current Oath release: 5.1.3 (build 113).
+Updated: 2026-12-02T00:00:00Z
+Applies to app version: Oath 5.1.3 (113)
+
+# Check an XRP exchange deposit with a missing tag
+
+Read a confirmed XRP receipt, compare its destination tag with your exchange instructions and contact the receiving service about missing credit.
+
+## A confirmed payment and an exchange credit
+
+The XRP Ledger records the payment to an address. An exchange can use a destination tag to associate that address’s incoming payments with a customer. The exchange applies that association in its own records.
+
+Source: https://xrpl.org/docs/concepts/transactions/source-and-destination-tags
+
+## Read the receipt
+
+In this synthetic example, the payment is validated, its result is tesSUCCESS and the delivered amount is 25 XRP. The destination matches the exchange deposit address. The exchange expected numeric tag 24680, while the receipt contains DestinationTag 24681. The discrepancy belongs in the receiving exchange’s support request.
+
+The example tag values illustrate a comparison. Copy the tag from your own deposit instructions for every real payment. If the transaction failed, investigate that result first because the payment may never have reached the destination.
+
+Some destinations require a tag at the ledger level. A successful receipt can also contain an incorrect tag, so confirm both the result and the value.
+
+## If the receiving exchange is Kraken
+
+Kraken directs customers who omitted a tag to its official support form. Open the form linked from its XRP deposit guidance and provide the requested receipt information. Its review determines whether recovery is possible.
+
+Source: https://support.kraken.com/articles/360000184443-destination-tag-for-ripple-xrp-deposits
+
+Read: [Enter destination tags before sending](https://help.oathwallet.org/articles/send-tags-and-memos)
+
+Read: [Return to the missing-transfer guide](https://help.oathwallet.org/articles/find-missing-transfer)
+
+## Steps
+
+1. Open the XRP transaction ID in an XRP Ledger explorer. Check that the transaction is validated and that the transaction result indicates success.
+2. Compare the full destination address with the exchange deposit address you used. Identify the delivered amount and transaction time.
+3. Inspect DestinationTag and compare its numeric value with the tag assigned by your exchange. A missing field, zero and a different value are different cases.
+4. Open the receiving exchange’s official missing-deposit support process. Provide the public transaction ID, network, delivered amount, destination and the tag discrepancy through that authenticated channel.
+5. Keep the support reference and follow the exchange’s instructions. Check the address and tag together on any future payment.
+
+The receiving exchange controls crediting and recovery. A second transfer creates another payment. Keep exchange authentication codes and wallet recovery material private.
+
+## Related
+
+- [Enter destination tags and memos](https://help.oathwallet.org/articles/send-tags-and-memos.md): Include the extra reference an exchange or shared receiving account needs to credit your transfer.
+- [Understand pending, confirmed and failed activity](https://help.oathwallet.org/articles/transaction-status.md): Use status to distinguish a submitted transaction from a settled one.
+- [Find a missing crypto transfer](https://help.oathwallet.org/articles/find-missing-transfer.md): Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.
+
+---
+
+Canonical: https://help.oathwallet.org/articles/solana-token-account-owner
+Current Oath release: 5.1.3 (build 113).
+Updated: 2026-12-02T00:00:00Z
+Applies to app version: Oath 5.1.3 (113)
+
+# Identify the owner of a Solana token account
+
+Read a Solana token transfer by checking its mint, destination token account and wallet owner, then find the matching account in Oath.
+
+## Three fields that explain the receipt
+
+The mint identifies the token. A token account holds units of one mint. Its token owner authority controls those units. An associated token account is derived for a wallet, mint and token program. Wallets can also have other token accounts for a mint.
+
+Source: https://solana.com/developers/docs/tokens/basics/create-token-account
+
+## A worked example with symbolic addresses
+
+In this synthetic receipt, a successful transfer delivers 10 units of MINT_A to TOKEN_ACCOUNT_B. The parsed token data for TOKEN_ACCOUNT_B lists owner WALLET_C. Oath Receive also shows WALLET_C. That establishes which wallet controls the receiving token account. Next verify MINT_A and the token’s display settings.
+
+MINT_A, TOKEN_ACCOUNT_B and WALLET_C are explanatory labels. An explorer shows complete addresses. Compare the full addresses and the actual token amount in your own receipt.
+
+## Find the matching Oath account
+
+A phrase-based Solana wallet can expose different addresses under the Phantom and Trust Wallet paths. Changing the selected path changes the account you view. A directly imported key has its original account. Compare the token owner with the address for the selected account.
+
+Read: [Choose the matching Solana path](https://help.oathwallet.org/articles/solana-address-path)
+
+Read: [Check a token that is not appearing](https://help.oathwallet.org/articles/token-not-found)
+
+Read: [Return to the missing-transfer guide](https://help.oathwallet.org/articles/find-missing-transfer)
+
+## Steps
+
+1. Open the transaction signature on a Solana explorer. Check the cluster and the execution result, including any error.
+2. Find the token transfer instruction and the destination token account. Check the mint address against the asset you expected.
+3. Open the destination token account’s parsed token data and locate its owner authority. The account’s program owner identifies the Token Program or Token-2022 Program, while the token owner authority identifies the wallet or authority controlling the tokens.
+4. Compare that token owner authority with the Solana address in Oath Receive for the intended wallet and selected derivation path.
+5. If the owner and mint match and the transfer succeeded, refresh the account and check token visibility. If the wallet owner differs, check the intended wallet or path and the sender’s destination before requesting support.
+
+Check the token data’s owner authority as well as the program owner. Receive uses your wallet address. Use complete addresses from your own wallet and receipt.
+
+## Related
+
+- [Choose Phantom or Trust Wallet’s Solana path](https://help.oathwallet.org/articles/solana-address-path.md): Match the Solana account derived by the wallet you are recovering.
+- [Why isn’t a token appearing?](https://help.oathwallet.org/articles/token-not-found.md): Check the wallet, network, address and lookup result before assuming funds are missing.
+- [Understand pending, confirmed and failed activity](https://help.oathwallet.org/articles/transaction-status.md): Use status to distinguish a submitted transaction from a settled one.
+- [Find a missing crypto transfer](https://help.oathwallet.org/articles/find-missing-transfer.md): Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.

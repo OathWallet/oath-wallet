@@ -63,13 +63,15 @@ The extension manages accounts and signs requests. To view the balance, open Pol
 
 Use the recipient’s Polkadot-format SS58 address for their account on Asset Hub. If Oath rejects the address, have the recipient copy it again from the correct network. Never edit an address by hand or share a recovery phrase to receive DOT.
 
+- [Go to the DOT sending steps](#send)
 - [Open Accounts in Polkadot.js Apps](https://polkadot.js.org/apps/#/accounts)
 - [What the Polkadot.js extension does](https://polkadot.js.org/extension/)
 - [Polkadot’s guide to Asset Hub](https://support.polkadot.network/support/solutions/articles/65000181800-what-is-statemint-and-statemine-and-how-do-i-use-them-)
 - [Polkadot account minimums](https://support.polkadot.network/support/solutions/articles/65000168651-what-is-the-existential-deposit-Info)
 - [How the released Oath app checks a DOT transfer](https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/Packages/OathAnkr/Sources/OathAnkr/PolkadotSendClient.swift)
+- [Trace a missing transfer](https://help.oathwallet.org/articles/find-missing-transfer)
 
-Guidance reviewed for Oath 5.1.3 (113); updated 2026-11-30. [How we review guides](https://oathwallet.org/about#editorial).
+Guidance reviewed for Oath 5.1.3 (113); updated 2026-12-02. [How we review guides](https://oathwallet.org/about#editorial).
 
 <!-- token-catalog:start -->
 ## Tokens on Polkadot

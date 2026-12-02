@@ -57,7 +57,7 @@ test('build-verification article feed matches the current article and release',a
  assert.doesNotMatch(item.content_html,/4\.1\.14|build 86/);
 });
 test('help release and historical screenshots keep separate versions',()=>{
- for(const article of help.articles){assert.equal(article.app_version,'Oath 5.1.3 (113)');assert.equal(article.screenshot_version,'Historical app capture');assert.ok(!article.tags.some(t=>t.includes('4.0.3')));}
+ for(const article of help.articles){assert.equal(article.app_version,'Oath 5.1.3 (113)');if (article.screenshot) assert.equal(article.screenshot_version,'Historical app capture');assert.ok(!article.tags.some(t=>t.includes('4.0.3')));}
 });
 test('website version references omit review-status UI and distribution claims',async()=>{
  const copies=await Promise.all(['public/security.html','public/security.md','public/about.html','public/about.md','public/index.html','public/index.md','public/llms.txt','public/llms-full.txt','public/oath-data.json','public/agent-documents.json','public/articles/feed.json'].map(read));

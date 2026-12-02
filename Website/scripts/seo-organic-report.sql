@@ -1,6 +1,8 @@
 -- Read-only, aggregate report for the existing private website_events schema.
 -- App Store clicks are outbound website actions, not verified installations.
 -- Run through an already authorized database connection; do not publish event rows.
+-- Help paths use /help and Articles paths use /articles prefixes.
+-- Sessions are scoped to each host. Cross-host journeys are separate visits.
 -- First recorded page view is the landing page. Missing/blocked referrers remain unattributed.
 with period as (
   select now() - interval '28 days' as since

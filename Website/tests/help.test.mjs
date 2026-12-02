@@ -8,13 +8,13 @@ import {articleURL,handleArticleHost,migrateArticleLinks,migrateSupportLinks} fr
 import {articleRoutes} from '../src/article-routes.js';
 const env={ASSETS:{async fetch(req){try{const path=decodeURIComponent(new URL(req.url).pathname);const type=path.endsWith('.json')?'application/json':path.endsWith('.xml')?'application/xml':path.endsWith('.md')?'text/markdown':'text/html';return new Response(await readFile(new URL('../public'+path,import.meta.url)),{headers:{'Content-Type':type}});}catch{return new Response('Not found',{status:404});}}}};
 test('help coverage has unique guides, real source references and complete render data',async()=>{
- assert.equal(data.articles.length,132);assert.equal(data.categories.length,9);validateContent(data.categories,data.articles);
+ assert.equal(data.articles.length,135);assert.equal(data.categories.length,9);validateContent(data.categories,data.articles);
  const coverage=JSON.parse(await readFile(new URL('./fixtures/help-source-coverage.json',import.meta.url)));
  assert.equal(coverage.length,130);assert.ok(coverage.every(x=>x.sources.length>0&&x.source_paths_missing.length===0));
  for(const name of new Set(data.articles.map(a=>a.screenshot).filter(Boolean))) assert.ok((await readFile(new URL('../public/help/assets/'+name+'.webp',import.meta.url))).length>1000,name);
  for(const a of data.articles){assert.ok(a.steps.length>=3,a.slug);assert.ok(a.note,a.slug);assert.ok(a.summary.length>30,a.slug);for(const id of a.related)assert.ok(data.articles.some(x=>x.slug===id),id);assert.match(article(data,a),/<h1>/);}
  for(const c of data.categories)assert.ok(collection(data,c).includes(c.title.replaceAll('&','&amp;')));
- assert.match(home(data),/132 practical guides/);
+ assert.match(home(data),/135 practical guides/);
 });
 test('search finds feature and network names, escapes untrusted queries and handles empty results',()=>{
  for(const q of ['bitcoin','passphrase','backup','solana','face id']) assert.doesNotMatch(searchResults(data,q),/No matching articles yet/);

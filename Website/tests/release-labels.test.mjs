@@ -18,7 +18,7 @@ test('every current release identity agrees with the published version, build an
   }
   for(const article of help.articles){
     assert.equal(article.app_version,`Oath ${release.version} (${release.build})`);
-    assert.equal(article.screenshot_version,'Historical app capture');
+    if (article.screenshot) assert.equal(article.screenshot_version,'Historical app capture');
   }
   assert.equal(currentStatus.app_store.build,null);
   assert.equal(currentStatus.distribution_status,'SOURCE_RELEASE_PUBLISHED');

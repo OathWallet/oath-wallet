@@ -1548,11 +1548,13 @@
       "related": [
         "unverified-tokens",
         "spam-history",
-        "add-custom-token"
+        "add-custom-token",
+        "solana-token-account-owner",
+        "find-missing-transfer"
       ],
       "status": "published",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "app_version": "Oath 5.1.3 (113)",
       "sort_order": 40,
       "screenshot_version": "Historical app capture",
@@ -1963,11 +1965,12 @@
       "related": [
         "receive-crypto",
         "copy-share-address",
-        "receive-network-tokens"
+        "receive-network-tokens",
+        "solana-token-account-owner"
       ],
       "status": "published",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "app_version": "Oath 5.1.3 (113)",
       "sort_order": 49,
       "screenshot_version": "Historical app capture",
@@ -2107,11 +2110,12 @@
       "related": [
         "transaction-list",
         "transaction-details",
-        "canceled-replaced"
+        "canceled-replaced",
+        "find-missing-transfer"
       ],
       "status": "published",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "app_version": "Oath 5.1.3 (113)",
       "sort_order": 53,
       "screenshot_version": "Historical app capture",
@@ -3986,11 +3990,12 @@
       ],
       "related": [
         "send-availability",
-        "wrong-network"
+        "wrong-network",
+        "xrp-exchange-deposit-missing-tag"
       ],
       "status": "published",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "app_version": "Oath 5.1.3 (113)",
       "sort_order": 303,
       "screenshot_version": "Historical app capture",
@@ -4060,11 +4065,12 @@
       "related": [
         "send-availability",
         "transaction-status",
-        "network-fee"
+        "network-fee",
+        "find-missing-transfer"
       ],
       "status": "published",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "app_version": "Oath 5.1.3 (113)",
       "sort_order": 305,
       "screenshot_version": "Historical app capture",
@@ -4987,6 +4993,152 @@
       "sort_order": 145,
       "screenshot_version": "Historical app capture",
       "seo_description": "Use Oath’s Swap tab to review supported swaps and cross-network routes, payout limits, approvals, network fees and verified settlement."
+    },
+    {
+      "category_id": "activity",
+      "status": "published",
+      "published_at": "2026-12-02T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
+      "app_version": "Oath 5.1.3 (113)",
+      "slug": "find-missing-transfer",
+      "title": "Find a missing crypto transfer",
+      "summary": "Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.",
+      "seo_description": "Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.",
+      "route": "Sending service activity → transaction details → Oath History",
+      "steps": [
+        "Open the original withdrawal or payment record. Check the exact asset, network and intended receiving address.",
+        "Look for a public blockchain transaction ID. If the service only shows an internal request reference, open its withdrawal notices and contact that sending service if its stated processing window has passed.",
+        "If a public transaction ID exists, open it on the explorer for the same network. Read the actual execution result and the receiving address or output.",
+        "For a pending or uncertain result, track the same ID. For a failed or replaced result, inspect the replacement and any fees before considering a new transfer.",
+        "For a successful transfer to Oath, compare the receiving address with the active wallet and network, then check the token contract or mint and refresh that account.",
+        "For a successful transfer to an exchange, compare its current deposit network, required tag or memo and confirmation requirements. Ask the receiving exchange to investigate the public receipt if credit is missing."
+      ],
+      "body": [
+        "## The exchange has no public transaction ID",
+        "An internal withdrawal reference lets the exchange locate your request. A network explorer needs a blockchain transaction ID. Account holds, security checks and disabled withdrawals are handled by the sending service.",
+        "Read: [Kraken Bitcoin Cash withdrawal steps](https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath)",
+        "## The blockchain shows pending or failed",
+        "Keep the transaction ID while checking its status. A lost response can happen after broadcast. Read the execution result as well as the block confirmation because a confirmed failed execution can still charge a fee.",
+        "Read: [Understand transaction status](https://help.oathwallet.org/articles/transaction-status)",
+        "## The blockchain confirms delivery to your wallet",
+        "Check the destination and amount of the specific transfer. An exchange can batch withdrawals to multiple recipients. On token networks, inspect the transferred contract or mint and the receiving token account owner.",
+        "Read: [Check token visibility](https://help.oathwallet.org/articles/token-not-found)",
+        "Read: [Identify a Solana token account owner](https://help.oathwallet.org/articles/solana-token-account-owner)",
+        "## The blockchain confirms delivery to an exchange",
+        "The receiving service credits its own customer ledger after applying its deposit rules. For XRP, a missing or incorrect tag can prevent automatic attribution. Keep the public receipt and use that service’s official support.",
+        "Read: [Investigate an XRP exchange deposit](https://help.oathwallet.org/articles/xrp-exchange-deposit-missing-tag)",
+        "## Worked decision example",
+        "A synthetic withdrawal record shows a completed request and a public transaction ID. Its explorer confirms a successful transfer to the address in your Oath Receive screen. The next checks are the selected wallet, token identity and display refresh. If the record instead contains only an exchange request number, the next check is the sending service’s withdrawal history.",
+        "Read: [Check a network mismatch](https://help.oathwallet.org/articles/wrong-network)"
+      ],
+      "note": "Use your own receipt. Share only the public network and transaction details needed for support. Keep recovery words, private keys, passwords and authentication codes private.",
+      "related": [
+        "transaction-status",
+        "token-not-found",
+        "send-troubleshooting",
+        "xrp-exchange-deposit-missing-tag",
+        "solana-token-account-owner"
+      ],
+      "tags": [
+        "missing transfer",
+        "withdrawal pending",
+        "deposit missing",
+        "transaction id"
+      ],
+      "sort_order": 306
+    },
+    {
+      "category_id": "activity",
+      "status": "published",
+      "published_at": "2026-12-02T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
+      "app_version": "Oath 5.1.3 (113)",
+      "slug": "xrp-exchange-deposit-missing-tag",
+      "title": "Check an XRP exchange deposit with a missing tag",
+      "summary": "Read a confirmed XRP receipt, compare its destination tag with your exchange instructions and contact the receiving service about missing credit.",
+      "seo_description": "Read a confirmed XRP receipt, compare its destination tag with your exchange instructions and contact the receiving service about missing credit.",
+      "route": "History → XRP transaction details → explorer",
+      "steps": [
+        "Open the XRP transaction ID in an XRP Ledger explorer. Check that the transaction is validated and that the transaction result indicates success.",
+        "Compare the full destination address with the exchange deposit address you used. Identify the delivered amount and transaction time.",
+        "Inspect DestinationTag and compare its numeric value with the tag assigned by your exchange. A missing field, zero and a different value are different cases.",
+        "Open the receiving exchange’s official missing-deposit support process. Provide the public transaction ID, network, delivered amount, destination and the tag discrepancy through that authenticated channel.",
+        "Keep the support reference and follow the exchange’s instructions. Check the address and tag together on any future payment."
+      ],
+      "body": [
+        "## A confirmed payment and an exchange credit",
+        "The XRP Ledger records the payment to an address. An exchange can use a destination tag to associate that address’s incoming payments with a customer. The exchange applies that association in its own records.",
+        "Source: https://xrpl.org/docs/concepts/transactions/source-and-destination-tags",
+        "## Read the receipt",
+        "In this synthetic example, the payment is validated, its result is tesSUCCESS and the delivered amount is 25 XRP. The destination matches the exchange deposit address. The exchange expected numeric tag 24680, while the receipt contains DestinationTag 24681. The discrepancy belongs in the receiving exchange’s support request.",
+        "The example tag values illustrate a comparison. Copy the tag from your own deposit instructions for every real payment. If the transaction failed, investigate that result first because the payment may never have reached the destination.",
+        "Some destinations require a tag at the ledger level. A successful receipt can also contain an incorrect tag, so confirm both the result and the value.",
+        "## If the receiving exchange is Kraken",
+        "Kraken directs customers who omitted a tag to its official support form. Open the form linked from its XRP deposit guidance and provide the requested receipt information. Its review determines whether recovery is possible.",
+        "Source: https://support.kraken.com/articles/360000184443-destination-tag-for-ripple-xrp-deposits",
+        "Read: [Enter destination tags before sending](https://help.oathwallet.org/articles/send-tags-and-memos)",
+        "Read: [Return to the missing-transfer guide](https://help.oathwallet.org/articles/find-missing-transfer)"
+      ],
+      "note": "The receiving exchange controls crediting and recovery. A second transfer creates another payment. Keep exchange authentication codes and wallet recovery material private.",
+      "related": [
+        "send-tags-and-memos",
+        "transaction-status",
+        "find-missing-transfer"
+      ],
+      "tags": [
+        "xrp",
+        "destination tag",
+        "exchange deposit",
+        "missing tag"
+      ],
+      "sort_order": 307
+    },
+    {
+      "category_id": "activity",
+      "status": "published",
+      "published_at": "2026-12-02T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
+      "app_version": "Oath 5.1.3 (113)",
+      "slug": "solana-token-account-owner",
+      "title": "Identify the owner of a Solana token account",
+      "summary": "Read a Solana token transfer by checking its mint, destination token account and wallet owner, then find the matching account in Oath.",
+      "seo_description": "Read a Solana token transfer by checking its mint, destination token account and wallet owner, then find the matching account in Oath.",
+      "route": "History → Solana transaction → explorer and Receive",
+      "steps": [
+        "Open the transaction signature on a Solana explorer. Check the cluster and the execution result, including any error.",
+        "Find the token transfer instruction and the destination token account. Check the mint address against the asset you expected.",
+        "Open the destination token account’s parsed token data and locate its owner authority. The account’s program owner identifies the Token Program or Token-2022 Program, while the token owner authority identifies the wallet or authority controlling the tokens.",
+        "Compare that token owner authority with the Solana address in Oath Receive for the intended wallet and selected derivation path.",
+        "If the owner and mint match and the transfer succeeded, refresh the account and check token visibility. If the wallet owner differs, check the intended wallet or path and the sender’s destination before requesting support."
+      ],
+      "body": [
+        "## Three fields that explain the receipt",
+        "The mint identifies the token. A token account holds units of one mint. Its token owner authority controls those units. An associated token account is derived for a wallet, mint and token program. Wallets can also have other token accounts for a mint.",
+        "Source: https://solana.com/developers/docs/tokens/basics/create-token-account",
+        "## A worked example with symbolic addresses",
+        "In this synthetic receipt, a successful transfer delivers 10 units of MINT_A to TOKEN_ACCOUNT_B. The parsed token data for TOKEN_ACCOUNT_B lists owner WALLET_C. Oath Receive also shows WALLET_C. That establishes which wallet controls the receiving token account. Next verify MINT_A and the token’s display settings.",
+        "MINT_A, TOKEN_ACCOUNT_B and WALLET_C are explanatory labels. An explorer shows complete addresses. Compare the full addresses and the actual token amount in your own receipt.",
+        "## Find the matching Oath account",
+        "A phrase-based Solana wallet can expose different addresses under the Phantom and Trust Wallet paths. Changing the selected path changes the account you view. A directly imported key has its original account. Compare the token owner with the address for the selected account.",
+        "Read: [Choose the matching Solana path](https://help.oathwallet.org/articles/solana-address-path)",
+        "Read: [Check a token that is not appearing](https://help.oathwallet.org/articles/token-not-found)",
+        "Read: [Return to the missing-transfer guide](https://help.oathwallet.org/articles/find-missing-transfer)"
+      ],
+      "note": "Check the token data’s owner authority as well as the program owner. Receive uses your wallet address. Use complete addresses from your own wallet and receipt.",
+      "related": [
+        "solana-address-path",
+        "token-not-found",
+        "transaction-status",
+        "find-missing-transfer"
+      ],
+      "tags": [
+        "solana",
+        "spl token",
+        "token account",
+        "owner",
+        "mint"
+      ],
+      "sort_order": 308
     }
   ],
   "version": "2026-10-21T13:31:13.268Z"

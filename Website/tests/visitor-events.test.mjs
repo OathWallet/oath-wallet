@@ -5,12 +5,12 @@ import vm from 'node:vm';
 import {setImmediate} from 'node:timers/promises';
 
 const source=await readFile(new URL('../public/visitor-events.js',import.meta.url),'utf8');
-function browser({privacy=false,retry=false,userAgent='Mozilla/5.0 Chrome/145.0.0.0 Safari/537.36'}={}) {
+function browser({privacy=false,retry=false,userAgent='Mozilla/5.0 Chrome/145.0.0.0 Safari/537.36',hostname='oathwallet.org'}={}) {
   const listeners={},stored=new Map(),sent=[];
   let sequence=0;
   const context=vm.createContext({
     URL,Date,Promise,JSON,window:{},
-    location:{hostname:'oathwallet.org',pathname:'/articles/backup-restore-oath-wallet'},
+    location:{hostname,pathname:'/articles/backup-restore-oath-wallet'},
     navigator:{globalPrivacyControl:privacy,userAgent},
     document:{referrer:'https://www.google.com/',visibilityState:'visible',addEventListener:(type,handler)=>{listeners[type]=handler;}},
     sessionStorage:{getItem:key=>stored.get(key),setItem:(key,value)=>stored.set(key,value)},
@@ -58,4 +58,20 @@ test('crawler rendering creates no session, listeners, identifiers or analytics 
     assert.equal(b.createdIDs(),0,userAgent);
     assert.deepEqual(Object.keys(b.listeners),[],userAgent);
   }
+});
+
+test('Help and Articles measure page views and store actions with the existing privacy controls', async () => {
+  for (const hostname of ['help.oathwallet.org', 'articles.oathwallet.org']) {
+    const b = browser({hostname});
+    b.listeners.click({target:{closest:() => ({href:'https://apps.apple.com/app/id6780187283'})}});
+    await setImmediate();
+    assert.deepEqual(b.sent.map(event => event.payload.kind), ['page_view','download']);
+    assert.ok(b.sent.every(event => event.url === '/_events'));
+    const optedOut = browser({hostname, privacy:true});
+    await setImmediate();
+    assert.equal(optedOut.sent.length, 0);
+  }
+  const other = browser({hostname:'unrelated.example'});
+  await setImmediate();
+  assert.equal(other.sent.length, 0);
 });

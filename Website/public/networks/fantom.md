@@ -56,6 +56,10 @@ Features depend on the app version, network, wallet type and the service you con
 
 ## Fantom Opera transfer questions
 
+### The service offers FTM. How do I check the receiving network?
+
+Open its deposit or withdrawal network selector and check for Fantom Opera. Compare its current network availability with Opera chain ID 250. If the service offers only Sonic or another network, ask the service about Opera support before confirming a transfer.
+
 ### Do I need FTM already to receive it?
 
 For an ordinary transfer from another wallet, the sender pays the Opera network fee in FTM. Your receiving wallet needs no starting balance. An exchange may charge a withdrawal fee. Keep some FTM in your wallet for a later send.
@@ -73,8 +77,9 @@ On June 23, 2026, Sonic Labs said Opera would stay live through at least the end
 - [Sonic mainnet settings](https://docs.soniclabs.com/sonic/build-on-sonic/getting-started)
 - [Sonic Labs’ June 23 Opera update](https://www.soniclabs.com/blog/the-first-1)
 - [Oath’s released Receive screen](https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift)
+- [Trace a missing transfer](https://help.oathwallet.org/articles/find-missing-transfer)
 
-Guidance reviewed for Oath 5.1.3 (113); updated 2026-11-30. [How we review guides](https://oathwallet.org/about#editorial).
+Guidance reviewed for Oath 5.1.3 (113); updated 2026-12-02. [How we review guides](https://oathwallet.org/about#editorial).
 
 <!-- token-catalog:start -->
 ## Tokens on Fantom
