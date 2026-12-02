@@ -19,14 +19,32 @@ export function validateEdition(data) {
  assert.equal(e.oathCore.skipped,e.oathCore.cases.filter(c=>c.status==='skipped').length);
  assert.equal(e.oathCore.executed,e.oathCore.passed+e.oathCore.skipped);
  assert.equal(e.oathCore.cases.find(c=>c.id.includes('CoreFundedRecovery'))?.status,'skipped');
- const checks=new Map([...e.referenceLibrary.checks,...e.oathCore.cases].map(c=>[c.id,c]));
+ const additional=e.additional?.checks||[];
+ if(e.additional){
+  assert.equal(additional.length,21);
+  assert.equal(additional.filter(c=>c.kind==='library-vector').length,12);
+  assert.equal(additional.filter(c=>c.kind==='core-vector').length,8);
+  assert.equal(additional.filter(c=>c.kind==='source-execution').length,1);
+  for(const c of additional){
+   assert.equal(c.status,'passed');assert.match(c.id,/^[a-z][a-z0-9-]+$/);
+   if(c.kind==='source-execution'){assert.match(c.sourceSHA256,/^[a-f0-9]{64}$/);assert.ok(c.scope.length>40);}
+   else {assert.match(c.path,/^m\//);assert.ok(c.address.length>=32);}
+  }
+  for(const t of e.additional.tooling){assert.match(t.sha256,/^[a-f0-9]{64}$/);assert.match(t.path,/^Website\/compatibility\/[a-z.-]+$/);}
+  assert.equal(e.additional.versions.rabbyKeyring,'4.3.7');
+  assert.match(e.additional.versions.rabbySourceCommit,/^[a-f0-9]{40}$/);
+  assert.match(e.additional.versions.sparrowSourceCommit,/^[a-f0-9]{40}$/);
+ }
+ const allChecks=[...e.referenceLibrary.checks,...e.oathCore.cases,...additional];
+ assert.equal(new Set(allChecks.map(c=>c.id)).size,allChecks.length);
+ const checks=new Map(allChecks.map(c=>[c.id,c]));
  const levels=new Set(data.levels.map(l=>l.id)); const ids=new Set();
  for(const row of [...data.rows,...data.bitcoin]) {
   assert.match(row.id,/^[a-z][a-z0-9-]+$/);assert.ok(!ids.has(row.id));ids.add(row.id);
   for(const id of row.checks)assert.equal(checks.get(id)?.status,'passed',id);
   if(row.wallet){
    assert.ok(levels.has(row.evidenceLevel));assert.ok(row.limitation.length>40);
-   if(row.evidenceLevel==='core')assert.ok(row.checks.some(id=>e.oathCore.cases.some(c=>c.id===id)));
+   if(row.evidenceLevel==='core')assert.ok(row.checks.some(id=>e.oathCore.cases.some(c=>c.id===id)||checks.get(id)?.kind==='core-vector'));
    if(row.evidenceLevel==='reference')assert.ok(row.checks.some(id=>checks.get(id)?.kind==='library-vector'));
    if(row.evidenceLevel==='unverified')assert.equal(row.checks.length,0);
    if(row.guide)assert.equal(new URL(row.guide).origin,'https://articles.oathwallet.org');

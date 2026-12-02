@@ -1,12 +1,12 @@
 [Home](https://oathwallet.org/) / [Compatibility Lab](https://oathwallet.org/compatibility) / Methods
 
-Oath Wallet Compatibility Lab · 2026-11-30
+Oath Wallet Compatibility Lab · 2026-12-02
 
 # A result is only as useful as its evidence.
 
 How Oath reviews wallet recovery: pinned versions, public fixtures, reproducible checks and clear boundaries between source, core tests and observed behavior.
 
-[Compatibility matrix](https://oathwallet.org/compatibility)[Results · 2026-11-30-build113](https://oathwallet.org/compatibility/2026-11-30-build113)[Methods & reproduction](https://oathwallet.org/compatibility/methodology)
+[Compatibility matrix](https://oathwallet.org/compatibility)[Results · 2026-12-02-build113](https://oathwallet.org/compatibility/2026-12-02-build113)[Methods & reproduction](https://oathwallet.org/compatibility/methodology)
 
 Keep your recovery material private. This is a reference, not an import tool. It never asks for a recovery phrase or private key. Use the installed wallet’s recovery flow; never send recovery material with a correction or support request.
 
@@ -26,7 +26,7 @@ Read or asserted against the pinned released source. This does not run an import
 
 ### Reference-library checks
 
-Public fixtures executed in Wallet Core 4.8.4 WASM, with Oath path declarations checked separately. This does not execute the Oath app importer.
+Public fixtures compared through pinned reference libraries, with Oath path declarations checked separately. This does not execute the Oath app importer.
 
 ### Oath core host tests
 
@@ -57,7 +57,7 @@ node Website/compatibility/run.mjs ../oath-release ../oath-lab-results
 
 ### Interpret the output
 
-`reference.json` records the 18 reference/source checks. `host-tests.log` records the Swift run. `results.json` is written only after the expected test inventory passes, including the explicitly skipped funded test. Compare test IDs, statuses, versions and source hashes; timestamps and durations will differ.
+`reference.json` records the 18 reference/source checks. `host-tests.log` records the Swift run. `results.json` is written only after the expected test inventory passes, including the explicitly skipped funded test. The current runner also records 21 additional cases: six Rabby keyring comparisons, six Solana address comparisons, eight compiled OathBitcoin address comparisons and one isolated path-formatter case. The latter uses the unchanged released enum with a harness error type; it does not execute the database or importer. Compare test IDs, statuses, versions and source hashes; timestamps and durations will differ.
 
 A failing or incomplete run is not evidence of compatibility. Review the error and retain the original result. Do not change expected addresses merely to make a test pass. Results from a reference engine do not substitute for executing Oath’s importer.
 
@@ -70,7 +70,7 @@ This is a procedure for reviewers. The current edition records core tests and pu
 - Restore the same test wallet inside Oath using its Electrum import and the matching extension. Compare the same Bitcoin address type, branch and index. Mark an address unavailable if the installed UI cannot show it. A matching balance is insufficient evidence.
 - Publish versions, steps, public test addresses, and a match, mismatch or unobserved result for each row. Include any unexpected behavior. Keep all seed words, extensions, private keys and wallet files out of the report. No transfer is needed.
 
-[Read the Electrum restoration guide](https://articles.oathwallet.org/restore-electrum-bitcoin-wallet-on-iphone) and compare your observations with the [dated core results](https://oathwallet.org/compatibility/2026-11-30-build113).
+[Read the Electrum restoration guide](https://articles.oathwallet.org/restore-electrum-bitcoin-wallet-on-iphone) and compare your observations with the [dated core results](https://oathwallet.org/compatibility/2026-12-02-build113).
 
 ## Version and correction policy
 

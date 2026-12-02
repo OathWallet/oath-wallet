@@ -22,7 +22,8 @@ Historical captures illustrate workflows; their dates do not establish current r
 
 ## Selected documents
 
-- [Wallet Compatibility Lab: Import & Recovery Evidence | Oath](https://oathwallet.org/compatibility.md): Compare Trust Wallet, MetaMask and Electrum account recovery with Oath. Explore versioned derivation results, Bitcoin address types, methods and limitations.
+- [Wallet Compatibility Lab: Import & Recovery Evidence | Oath](https://oathwallet.org/compatibility.md): Compare scoped Trust Wallet, MetaMask, Electrum, Rabby, Phantom and Sparrow account conventions with Oath. Inspect dated evidence, paths and recovery limits.
+- [Wallet Compatibility Results — December 2, 2026 | Oath](https://oathwallet.org/compatibility/2026-12-02-build113.md): Dated Oath 5.1.3 evidence for Rabby keyring accounts, Phantom Solana paths and Sparrow single-signature policy, with reproduction tools and clear limits.
 - [Wallet Compatibility Results — Oath 5.1.3 (113) | Oath](https://oathwallet.org/compatibility/2026-11-30-build113.md): Versioned compatibility evidence for Oath 5.1.3 (113), with exact source references, host checks and their limits.
 - [Wallet Compatibility Results — Oath 5.1.2 (112) | Oath](https://oathwallet.org/compatibility/2026-11-26-build112.md): Dated compatibility evidence for Oath 5.1.2 (112), retained with its original source revision and test scope.
 - [Wallet Compatibility Results — November 2026 | Oath](https://oathwallet.org/compatibility/2026-11-26.md): Dated compatibility evidence for Oath 5.1.1 (111), retained with its original source revision and test scope.
