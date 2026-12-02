@@ -11,12 +11,13 @@ import {renderSecurityTxt, securityHosts, securityTxtPath} from '../src/security
 import {campaignAnchors,storeCampaign} from '../src/store-campaigns.js';
 import {appBanner} from '../src/app-banner.js';
 import {publicLinksUpdatedAt} from '../src/public-links.js';
+import {verifyPublicNavigation} from './public-navigation-audit.mjs';
 
 for (const url of ['https://help.oathwallet.org/articles/use-tron', 'https://articles.oathwallet.org/', 'https://news.oathwallet.org/']) {
   const response = await fetch(url, {signal: AbortSignal.timeout(20000)});
   assert.equal(response.status, 200, url);
   const html = await response.text();
-  assert.doesNotMatch(html, /<a\b[^>]*\bhref=["'](?![a-z][a-z\d+.-]*:|#|["'])[^"']+/i, url+' relative navigation loses its host during search ingestion');
+  verifyPublicNavigation(html, url);
   if (url.includes('help.')) assert.ok(html.includes('href="https://help.oathwallet.org/articles/find-missing-transfer"'), 'Related transfer guide must remain on the Help host');
   const sitemap = await fetch(new URL('/sitemap.xml', url), {signal: AbortSignal.timeout(20000)});
   assert.equal(sitemap.status, 200);
