@@ -2,6 +2,7 @@ import {handleCompatibilityDownload} from './compatibility-downloads.js';
 import compatibility from '../content/compatibility/catalog.json' with {type:'json'};
 import {applyTheme} from './theme.js';
 import {applyAppBanner} from './app-banner.js';
+import {applyPublicLinks} from './public-links.js';
 import {handleSecurityTxt} from './security-txt.js';
 import {handleSearchVerification} from './search-verification.js';
 import {handleArtwork} from './artwork-route.js';
@@ -67,6 +68,7 @@ export default {
     }
     response = await applyTheme(request, response);
     response = await applyAppBanner(request, response);
+    response = await applyPublicLinks(request, response);
     response = addAgentDiscovery(request, response);
     if(request.method==='HEAD')response=new Response(null,response);
     // Cover assets, redirects, API responses and 404s with the same HTTPS policy.
