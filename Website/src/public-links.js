@@ -31,6 +31,9 @@ export async function applyPublicLinks(request, response) {
   }
   return new HTMLRewriter().on('a[href]', {element(element) {
     const href = element.getAttribute('href')?.trim();
+    // Dynamic Components resolves these bindings in the browser. URL parsing
+    // would escape the braces and turn the expression into a literal 404 link.
+    if (href?.includes('{{')) return;
     // Preserve same-page controls and explicit URLs, including app/mail links.
     if (!href || href.startsWith('#') || /^[a-z][a-z\d+.-]*:/i.test(href)) return;
     try {
