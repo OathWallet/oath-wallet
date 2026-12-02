@@ -55,6 +55,63 @@ ${code}
   return JSON.parse(result.stdout);
 }
 
+test('the live audit retries one transport failure with fresh bytes and preserves HTTP and persistent failures',()=>{
+ const checks=runLiveAudit(`
+from types import SimpleNamespace
+from unittest.mock import patch
+ok=SimpleNamespace(returncode=0,stderr='',stdout='complete\\n200\\nhttps://oathwallet.org/\\n\\ntext/html')
+results=[]
+for code in (28,35,56):
+    failed=SimpleNamespace(returncode=code,stderr='transport failure',stdout='partial')
+    with patch.object(module.subprocess,'run',side_effect=[failed,ok]) as run, patch.object(module.time,'sleep'):
+        result=module.fetch('https://oathwallet.org/')
+        assert result[-1]=='complete' and run.call_count==2
+        assert run.call_args_list[0]==run.call_args_list[1]
+    with patch.object(module.subprocess,'run',return_value=failed) as run, patch.object(module.time,'sleep'):
+        try: module.fetch('https://oathwallet.org/')
+        except RuntimeError: pass
+        else: raise AssertionError('persistent failure was accepted')
+        assert run.call_count==2
+    results.append(code)
+for status in (403,404,429,503):
+    response=SimpleNamespace(returncode=0,stderr='',stdout=f'error\\n{status}\\nhttps://oathwallet.org/\\n\\ntext/html')
+    with patch.object(module.subprocess,'run',return_value=response) as run:
+        assert module.fetch('https://oathwallet.org/')[0]==status and run.call_count==1
+print(json.dumps(results))
+`,[]);
+ assert.deepEqual(checks,[28,35,56]);
+});
+
+test('crawler probes close timed-out reads, retry once with the same identity, and preserve HTTP failures',()=>{
+ const result=runLiveAudit(`
+from unittest.mock import patch
+from urllib.error import HTTPError,URLError
+spec=importlib.util.spec_from_file_location('crawler','scripts/check-search-crawlers.py')
+crawler=importlib.util.module_from_spec(spec);spec.loader.exec_module(crawler)
+class Response:
+    status=200;headers={};url='https://oathwallet.org/'
+    def __init__(self,fail=False): self.fail=fail;self.closed=False
+    def __enter__(self): return self
+    def __exit__(self,*args): self.closed=True
+    def read(self):
+        if self.fail: raise TimeoutError('read timeout')
+        return b'complete'
+first=Response(True);second=Response()
+with patch.object(crawler.urllib.request,'urlopen',side_effect=[first,second]) as call,patch.object(crawler.time,'sleep'):
+    assert crawler.get(Response.url,'Cloudflare-AI-Search')[2]=='complete'
+    assert first.closed and second.closed and call.call_count==2
+    assert call.call_args_list[0]==call.call_args_list[1]
+for error,count in [(TimeoutError('timeout'),2),(URLError(TimeoutError('timeout')),2),(HTTPError(Response.url,403,'Denied',{},None),1)]:
+    with patch.object(crawler.urllib.request,'urlopen',side_effect=error) as call,patch.object(crawler.time,'sleep'):
+        try: crawler.get(Response.url,'Cloudflare-AI-Search')
+        except type(error): pass
+        else: raise AssertionError('failure was accepted')
+        assert call.call_count==count
+print(json.dumps({'passed':True}))
+`,[]);
+ assert.equal(result.passed,true);
+});
+
 test('the live link audit does not crawl Labyrinth and still checks ordinary nofollow links', () => {
   const links = runLiveAudit(`
 results = []
