@@ -139,10 +139,16 @@ def main():
                 ('/assets/fonts/oath-fonts.css', 'text/css'), ('/assets/brand/oath-logo.svg', 'image/svg+xml')))
         list(pool.map(check_file, files))
 
-    for source, code, dest in (
+    redirects = (
             (WWW + '/tokens/usdt', 301, MAIN + '/tokens/usdt'),
             (WWW + '/security.txt', 308, MAIN + '/.well-known/security.txt'),
-            (MAIN + '/newsletter', 308, NEWS + '/'), (MAIN + '/support', 308, HELP + '/')):
+            (MAIN + '/newsletter', 308, NEWS + '/'), (MAIN + '/support', 308, HELP + '/'),
+            (MAIN + '/articles/find-missing-transfer', 308, HELP + '/articles/find-missing-transfer'),
+            (ARTICLES + '/find-missing-transfer', 308, HELP + '/articles/find-missing-transfer'),
+            (MAIN + '/collections/start', 308, HELP + '/collections/start'),
+            (WWW + '/collections/start', 308, HELP + '/collections/start'),
+    )
+    for source, code, dest in redirects:
         check_redirect(source, code, dest)
     payload = json.dumps({'jsonrpc':'2.0', 'id':1, 'method':'tools/list'}).encode()
     req = Request(MAIN + '/mcp', data=payload, headers={'Content-Type':'application/json'})
@@ -153,7 +159,7 @@ def main():
     print(f'Default urllib: {sitemap_files} XML files, {len(listed):,} unique sitemap URLs; '
           f'{count} token index pages, {len(seen):,} matching documents; '
           f'{len(samples)} live HTML/Markdown samples across {len(networks)} token networks; '
-          f'{len(files)} public files and 4 redirect routes verified with GET and HEAD; '
+          f'{len(files)} public files and {len(redirects)} redirect routes verified with GET and HEAD; '
           f'{len(tools)} MCP tools discovered via JSON POST.')
 
 
