@@ -11,6 +11,8 @@ import providers from '../content/ai-providers.json' with {type:'json'};
 import {publicOrigins} from './search-crawlers.js';
 import {migrateArticleLinks} from './article-host.js';
 import {articleRoutes} from './article-routes.js';
+import {priorityUpdated} from './seo-guidance.js';
+import networkTokenDates from './network-token-dates.json' with {type:'json'};
 export const tokenDiscovery={url:'https://oathwallet.org/tokens',documents:'https://oathwallet.org/tokens/documents.json',page_size:100,scope:'Released discovery catalog; inclusion is not issuer verification or tested sending.'};
 const main='https://oathwallet.org', support='https://help.oathwallet.org', articles='https://articles.oathwallet.org';
 export const aiGuideUpdated = '2026-12-01';
@@ -21,7 +23,7 @@ export const documents=[
  ...compatibility.pages.map(p=>({url:main+p.path,markdown_url:main+p.path+'.md',title:p.title,summary:p.description,kind:'compatibility',file:p.path+'.md',updated_at:p.updated})),
  ...decisionGuides.pages.map(p=>({url:main+p.path,markdown_url:main+p.path+'.md',title:p.title,summary:p.description,kind:'decision-guide',file:p.path+'.md',updated_at:decisionGuides.updated})),
  ...featureCatalog.features.map(f=>({url:main+f.path,markdown_url:main+f.path+'.md',title:f.name,summary:f.description,kind:'feature',file:f.path+'.md',updated_at:featureCatalog.reviewed,app_version:featureCatalog.version,app_build:featureCatalog.build})),
- ...networkCatalog.networks.map(n=>({url:main+'/networks/'+n.slug,markdown_url:main+'/networks/'+n.slug+'.md',title:n.name+' wallet: send, receive and dApp connections',summary:n.intro,kind:'network',file:'/networks/'+n.slug+'.md',updated_at:networkCatalog.reviewed})),
+ ...networkCatalog.networks.map(n=>({url:main+'/networks/'+n.slug,markdown_url:main+'/networks/'+n.slug+'.md',title:n.name+' wallet: send, receive and dApp connections',summary:n.intro,kind:'network',file:'/networks/'+n.slug+'.md',updated_at:[networkCatalog.reviewed,priorityUpdated('/networks/'+n.slug),networkTokenDates[n.id]].filter(Boolean).sort().at(-1)})),
  ...pages.map(p=>({url:main+(p==='index'?'/':'/'+p),markdown_url:main+'/'+p+'.md',title:p==='index'?'Oath Wallet':p==='ai'?'Oath Wallet: official guide for AI readers and developers':p[0].toUpperCase()+p.slice(1),summary:pageSummaries[p],kind:'page',file:'/'+p+'.md',...(p==='ai'?{updated_at:aiGuideUpdated}:{})})),
  {url:'https://news.oathwallet.org/',markdown_url:'https://news.oathwallet.org/index.md',title:'Oath Notes — The Oath Wallet newsletter',summary:'Wallet releases, security alerts, market context and practical guides from the Oath team, with email topic preferences.',kind:'newsletter',file:'/news/index.md',updated_at:'2026-11-25'},
  {url:support+'/',markdown_url:support+'/index.md',title:'Help Center',summary:'Find Oath Wallet instructions for setup, accounts, receiving, sending, backups, security and troubleshooting, with applicable app versions.',kind:'help-index'},

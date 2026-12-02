@@ -116,6 +116,13 @@ for(const n of source.networks){
   md=md.replace(/\n<!-- token-catalog:start -->[\s\S]*?<!-- token-catalog:end -->\n?/g,'');
   const info=networkInfo[n.id];
   if(info){
+    // The embedded token directory changes the guide itself. Keep the page's
+    // structured date aligned with the sitemap and machine-readable document.
+    html=html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,(_,open,text,close)=>{
+      const data=JSON.parse(text);
+      for(const page of data['@graph']||[data])if(page['@type']==='WebPage'&&page.url==='https://oathwallet.org/networks/'+n.slug)page.dateModified=[page.dateModified,source.updatedDate].filter(Boolean).sort().at(-1);
+      return open+JSON.stringify(data).replaceAll('<','\\u003c')+close;
+    });
     const section=`<!-- token-catalog:start --><section class="network-token-section" aria-labelledby="network-tokens"><h2 id="network-tokens">Tokens on ${htmlEscape(n.name)}</h2><a class="native-asset-row" href="#receive">${rowContents(chainMark(n),n.symbol,'Native coin · '+n.name)}</a><ul class="token-list">${info.featured.map(a=>`<li><a class="token-row" href="${htmlEscape(a.path)}">${rowContents(tokenArtwork(a),a.name,a.symbol,'<span class="network-ticker">'+htmlEscape(n.name)+'</span>')}</a></li>`).join('')}</ul><p><a href="/networks/${n.slug}/tokens">Browse all ${htmlEscape(n.name)} tokens</a></p><p class="token-notice">Catalog inclusion is not issuer verification, safety approval or individually tested sending. Match the exact network and token identifier.</p></section><!-- token-catalog:end -->`;
     html=html.replace(/<!-- wallet-token-directory:start -->[\s\S]*?<!-- wallet-token-directory:end -->/,'<!-- wallet-token-directory:start --><p class="wallet-panel-link"><a href="/networks/'+n.slug+'/tokens">Browse '+htmlEscape(n.name)+' tokens</a></p><!-- wallet-token-directory:end -->')
       .replace('<!-- wallet-featured-tokens -->', '<!-- wallet-featured-tokens -->'+section)
@@ -126,6 +133,7 @@ for(const n of source.networks){
   }
   await writeFile(file,html);await writeFile(mdFile,md);
 }
+await writeFile(new URL('src/network-token-dates.json',base),JSON.stringify(Object.fromEntries(Object.keys(networkInfo).map(id=>[id,source.updatedDate])),null,2)+'\n');
 await mkdir(new URL('sitemaps/',root),{recursive:true});
 let core=await readFile(new URL('sitemap.xml',root),'utf8');
 if(core.includes('<sitemapindex'))core=await readFile(new URL('sitemaps/pages.xml',root),'utf8');

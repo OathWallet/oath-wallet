@@ -4294,7 +4294,7 @@ Source review and sample screens do not establish a completed live transaction o
 
 Canonical: https://oathwallet.org/networks/bitcoin
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-30
 
 # Bitcoin wallet: send and receive BTC
 
@@ -4408,7 +4408,7 @@ Guidance reviewed for Oath 5.1.3 (113); updated 2026-11-30. [How we review guide
 
 Canonical: https://oathwallet.org/networks/ethereum
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-30
 
 # Ethereum wallet: send and receive ETH
 
@@ -4542,7 +4542,7 @@ Native coin: ETH. 6065 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/solana
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-30
 
 # Solana wallet: send and receive SOL
 
@@ -4676,7 +4676,7 @@ Native coin: SOL. 7465 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/gram
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Gram wallet: send and receive GRAM
 
@@ -4758,7 +4758,7 @@ Native coin: GRAM. 941 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/thorchain
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # THORChain wallet: send and receive RUNE
 
@@ -4825,7 +4825,7 @@ Native coin: RUNE. 1 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/bnb-smart-chain
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # BNB Smart Chain wallet: send and receive BNB
 
@@ -4903,7 +4903,7 @@ Native coin: BNB. 4502 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/polygon
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Polygon wallet: send and receive POL
 
@@ -4981,7 +4981,7 @@ Native coin: POL. 854 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/arbitrum
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Arbitrum wallet: send and receive ETH
 
@@ -5059,7 +5059,7 @@ Native coin: ETH. 3172 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/base
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-30
 
 # Base wallet: send and receive ETH
 
@@ -5169,7 +5169,7 @@ Native coin: ETH. 2924 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/optimism
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Optimism wallet: send and receive ETH
 
@@ -5247,7 +5247,7 @@ Native coin: ETH. 973 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/avalanche
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Avalanche C-Chain wallet: send and receive AVAX
 
@@ -5325,7 +5325,7 @@ Native coin: AVAX. 698 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/tron
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-12-02
 
 # TRON wallet: send and receive TRX
 
@@ -5453,7 +5453,7 @@ Native coin: TRX. 94 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/xrp-ledger
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # XRP Ledger wallet: send and receive XRP
 
@@ -5531,7 +5531,7 @@ Native coin: XRP. 37 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/near
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # NEAR Protocol wallet: send and receive NEAR
 
@@ -5609,7 +5609,7 @@ Native coin: NEAR. 82 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/sui
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-30
 
 # Sui Network wallet: send and receive SUI
 
@@ -5722,7 +5722,7 @@ Native coin: SUI. 159 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/aptos
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-30
 
 # Aptos Wallet on iPhone – Find Your Address and Receive APT
 
@@ -5822,7 +5822,7 @@ Native coin: APT. 61 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/polkadot
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-12-02
 
 # Polkadot Wallet for iPhone: Send DOT to a Polkadot.js Account
 
@@ -5916,7 +5916,7 @@ Native coin: DOT. 4 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/stellar
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Stellar wallet: send and receive XLM
 
@@ -6102,7 +6102,7 @@ Features depend on the app version, network, wallet type and the service you con
 
 Canonical: https://oathwallet.org/networks/bitcoin-cash
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-12-02
 
 # Bitcoin Cash wallet: send and receive BCH
 
@@ -6211,7 +6211,7 @@ Guidance reviewed for Oath 5.1.3 (113); updated 2026-12-02. [How we review guide
 
 Canonical: https://oathwallet.org/networks/arc
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Arc wallet: send and receive USDC
 
@@ -6286,7 +6286,7 @@ Native coin: USDC. 85 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/fantom
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-12-02
 
 # How to Get FTM on Fantom Opera: Receive FTM in Oath
 
@@ -6396,7 +6396,7 @@ Native coin: FTM. 135 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/flare
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Flare wallet: send and receive FLR
 
@@ -6474,7 +6474,7 @@ Native coin: FLR. 27 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/gnosis
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Gnosis wallet: send and receive xDAI
 
@@ -6552,7 +6552,7 @@ Native coin: xDAI. 111 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/linea
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Linea wallet: send and receive ETH
 
@@ -6630,7 +6630,7 @@ Native coin: ETH. 85 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/chiliz
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Chiliz wallet: send and receive CHZ
 
@@ -6708,7 +6708,7 @@ Native coin: CHZ. 63 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/iotex
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # IoTeX wallet: send and receive IOTX
 
@@ -6786,7 +6786,7 @@ Native coin: IOTX. 22 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/0g
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # 0G wallet: send and receive 0G
 
@@ -6860,7 +6860,7 @@ Native coin: 0G. 8 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/sei
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Sei wallet: send and receive SEI
 
@@ -6938,7 +6938,7 @@ Native coin: SEI. 38 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/filecoin
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Filecoin wallet: send and receive FIL
 
@@ -7010,7 +7010,7 @@ Native coin: FIL. 6 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/celo
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Celo wallet: send and receive CELO
 
@@ -7088,7 +7088,7 @@ Native coin: CELO. 63 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/monad
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Monad wallet: send and receive MON
 
@@ -7166,7 +7166,7 @@ Native coin: MON. 196 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/unichain
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Unichain wallet: send and receive ETH
 
@@ -7244,7 +7244,7 @@ Native coin: ETH. 39 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/hyperevm
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # HyperEVM wallet: send and receive HYPE
 
@@ -7322,7 +7322,7 @@ Native coin: HYPE. 920 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/robinhood-chain
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Robinhood Chain wallet: send and receive ETH
 
@@ -7400,7 +7400,7 @@ Native coin: ETH. 1385 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/scroll
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Scroll wallet: send and receive ETH
 
@@ -7478,7 +7478,7 @@ Native coin: ETH. 40 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/somnia
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Somnia wallet: send and receive SOMI
 
@@ -7550,7 +7550,7 @@ Native coin: SOMI. 6 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/story
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Story wallet: send and receive IP
 
@@ -7623,7 +7623,7 @@ Native coin: IP. 7 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/taiko
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Taiko wallet: send and receive ETH
 
@@ -7701,7 +7701,7 @@ Native coin: ETH. 14 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/telos
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Telos wallet: send and receive TLOS
 
@@ -7776,7 +7776,7 @@ Native coin: TLOS. 9 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/x-layer
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # X Layer wallet: send and receive OKB
 
@@ -7854,7 +7854,7 @@ Native coin: OKB. 791 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/plasma
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Plasma wallet: send and receive XPL
 
@@ -7932,7 +7932,7 @@ Native coin: XPL. 36 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/worldchain
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # World Chain wallet: send and receive ETH
 
@@ -8010,7 +8010,7 @@ Native coin: ETH. 28 catalog token entries.
 
 Canonical: https://oathwallet.org/networks/elysium
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-26
+Updated: 2026-11-29
 
 # Elysium wallet: send and receive HYPE
 

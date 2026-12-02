@@ -3,6 +3,7 @@ import {renderMarkdown} from './markdown.mjs';
 import bountyPolicy from '../content/bug-bounty.json' with {type:'json'};
 import compatibility from '../content/compatibility/catalog.json' with {type:'json'};
 import priorityGuidance from '../content/priority-guidance.json' with {type:'json'};
+import {priorityUpdated} from '../src/seo-guidance.js';
 import decisionGuides from '../content/decision-guides.json' with {type:'json'};
 // Canonical metadata and visible navigation for the existing three-site layout.
 // Does not rewrite editorial dates to the build time or manufacture translations.
@@ -178,12 +179,12 @@ for (const path of mainPaths) {
  const lab=compatibility.pages.find(p=>p.path===path);
  if(path==='/ai'){dates.set('https://oathwallet.org'+path,aiGuideUpdated);continue;}
  if(lab){dates.set('https://oathwallet.org'+path,lab.updated);continue;}
+ if(path==='/networks'||networkCatalog.networks.some(n=>path==='/networks/'+n.slug)){dates.set('https://oathwallet.org'+path,[networkCatalog.reviewed,priorityUpdated(path)].filter(Boolean).sort().at(-1));continue;}
  if(priorityGuidance.pages[path]?.updated) dates.set('https://oathwallet.org'+path,priorityGuidance.pages[path].updated);
  else if(decisionGuides.pages.some(p=>p.path===path)||priorityGuidance.pages[path]) dates.set('https://oathwallet.org'+path,'2026-11-06');
  else if(path.startsWith('/features/')) dates.set('https://oathwallet.org'+path,featureCatalog.reviewed);
  else if(path==='/bug-bounty') dates.set('https://oathwallet.org'+path,bountyPolicy.updated);
  else if(['/','/about','/features'].includes(path)) dates.set('https://oathwallet.org'+path,'2026-11-11');
- else if(path.startsWith('/networks')) dates.set('https://oathwallet.org'+path,networkCatalog.reviewed);
  else if(!dates.has('https://oathwallet.org'+path)) dates.set('https://oathwallet.org'+path,'2026-10-27');
 }
 const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${mainPaths.map(path=>{const url='https://oathwallet.org'+path;return `  <url><loc>${url}</loc>${dates.has(url)?`<lastmod>${esc(dates.get(url))}</lastmod>`:''}</url>`;}).join('\n')}\n</urlset>\n`;
