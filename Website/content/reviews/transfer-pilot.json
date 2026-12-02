@@ -11,7 +11,13 @@
       "example": "Branch examples with synthetic receipt fields.",
       "reviewedOn": "2026-12-02",
       "intervalDays": 90,
-      "primarySources": [],
+      "primarySources": [
+        "https://support.kraken.com/articles/advanced-api-faq",
+        "https://support.kraken.com/articles/360000674046-cryptocurrency-withdrawal-statuses",
+        "https://help.oathwallet.org/articles/transaction-status",
+        "https://solana.com/developers/docs/tokens/basics/create-token-account",
+        "https://xrpl.org/docs/concepts/transactions/source-and-destination-tags"
+      ],
       "sources": [
         {
           "file": "src/help/content.json",
