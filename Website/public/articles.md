@@ -2,6 +2,12 @@
 
 Current product guidance and dated editorial archives.
 
+## [Withdraw Bitcoin Cash from Kraken to Oath](https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath)
+
+Receive BCH from Kraken in Oath. Match the Bitcoin Cash network and CashAddr address, then trace the withdrawal to its on-chain payment.
+
+English · Published 2026-12-02 · Updated 2026-12-02
+
 ## [Send USDC from Coinbase to Oath on Base](https://articles.oathwallet.org/send-usdc-coinbase-to-oath-base)
 
 Send native USDC from Coinbase to Oath on Base. Match the network, review the fee, check the transaction and troubleshoot a pending withdrawal.

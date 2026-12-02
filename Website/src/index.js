@@ -36,14 +36,16 @@ export default {
   async scheduled(_event, env, ctx) { ctx.waitUntil(newsletterScheduled(env)); },
   async fetch(request, env, ctx) {
     const themePath = new URL(request.url).pathname;
+    let analytics = null;
+    if (themePath === '/_events') {
+      try { analytics = await handleAnalytics(request, env); }
+      catch { analytics = new Response(null, {status: 503, headers: {'Cache-Control': 'no-store'}}); }
+    }
     let response;
-    const special = compatibilityAlias(request) || handleRetiredTradingPages(request) || (['/theme.js','/theme.css'].includes(themePath) ? await env.ASSETS.fetch(request) : null) || handleSecurityTxt(request) || await handleSearchVerification(request, env) || handleRetiredArticle(request) || await handleTransferPreparation(request, env) || await handleAgentContent(request, env) || handleWalletLinks(request) || await handleHelp(request, env) || await handleArticleHost(request, env);
+    const special = analytics || compatibilityAlias(request) || handleRetiredTradingPages(request) || (['/theme.js','/theme.css'].includes(themePath) ? await env.ASSETS.fetch(request) : null) || handleSecurityTxt(request) || await handleSearchVerification(request, env) || handleRetiredArticle(request) || await handleTransferPreparation(request, env) || await handleAgentContent(request, env) || handleWalletLinks(request) || await handleHelp(request, env) || await handleArticleHost(request, env);
     const newsletter = special || await handleNewsletter(request, env);
     if (newsletter) {
       response = newsletter;
-    } else if (new URL(request.url).pathname === '/_events') {
-      try { response = await handleAnalytics(request, env); }
-      catch { response = new Response(null, {status: 503, headers: {'Cache-Control': 'no-store'}}); }
     } else {
       response = await serveRequest(request, env, ctx);
       if (response.ok && response.headers.get('Content-Type')?.includes('text/html')) {
@@ -52,8 +54,16 @@ export default {
         response = new Response(request.method === 'HEAD' ? null : html, { status:response.status, headers });
       }
       if (response.ok && response.headers.get('Content-Type')?.includes('text/html') && typeof HTMLRewriter !== 'undefined') {
-        response = new HTMLRewriter().on('head', {element(el) { el.append('<script src="/visitor-events.js" defer></script><link rel="stylesheet" href="/newsletter.css"><script src="/newsletter.js" defer></script>', {html:true}); }}).transform(response);
+        response = new HTMLRewriter().on('head', {element(el) { el.append('<link rel="stylesheet" href="/newsletter.css"><script src="/newsletter.js" defer></script>', {html:true}); }}).transform(response);
       }
+    }
+    if (response.ok && response.headers.get('Content-Type')?.includes('text/html')
+      && !response.headers.get('Cache-Control')?.includes('no-store')
+      && ['oathwallet.org','help.oathwallet.org','articles.oathwallet.org'].includes(new URL(request.url).hostname)
+      && typeof HTMLRewriter !== 'undefined') {
+      response = new HTMLRewriter().on('head', {element(el) {
+        el.append('<script src="/visitor-events.js" defer></script>', {html:true});
+      }}).transform(response);
     }
     response = await applyTheme(request, response);
     response = await applyAppBanner(request, response);

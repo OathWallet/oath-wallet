@@ -76,9 +76,11 @@ function screenshots(a) {
 // primary-source URLs have formatting; arbitrary HTML/Markdown is always escaped.
 function articleParagraph(text) {
  if (text.startsWith('## ')) return `<h3>${esc(text.slice(3))}</h3>`;
+ const guide = /^Read: \[([^\]]+)\]\((https:\/\/(?:help|articles)\.oathwallet\.org\/[^\s)]+)\)$/.exec(text);
+ if (guide) return `<p><a href="${esc(guide[2])}">${esc(guide[1])}</a></p>`;
  const source=/^Source: (https:\/\/[^\s]+)$/.exec(text);
  if (source) {
-  const official=/^https:\/\/(?:developers\.stellar\.org|xrpl\.org|solana\.com|developers\.tron\.network|docs\.near\.org|docs\.ton\.org|github\.com\/near\/nearcore)\//;
+  const official=/^https:\/\/(?:developers\.stellar\.org|xrpl\.org|solana\.com|developers\.tron\.network|docs\.near\.org|docs\.ton\.org|support\.kraken\.com|github\.com\/near\/nearcore)\//;
   if (official.test(source[1])) return `<p>Source: <a href="${esc(source[1])}" rel="noreferrer">${esc(source[1])}</a></p>`;
  }
  return `<p>${esc(text)}</p>`;

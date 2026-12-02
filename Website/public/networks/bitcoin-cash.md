@@ -81,10 +81,12 @@ The exchange may deduct a withdrawal fee or enforce a minimum. Check its final c
 
 Stop before another transfer. Identify the actual transaction and contact the receiving service about its recovery policy. Similar addresses do not guarantee recovery; never give support a recovery phrase or private key.
 
+- [Withdraw BCH from Kraken to Oath](https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath)
 - [Compare the Bitcoin receiving flow](https://oathwallet.org/networks/bitcoin)
 - [Open Receive in Oath](https://help.oathwallet.org/articles/receive-crypto)
 - [Check the network fee asset](https://oathwallet.org/networks/fees)
 - [Understand pending, confirmed and failed activity](https://help.oathwallet.org/articles/transaction-status)
+- [Trace a missing transfer](https://help.oathwallet.org/articles/find-missing-transfer)
 
 ### Sources and review
 
@@ -97,4 +99,4 @@ App steps checked against the linked release source; token identities and networ
 - [Oath 5.1.3: asset details and activity](https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift)
 - [Oath 5.1.3: supported send flows](https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift)
 
-Guidance reviewed for Oath 5.1.3 (113); updated 2026-11-30. [How we review guides](https://oathwallet.org/about#editorial).
+Guidance reviewed for Oath 5.1.3 (113); updated 2026-12-02. [How we review guides](https://oathwallet.org/about#editorial).

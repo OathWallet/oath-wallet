@@ -89,14 +89,15 @@ Ask for the public transaction ID and the exact network. Check the destination a
 
 Stop and check the original transaction before sending again. A matching address is not proof of recovery. Contact the receiving service for its supported recovery process; never provide recovery credentials to support.
 
-- [Withdraw USDT from Binance using TRON](https://articles.oathwallet.org/withdraw-usdt-binance-to-oath-tron)
+- [Follow the Binance USDT withdrawal guide](https://articles.oathwallet.org/withdraw-usdt-binance-to-oath-tron)
 - [Find the fee asset for your network](https://oathwallet.org/networks/fees)
 - [Choose a network for USDT or USDC](https://oathwallet.org/networks/choose-token-network)
 - [Check pending, confirmed or failed activity](https://help.oathwallet.org/articles/transaction-status)
 - [Follow the receiving instructions](https://help.oathwallet.org/articles/receive-crypto)
 - [TRON account and resource guidance](https://help.oathwallet.org/articles/use-tron)
+- [Trace a missing transfer](https://help.oathwallet.org/articles/find-missing-transfer)
 
-Guidance reviewed for Oath 5.1.3 (113); updated 2026-11-30. [How we review guides](https://oathwallet.org/about#editorial).
+Guidance reviewed for Oath 5.1.3 (113); updated 2026-12-02. [How we review guides](https://oathwallet.org/about#editorial).
 
 <!-- token-catalog:start -->
 ## Tokens on TRON

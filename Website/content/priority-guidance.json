@@ -25,7 +25,7 @@
       ],
       "links": [
         {
-          "label": "Withdraw USDT from Binance using TRON",
+          "label": "Follow the Binance USDT withdrawal guide",
           "url": "https://articles.oathwallet.org/withdraw-usdt-binance-to-oath-tron"
         },
         {
@@ -47,9 +47,13 @@
         {
           "url": "https://help.oathwallet.org/articles/use-tron",
           "label": "TRON account and resource guidance"
+        },
+        {
+          "label": "Trace a missing transfer",
+          "url": "https://help.oathwallet.org/articles/find-missing-transfer"
         }
       ],
-      "updated": "2026-11-30",
+      "updated": "2026-12-02",
       "version": "5.1.3",
       "build": 113,
       "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
@@ -1247,7 +1251,7 @@
       "updated": "2026-11-30"
     },
     "/networks/bitcoin-cash": {
-      "updated": "2026-11-30",
+      "updated": "2026-12-02",
       "version": "5.1.3",
       "build": 113,
       "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
@@ -1300,6 +1304,10 @@
       ],
       "links": [
         {
+          "label": "Withdraw BCH from Kraken to Oath",
+          "url": "https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath"
+        },
+        {
           "url": "/networks/bitcoin",
           "label": "Compare the Bitcoin receiving flow"
         },
@@ -1314,6 +1322,10 @@
         {
           "url": "https://help.oathwallet.org/articles/transaction-status",
           "label": "Understand pending, confirmed and failed activity"
+        },
+        {
+          "label": "Trace a missing transfer",
+          "url": "https://help.oathwallet.org/articles/find-missing-transfer"
         }
       ],
       "sources": [
@@ -1476,7 +1488,7 @@
       ]
     },
     "/networks/fantom": {
-      "updated": "2026-11-30",
+      "updated": "2026-12-02",
       "version": "5.1.3",
       "build": 113,
       "pageTitle": "How to Get FTM on Fantom Opera: Receive FTM in Oath",
@@ -1493,6 +1505,10 @@
       },
       "title": "Fantom Opera transfer questions",
       "questions": [
+        {
+          "q": "The service offers FTM. How do I check the receiving network?",
+          "a": "Open its deposit or withdrawal network selector and check for Fantom Opera. Compare its current network availability with Opera chain ID 250. If the service offers only Sonic or another network, ask the service about Opera support before confirming a transfer."
+        },
         {
           "q": "Do I need FTM already to receive it?",
           "a": "For an ordinary transfer from another wallet, the sender pays the Opera network fee in FTM. Your receiving wallet needs no starting balance. An exchange may charge a withdrawal fee. Keep some FTM in your wallet for a later send."
@@ -1526,6 +1542,10 @@
         {
           "label": "Oath’s released Receive screen",
           "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+        },
+        {
+          "label": "Trace a missing transfer",
+          "url": "https://help.oathwallet.org/articles/find-missing-transfer"
         }
       ],
       "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1"
@@ -1581,7 +1601,7 @@
       "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1"
     },
     "/networks/polkadot": {
-      "updated": "2026-11-30",
+      "updated": "2026-12-02",
       "version": "5.1.3",
       "build": 113,
       "pageTitle": "Polkadot Wallet for iPhone: Send DOT to a Polkadot.js Account",
@@ -1617,6 +1637,10 @@
       ],
       "links": [
         {
+          "label": "Go to the DOT sending steps",
+          "url": "#send"
+        },
+        {
           "label": "Open Accounts in Polkadot.js Apps",
           "url": "https://polkadot.js.org/apps/#/accounts"
         },
@@ -1635,6 +1659,10 @@
         {
           "label": "How the released Oath app checks a DOT transfer",
           "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/Packages/OathAnkr/Sources/OathAnkr/PolkadotSendClient.swift"
+        },
+        {
+          "label": "Trace a missing transfer",
+          "url": "https://help.oathwallet.org/articles/find-missing-transfer"
         }
       ],
       "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1"

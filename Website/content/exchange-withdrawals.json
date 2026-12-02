@@ -89,6 +89,26 @@
       "linkedFrom": [
         "/networks/bitcoin"
       ]
+    },
+    {
+      "slug": "withdraw-bitcoin-cash-kraken-to-oath",
+      "url": "https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath",
+      "product": "Kraken web interface",
+      "asset": "BCH",
+      "exchangeNetwork": "Bitcoin Cash",
+      "assetID": "bitcoin-cash:native",
+      "reviewedOn": "2026-12-02",
+      "verification": "Official Kraken documentation and released Oath source reviewed. Receipt example is synthetic. Account eligibility and funded withdrawal unverified.",
+      "sources": [
+        "https://support.kraken.com/articles/360001474826-supported-address-formats-for-cryptocurrency-withdrawal",
+        "https://support.kraken.com/articles/360000672763-how-to-withdraw-cryptocurrencies-from-your-kraken-account",
+        "https://support.kraken.com/articles/360000767986-cryptocurrency-withdrawal-fees-and-minimums",
+        "https://oathwallet.org/networks/bitcoin-cash"
+      ],
+      "linkedFrom": [
+        "https://oathwallet.org/networks/bitcoin-cash",
+        "https://help.oathwallet.org/articles/find-missing-transfer"
+      ]
     }
   ]
 }

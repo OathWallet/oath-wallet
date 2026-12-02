@@ -1,6 +1,6 @@
 /* First-party anonymous website statistics. No GPS, fingerprinting or query strings. */
 (() => {
-  if (location.hostname !== 'oathwallet.org' || window.__oathVisitorEventsLoaded) return;
+  if (!['oathwallet.org','help.oathwallet.org','articles.oathwallet.org'].includes(location.hostname) || window.__oathVisitorEventsLoaded) return;
   window.__oathVisitorEventsLoaded = true;
   let pending = Promise.resolve();
   // Crawler rendering is not a visitor event. Skip the request before creating

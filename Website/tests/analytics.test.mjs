@@ -36,3 +36,19 @@ test('cross-site injection and malformed payloads rejected',async()=>{
 test('browser and platform are coarse categories',()=>{
  assert.deepEqual(classifyAgent('Mozilla Macintosh Chrome/123 Edg/123'),{browser:'Edge',os:'macOS',device:'Desktop'});
 });
+
+test('subdomain paths retain their host context and reject forged origins', async () => {
+  for (const [host, prefix] of [['help.oathwallet.org','/help'],['articles.oathwallet.org','/articles']]) {
+    const request = new Request('https://' + host + '/_events');
+    const result = eventMetadata({...body, path:'/receipt?private=value#fragment'}, request, id);
+    assert.equal(result.path, prefix + '/receipt');
+    assert.equal(result.referrer, 'google.com');
+    assert.equal(eventMetadata({...body,path:'https://oathwallet.org/receipt'},request,id),null);
+    for (const origin of ['https://oathwallet.org','https://evil.example']) {
+      const forged = new Request(request.url,{method:'POST',headers:{origin},body:JSON.stringify(body)});
+      assert.equal((await handleAnalytics(forged,{})).status,403);
+    }
+    const optedOut = new Request(request.url,{method:'POST',headers:{origin:'https://' + host,dnt:'1'},body:'{}'});
+    assert.equal((await handleAnalytics(optedOut,{})).status,202);
+  }
+});

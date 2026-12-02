@@ -1207,7 +1207,7 @@
       "markdown_url": "https://help.oathwallet.org/articles/token-not-found.md",
       "title": "Why isn’t a token appearing?",
       "summary": "Check the wallet, network, address and lookup result before assuming funds are missing.",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
       "app_version": "Oath 5.1.3 (113)",
       "kind": "help"
@@ -1317,7 +1317,7 @@
       "markdown_url": "https://help.oathwallet.org/articles/solana-address-path.md",
       "title": "Choose Phantom or Trust Wallet’s Solana path",
       "summary": "Match the Solana account derived by the wallet you are recovering.",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
       "app_version": "Oath 5.1.3 (113)",
       "kind": "help"
@@ -1361,7 +1361,7 @@
       "markdown_url": "https://help.oathwallet.org/articles/transaction-status.md",
       "title": "Understand pending, confirmed and failed activity",
       "summary": "Use status to distinguish a submitted transaction from a settled one.",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
       "app_version": "Oath 5.1.3 (113)",
       "kind": "help"
@@ -1911,7 +1911,7 @@
       "markdown_url": "https://help.oathwallet.org/articles/send-tags-and-memos.md",
       "title": "Enter destination tags and memos",
       "summary": "Include the extra reference an exchange or shared receiving account needs to credit your transfer.",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
       "app_version": "Oath 5.1.3 (113)",
       "kind": "help"
@@ -1933,7 +1933,7 @@
       "markdown_url": "https://help.oathwallet.org/articles/send-troubleshooting.md",
       "title": "Resolve a transfer that cannot be sent",
       "summary": "Work out whether the problem is validation, fees, authorization, provider access or an uncertain submission.",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
       "app_version": "Oath 5.1.3 (113)",
       "kind": "help"
@@ -2210,6 +2210,39 @@
       "summary": "Choose what to pay and receive, review the minimum payout and network costs, then follow the actual settlement.",
       "updated_at": "2026-11-30T00:00:00Z",
       "published_at": "2026-11-30T00:00:00Z",
+      "app_version": "Oath 5.1.3 (113)",
+      "kind": "help"
+    },
+    {
+      "language": "en",
+      "url": "https://help.oathwallet.org/articles/find-missing-transfer",
+      "markdown_url": "https://help.oathwallet.org/articles/find-missing-transfer.md",
+      "title": "Find a missing crypto transfer",
+      "summary": "Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.",
+      "updated_at": "2026-12-02T00:00:00Z",
+      "published_at": "2026-12-02T00:00:00Z",
+      "app_version": "Oath 5.1.3 (113)",
+      "kind": "help"
+    },
+    {
+      "language": "en",
+      "url": "https://help.oathwallet.org/articles/xrp-exchange-deposit-missing-tag",
+      "markdown_url": "https://help.oathwallet.org/articles/xrp-exchange-deposit-missing-tag.md",
+      "title": "Check an XRP exchange deposit with a missing tag",
+      "summary": "Read a confirmed XRP receipt, compare its destination tag with your exchange instructions and contact the receiving service about missing credit.",
+      "updated_at": "2026-12-02T00:00:00Z",
+      "published_at": "2026-12-02T00:00:00Z",
+      "app_version": "Oath 5.1.3 (113)",
+      "kind": "help"
+    },
+    {
+      "language": "en",
+      "url": "https://help.oathwallet.org/articles/solana-token-account-owner",
+      "markdown_url": "https://help.oathwallet.org/articles/solana-token-account-owner.md",
+      "title": "Identify the owner of a Solana token account",
+      "summary": "Read a Solana token transfer by checking its mint, destination token account and wallet owner, then find the matching account in Oath.",
+      "updated_at": "2026-12-02T00:00:00Z",
+      "published_at": "2026-12-02T00:00:00Z",
       "app_version": "Oath 5.1.3 (113)",
       "kind": "help"
     },
@@ -2519,6 +2552,16 @@
       "summary": "Bitget’s $388 million breach exposes the difference between a protected balance and control of your money. A sourced examination of exchange failures, self-custody, and the responsibilities that come with your keys.",
       "updated_at": "2026-09-28T16:43:23.113114+00:00",
       "published_at": "2026-09-28T16:43:23.113114+00:00",
+      "kind": "article"
+    },
+    {
+      "language": "en",
+      "url": "https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath",
+      "markdown_url": "https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath.md",
+      "title": "Withdraw Bitcoin Cash from Kraken to Oath",
+      "summary": "Receive BCH from Kraken in Oath. Match the Bitcoin Cash network and CashAddr address, then trace the withdrawal to its on-chain payment.",
+      "updated_at": "2026-12-02T00:00:00Z",
+      "published_at": "2026-12-02T00:00:00Z",
       "kind": "article"
     },
     {
