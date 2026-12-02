@@ -10,6 +10,7 @@ import worker from '../src/index.js';
 import {articleURL,handleArticleHost,migrateArticleLinks} from '../src/article-host.js';
 import {articleRoutes} from '../src/article-routes.js';
 import {handleHelp} from '../src/help/index.js';
+import {redirectMisroutedHelpLink} from '../src/misrouted-help-links.js';
 import {article,collection,searchResults} from '../src/help/render.js';
 import data from '../src/help/content.json' with {type:'json'};
 const env={ASSETS:{async fetch(req){
@@ -26,6 +27,29 @@ test('old support URLs permanently redirect to the canonical Help Center',async(
  const sitemap=await(await worker.fetch(new Request('https://oathwallet.org/sitemaps/pages.xml'),env)).text();
  assert.doesNotMatch(sitemap,/\/support|\/articles|articles\.oathwallet/);
  assert.equal([...sitemap.matchAll(/<loc>/g)].length,10 + compatibility.pages.length + networks.networks.length + features.features.length + decisionGuides.pages.length);
+});
+test('older wrong-host Help links reach existing guides without taking over published articles',async()=>{
+ for(const method of ['GET','HEAD'])for(const [host,path,target] of [
+  ['oathwallet.org','/articles/find-missing-transfer','/articles/find-missing-transfer'],
+  ['www.oathwallet.org','/articles/use-tron.html','/articles/use-tron'],
+  ['articles.oathwallet.org','/find-missing-transfer','/articles/find-missing-transfer'],
+  ['articles.oathwallet.org','/articles/use-tron.md','/articles/use-tron.md'],
+  ['oathwallet.org','/collections/start/','/collections/start'],
+  ['oathwallet.org','/collections/start.md','/collections/start.md'],
+ ]){
+  const response=await worker.fetch(new Request('https://'+host+path+'?from=search',{method}),env);
+  assert.equal(response.status,308);assert.equal(response.headers.get('Location'),'https://help.oathwallet.org'+target+'?from=search');
+  const destination=await worker.fetch(new Request(response.headers.get('Location'),{method}),env);
+  assert.equal(destination.status,200,target);
+  if(method==='HEAD')assert.equal(await destination.text(),'');
+ }
+ for(const path of Object.keys(articleRoutes))assert.equal(redirectMisroutedHelpLink(new Request('https://oathwallet.org'+path)),null,path);
+ for(const url of ['https://oathwallet.org/articles/made-up-guide','https://oathwallet.org/collections/made-up',
+  'https://articles.oathwallet.org/security','https://help.oathwallet.org/articles/use-tron','https://example.com/articles/use-tron']){
+  assert.equal(redirectMisroutedHelpLink(new Request(url)),null,url);
+ }
+ assert.equal(redirectMisroutedHelpLink(new Request('https://oathwallet.org/articles/use-tron',{method:'POST'})),null);
+ assert.equal((await worker.fetch(new Request('https://articles.oathwallet.org/made-up-guide'),env)).status,404);
 });
 test('article sitemap covers canonical editions with real modification dates and correct Markdown canonicals',async()=>{
  const sitemap=await(await handleArticleHost(new Request('https://articles.oathwallet.org/sitemap.xml'),env)).text();

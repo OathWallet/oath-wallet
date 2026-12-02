@@ -22,6 +22,19 @@ for (const url of ['https://help.oathwallet.org/articles/use-tron', 'https://art
   for (const entry of entries) assert.ok(Date.parse(entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]) >= Date.parse(publicLinksUpdatedAt), url+' sitemap does not advertise the link correction');
 }
 console.log('Verified absolute subdomain navigation and sitemap refresh dates for search ingestion.');
+for (const [url, target] of [
+  ['https://oathwallet.org/articles/find-missing-transfer', 'https://help.oathwallet.org/articles/find-missing-transfer'],
+  ['https://articles.oathwallet.org/find-missing-transfer', 'https://help.oathwallet.org/articles/find-missing-transfer'],
+  ['https://oathwallet.org/collections/start', 'https://help.oathwallet.org/collections/start'],
+]) {
+  const response = await fetch(url, {redirect: 'manual', signal: AbortSignal.timeout(20000)});
+  assert.equal(response.status, 308, url);
+  assert.equal(response.headers.get('Location'), target, url);
+  const destination = await fetch(target, {signal: AbortSignal.timeout(20000)});
+  assert.equal(destination.status, 200, target);
+  assert.ok((await destination.text()).includes(`rel="canonical" href="${target}"`), target);
+}
+console.log('Verified older wrong-host Help links redirect to the canonical live guides.');
 
 for (const url of ['https://oathwallet.org/', 'https://oathwallet.org/networks/ethereum', 'https://help.oathwallet.org/', 'https://articles.oathwallet.org/']) {
   const response = await fetch(url, {signal: AbortSignal.timeout(20000)});

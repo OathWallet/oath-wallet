@@ -3,6 +3,7 @@ import compatibility from '../content/compatibility/catalog.json' with {type:'js
 import {applyTheme} from './theme.js';
 import {applyAppBanner} from './app-banner.js';
 import {applyPublicLinks} from './public-links.js';
+import {redirectMisroutedHelpLink} from './misrouted-help-links.js';
 import {handleSecurityTxt} from './security-txt.js';
 import {handleSearchVerification} from './search-verification.js';
 import {handleArtwork} from './artwork-route.js';
@@ -43,7 +44,7 @@ export default {
       catch { analytics = new Response(null, {status: 503, headers: {'Cache-Control': 'no-store'}}); }
     }
     let response;
-    const special = analytics || compatibilityAlias(request) || handleRetiredTradingPages(request) || (['/theme.js','/theme.css'].includes(themePath) ? await env.ASSETS.fetch(request) : null) || handleSecurityTxt(request) || await handleSearchVerification(request, env) || handleRetiredArticle(request) || await handleTransferPreparation(request, env) || await handleAgentContent(request, env) || handleWalletLinks(request) || await handleHelp(request, env) || await handleArticleHost(request, env);
+    const special = analytics || compatibilityAlias(request) || handleRetiredTradingPages(request) || (['/theme.js','/theme.css'].includes(themePath) ? await env.ASSETS.fetch(request) : null) || handleSecurityTxt(request) || await handleSearchVerification(request, env) || handleRetiredArticle(request) || await handleTransferPreparation(request, env) || await handleAgentContent(request, env) || handleWalletLinks(request) || redirectMisroutedHelpLink(request) || await handleHelp(request, env) || await handleArticleHost(request, env);
     const newsletter = special || await handleNewsletter(request, env);
     if (newsletter) {
       response = newsletter;
