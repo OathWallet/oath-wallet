@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {handleHelp} from '../src/help/index.js';
+import {handleNewsletter} from '../src/newsletter.js';
 import {publicLinksUpdatedAt} from '../src/public-links.js';
 
 // Use the Workers runtime shipped with our pinned Wrangler, including its real
@@ -35,6 +36,15 @@ test('indexed subdomain links keep their document host and public response bound
     assert.equal(result.headers.get('Content-Security-Policy'), "default-src 'self'");
     assert.equal(result.headers.get('Cache-Control'), 'public, max-age=60');
     assert.equal(result.headers.get('ETag'), null);
+
+    const newsURL = 'https://news.oathwallet.org/';
+    const news = await handleNewsletter(new Request(newsURL), {ASSETS: {fetch: async () =>
+      new Response(await readFile(new URL('../public/news/index.html', import.meta.url)), {headers: {'Content-Type': 'text/html'}})}});
+    assert.equal(news.headers.get('Cache-Control'), 'no-store');
+    const newsHTML = await news.text();
+    assert.match(newsHTML, /href="https:\/\/news\.oathwallet\.org\/admin"/);
+    assert.doesNotMatch(newsHTML, /<a\b[^>]*href="\/(?!\/)/);
+    assert.equal(await (await rewrite(newsURL, newsHTML, {'X-Test-Cache': 'no-store'})).text(), newsHTML);
 
     const links = '<a href="../guide?x=1&amp;y=2">Guide</a><a href="#steps">Steps</a>'
       + '<a href="https://oathwallet.org/security">Security</a><a href="mailto:team@example.com">Email</a>'
