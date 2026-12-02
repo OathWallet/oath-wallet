@@ -15,7 +15,7 @@ This bundle contains editorial and Help documents. Token catalog documents are p
 
 Canonical: https://news.oathwallet.org/
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-11-25
+Updated: 2026-12-02T13:31:00.000Z
 
 # Oath Notes — The Oath Wallet newsletter
 
