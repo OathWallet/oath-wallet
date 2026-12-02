@@ -80,7 +80,7 @@ function articleParagraph(text) {
  if (guide) return `<p><a href="${esc(guide[2])}">${esc(guide[1])}</a></p>`;
  const source=/^Source: (https:\/\/[^\s]+)$/.exec(text);
  if (source) {
-  const official=/^https:\/\/(?:developers\.stellar\.org|xrpl\.org|solana\.com|developers\.tron\.network|docs\.near\.org|docs\.ton\.org|support\.kraken\.com|github\.com\/near\/nearcore)\//;
+  const official=/^https:\/\/(?:developers\.stellar\.org|xrpl\.org|solana\.com|developers\.tron\.network|docs\.near\.org|docs\.ton\.org|support\.kraken\.com|bitcoincore\.org|www\.docs\.sui\.io|docs\.arbitrum\.io|github\.com\/(?:near\/(?:nearcore|NEPs)|OathWallet\/oath-wallet))\//;
   if (official.test(source[1])) return `<p>Source: <a href="${esc(source[1])}" rel="noreferrer">${esc(source[1])}</a></p>`;
  }
  return `<p>${esc(text)}</p>`;

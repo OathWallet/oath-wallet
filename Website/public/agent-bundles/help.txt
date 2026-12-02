@@ -2137,6 +2137,16 @@ A failed execution can consume network fees without delivering the intended asse
 
 If the network result is uncertain, preserve the transaction ID and wait for a definitive status before making a duplicate payment.
 
+## A successful Arbitrum payment awaiting exchange credit
+
+For a transfer on Arbitrum One, inspect the execution result, destination and token contract on that network. Arbitrum has multiple confirmation stages, including sequencer confirmation and later finality backed by Ethereum. A receiving exchange applies its own deposit confirmation and asset requirements.
+
+In a synthetic example, the explorer shows a successful Arbitrum One token transfer to the exchange’s deposit address, while the exchange still shows pending. Check that it supports this exact token on Arbitrum One and read its current crediting requirements. Keep the same transaction ID for its support team. An ordinary exchange deposit and an L2-to-L1 bridge withdrawal have different workflows.
+
+Source: https://docs.arbitrum.io/get-started/faq
+
+Read: [Trace a missing transfer](https://help.oathwallet.org/articles/find-missing-transfer)
+
 ## Steps
 
 1. Open the transaction from History or its asset’s Activity.
@@ -2158,7 +2168,7 @@ A failed transaction may still incur a network fee on some chains. A pending inc
 
 Canonical: https://help.oathwallet.org/articles/canceled-replaced
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-10-28T00:00:00Z
+Updated: 2026-12-02T00:00:00Z
 Applies to app version: Oath 5.1.3 (113)
 
 # What do Canceled and Replaced mean?
@@ -2170,6 +2180,16 @@ Open the exact transaction and compare its network and full identifier. A pendin
 Replacement can cause the original transaction and its successor to have different outcomes. Inspect the relevant identifiers and final network result before counting a payment twice.
 
 A cancellation attempt is itself subject to network ordering and fees where supported. A confirmed original transfer cannot be undone by deleting its history entry or disconnecting a dApp.
+
+## Follow a replaced Bitcoin payment
+
+A Bitcoin replacement spends one or more of the original payment’s inputs. Follow the replacement transaction ID and compare the output paying the intended recipient. The replacement can change the fee and outputs while the original remains visible in history.
+
+In a synthetic example, transaction A is unconfirmed and transaction B replaces it. Only B appears in a confirmed block. Check the destination output in B to establish the payment amount. Counting both history rows would overstate the payment.
+
+Source: https://bitcoincore.org/en/faq/optin_rbf/
+
+Read: [Trace the original transfer](https://help.oathwallet.org/articles/find-missing-transfer)
 
 ## Steps
 
@@ -2185,6 +2205,7 @@ Oath does not infer cancellation merely because a request failed or a transactio
 - [Read your transaction activity](https://help.oathwallet.org/articles/transaction-list.md): See the direction, time and amount for an asset’s transactions.
 - [Open transaction details](https://help.oathwallet.org/articles/transaction-details.md): Review the useful details without navigating raw blockchain data.
 - [Understand pending, confirmed and failed activity](https://help.oathwallet.org/articles/transaction-status.md): Use status to distinguish a submitted transaction from a settled one.
+- [Find a missing crypto transfer](https://help.oathwallet.org/articles/find-missing-transfer.md): Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.
 
 ---
 
@@ -2981,7 +3002,7 @@ Balances, discovered tokens and activity follow the active Solana address.
 
 Canonical: https://help.oathwallet.org/articles/use-tron
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-10-28T00:00:00Z
+Updated: 2026-12-02T00:00:00Z
 Applies to app version: Oath 5.1.3 (113)
 
 # Use TRON in Oath
@@ -2993,6 +3014,16 @@ TRC-20 transfers may consume Energy and Bandwidth, with TRX burned when resource
 Discovery, activity and price coverage can differ between native assets and tokens. If a quote is unavailable, the token quantity can still be correct; do not interpret missing market data as a zero price.
 
 Check the active wallet before every action. Imported private keys may expose fewer accounts or address types than a full recovery-phrase wallet.
+
+## Read an OUT_OF_ENERGY result
+
+A TRC-20 transfer runs a smart contract. Open its public receipt and check the execution result. OUT_OF_ENERGY means the execution exhausted its permitted Energy. Review the actual fees charged and the available TRX and resources before preparing another transfer.
+
+In a synthetic receipt, a transfer is included in a block but reports OUT_OF_ENERGY. The intended token delivery failed even though network resources were consumed. Refresh balances and the fee estimate before making a new review. The next estimate can differ because contract execution and resource availability can change.
+
+Source: https://developers.tron.network/docs/smart-contract-errors
+
+Read: [Check native account activation](https://help.oathwallet.org/articles/account-activation-and-reserves)
 
 ## Steps
 
@@ -3010,6 +3041,7 @@ Choose TRON at the sender for TRX and compatible TRON tokens.
 - [Search for a coin or token](https://help.oathwallet.org/articles/search-assets.md): Find an asset by its name, symbol, network or saved token address.
 - [View the active wallet’s full transaction history](https://help.oathwallet.org/articles/full-transaction-history.md): Review available coin and token activity together across the active wallet’s networks.
 - [Open an asset’s screen](https://help.oathwallet.org/articles/asset-screen.md): View one asset’s value, quantity, market information and activity.
+- [Find a missing crypto transfer](https://help.oathwallet.org/articles/find-missing-transfer.md): Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.
 
 ---
 
@@ -3083,7 +3115,7 @@ Uses an Aptos account and network-specific token identities.
 
 Canonical: https://help.oathwallet.org/articles/use-sui
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-10-28T00:00:00Z
+Updated: 2026-12-02T00:00:00Z
 Applies to app version: Oath 5.1.3 (113)
 
 # Use Sui Network in Oath
@@ -3095,6 +3127,18 @@ Keep SUI for gas. Coin type identifies the token. A 0x address alone does not es
 Discovery, activity and price coverage can differ between native assets and tokens. If a quote is unavailable, the token quantity can still be correct; do not interpret missing market data as a zero price.
 
 Check the active wallet before every action. Imported private keys may expose fewer accounts or address types than a full recovery-phrase wallet.
+
+## Check the gas budget and current funds
+
+Sui sends need usable SUI for their gas budget. Oath’s released planner can use an address balance or suitable SUI coin objects. A different token’s quantity cannot cover that SUI budget. A coin object also has a current version and can be affected by another pending transaction.
+
+In a synthetic example, a wallet holds 20 units of TOKEN_A and a small SUI balance. Its prepared gas budget exceeds the usable SUI. The token quantity is present, but that send needs more usable SUI or an updated valid estimate. Check the pending transaction first if the same funds were recently used.
+
+Source: https://www.docs.sui.io/develop/testing-debugging/common-errors
+
+Read: [Resolve a transfer that cannot be sent](https://help.oathwallet.org/articles/send-troubleshooting)
+
+Source: https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/Packages/OathAnkr/Sources/OathAnkr/SuiSendPlan.swift
 
 ## Steps
 
@@ -3112,12 +3156,13 @@ Uses a Sui account and Sui coin types.
 - [Search for a coin or token](https://help.oathwallet.org/articles/search-assets.md): Find an asset by its name, symbol, network or saved token address.
 - [View the active wallet’s full transaction history](https://help.oathwallet.org/articles/full-transaction-history.md): Review available coin and token activity together across the active wallet’s networks.
 - [Open an asset’s screen](https://help.oathwallet.org/articles/asset-screen.md): View one asset’s value, quantity, market information and activity.
+- [Find a missing crypto transfer](https://help.oathwallet.org/articles/find-missing-transfer.md): Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.
 
 ---
 
 Canonical: https://help.oathwallet.org/articles/use-near
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-10-28T00:00:00Z
+Updated: 2026-12-02T00:00:00Z
 Applies to app version: Oath 5.1.3 (113)
 
 # Use NEAR Protocol in Oath
@@ -3129,6 +3174,20 @@ Compare the complete named or implicit account with the intended recipient. Fung
 Discovery, activity and price coverage can differ between native assets and tokens. If a quote is unavailable, the token quantity can still be correct; do not interpret missing market data as a zero price.
 
 Check the active wallet before every action. Imported private keys may expose fewer accounts or address types than a full recovery-phrase wallet.
+
+## Separate token registration from the network fee
+
+A NEAR fungible-token contract keeps its own account balance records. It can require the recipient to register storage on that contract. Oath’s token-send preparation checks storage_balance_of and includes storage_deposit when its prepared plan requires registration.
+
+In a synthetic example, the recipient can receive native NEAR but has no storage registration on TOKEN_CONTRACT_A. The token-send review includes a storage deposit and a network fee. Funding the native account alone does not establish registration with every token contract. Check the named token contract and receiver before confirming.
+
+Source: https://github.com/near/NEPs/blob/master/neps/nep-0145.md
+
+Source: https://docs.near.org/primitives/ft/standard
+
+Read: [Review storage and activation](https://help.oathwallet.org/articles/account-activation-and-reserves)
+
+Source: https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/Packages/OathAnkr/Sources/OathAnkr/NearSendClient.swift
 
 ## Steps
 
@@ -3146,6 +3205,7 @@ Shows data for the wallet’s active NEAR account.
 - [Search for a coin or token](https://help.oathwallet.org/articles/search-assets.md): Find an asset by its name, symbol, network or saved token address.
 - [View the active wallet’s full transaction history](https://help.oathwallet.org/articles/full-transaction-history.md): Review available coin and token activity together across the active wallet’s networks.
 - [Open an asset’s screen](https://help.oathwallet.org/articles/asset-screen.md): View one asset’s value, quantity, market information and activity.
+- [Find a missing crypto transfer](https://help.oathwallet.org/articles/find-missing-transfer.md): Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.
 
 ---
 
@@ -3185,7 +3245,7 @@ Shows XRP and supported issued assets for the active ledger account.
 
 Canonical: https://help.oathwallet.org/articles/use-stellar
 Current Oath release: 5.1.3 (build 113).
-Updated: 2026-10-28T00:00:00Z
+Updated: 2026-12-02T00:00:00Z
 Applies to app version: Oath 5.1.3 (113)
 
 # Use Stellar in Oath
@@ -3197,6 +3257,16 @@ Choose the correct memo type and exact value required by an exchange. Issued ass
 Discovery, activity and price coverage can differ between native assets and tokens. If a quote is unavailable, the token quantity can still be correct; do not interpret missing market data as a zero price.
 
 Check the active wallet before every action. Imported private keys may expose fewer accounts or address types than a full recovery-phrase wallet.
+
+## Check a trustline and the spendable XLM
+
+An issued Stellar asset is identified by its asset code and issuer. Check whether the recipient accepts that precise asset through a trustline. Native XLM uses its own receiving flow. Minimum balances, existing entries and liabilities also affect how much XLM can be spent.
+
+In a synthetic example, an account has 3 XLM, one ordinary trustline, no sponsorship and no selling liabilities. If the ledger base reserve is 0.5 XLM, its minimum balance is 1.5 XLM. Sending 2 XLM would leave too little to maintain that reserve and pay the transaction fee. Use the current ledger and review screen for real amounts.
+
+Source: https://developers.stellar.org/docs/learn/fundamentals/lumens
+
+Read: [Understand account reserves](https://help.oathwallet.org/articles/account-activation-and-reserves)
 
 ## Steps
 
@@ -3214,6 +3284,7 @@ Shows XLM and supported assets for the active Stellar account.
 - [Search for a coin or token](https://help.oathwallet.org/articles/search-assets.md): Find an asset by its name, symbol, network or saved token address.
 - [View the active wallet’s full transaction history](https://help.oathwallet.org/articles/full-transaction-history.md): Review available coin and token activity together across the active wallet’s networks.
 - [Open an asset’s screen](https://help.oathwallet.org/articles/asset-screen.md): View one asset’s value, quantity, market information and activity.
+- [Find a missing crypto transfer](https://help.oathwallet.org/articles/find-missing-transfer.md): Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.
 
 ---
 
