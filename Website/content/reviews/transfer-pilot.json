@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "cohort": "2026-12-02-transfer-guidance",
+  "owner": "Oath team",
+  "firstCompleteObservationDay": "2026-12-03",
+  "pages": [
+    {
+      "url": "https://help.oathwallet.org/articles/find-missing-transfer",
+      "owner": "Oath team — Help and protocol editorial review",
+      "task": "Choose the next check from a missing public transaction ID, pending or failed transaction, or confirmed transfer.",
+      "example": "Branch examples with synthetic receipt fields.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [],
+      "sources": [
+        {
+          "file": "src/help/content.json",
+          "helpSlug": "find-missing-transfer",
+          "sha256": "be24de3a9058c65198a204731a50ed2baa949a92089c9bf67f647c9912a322cc"
+        }
+      ]
+    },
+    {
+      "url": "https://help.oathwallet.org/articles/xrp-exchange-deposit-missing-tag",
+      "owner": "Oath team — Help and protocol editorial review",
+      "task": "Compare a validated XRP payment destination and tag with an exchange deposit instruction.",
+      "example": "Synthetic expected and received tags 24680 and 24681.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://xrpl.org/docs/concepts/transactions/source-and-destination-tags",
+        "https://support.kraken.com/articles/360000184443-destination-tag-for-ripple-xrp-deposits"
+      ],
+      "sources": [
+        {
+          "file": "src/help/content.json",
+          "helpSlug": "xrp-exchange-deposit-missing-tag",
+          "sha256": "cdf99762cf4bccb7a7a0690c1ce12ee9d64bee9dddee41b99d52cc76b62be45f"
+        }
+      ]
+    },
+    {
+      "url": "https://help.oathwallet.org/articles/solana-token-account-owner",
+      "owner": "Oath team — Help and protocol editorial review",
+      "task": "Identify the token mint, receiving token account and wallet authority on a Solana receipt.",
+      "example": "Symbolic mint, token account and wallet owner.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://solana.com/developers/docs/tokens/basics/create-token-account"
+      ],
+      "sources": [
+        {
+          "file": "src/help/content.json",
+          "helpSlug": "solana-token-account-owner",
+          "sha256": "bc8605fc73fc9978fe16bdc2d504a1a130f29761cc35458b0b6794afebcb12b6"
+        }
+      ]
+    },
+    {
+      "url": "https://help.oathwallet.org/articles/canceled-replaced",
+      "owner": "Oath team — Help and protocol editorial review",
+      "task": "Compare the replacement Bitcoin transaction outputs before treating the original payment as received.",
+      "example": "Synthetic original and replacement transaction comparison.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://bitcoincore.org/en/faq/optin_rbf/"
+      ],
+      "sources": [
+        {
+          "file": "src/help/content.json",
+          "helpSlug": "canceled-replaced",
+          "sha256": "283e95ab165d8b7ce9f33fbc2ce953402e03413f4efaef697ee5292a317d9f67"
+        }
+      ]
+    },
+    {
+      "url": "https://help.oathwallet.org/articles/use-tron",
+      "owner": "Oath team — Help and protocol editorial review",
+      "task": "Distinguish a transaction included in a block from a successful TRC-20 transfer when Energy runs out.",
+      "example": "Synthetic failed contract execution.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://developers.tron.network/docs/smart-contract-errors"
+      ],
+      "sources": [
+        {
+          "file": "src/help/content.json",
+          "helpSlug": "use-tron",
+          "sha256": "ef61f34650a0430df12ed22f3cc3b72f8a3836d1091a929669adf8db89493607"
+        }
+      ]
+    },
+    {
+      "url": "https://help.oathwallet.org/articles/use-stellar",
+      "owner": "Oath team — Help and protocol editorial review",
+      "task": "Distinguish trustline and reserve requirements from the fee balance.",
+      "example": "Synthetic 3 XLM account and one trustline.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://developers.stellar.org/docs/learn/fundamentals/lumens"
+      ],
+      "sources": [
+        {
+          "file": "src/help/content.json",
+          "helpSlug": "use-stellar",
+          "sha256": "dcc726d0a7602513a5ffe6c9c01abdb894f9b4897f9944e94d3fb9452e973e19"
+        }
+      ]
+    },
+    {
+      "url": "https://help.oathwallet.org/articles/use-near",
+      "owner": "Oath team — Help and protocol editorial review",
+      "task": "Check fungible-token storage registration separately from native NEAR gas funding.",
+      "example": "Synthetic registered and unregistered token recipient.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://github.com/near/NEPs/blob/master/neps/nep-0145.md",
+        "https://docs.near.org/primitives/ft/standard",
+        "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/Packages/OathAnkr/Sources/OathAnkr/NearSendClient.swift"
+      ],
+      "sources": [
+        {
+          "file": "src/help/content.json",
+          "helpSlug": "use-near",
+          "sha256": "8c31dd638b76639d48ccee76631d1f6255b161fac7ce9a3539ccc3573c1c590b"
+        }
+      ]
+    },
+    {
+      "url": "https://help.oathwallet.org/articles/use-sui",
+      "owner": "Oath team — Help and protocol editorial review",
+      "task": "Identify usable Sui gas funding through supported coin objects or address balances.",
+      "example": "Synthetic unavailable object and address-balance cases.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://www.docs.sui.io/develop/testing-debugging/common-errors",
+        "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/Packages/OathAnkr/Sources/OathAnkr/SuiSendPlan.swift"
+      ],
+      "sources": [
+        {
+          "file": "src/help/content.json",
+          "helpSlug": "use-sui",
+          "sha256": "976c6dc2ff2003d64a4e05f57824c7cda6f869a963c8c667984c22c8f5486def"
+        }
+      ]
+    },
+    {
+      "url": "https://help.oathwallet.org/articles/transaction-status",
+      "owner": "Oath team — Help and protocol editorial review",
+      "task": "Distinguish Arbitrum execution, L1 confirmation and exchange crediting.",
+      "example": "Synthetic confirmed network transfer awaiting service credit.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://docs.arbitrum.io/get-started/faq"
+      ],
+      "sources": [
+        {
+          "file": "src/help/content.json",
+          "helpSlug": "transaction-status",
+          "sha256": "8c7916bdd495440751e9a9401686bc455a62f6c9a174bd6144cc3e8c0d92ea34"
+        }
+      ]
+    },
+    {
+      "url": "https://oathwallet.org/networks/bitcoin-cash",
+      "owner": "Oath team — network editorial review",
+      "task": "Maintain the broad bitcoin-cash receive, network and fee instructions and route related incidents to Help.",
+      "example": "Existing released-app source and network-specific instructions; linked worked examples where relevant.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://github.com/OathWallet/oath-wallet/tree/v5.1.3-build113"
+      ],
+      "sources": [
+        {
+          "file": "content/priority-guidance.json",
+          "sha256": "c565e05b275fbfaa73ec825b214f71a06cc560ae4f1d83fcd07b21242a96557d"
+        }
+      ]
+    },
+    {
+      "url": "https://oathwallet.org/networks/tron",
+      "owner": "Oath team — network editorial review",
+      "task": "Maintain the broad tron receive, network and fee instructions and route related incidents to Help.",
+      "example": "Existing released-app source and network-specific instructions; linked worked examples where relevant.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://github.com/OathWallet/oath-wallet/tree/v5.1.3-build113"
+      ],
+      "sources": [
+        {
+          "file": "content/priority-guidance.json",
+          "sha256": "c565e05b275fbfaa73ec825b214f71a06cc560ae4f1d83fcd07b21242a96557d"
+        }
+      ]
+    },
+    {
+      "url": "https://oathwallet.org/networks/polkadot",
+      "owner": "Oath team — network editorial review",
+      "task": "Maintain the broad polkadot receive, network and fee instructions and route related incidents to Help.",
+      "example": "Existing released-app source and network-specific instructions; linked worked examples where relevant.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://github.com/OathWallet/oath-wallet/tree/v5.1.3-build113"
+      ],
+      "sources": [
+        {
+          "file": "content/priority-guidance.json",
+          "sha256": "c565e05b275fbfaa73ec825b214f71a06cc560ae4f1d83fcd07b21242a96557d"
+        }
+      ]
+    },
+    {
+      "url": "https://oathwallet.org/networks/fantom",
+      "owner": "Oath team — network editorial review",
+      "task": "Maintain the broad fantom receive, network and fee instructions and route related incidents to Help.",
+      "example": "Existing released-app source and network-specific instructions; linked worked examples where relevant.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 90,
+      "primarySources": [
+        "https://github.com/OathWallet/oath-wallet/tree/v5.1.3-build113"
+      ],
+      "sources": [
+        {
+          "file": "content/priority-guidance.json",
+          "sha256": "c565e05b275fbfaa73ec825b214f71a06cc560ae4f1d83fcd07b21242a96557d"
+        }
+      ]
+    },
+    {
+      "url": "https://articles.oathwallet.org/withdraw-usdt-binance-to-oath-tron",
+      "owner": "Oath team — exchange editorial review",
+      "task": "Withdraw USDT on TRON / TRC20 from Binance exchange app to Oath.",
+      "example": "Current official exchange documentation, issuer references and released Oath source reviewed. No authenticated exchange eligibility checks or funded withdrawals performed. Screenshots are actual app captures with mock data.",
+      "reviewedOn": "2026-11-26",
+      "intervalDays": 30,
+      "primarySources": [
+        "https://developers.tron.network/docs/resource-model",
+        "https://tether.to/en/supported-protocols/",
+        "https://tronscan.org/",
+        "https://www.binance.com/en/fee/cryptoFee",
+        "https://www.binance.com/en/network",
+        "https://www.binance.com/en/square/post/383446817991353",
+        "https://www.binance.com/en/support/faq/detail/115003670492",
+        "https://www.binance.com/en/support/faq/detail/115003743192"
+      ],
+      "sources": [
+        {
+          "file": "content/articles/withdraw-usdt-binance-to-oath-tron/article.md",
+          "sha256": "8f8b87c22833aa75043b5805082eabb279ca0af96fad1a813a2d9cba7e9dae02"
+        }
+      ]
+    },
+    {
+      "url": "https://articles.oathwallet.org/send-usdc-coinbase-to-oath-base",
+      "owner": "Oath team — exchange editorial review",
+      "task": "Withdraw USDC on Base from Coinbase consumer account to Oath.",
+      "example": "Current official exchange documentation, issuer references and released Oath source reviewed. No authenticated exchange eligibility checks or funded withdrawals performed. Screenshots are actual app captures with mock data.",
+      "reviewedOn": "2026-11-26",
+      "intervalDays": 30,
+      "primarySources": [
+        "https://basescan.org/",
+        "https://developers.circle.com/stablecoins/usdc-contract-addresses",
+        "https://docs.base.org/specifications/transactions/network-fees",
+        "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/usd-base-coin",
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/cryptocurrency-trading-pairs/steps-to-send-crypto",
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/pricing-and-fees/fees",
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/sending-or-receiving-cryptocurrency/assets-on-multiple-networks",
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/sending-or-receiving-cryptocurrency/why-is-my-transaction-pending",
+        "https://status.coinbase.com/"
+      ],
+      "sources": [
+        {
+          "file": "content/articles/send-usdc-coinbase-to-oath-base/article.md",
+          "sha256": "a07dc9ce652138cf4f6b873af90c1a381787635e54d89fde75ea084035a27d99"
+        }
+      ]
+    },
+    {
+      "url": "https://articles.oathwallet.org/withdraw-bitcoin-kraken-to-oath-iphone",
+      "owner": "Oath team — exchange editorial review",
+      "task": "Withdraw BTC on Bitcoin on-chain from Kraken web interface to Oath.",
+      "example": "Current official exchange documentation, issuer references and released Oath source reviewed. No authenticated exchange eligibility checks or funded withdrawals performed. Screenshots are actual app captures with mock data.",
+      "reviewedOn": "2026-11-26",
+      "intervalDays": 30,
+      "primarySources": [
+        "https://developer.bitcoin.org/devguide/payment_processing.html",
+        "https://mempool.space/",
+        "https://status.kraken.com/",
+        "https://support.kraken.com/articles/360000672763-how-to-withdraw-cryptocurrencies-from-your-kraken-account",
+        "https://support.kraken.com/articles/360000674046-cryptocurrency-withdrawal-statuses",
+        "https://support.kraken.com/articles/360000767986-cryptocurrency-withdrawal-fees-and-minimums",
+        "https://support.kraken.com/articles/5068216131988-how-do-i-send-bitcoin-on-the-lightning-network-"
+      ],
+      "sources": [
+        {
+          "file": "content/articles/withdraw-bitcoin-kraken-to-oath-iphone/article.md",
+          "sha256": "658cf50c39cc8a233fc422972b79d2271e2e7420bc5d07038beef2d377419bd1"
+        }
+      ]
+    },
+    {
+      "url": "https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath",
+      "owner": "Oath team — exchange editorial review",
+      "task": "Withdraw BCH on Bitcoin Cash from Kraken web interface to Oath.",
+      "example": "Official Kraken documentation and released Oath source reviewed. Receipt example is synthetic. Account eligibility and funded withdrawal unverified.",
+      "reviewedOn": "2026-12-02",
+      "intervalDays": 30,
+      "primarySources": [
+        "https://support.kraken.com/articles/360001474826-supported-address-formats-for-cryptocurrency-withdrawal",
+        "https://support.kraken.com/articles/360000672763-how-to-withdraw-cryptocurrencies-from-your-kraken-account",
+        "https://support.kraken.com/articles/360000767986-cryptocurrency-withdrawal-fees-and-minimums",
+        "https://oathwallet.org/networks/bitcoin-cash"
+      ],
+      "sources": [
+        {
+          "file": "content/articles/withdraw-bitcoin-cash-kraken-to-oath/article.md",
+          "sha256": "d87a2ae84ab0d9b5ea7aee3e5f619f3ee5b860566237b59fc470af111c6858d0"
+        }
+      ]
+    }
+  ]
+}

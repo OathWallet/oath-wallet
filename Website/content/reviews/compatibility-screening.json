@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-02",
+  "owner": "Oath team \u2014 compatibility evidence review",
+  "oathSource": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+  "cases": [
+    {
+      "wallet": "Phantom",
+      "source": "https://help.phantom.com/articles/12988493966227",
+      "version": "Documentation reviewed December 2; installed app untested",
+      "existingEvidence": "Build 113 Lab already compares two Solana path conventions with public reference vectors.",
+      "distinctCandidate": "Account discovery across bip44Change, bip44 and legacy path groups.",
+      "decision": "Extend versioned Lab only after a reproducible fixture and source/version review; no new migration guide yet.",
+      "unverified": [
+        "Installed Phantom import",
+        "Legacy-path recovery",
+        "Activity-driven account discovery"
+      ]
+    },
+    {
+      "wallet": "Rabby",
+      "source": "https://github.com/RabbyHub/Rabby/releases/tag/v0.94.18",
+      "version": "v0.94.18 release published November 28",
+      "existingEvidence": "Existing MetaMask guide covers ordinary EVM recovery and individual-key distinctions.",
+      "distinctCandidate": "Identify a Rabby-specific account-discovery behavior before adding another migration page.",
+      "decision": "Release identified; derivation/import fixture and installed behavior remain untested."
+    },
+    {
+      "wallet": "Sparrow",
+      "source": "https://sparrowwallet.com/docs/quick-start.html",
+      "release": "https://github.com/sparrowwallet/sparrow/releases/tag/2.5.7",
+      "version": "2.5.7 release published November 25",
+      "existingEvidence": "Existing Electrum guide and Bitcoin host tests cover some seed-format, descriptor and address-type distinctions.",
+      "distinctCandidate": "A specified single-signature BIP39 script policy with receive/change addresses, compared with the same Oath import.",
+      "decision": "Screen policy and derivation details before claiming interoperability. Multisignature and hardware signers are separate cases."
+    }
+  ]
+}
