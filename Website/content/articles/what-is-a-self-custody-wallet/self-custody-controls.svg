@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1080" viewBox="0 0 800 1080">
+<rect width="800" height="1080" rx="32" fill="#eff4ff"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<text x="48" y="68" fill="#1956dc" font-size="23" font-weight="700" letter-spacing="2">UNDERSTAND WHAT EACH ONE DOES</text>
+<text x="48" y="135" fill="#142c58" font-size="46" font-weight="700">Three separate controls.</text>
+<rect x="40" y="181" width="720" height="233" rx="28" fill="#fff"/>
+<circle cx="103" cy="240" r="28" fill="#1956dc"/><text x="103" y="250" text-anchor="middle" fill="#fff" font-size="29" font-weight="700">1</text>
+<text x="153" y="253" fill="#142c58" font-size="39" font-weight="700">Access</text>
+<text x="73" y="313" fill="#385275" font-size="31">Protects the app on your device.</text>
+<text x="73" y="365" fill="#1956dc" font-size="29">App passcode · biometrics</text>
+<rect x="40" y="438" width="720" height="233" rx="28" fill="#fff"/>
+<circle cx="103" cy="497" r="28" fill="#1956dc"/><text x="103" y="507" text-anchor="middle" fill="#fff" font-size="29" font-weight="700">2</text>
+<text x="153" y="510" fill="#142c58" font-size="39" font-weight="700">Authority</text>
+<text x="73" y="570" fill="#385275" font-size="31">Determines what can authorize spending.</text>
+<text x="73" y="622" fill="#1956dc" font-size="29">Signing keys · account rules</text>
+<rect x="40" y="695" width="720" height="233" rx="28" fill="#fff"/>
+<circle cx="103" cy="754" r="28" fill="#1956dc"/><text x="103" y="764" text-anchor="middle" fill="#fff" font-size="29" font-weight="700">3</text>
+<text x="153" y="767" fill="#142c58" font-size="39" font-weight="700">Recovery</text>
+<text x="73" y="827" fill="#385275" font-size="31">Restores access after device loss.</text>
+<text x="73" y="879" fill="#1956dc" font-size="29">Supported backup + required credentials</text>
+<text x="48" y="988" fill="#142c58" font-size="29" font-weight="700">A working app is not a recovery plan.</text>
+<text x="48" y="1034" fill="#385275" font-size="25">Keep the right recovery material for each wallet.</text>
+</g></svg>
