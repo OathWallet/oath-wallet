@@ -9,6 +9,7 @@ import {storeCampaign,campaignAnchors} from '../src/store-campaigns.js';
 import {priorityUpdated} from '../src/seo-guidance.js';
 import captures from '../content/captures/priority-2026-11-10.json' with {type:'json'};
 import routes from '../content/tokens/routes.json' with {type:'json'};
+import compatibility from '../content/compatibility/catalog.json' with {type:'json'};
 
 const publicRoot=new URL('../public/',import.meta.url);
 const readPublic=path=>readFile(new URL(path,publicRoot));
@@ -51,12 +52,16 @@ test('Apple campaign URLs preserve the app ID and existing attribution and revie
   }
 });
 test('edition describes both downloadable files and provides addressable evidence for the migration guides',async()=>{
-  const html=(await readPublic('compatibility/2026-11-30-build113.html')).toString();
+  const html=(await readPublic(`compatibility/${compatibility.latest}.html`)).toString();
   const graph=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>JSON.parse(m[1])['@graph']||[]);
   const dataset=graph.find(x=>x['@type']==='Dataset');
-  assert.equal(dataset.version,'2026-11-30-build113');
+  assert.equal(dataset.version,compatibility.latest);
   assert.equal(dataset.distribution.length,2);
   for(const download of dataset.distribution)assert.ok((await readPublic(new URL(download.contentUrl).pathname.slice(1))).length);
   for(const id of ['citation','trust-evm','metamask-later','electrum-segwit'])assert.ok(html.includes('id="'+id+'"'));
+  for(const [slug,id] of [['move-from-trust-wallet-to-oath','trust-evm'],['use-metamask-wallet-in-oath','metamask-later'],['restore-electrum-bitcoin-wallet-on-iphone','electrum-segwit']]){
+    const article=(await readPublic(`articles/${slug}.html`)).toString();
+    assert.ok(article.includes(`/compatibility/${compatibility.latest}#${id}`),slug+' must cite the accepted current edition');
+  }
   assert.ok(!dataset.license);
 });

@@ -2619,7 +2619,7 @@
       "markdown_url": "https://articles.oathwallet.org/move-from-trust-wallet-to-oath.md",
       "title": "Move from Trust Wallet to Oath",
       "summary": "Import compatible Trust Wallet accounts on iPhone. Check EVM, Bitcoin, TRON and Solana paths, supported assets and recovery limits before you switch.",
-      "updated_at": "2026-11-30T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-11-06T10:29:34Z",
       "kind": "article"
     },
@@ -2629,7 +2629,7 @@
       "markdown_url": "https://articles.oathwallet.org/restore-electrum-bitcoin-wallet-on-iphone.md",
       "title": "Restore an Electrum Bitcoin Wallet on iPhone",
       "summary": "Restore supported Electrum Bitcoin seeds in Oath. Check Standard, SegWit and old seed formats, extensions, change addresses and recovery limits.",
-      "updated_at": "2026-11-30T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-11-06T10:29:34Z",
       "kind": "article"
     },
@@ -2639,7 +2639,7 @@
       "markdown_url": "https://articles.oathwallet.org/use-metamask-wallet-in-oath.md",
       "title": "Use an Existing MetaMask Wallet in Oath",
       "summary": "Use a compatible MetaMask EVM account in Oath on iPhone. Compare phrase and private-key imports, additional accounts, networks and asset compatibility.",
-      "updated_at": "2026-11-30T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-11-06T10:29:34Z",
       "kind": "article"
     },
