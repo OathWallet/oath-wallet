@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-02",
+  "owner": "Oath team \u2014 exchange editorial review",
+  "scope": "36 research combinations; documentation and one public API snapshot, no authenticated account checks or withdrawals",
+  "providers": {
+    "Binance": {
+      "product": "Binance exchange, excluding Binance.US and Binance Wallet",
+      "sources": [
+        "https://www.binance.com/en/square/post/383446817991353",
+        "https://www.binance.com/en/network",
+        "https://www.binance.com/en/fee/cryptoFee"
+      ],
+      "availability": "The verified official November 1 phased-withdrawal announcement lists five candidate routes. Dynamic status and account eligibility must be checked again; it does not list BCH."
+    },
+    "Coinbase": {
+      "product": "Coinbase consumer account, excluding Wallet, Prime and Business",
+      "sources": [
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/sending-or-receiving-cryptocurrency/assets-on-multiple-networks",
+        "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/usd-base-coin",
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/sending-or-receiving-cryptocurrency/coinbase-wrapped-btc"
+      ],
+      "availability": "The consumer send screen is the route authority. Multi-network support is unavailable in New York. Wrapped assets on another chain must not be presented as native BTC or XRP. Evidence reviewed here does not establish a USDT/TRON consumer route."
+    },
+    "Kraken": {
+      "product": "Kraken web withdrawal interface",
+      "sources": [
+        "https://support.kraken.com/articles/360001474826-supported-address-formats-for-cryptocurrency-withdrawal",
+        "https://support.kraken.com/articles/stablecoins-supported-on-kraken",
+        "https://support.kraken.com/articles/360000672763-how-to-withdraw-cryptocurrencies-from-your-kraken-account"
+      ],
+      "availability": "Listed formats and stablecoin networks establish documented routes. USDT is delisted for EEA clients. Confirm the authenticated network, eligibility and any withdrawal hold."
+    },
+    "Bitstamp": {
+      "product": "Bitstamp exchange; public currency-network API snapshot",
+      "sources": [
+        "https://www.bitstamp.net/api/",
+        "https://www.bitstamp.net/api/v2/currencies/"
+      ],
+      "availability": "Public API read on December 2 lists withdrawal-enabled networks for five routes. USDC/Base is absent from that snapshot. API availability is not individual account or region eligibility."
+    },
+    "Gemini": {
+      "product": "Gemini exchange manual withdrawal interface, excluding Custody and API",
+      "sources": [
+        "https://support.gemini.com/hc/en-us/articles/4408420583835-What-networks-are-supported-for-Crypto-Deposits-and-Withdrawals-on-Gemini",
+        "https://support.gemini.com/hc/en-us/articles/115004710226-How-do-I-withdraw-crypto-from-my-Gemini-account"
+      ],
+      "availability": "TRON requires US customers onboarded to Gemini Moonbase. USDT excludes New York and EU/EEA customers. ETH/USDC withdrawals for EU/EEA/UK clients are Ethereum-only. Regional Travel Rule and self-hosted-wallet conditions also apply. API documentation and the support page conflict on multi-chain API support, so no API workflow is commissioned."
+    },
+    "OKX": {
+      "product": "OKX exchange on-chain withdrawal, excluding Web3 Wallet and internal transfers",
+      "sources": [
+        "https://www.okx.com/help/withdrawal-session",
+        "https://www.okx.com/en-us/help/what-should-i-do-if-i-withdraw-crypto-that-are-not-supported-by-other",
+        "https://www.okx.com/help/how-do-i-make-a-withdrawal-web"
+      ],
+      "availability": "The official withdrawal help directs readers to their account network selector. Its USDT/TRON example is route evidence but cannot establish availability for every account. Other candidate routes require current asset-network evidence."
+    }
+  },
+  "routes": [
+    {
+      "provider": "Binance",
+      "asset": "BTC",
+      "network": "Bitcoin",
+      "evidence": "dated official route listing",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Binance",
+      "asset": "BCH",
+      "network": "Bitcoin Cash",
+      "evidence": "current route confirmation needed",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Binance",
+      "asset": "USDT",
+      "network": "TRON",
+      "evidence": "published guide; live account check required",
+      "decision": "Maintain published owner",
+      "remaining": [
+        "Ongoing provider review; individual eligibility remains a reader check"
+      ],
+      "url": "https://articles.oathwallet.org/withdraw-usdt-binance-to-oath-tron"
+    },
+    {
+      "provider": "Binance",
+      "asset": "USDC",
+      "network": "Base",
+      "evidence": "dated official route listing",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Binance",
+      "asset": "SOL",
+      "network": "Solana",
+      "evidence": "dated official route listing",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Binance",
+      "asset": "XRP",
+      "network": "XRPL",
+      "evidence": "dated official route listing",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Coinbase",
+      "asset": "BTC",
+      "network": "Bitcoin",
+      "evidence": "native route confirmation needed",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Coinbase",
+      "asset": "BCH",
+      "network": "Bitcoin Cash",
+      "evidence": "current route confirmation needed",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Coinbase",
+      "asset": "USDT",
+      "network": "TRON",
+      "evidence": "route not established by reviewed evidence",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Coinbase",
+      "asset": "USDC",
+      "network": "Base",
+      "evidence": "published guide; regional and live account check required",
+      "decision": "Maintain published owner",
+      "remaining": [
+        "Ongoing provider review; individual eligibility remains a reader check"
+      ],
+      "url": "https://articles.oathwallet.org/send-usdc-coinbase-to-oath-base"
+    },
+    {
+      "provider": "Coinbase",
+      "asset": "SOL",
+      "network": "Solana",
+      "evidence": "current route confirmation needed",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Coinbase",
+      "asset": "XRP",
+      "network": "XRPL",
+      "evidence": "native route confirmation needed",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Kraken",
+      "asset": "BTC",
+      "network": "Bitcoin",
+      "evidence": "published guide; live account check required",
+      "decision": "Maintain published owner",
+      "remaining": [
+        "Ongoing provider review; individual eligibility remains a reader check"
+      ],
+      "url": "https://articles.oathwallet.org/withdraw-bitcoin-kraken-to-oath-iphone"
+    },
+    {
+      "provider": "Kraken",
+      "asset": "BCH",
+      "network": "Bitcoin Cash",
+      "evidence": "published pilot guide; live account check required",
+      "decision": "Maintain published owner",
+      "remaining": [
+        "Ongoing provider review; individual eligibility remains a reader check"
+      ],
+      "url": "https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath"
+    },
+    {
+      "provider": "Kraken",
+      "asset": "USDT",
+      "network": "TRON",
+      "evidence": "documented route with regional limits",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Kraken",
+      "asset": "USDC",
+      "network": "Base",
+      "evidence": "documented route",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Kraken",
+      "asset": "SOL",
+      "network": "Solana",
+      "evidence": "documented route",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Kraken",
+      "asset": "XRP",
+      "network": "XRPL",
+      "evidence": "documented route",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Bitstamp",
+      "asset": "BTC",
+      "network": "Bitcoin",
+      "evidence": "public API withdrawal enabled",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Bitstamp",
+      "asset": "BCH",
+      "network": "Bitcoin Cash",
+      "evidence": "public API withdrawal enabled",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Bitstamp",
+      "asset": "USDT",
+      "network": "TRON",
+      "evidence": "public API withdrawal enabled",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Bitstamp",
+      "asset": "USDC",
+      "network": "Base",
+      "evidence": "not listed in current public API; do not commission",
+      "decision": "Do not publish this route while Base is absent from the current network list",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Bitstamp",
+      "asset": "SOL",
+      "network": "Solana",
+      "evidence": "public API withdrawal enabled",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Bitstamp",
+      "asset": "XRP",
+      "network": "XRPL",
+      "evidence": "public API withdrawal enabled",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Gemini",
+      "asset": "BTC",
+      "network": "Bitcoin",
+      "evidence": "documented route with regional limits",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Gemini",
+      "asset": "BCH",
+      "network": "Bitcoin Cash",
+      "evidence": "documented route with regional limits",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Gemini",
+      "asset": "USDT",
+      "network": "TRON",
+      "evidence": "documented route with entity and regional limits",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Gemini",
+      "asset": "USDC",
+      "network": "Base",
+      "evidence": "documented route; excluded for EU/EEA/UK withdrawals",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Gemini",
+      "asset": "SOL",
+      "network": "Solana",
+      "evidence": "documented route with regional limits",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "Gemini",
+      "asset": "XRP",
+      "network": "XRPL",
+      "evidence": "documented route with regional limits",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "OKX",
+      "asset": "BTC",
+      "network": "Bitcoin",
+      "evidence": "current route confirmation needed",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "OKX",
+      "asset": "BCH",
+      "network": "Bitcoin Cash",
+      "evidence": "current route confirmation needed",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "OKX",
+      "asset": "USDT",
+      "network": "TRON",
+      "evidence": "official example; live account check required",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "OKX",
+      "asset": "USDC",
+      "network": "Base",
+      "evidence": "current route confirmation needed",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "OKX",
+      "asset": "SOL",
+      "network": "Solana",
+      "evidence": "current route confirmation needed",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    },
+    {
+      "provider": "OKX",
+      "asset": "XRP",
+      "network": "XRPL",
+      "evidence": "current route confirmation needed",
+      "decision": "Research candidate; no additional page commissioned",
+      "remaining": [
+        "Current account and regional availability",
+        "Distinct worked example beyond existing network and provider instructions",
+        "Pilot demand and usefulness evidence"
+      ]
+    }
+  ]
+}

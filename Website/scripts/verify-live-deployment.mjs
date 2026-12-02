@@ -255,7 +255,7 @@ for(const path of ['/assets/home-preview/wallet-motion.js','/assets/home-preview
  // The public Worker appends these shared scripts to every successful HTML head.
  // Compare the exact served representation, including that deliberate transform.
  if(path.endsWith('.html')) {
-  expected=Buffer.from(expected.toString().replace('</head>','<script src="/visitor-events.js" defer></script><link rel="stylesheet" href="/newsletter.css"><script src="/newsletter.js" defer></script></head>'));
+  expected=Buffer.from(expected.toString().replace('</head>','<link rel="stylesheet" href="/newsletter.css"><script src="/newsletter.js" defer></script><script src="/visitor-events.js" defer></script></head>'));
   const html = stripCloudflareLabyrinth(actual.toString(), 'https://oathwallet.org');
   const original = stripAgentSearchTags(html, 'https://oathwallet.org');
   assert.notEqual(original, html, path+' is missing the expected Cloudflare search metadata');
