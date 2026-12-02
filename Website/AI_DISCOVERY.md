@@ -32,6 +32,9 @@ Cloudflare Search for Agents serves `/.well-known/search` at the edge of the
 `oathwallet.org` zone. Its AI Search instance uses keyword and vector retrieval
 and syncs daily from the main, Help, Articles and News sitemaps. These sitemaps
 define the public documents in scope, including the paginated token catalog.
+Cloudflare extracts `main article` on Help article pages and `main` elsewhere
+on the main, Help and Articles hosts. Keep the page heading and body inside
+these elements. News uses Cloudflare's default extraction.
 Cloudflare adds the discovery tags to HTML. The Website Worker adds matching
 YAML front matter to its public Markdown pages. Verify both representations
 and run a public query after changing the zone setting or the Worker.
