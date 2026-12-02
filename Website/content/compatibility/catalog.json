@@ -1,6 +1,7 @@
 {
-  "latest": "2026-11-30-build113",
+  "latest": "2026-12-02-build113",
   "editions": [
+    "2026-12-02-build113",
     "2026-11-30-build113",
     "2026-11-26-build112",
     "2026-11-26"
@@ -10,27 +11,34 @@
       "path": "/compatibility",
       "heading": "Same keys. Different accounts?",
       "title": "Wallet Compatibility Lab: Import & Recovery Evidence | Oath",
-      "description": "Compare Trust Wallet, MetaMask and Electrum account recovery with Oath. Explore versioned derivation results, Bitcoin address types, methods and limitations.",
-      "updated": "2026-11-30"
+      "description": "Compare scoped Trust Wallet, MetaMask, Electrum, Rabby, Phantom and Sparrow account conventions with Oath. Inspect dated evidence, paths and recovery limits.",
+      "updated": "2026-12-02"
+    },
+    {
+      "path": "/compatibility/2026-12-02-build113",
+      "heading": "More accounts. Explicit evidence.",
+      "title": "Wallet Compatibility Results — December 2, 2026 | Oath",
+      "description": "Dated Oath 5.1.3 evidence for Rabby keyring accounts, Phantom Solana paths and Sparrow single-signature policy, with reproduction tools and clear limits.",
+      "updated": "2026-12-02"
     },
     {
       "path": "/compatibility/2026-11-30-build113",
       "heading": "Compatibility results for Oath 5.1.3 (113).",
-      "title": "Wallet Compatibility Results \u2014 Oath 5.1.3 (113) | Oath",
+      "title": "Wallet Compatibility Results — Oath 5.1.3 (113) | Oath",
       "description": "Versioned compatibility evidence for Oath 5.1.3 (113), with exact source references, host checks and their limits.",
       "updated": "2026-11-30"
     },
     {
       "path": "/compatibility/2026-11-26-build112",
       "heading": "Previous edition. Original recorded results.",
-      "title": "Wallet Compatibility Results \u2014 Oath 5.1.2 (112) | Oath",
+      "title": "Wallet Compatibility Results — Oath 5.1.2 (112) | Oath",
       "description": "Dated compatibility evidence for Oath 5.1.2 (112), retained with its original source revision and test scope.",
       "updated": "2026-11-26"
     },
     {
       "path": "/compatibility/2026-11-26",
       "heading": "Previous edition. Original recorded results.",
-      "title": "Wallet Compatibility Results \u2014 November 2026 | Oath",
+      "title": "Wallet Compatibility Results — November 2026 | Oath",
       "description": "Dated compatibility evidence for Oath 5.1.1 (111), retained with its original source revision and test scope.",
       "updated": "2026-11-26"
     },
@@ -39,7 +47,7 @@
       "heading": "A result is only as useful as its evidence.",
       "title": "Wallet Compatibility Lab: Methods & Reproduction | Oath",
       "description": "How Oath reviews wallet recovery: pinned versions, public fixtures, reproducible checks and clear boundaries between source, core tests and observed behavior.",
-      "updated": "2026-11-30"
+      "updated": "2026-12-02"
     }
   ]
 }

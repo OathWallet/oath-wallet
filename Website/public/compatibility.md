@@ -1,12 +1,12 @@
 [Home](https://oathwallet.org/) / Compatibility Lab
 
-Oath Wallet Compatibility Lab · 2026-11-30
+Oath Wallet Compatibility Lab · 2026-12-02
 
 # Same keys. Different accounts?
 
-Compare Trust Wallet, MetaMask and Electrum account recovery with Oath. Explore versioned derivation results, Bitcoin address types, methods and limitations.
+Compare scoped Trust Wallet, MetaMask, Electrum, Rabby, Phantom and Sparrow account conventions with Oath. Inspect dated evidence, paths and recovery limits.
 
-[Compatibility matrix](https://oathwallet.org/compatibility)[Results · 2026-11-30-build113](https://oathwallet.org/compatibility/2026-11-30-build113)[Methods & reproduction](https://oathwallet.org/compatibility/methodology)
+[Compatibility matrix](https://oathwallet.org/compatibility)[Results · 2026-12-02-build113](https://oathwallet.org/compatibility/2026-12-02-build113)[Methods & reproduction](https://oathwallet.org/compatibility/methodology)
 
 **Reviewed release**
 
@@ -20,11 +20,15 @@ Oath 5.1.3 (113)
 
 14 passed · 1 skipped
 
+**Additional scoped checks**
+
+21 library, core and path cases
+
 **Installed-app / funded tests**
 
 Not performed
 
-Keep your recovery material private. This is a reference, not an import tool. It never asks for a recovery phrase or private key. Use the installed wallet’s recovery flow; never send recovery material with a correction or support request.12 scoped comparisons · edition 2026-11-30-build113
+Keep your recovery material private. This is a reference, not an import tool. It never asks for a recovery phrase or private key. Use the installed wallet’s recovery flow; never send recovery material with a correction or support request.17 scoped comparisons · edition 2026-12-02-build113
 
 ## Start with the account you have.
 
@@ -40,7 +44,7 @@ Evidence
 
 Key limitation
 
-Trust Wallet[First ordinary EVM account](https://oathwallet.org/compatibility/2026-11-30-build113#trust-evm)
+Trust Wallet[First ordinary EVM account](https://oathwallet.org/compatibility/2026-12-02-build113#trust-evm)
 
 Default path aligns
 
@@ -48,7 +52,7 @@ Reference-library checks
 
 Covers the first ordinary BIP39 account. It does not establish every Trust Wallet app version, account index, token discovery result or smart account.
 
-Trust Wallet[Bitcoin native SegWit, account 0](https://oathwallet.org/compatibility/2026-11-30-build113#trust-bitcoin)
+Trust Wallet[Bitcoin native SegWit, account 0](https://oathwallet.org/compatibility/2026-12-02-build113#trust-bitcoin)
 
 Default path aligns
 
@@ -56,7 +60,7 @@ Oath core host tests
 
 Other address types have separate core checks below. This is not a balance-discovery or funded-transfer test of Trust Wallet.
 
-Trust Wallet[First TRON account](https://oathwallet.org/compatibility/2026-11-30-build113#trust-tron)
+Trust Wallet[First TRON account](https://oathwallet.org/compatibility/2026-12-02-build113#trust-tron)
 
 Default path aligns
 
@@ -64,7 +68,7 @@ Reference-library checks
 
 A matching address does not verify every TRC-20 contract, available TRX/resources or sending behavior.
 
-Trust Wallet[Solana account convention](https://oathwallet.org/compatibility/2026-11-30-build113#trust-solana)
+Trust Wallet[Solana account convention](https://oathwallet.org/compatibility/2026-12-02-build113#trust-solana)
 
 Different defaults; compare the address
 
@@ -72,7 +76,7 @@ Reference-library checks
 
 Use the matching account convention in Oath and compare its public address with the original wallet. An automatic match or full historical-account discovery was not tested.
 
-MetaMask[First ordinary EVM account](https://oathwallet.org/compatibility/2026-11-30-build113#metamask-first)
+MetaMask[First ordinary EVM account](https://oathwallet.org/compatibility/2026-12-02-build113#metamask-first)
 
 First-account derivation agrees
 
@@ -80,7 +84,7 @@ Reference-library checks
 
 Only ordinary phrase-derived EVM accounts are covered. Social-login recovery, hardware wallets, smart accounts and non-EVM/Snap accounts are outside this result.
 
-MetaMask[Later or separately imported EVM account](https://oathwallet.org/compatibility/2026-11-30-build113#metamask-later)
+MetaMask[Later or separately imported EVM account](https://oathwallet.org/compatibility/2026-12-02-build113#metamask-later)
 
 A different account needs its own key or matching path
 
@@ -88,7 +92,7 @@ Reference-library checks
 
 This does not show that phrase import automatically restores all accounts. An individual key covers one account, not the other accounts derived from the phrase or a separately imported key.
 
-Electrum[Electrum-generated standard seed](https://oathwallet.org/compatibility/2026-11-30-build113#electrum-standard)
+Electrum[Electrum-generated standard seed](https://oathwallet.org/compatibility/2026-12-02-build113#electrum-standard)
 
 Legacy derivation fixtures pass
 
@@ -96,7 +100,7 @@ Oath core host tests
 
 This is Electrum’s own versioned seed format, not a BIP39 phrase merely used inside Electrum. No installed Electrum app or funded migration was exercised.
 
-Electrum[Electrum-generated SegWit seed](https://oathwallet.org/compatibility/2026-11-30-build113#electrum-segwit)
+Electrum[Electrum-generated SegWit seed](https://oathwallet.org/compatibility/2026-12-02-build113#electrum-segwit)
 
 Native SegWit derivation fixtures pass
 
@@ -104,7 +108,7 @@ Oath core host tests
 
 Do not infer the seed format from the address prefix alone. Multisig and Lightning state are outside this ordinary single-wallet result.
 
-Electrum[Old Electrum seed encoding](https://oathwallet.org/compatibility/2026-11-30-build113#electrum-old)
+Electrum[Old Electrum seed encoding](https://oathwallet.org/compatibility/2026-12-02-build113#electrum-old)
 
 Old-format fixtures pass
 
@@ -112,7 +116,7 @@ Oath core host tests
 
 Old seeds do not support an extra seed extension in this implementation. An encrypted wallet-file password is not the same as a seed extension.
 
-Electrum[Standard or SegWit seed with extension](https://oathwallet.org/compatibility/2026-11-30-build113#electrum-extension)
+Electrum[Standard or SegWit seed with extension](https://oathwallet.org/compatibility/2026-12-02-build113#electrum-extension)
 
 Normalization and account isolation checks pass
 
@@ -120,7 +124,7 @@ Oath core host tests
 
 The website cannot recover a forgotten extension. Oath 5.1.3 (113) excludes Electrum-derived wallets from its encrypted iCloud export; retain the original seed and extension backup privately.
 
-Electrum[2FA / TrustedCoin or custom multisig](https://oathwallet.org/compatibility/2026-11-30-build113#electrum-two-factor)
+Electrum[2FA / TrustedCoin or custom multisig](https://oathwallet.org/compatibility/2026-12-02-build113#electrum-two-factor)
 
 Outside this migration scope
 
@@ -128,7 +132,7 @@ Limited checks; migration unverified
 
 Do not use this row as a supported migration procedure. TrustedCoin interaction, original 2FA protection and custom multisig recovery were not validated end to end.
 
-Other account types[Hardware, smart accounts, social login, custom scripts](https://oathwallet.org/compatibility/2026-11-30-build113#other-accounts)
+Other account types[Hardware, smart accounts, social login, custom scripts](https://oathwallet.org/compatibility/2026-12-02-build113#other-accounts)
 
 Not evaluated
 
@@ -136,9 +140,49 @@ Not evaluated
 
 No installed-app compatibility claim is made for hardware pairing, smart-account deployment/owners, social login, Snap accounts or custom scripts. Consult the original wallet’s recovery method.
 
+Rabby[Ordinary EVM accounts, including a skipped index](https://oathwallet.org/compatibility/2026-12-02-build113#rabby-evm-later-accounts)
+
+Six public-fixture addresses match across Rabby’s keyring and Wallet Core.
+
+Reference-library checks
+
+Indexes were explicitly selected. This does not test automatic account discovery, installed Rabby or Oath import, Ledger path modes, separately imported keys, SLIP39 or smart accounts.
+
+Phantom[Solana bip44Change accounts](https://oathwallet.org/compatibility/2026-12-02-build113#phantom-solana-bip44change)
+
+Three documented paths produce matching reference addresses.
+
+Reference-library checks
+
+Only Solana address derivation was checked. Phantom’s activity-driven discovery, cross-chain account grouping and installed app import remain untested; a path match does not guarantee that an account appears automatically.
+
+Phantom[Solana bip44 alternate accounts](https://oathwallet.org/compatibility/2026-12-02-build113#phantom-solana-bip44)
+
+Three alternate paths match and differ from bip44Change.
+
+Reference-library checks
+
+The convention name is not a wallet certification. No Phantom app version, prior-activity scan, cross-chain mapping, account picker or live balance was tested.
+
+Phantom[Deprecated Solana paths and activity discovery](https://oathwallet.org/compatibility/2026-12-02-build113#phantom-legacy-discovery)
+
+No migration result established.
+
+Not evaluated
+
+The released two-convention formatter does not recognize this shape. That narrow finding does not establish recovery through other app flows; legacy derivation and activity-based discovery were not tested.
+
+Sparrow[Single-signature BIP39 native SegWit policy](https://oathwallet.org/compatibility/2026-12-02-build113#sparrow-bip84-branches)
+
+Eight compiled OathBitcoin addresses match an independent BIP84 reference.
+
+Oath core host tests
+
+Sparrow itself was not executed. This is policy-level core evidence, not an installed Sparrow-to-Oath migration. Watch-only imports, hardware signers, multisignature policies, discovery gaps and spending remain outside this case.
+
 No comparisons match both filters. Reset the filters to see every result.
 
-[Download comparison CSV](https://oathwallet.org/compatibility/2026-11-30-build113.csv) · [Download full evidence JSON](https://oathwallet.org/compatibility/2026-11-30-build113.json)
+[Download comparison CSV](https://oathwallet.org/compatibility/2026-12-02-build113.csv) · [Download full evidence JSON](https://oathwallet.org/compatibility/2026-12-02-build113.json)
 
 Why an address can change
 
@@ -217,7 +261,7 @@ Single-key P2TR · starts with bc1p
 
 Here, `change` is 0 for receiving and 1 for change. Additional tests cover compressed versus uncompressed single keys, extended-key version families and rejection of invalid inputs. These helper tests do not establish a watch-only public-key import feature in the app.
 
-[Inspect the exact test inventory](https://oathwallet.org/compatibility/2026-11-30-build113#test-inventory)
+[Inspect the exact test inventory](https://oathwallet.org/compatibility/2026-12-02-build113#test-inventory)
 
 ## Ready to check your starting wallet?
 
@@ -243,4 +287,4 @@ Read the recovery steps, supported scope and backup limitations.
 
 ## Keep a result you can cite.
 
-[Edition 2026-11-30-build113](https://oathwallet.org/compatibility/2026-11-30-build113) includes every result, the exact versions, test inventory and limits. [Read the methods and reproduce the run.](https://oathwallet.org/compatibility/methodology)
+[Edition 2026-12-02-build113](https://oathwallet.org/compatibility/2026-12-02-build113) includes every result, the exact versions, test inventory and limits. [Read the methods and reproduce the run.](https://oathwallet.org/compatibility/methodology)

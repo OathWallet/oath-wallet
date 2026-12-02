@@ -3,5 +3,10 @@
   "private": true,
   "type": "module",
   "description": "Offline public-fixture reference tools; never bundled into the website",
-  "dependencies": { "@trustwallet/wallet-core": "4.8.4" }
+  "dependencies": {
+    "@trustwallet/wallet-core": "4.8.4",
+    "@rabby-wallet/eth-hd-keyring": "4.3.7",
+    "@scure/bip32": "1.3.3",
+    "@scure/base": "1.1.9"
+  }
 }
