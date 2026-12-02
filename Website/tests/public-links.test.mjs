@@ -60,12 +60,13 @@ test('indexed subdomain links keep their document host and public response bound
       + '<url><loc>https://help.oathwallet.org/articles/newer</loc><lastmod>2026-12-03</lastmod></url>'
       + '<url><loc>https://help.oathwallet.org/articles/undated</loc></url></urlset>';
     for (const host of ['help', 'articles', 'news']) {
-      const response = await rewrite(`https://${host}.oathwallet.org/sitemap.xml`, sitemap, {'X-Test-Type': 'application/xml'});
+      const response = await rewrite(`https://${host}.oathwallet.org/sitemap.xml`, sitemap, {'X-Test-Type': 'application/xml', 'X-Test-Cache': 'no-store'});
       const xml = await response.text();
       assert.equal(xml.split(`<lastmod>${publicLinksUpdatedAt}</lastmod>`).length - 1, 2);
       assert.ok(xml.includes('<lastmod>2026-12-03</lastmod>'));
       assert.equal(xml.match(/<loc>/g).length, 3);
       assert.equal(response.headers.get('Content-Type'), 'application/xml');
+      assert.equal(response.headers.get('Cache-Control'), 'no-store');
       assert.equal(await (await rewrite(`https://${host}.oathwallet.org/sitemap.xml`, xml, {'X-Test-Type': 'application/xml'})).text(), xml);
     }
   } finally { await runtime.dispose(); }

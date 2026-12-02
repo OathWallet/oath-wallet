@@ -7,11 +7,13 @@ export const publicLinksUpdatedAt = '2026-12-02T13:11:00.000Z';
 // source domain. Keep each public document's navigation tied to its own host.
 export async function applyPublicLinks(request, response) {
   const url = new URL(request.url);
-  if (request.method !== 'GET' || !subdomains.has(url.hostname) || !response.ok
-    || /(?:no-store|private)/i.test(response.headers.get('Cache-Control') || '')) return response;
+  if (request.method !== 'GET' || !subdomains.has(url.hostname) || !response.ok) return response;
 
   const type = response.headers.get('Content-Type') || '';
   const sitemap = url.pathname === '/sitemap.xml' && type.includes('xml');
+  // News serves even its public sitemap with no-store. Keep that header while
+  // updating public crawl metadata; private HTML still bypasses rewriting.
+  if (!sitemap && /(?:no-store|private)/i.test(response.headers.get('Cache-Control') || '')) return response;
   if (!sitemap && (!type.includes('text/html') || typeof HTMLRewriter === 'undefined')) return response;
 
   const headers = new Headers(response.headers);
