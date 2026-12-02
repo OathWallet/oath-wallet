@@ -367,6 +367,15 @@ Check only for HTTPS POST requests to `oathwallet.org/mcp` with the
 The deployment audit checks the resulting response against the published TRON
 approval answer. The Worker still enforces its existing request validation.
 
+On 2026-12-02, repaired Help collection links on the main and www hosts still
+returned error 1010 to the default Python client before reaching the Worker.
+The separate configuration rule **Public Help collection redirects - non-browser
+readers** disables only Browser Integrity Check for HTTPS GET/HEAD requests on
+`oathwallet.org` and `www.oathwallet.org` whose path starts with `/collections/`.
+The Worker redirects only known public Help collections; unknown names remain
+404. `check-public-reads.py` checks both hosts and the repaired article aliases
+with the default client, so browser-only success cannot hide this regression.
+
 ### Shared website logo
 
 Edit `content/brand/oath-logo.svg` to update Oath's logo. `npm run build:brand`
