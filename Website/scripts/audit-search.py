@@ -26,6 +26,9 @@ def is_labyrinth_link(attrs):
 class Page(HTMLParser):
     def __init__(self):
         super().__init__(); self.canonical=[]; self.lang=None; self.h1=[]; self.links=[]; self.images=[]; self.alternates=[]; self.meta={}; self.schemas=[]; self.title=''; self.active=None; self.template=0; self.script=None
+        self.main_depth = 0
+        self.article_in_main = 0
+        self.search_headings = set()
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
         if tag=='template': self.template+=1
@@ -37,11 +40,26 @@ class Page(HTMLParser):
         if tag=='a' and a.get('href') and not is_labyrinth_link(a): self.links.append(a['href'])
         if tag=='img' and a.get('src'): self.images.append(a)
         if tag in ('title','h1'): self.active=tag
-        if tag=='h1': self.h1.append('')
+        if tag == 'main':
+            self.main_depth += 1
+        elif tag == 'article' and self.main_depth:
+            self.article_in_main += 1
+        elif tag == 'h1':
+            self.h1.append('')
+            if self.main_depth:
+                self.search_headings.add('main')
+            if self.article_in_main:
+                self.search_headings.add('main article')
         if tag=='script': self.script='' if a.get('type')=='application/ld+json' else False
     def handle_endtag(self,tag):
         if tag=='template': self.template=max(0,self.template-1)
         if self.template: return
+        if tag == 'article' and self.article_in_main:
+            self.article_in_main -= 1
+        elif tag == 'main' and self.main_depth:
+            self.main_depth -= 1
+            if not self.main_depth:
+                self.article_in_main = 0
         if tag==self.active: self.active=None
         if tag=='script':
             if isinstance(self.script,str):
@@ -81,6 +99,12 @@ def audit(url):
         if not page.title: issues.append('missing title')
         if not page.meta.get('description'): issues.append('missing description')
         if len(page.h1)!=1: issues.append('H1 count '+str(len(page.h1)))
+        location = urlsplit(url)
+        if location.hostname in HOSTS and len(page.h1) == 1:
+            help_article = location.hostname == 'help.oathwallet.org' and location.path.startswith('/articles/')
+            selector = 'main article' if help_article else 'main'
+            if selector not in page.search_headings or not page.h1[0].strip():
+                issues.append(f'Missing page heading in the Cloudflare search content selector "{selector}"')
         if any(isinstance(s,dict) and s.get('invalid') for s in page.schemas): issues.append('invalid JSON-LD')
         return {'url':url,'status':status,'canonical':page.canonical,'language':page.lang,'title':page.title,'description':page.meta.get('description'),'h1':page.h1,'issues':issues,'schemas':page.schemas,'alternates':page.alternates,'links':page.links,'images':page.images,'social_image':page.meta.get('og:image')}
     except Exception as error: return {'url':url,'issues':[str(error)]}
