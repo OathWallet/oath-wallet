@@ -37,6 +37,21 @@ test('indexed subdomain links keep their document host and public response bound
     assert.equal(result.headers.get('Cache-Control'), 'public, max-age=60');
     assert.equal(result.headers.get('ETag'), null);
 
+    const archiveURL = 'https://articles.oathwallet.org/';
+    const archive = await readFile(new URL('../public/articles.html', import.meta.url), 'utf8');
+    const archiveHTML = await (await rewrite(archiveURL, archive)).text();
+    for (const binding of ['{{ featured.href }}', '{{ a.href }}']) {
+      assert.ok(archive.includes(`href="${binding}"`));
+      assert.ok(archiveHTML.includes(`href="${binding}"`), `${binding} must reach the client renderer intact`);
+    }
+    const templateLinks = '<a href="{{ home }}">Home</a><a href="{{ l.href }}">Navigation</a>'
+      + '<a href="/guides/{{ slug }}">Guide</a><a href="/real-page">Real page</a>';
+    const templateHTML = await (await rewrite(archiveURL, templateLinks)).text();
+    for (const binding of ['{{ home }}', '{{ l.href }}', '/guides/{{ slug }}']) {
+      assert.ok(templateHTML.includes(`href="${binding}"`));
+    }
+    assert.ok(templateHTML.includes('href="https://articles.oathwallet.org/real-page"'));
+
     const newsURL = 'https://news.oathwallet.org/';
     const news = await handleNewsletter(new Request(newsURL), {ASSETS: {fetch: async () =>
       new Response(await readFile(new URL('../public/news/index.html', import.meta.url)), {headers: {'Content-Type': 'text/html'}})}});
