@@ -7,6 +7,21 @@ import {escapeHTML} from '../src/tokens.js';
 import {renderSecurityTxt, securityHosts, securityTxtPath} from '../src/security-txt.js';
 import {campaignAnchors,storeCampaign} from '../src/store-campaigns.js';
 import {appBanner} from '../src/app-banner.js';
+import {publicLinksUpdatedAt} from '../src/public-links.js';
+
+for (const url of ['https://help.oathwallet.org/articles/use-tron', 'https://articles.oathwallet.org/', 'https://news.oathwallet.org/']) {
+  const response = await fetch(url, {signal: AbortSignal.timeout(20000)});
+  assert.equal(response.status, 200, url);
+  const html = await response.text();
+  assert.doesNotMatch(html, /<a\b[^>]*\bhref=["'](?![a-z][a-z\d+.-]*:|#|["'])[^"']+/i, url+' relative navigation loses its host during search ingestion');
+  if (url.includes('help.')) assert.ok(html.includes('href="https://help.oathwallet.org/articles/find-missing-transfer"'), 'Related transfer guide must remain on the Help host');
+  const sitemap = await fetch(new URL('/sitemap.xml', url), {signal: AbortSignal.timeout(20000)});
+  assert.equal(sitemap.status, 200);
+  const entries = (await sitemap.text()).match(/<url>[\s\S]*?<\/url>/g);
+  assert.ok(entries?.length, url+' sitemap is empty');
+  for (const entry of entries) assert.ok(Date.parse(entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]) >= Date.parse(publicLinksUpdatedAt), url+' sitemap does not advertise the link correction');
+}
+console.log('Verified absolute subdomain navigation and sitemap refresh dates for search ingestion.');
 
 for (const url of ['https://oathwallet.org/', 'https://oathwallet.org/networks/ethereum', 'https://help.oathwallet.org/', 'https://articles.oathwallet.org/']) {
   const response = await fetch(url, {signal: AbortSignal.timeout(20000)});
