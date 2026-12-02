@@ -70,7 +70,7 @@ The official interface currently supports more than one underlying protocol. Its
 
 ### 2. Connect the intended Oath account
 
-In the interface checked for this guide, open **Wallet → Connect Wallet → WalletConnect**. Select only the chains you intend to use and that Oath supports for this connection. The current WalletConnect chain selector includes Ethereum and THORChain; its available signing connections are narrower than the interface’s full asset catalog.
+In the interface checked for this guide, open **Wallet → Connect Wallet → WalletConnect**. Select only the chains you intend to use and that Oath supports for this connection, then choose **Connect WalletConnect** to open the connection dialog. The current WalletConnect chain selector includes Ethereum and THORChain; its available signing connections are narrower than the interface’s full asset catalog.
 
 On a second screen, use Oath’s WalletConnect scanner to scan the connection QR. On the same phone, use the compatible Oath opening link if the connection dialog offers it. Review the website, requested networks and selected account in Oath before approving the session. See [connecting Oath to THORChain dApps](https://oathwallet.org/networks/thorchain).
 
