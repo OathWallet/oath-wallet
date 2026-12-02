@@ -3,6 +3,7 @@ export {escapeHTML} from './catalog-ui.js';
 import {sharePreviewVersion} from './brand.js';
 import {tokenAnswer} from './token-answers.js';
 import {tokenPageTitle} from './token-titles.js';
+import {tokenPageUpdated} from './token-dates.js';
 import {tokenArtwork,stripTokenArtwork} from './token-artwork.js';
 import {reviewedAssets, checkedIdentity, productIdentity, guidePreview} from './xstock-guides.js';
 import {priorityHTML,priorityOverviewHTML,priorityUpdated,priorityDescription} from './seo-guidance.js';
@@ -159,15 +160,15 @@ async function pageResponse(request,env,model,path,{status=200,privateCache=fals
   model={...model,description:priorityDescription(path)||model.description};
   const headers={'Content-Type':md?'text/markdown; charset=utf-8':'text/html; charset=utf-8','Cache-Control':privateCache||status!==200?'no-store':'public, max-age=300, stale-while-revalidate=3600','Vary':'Accept','X-Content-Type-Options':'nosniff','Link':`<${canonical}>; rel="canonical"`};
   headers['X-Oath-Catalog-Version']=manifest.version;
+  const updated=status===200?tokenPageUpdated(manifest.source.updated,model.updated,priorityUpdated(path)):undefined;
   if (md) {
     headers['Access-Control-Allow-Origin'] = '*';
     const discovery = status === 200 && !privateCache ? searchFrontMatter(origin) : '';
-    const body = request.method === 'HEAD' ? null : `${discovery}Canonical: ${canonical}\n\n${markdown(model.content)}\n`;
+    const body = request.method === 'HEAD' ? null : `${discovery}Canonical: ${canonical}\n${updated?'Updated: '+updated+'\n':''}\n${markdown(model.content)}\n`;
     return new Response(body, {status, headers});
   }
   const chrome=await data(env,'chrome.json');
   const trail=[['/', 'Home'],['/tokens','Tokens'],...crumbs];
-  const updated=model.updated||priorityUpdated(path);
   const schema={'@context':'https://schema.org','@graph':[{'@type':model.items?'CollectionPage':'WebPage','@id':canonical,url:canonical,name:model.title,description:model.description,inLanguage:'en',...(updated?{dateModified:updated}:{}),isPartOf:{'@id':origin+'/#site'},...(model.about?{about:model.about}:{}),...(model.items?{mainEntity:{'@type':'ItemList',numberOfItems:model.total,itemListElement:model.items.map((a,i)=>({'@type':'ListItem',position:(model.offset||0)+i+1,name:a.name+' ('+a.symbol+')',url:origin+a.path}))}}:{})},{'@type':'BreadcrumbList',itemListElement:trail.map(([p,name],i)=>({'@type':'ListItem',position:i+1,name,item:origin+p}))}]};
   const mdpath=path.split('?')[0]+'.md'+(path.includes('?')?'?'+path.split('?')[1]:'');
   headers.Link+=`, <${origin+mdpath}>; rel="alternate"; type="text/markdown"`;

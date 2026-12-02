@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "version": "3863e88d5a2791d8",
-  "prefix": "/token-data/3863e88d5a2791d8",
+  "version": "4357f16795a52117",
+  "prefix": "/token-data/4357f16795a52117",
   "pageSize": 50,
   "count": 32211,
   "coinCount": 20043,
@@ -12,7 +12,8 @@
     "build": 113,
     "revision": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
     "sha256": "e8fe74fd30c6ea5e934eada8db2c32128a57af0b1b60c3c8b0e2f111a9243870",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "updated": "2026-11-29"
   },
   "shortcuts": [
     {

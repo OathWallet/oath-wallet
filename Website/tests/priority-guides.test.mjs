@@ -7,11 +7,13 @@ import worker from '../src/index.js';
 import guidance from '../content/priority-guidance.json' with {type:'json'};
 import manifest from '../src/tokens-manifest.json' with {type:'json'};
 import {priorityUpdated} from '../src/seo-guidance.js';
+import {tokenPageUpdated} from '../src/token-dates.js';
 const origin='https://oathwallet.org',root=new URL('../public/',import.meta.url);
 const paths=['/tokens/usdt','/tokens/usdc','/tokens/usdt/tron','/tokens/usdc/base','/tokens/usdc/solana','/tokens/usdc/ethereum','/networks/bitcoin','/networks/bitcoin-cash','/networks/ethereum','/networks/solana'];
 const read=p=>readFile(new URL('.'+p,root));
 const env={ASSETS:{async fetch(req){const p=new URL(req.url).pathname;try{return new Response(await read(p),{headers:{'Content-Type':p.endsWith('.html')?'text/html':p.endsWith('.json')?'application/json':'text/plain'}});}catch{return new Response('Missing',{status:404});}}}};
 const get=p=>worker.fetch(new Request(origin+p),env);
+const modified=path=>path.startsWith('/tokens/')?tokenPageUpdated(manifest.source.updated,priorityUpdated(path)):guidance.pages[path].updated;
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 test('ten reviewed guides have visible unique answers, examples, sources and complete Markdown',async()=>{
  assert.deepEqual(Object.keys(guidance.pages).filter(p=>guidance.pages[p].overview).sort(),[...paths,'/networks/tron','/networks/sui'].sort());
@@ -38,12 +40,14 @@ test('ten reviewed guides have visible unique answers, examples, sources and com
   assert.ok(page.sources.length>=4);
   for(const s of page.sources){assert.ok(s.url.startsWith('https://'));assert.ok(html.includes(`href="${s.url}"`),s.url);assert.ok(md.includes(s.url));}
   const nodes=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>{const data=JSON.parse(m[1]);return data['@graph']||[data];});
-  const node=nodes.find(n=>n['@type']==='WebPage'&&n.url===origin+path);assert.equal(node.dateModified,page.updated,path);
+  const node=nodes.find(n=>n['@type']==='WebPage'&&n.url===origin+path);assert.equal(node.dateModified,modified(path),path);
+  assert.ok(html.includes(`data-priority-reviewed="${page.updated}"`),path+' guidance review date must stay separate');
+  assert.ok(md.toLowerCase().includes('updated '+page.updated+'.'),path+' Markdown guidance review date');
  }
 });
-test('review dates are assigned only to the pages actually reviewed',async()=>{
+test('page modification dates stay separate from the dates of reviewed guidance',async()=>{
  const xml=(await Promise.all(['/sitemaps/pages.xml',...Array.from({length:4},(_,i)=>'/sitemaps/tokens-000'+(i+1)+'.xml')].map(async p=>(await read(p)).toString()))).join('\n');
- for(const path of paths){const entries=[...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].filter(m=>m[1].includes(`<loc>${origin+path}</loc>`));assert.equal(entries.length,1,path);assert.ok(entries[0][1].includes(`<lastmod>${guidance.pages[path].updated}</lastmod>`),path);}
+ for(const path of paths){const entries=[...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].filter(m=>m[1].includes(`<loc>${origin+path}</loc>`));assert.equal(entries.length,1,path);assert.ok(entries[0][1].includes(`<lastmod>${modified(path)}</lastmod>`),path);}
  assert.equal(priorityUpdated('/networks/tron'),'2026-12-02');assert.equal(priorityUpdated('/features/walletconnect'),'2026-11-30');assert.equal(priorityUpdated('/tokens/nonexistent'),undefined);
  assert.doesNotMatch(xml,/<loc>https:\/\/oathwallet.org\/tokens\/treehouse\/ethereum<\/loc><lastmod>2026-11-09<\/lastmod>/);
 });

@@ -1,5 +1,6 @@
 import {tokenAnswer} from '../src/token-answers.js';
 import {tokenPageTitle} from '../src/token-titles.js';
+import {tokenPageUpdated} from '../src/token-dates.js';
 import {priorityUpdated} from '../src/seo-guidance.js';
 import {artworkSnapshot,attachArtwork} from './token-artwork.mjs';
 import {chainMark,rowContents} from '../src/catalog-ui.js';
@@ -20,7 +21,7 @@ let previous;
 try{previous=readLedger(JSON.parse(await readFile(ledgerFile)));}catch(e){if(e.code!=='ENOENT')throw e;}
 const {ledger,rows:baseRows}=assignRoutes(source,previous);
 const artwork=await artworkSnapshot(), rows=qualifyTokenTitles(attachArtwork(baseRows,artwork),source.networks);
-const template=await Promise.all(['scripts/build-tokens.mjs','src/brand.js','src/xstock-guides.js','content/reviewed-xstocks.json','src/token-titles.js','src/token-answers.js','scripts/token-titles.mjs','src/artwork-manifest.json','src/token-artwork.js','public/token-artwork.css','src/tokens.js','src/catalog-ui.js','public/wallet-catalog.css','src/transfer-preparation.js','src/seo-guidance.js','content/priority-guidance.json','public/seo-guidance.css','public/tokens.css','public/Oath Header.dc.html','public/Oath Footer.dc.html'].map(p=>readFile(new URL(p,base),'utf8')));
+const template=await Promise.all(['scripts/build-tokens.mjs','src/brand.js','src/xstock-guides.js','content/reviewed-xstocks.json','src/token-titles.js','src/token-dates.js','src/token-answers.js','scripts/token-titles.mjs','src/artwork-manifest.json','src/token-artwork.js','public/token-artwork.css','src/tokens.js','src/catalog-ui.js','public/wallet-catalog.css','src/transfer-preparation.js','src/seo-guidance.js','content/priority-guidance.json','public/seo-guidance.css','public/tokens.css','public/Oath Header.dc.html','public/Oath Footer.dc.html'].map(p=>readFile(new URL(p,base),'utf8')));
 const version=digest(JSON.stringify({source,ledger,template})).slice(0,16), prefix=`/token-data/${version}`;
 const stage=new URL('public/token-data-next/',base);
 await rm(stage,{recursive:true,force:true});await mkdir(stage,{recursive:true});
@@ -74,7 +75,7 @@ const chrome=await buildSiteChrome();
 await put('chrome.json',{header:chrome.header,footer:chrome.footer});
 const manifest={format:1,version,prefix,pageSize,count:rows.length,coinCount:coins.size,
   hubCount:[...coins.values()].filter(c=>c.assets.length>1).length,pages:Math.ceil(summaries.length/pageSize),
-  source:{version:source.version,build:source.build,revision:source.revision,sha256:source.sha256,date:source.sourceDate},
+  source:{version:source.version,build:source.build,revision:source.revision,sha256:source.sha256,date:source.sourceDate,updated:source.updatedDate},
   shortcuts:['usdt','usdc'].map(slug=>{
     const coin=coins.get(slug);
     return {symbol:coin.symbol,path:'/tokens/'+slug,artwork:coin.artwork};
@@ -92,8 +93,8 @@ function documentMetadata(r){
   const answer=asset?tokenAnswer(asset):null;
   const title=asset?tokenPageTitle(asset,network):coin?tokenPageTitle(coin):`${network?network.name+' tokens':'Token directory'}${page>1?' — page '+page:''} | Oath`;
   const summary=answer?.description||(asset?`${asset.name} (${asset.symbol}) on ${network.name}: exact token identity, receiving steps, fee requirements and transfer limitations. Compare networks before sending.`:coin?`Compare ${coin.name} (${coin.symbol}) across ${coin.assets.length} networks. Choose the exact network to check its token identifier, receiving steps and fee requirements.`:`Browse page ${page} of ${network?network.name+' token entries':'the released Oath token catalog'}. Check exact networks and token identifiers; catalog inclusion is not issuer verification or individually tested sending.`);
-  const updated=answer?.updated||priorityUpdated(r.path);
-  return {title,summary,language:'en',app_version:source.version,app_build:source.build,source_date:source.sourceDate,...updated?{updated_at:updated}:{}};
+  const updated=tokenPageUpdated(source.updatedDate,answer?.updated,priorityUpdated(r.path));
+  return {title,summary,language:'en',app_version:source.version,app_build:source.build,source_date:source.sourceDate,updated_at:updated};
 }
 for(let offset=0;offset<allURLs.length;offset+=100){
   const page=1+offset/100;
@@ -148,8 +149,8 @@ const maps=['https://oathwallet.org/sitemaps/pages.xml'];
 for(let offset=0;offset<allURLs.length;offset+=10000){
   const name=`tokens-${String(1+offset/10000).padStart(4,'0')}.xml`;
   const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allURLs.slice(offset,offset+10000).map(r=>{
-    const updated=tokenAnswer(byPath.get(r.path))?.updated||priorityUpdated(r.path);
-    return `<url><loc>${xmlEscape('https://oathwallet.org'+r.path)}</loc>${updated?`<lastmod>${updated}</lastmod>`:''}</url>`;
+    const updated=tokenPageUpdated(source.updatedDate,tokenAnswer(byPath.get(r.path))?.updated,priorityUpdated(r.path));
+    return `<url><loc>${xmlEscape('https://oathwallet.org'+r.path)}</loc><lastmod>${updated}</lastmod></url>`;
   }).join('\n')}\n</urlset>\n`;
   await writeFile(new URL('sitemaps/'+name,root),xml);maps.push('https://oathwallet.org/sitemaps/'+name);
 }

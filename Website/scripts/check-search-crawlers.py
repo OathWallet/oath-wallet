@@ -3,6 +3,9 @@ import concurrent.futures
 from sitemaps import collect_sitemaps
 import json
 import re
+import sys
+import time
+import urllib.error
 import urllib.request
 import urllib.robotparser
 import xml.etree.ElementTree as ET
@@ -14,8 +17,17 @@ AGENTS = ['Googlebot', 'bingbot', 'Applebot', 'OAI-SearchBot', 'ChatGPT-User',
 
 def get(url, agent):
     request = urllib.request.Request(url, headers={'User-Agent': agent})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.status, response.headers, response.read().decode('utf-8'), response.url
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.status, response.headers, response.read().decode('utf-8'), response.url
+        except (TimeoutError, urllib.error.URLError) as error:
+            timed_out = isinstance(error, TimeoutError) or isinstance(getattr(error, 'reason', None), TimeoutError)
+            if attempt or not timed_out:
+                error.add_note(f'Public crawler check: GET {url}, user agent {agent}')
+                raise
+            print(f'Retrying timed-out public GET once: {url} ({agent})', file=sys.stderr)
+            time.sleep(1)
 
 
 def check(host):

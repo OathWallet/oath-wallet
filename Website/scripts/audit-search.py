@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 import subprocess
 import sys
+import time
 from urllib.parse import urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
@@ -78,10 +79,12 @@ def fetch(url, head=False):
     command=['curl','--silent','--show-error','--location','--max-time','30']
     if head: command+=['--head','--output','/dev/null']
     command+=['--write-out','\n%{http_code}\n%{url_effective}\n%header{x-robots-tag}\n%header{content-type}',url]
-    # Retry a transient TLS/connection reset with a fresh response. Keep HTTP
+    # Retry a transient timeout or TLS/connection reset with a fresh response. Keep HTTP
     # failures and persistent transport errors visible to the deployment gate.
     result=subprocess.run(command,text=True,capture_output=True)
-    if result.returncode in (35, 56):
+    if result.returncode in (28, 35, 56):
+        print(f'Retrying public read once after curl transport error {result.returncode}: {url}', file=sys.stderr)
+        time.sleep(1)
         result=subprocess.run(command,text=True,capture_output=True)
     if result.returncode: raise RuntimeError('Fetch failed: '+url+' '+result.stderr[:120])
     body,status,final,robots,content_type=result.stdout.rsplit('\n',4)
