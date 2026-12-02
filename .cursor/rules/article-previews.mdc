@@ -1,0 +1,20 @@
+---
+description: Match every published Oath article preview to the existing article design language.
+alwaysApply: true
+---
+
+# Oath article previews
+
+When publishing or updating an article on the Oath website:
+
+- Inspect the current Articles archive and at least two approved cover sources.
+- Match the existing Oath blue backgrounds, white typography, approved branding,
+  generous spacing and restrained editorial imagery. Keep topic-specific artwork
+  within that visual language instead of introducing a new preview template.
+- Use `Website/content/article-covers.json` and
+  `Website/content/articles/*/cover.*` as concrete references in the publishing checkout.
+- Always provide a relevant cover and descriptive alt text in article metadata.
+- Verify the live archive card, article hero, Open Graph image and large social
+  preview use the intended artwork, with readable text and no unintended crop
+  at desktop and narrow widths.
+- Follow `Website/AGENTS.md` and the article publishing guide for asset handling.
