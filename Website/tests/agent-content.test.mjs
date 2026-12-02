@@ -4,8 +4,23 @@ import {readFile} from 'node:fs/promises';
 import worker from '../src/index.js';
 import {documents,documentText,guide,wantsMarkdown,currentStatus} from '../src/agent-content.js';
 import help from '../src/help/content.json' with {type:'json'};
+import networks from '../content/networks.json' with {type:'json'};
 const env={ASSETS:{async fetch(req){const path=new URL(req.url).pathname;try{return new Response(await readFile(new URL('../public'+path,import.meta.url)),{headers:{'Content-Type':path.endsWith('.html')?'text/html':path.endsWith('.md')?'text/markdown':'text/plain'}});}catch{return new Response(null,{status:404});}}}};
 const call=async(name,args={})=>(await(await worker.fetch(new Request('https://oathwallet.org/mcp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})}),env)).json()).result;
+test('network review dates agree across HTML, Markdown, discovery and sitemap after a guidance update',async()=>{
+ const sitemap=await readFile(new URL('../public/sitemaps/pages.xml',import.meta.url),'utf8');
+ for(const doc of documents.filter(d=>d.kind==='network')){
+  const html=await(await env.ASSETS.fetch(new Request(doc.url+'.html'))).text();
+  const graph=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].flatMap(m=>JSON.parse(m[1])['@graph']||[]);
+  assert.equal(graph.find(n=>n['@type']==='WebPage').dateModified,doc.updated_at,doc.url);
+  assert.ok(doc.updated_at>=networks.reviewed,doc.url+' must retain the later base review');
+  assert.ok((await documentText(doc,env)).includes('Updated: '+doc.updated_at));
+  assert.ok(sitemap.includes(`<loc>${doc.url}</loc><lastmod>${doc.updated_at}</lastmod>`),doc.url+' sitemap date');
+ }
+ for(const slug of ['bitcoin-cash','tron','polkadot','fantom'])assert.equal(documents.find(d=>d.url==='https://oathwallet.org/networks/'+slug).updated_at,'2026-12-02');
+ assert.equal(documents.find(d=>d.url==='https://oathwallet.org/networks/solana').updated_at,'2026-11-30');
+ assert.equal(documents.find(d=>d.url==='https://oathwallet.org/networks/bitcoin').updated_at,'2026-11-30');
+});
 test('HEAD reads public MCP discovery metadata without opening a stream',async()=>{
  const url='https://oathwallet.org/mcp';
  const get=await worker.fetch(new Request(url),env);

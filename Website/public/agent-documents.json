@@ -202,7 +202,7 @@
       "title": "Bitcoin wallet: send, receive and dApp connections",
       "summary": "Receive native BTC with your Oath address and review your Bitcoin network fee before sending.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-30"
     },
     {
       "language": "en",
@@ -211,7 +211,7 @@
       "title": "Ethereum wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Ethereum with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-30"
     },
     {
       "language": "en",
@@ -220,7 +220,7 @@
       "title": "Solana wallet: send, receive and dApp connections",
       "summary": "Keep SOL and supported Solana tokens together, with receiving, sending and compatible dApp connections.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-30"
     },
     {
       "language": "en",
@@ -229,7 +229,7 @@
       "title": "Gram wallet: send, receive and dApp connections",
       "summary": "Send and receive Gram on iPhone and iPad with Oath Wallet. Gram (GRAM) is the native coin of the TON blockchain, formerly called Toncoin.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -238,7 +238,7 @@
       "title": "THORChain wallet: send, receive and dApp connections",
       "summary": "Keep RUNE and supported THORChain assets in Oath, and connect to compatible THORChain dApps.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -247,7 +247,7 @@
       "title": "BNB Smart Chain wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on BNB Smart Chain with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -256,7 +256,7 @@
       "title": "Polygon wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Polygon with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -265,7 +265,7 @@
       "title": "Arbitrum wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Arbitrum with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -274,7 +274,7 @@
       "title": "Base wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Base with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-30"
     },
     {
       "language": "en",
@@ -283,7 +283,7 @@
       "title": "Optimism wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Optimism with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -292,7 +292,7 @@
       "title": "Avalanche C-Chain wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Avalanche C-Chain with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -301,7 +301,7 @@
       "title": "TRON wallet: send, receive and dApp connections",
       "summary": "Manage TRX and supported TRC-20 assets with clear send and receive details.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-12-02"
     },
     {
       "language": "en",
@@ -310,7 +310,7 @@
       "title": "XRP Ledger wallet: send, receive and dApp connections",
       "summary": "Receive XRP, manage supported XRP Ledger assets and review outgoing transfers in Oath.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -319,7 +319,7 @@
       "title": "NEAR Protocol wallet: send, receive and dApp connections",
       "summary": "Receive NEAR and supported tokens, send from Oath and review compatible dApp requests.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -328,7 +328,7 @@
       "title": "Sui Network wallet: send, receive and dApp connections",
       "summary": "Manage SUI and supported Sui assets, with local transaction review and compatible dApp connections.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-30"
     },
     {
       "language": "en",
@@ -337,7 +337,7 @@
       "title": "Aptos wallet: send, receive and dApp connections",
       "summary": "Manage APT and supported Aptos assets in a native iPhone and iPad wallet.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-30"
     },
     {
       "language": "en",
@@ -346,7 +346,7 @@
       "title": "Polkadot wallet: send, receive and dApp connections",
       "summary": "Manage DOT and supported Asset Hub assets in Oath on iPhone and iPad.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-12-02"
     },
     {
       "language": "en",
@@ -355,7 +355,7 @@
       "title": "Stellar wallet: send, receive and dApp connections",
       "summary": "Receive and send XLM and supported Stellar assets from Oath.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -382,7 +382,7 @@
       "title": "Bitcoin Cash wallet: send, receive and dApp connections",
       "summary": "Send and receive BCH on Bitcoin Cash with a dedicated network account.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-12-02"
     },
     {
       "language": "en",
@@ -391,7 +391,7 @@
       "title": "Arc wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Arc with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -400,7 +400,7 @@
       "title": "Fantom wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Fantom with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-12-02"
     },
     {
       "language": "en",
@@ -409,7 +409,7 @@
       "title": "Flare wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Flare with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -418,7 +418,7 @@
       "title": "Gnosis wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Gnosis with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -427,7 +427,7 @@
       "title": "Linea wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Linea with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -436,7 +436,7 @@
       "title": "Chiliz wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Chiliz with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -445,7 +445,7 @@
       "title": "IoTeX wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on IoTeX with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -454,7 +454,7 @@
       "title": "0G wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on 0G with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -463,7 +463,7 @@
       "title": "Sei wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Sei with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -472,7 +472,7 @@
       "title": "Filecoin wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Filecoin with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -481,7 +481,7 @@
       "title": "Celo wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Celo with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -490,7 +490,7 @@
       "title": "Monad wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Monad with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -499,7 +499,7 @@
       "title": "Unichain wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Unichain with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -508,7 +508,7 @@
       "title": "HyperEVM wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on HyperEVM with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -517,7 +517,7 @@
       "title": "Robinhood Chain wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Robinhood Chain with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -526,7 +526,7 @@
       "title": "Scroll wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Scroll with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -535,7 +535,7 @@
       "title": "Somnia wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Somnia with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -544,7 +544,7 @@
       "title": "Story wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Story with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -553,7 +553,7 @@
       "title": "Taiko wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Taiko with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -562,7 +562,7 @@
       "title": "Telos wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Telos with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -571,7 +571,7 @@
       "title": "X Layer wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on X Layer with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -580,7 +580,7 @@
       "title": "Plasma wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage supported Plasma assets in Oath. Match the selected account, network and asset before using its receiving details.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -589,7 +589,7 @@
       "title": "World Chain wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage supported World Chain assets in Oath. Match the selected account, network and asset before using its receiving details.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -598,7 +598,7 @@
       "title": "Elysium wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage supported Elysium assets in Oath. Match the selected account, network and asset before using its receiving details.",
       "kind": "network",
-      "updated_at": "2026-11-26"
+      "updated_at": "2026-11-29"
     },
     {
       "language": "en",
@@ -2619,7 +2619,7 @@
       "markdown_url": "https://articles.oathwallet.org/move-from-trust-wallet-to-oath.md",
       "title": "Move from Trust Wallet to Oath",
       "summary": "Import compatible Trust Wallet accounts on iPhone. Check EVM, Bitcoin, TRON and Solana paths, supported assets and recovery limits before you switch.",
-      "updated_at": "2026-11-30T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-11-06T10:29:34Z",
       "kind": "article"
     },
@@ -2629,7 +2629,7 @@
       "markdown_url": "https://articles.oathwallet.org/restore-electrum-bitcoin-wallet-on-iphone.md",
       "title": "Restore an Electrum Bitcoin Wallet on iPhone",
       "summary": "Restore supported Electrum Bitcoin seeds in Oath. Check Standard, SegWit and old seed formats, extensions, change addresses and recovery limits.",
-      "updated_at": "2026-11-30T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-11-06T10:29:34Z",
       "kind": "article"
     },
@@ -2639,7 +2639,7 @@
       "markdown_url": "https://articles.oathwallet.org/use-metamask-wallet-in-oath.md",
       "title": "Use an Existing MetaMask Wallet in Oath",
       "summary": "Use a compatible MetaMask EVM account in Oath on iPhone. Compare phrase and private-key imports, additional accounts, networks and asset compatibility.",
-      "updated_at": "2026-11-30T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-11-06T10:29:34Z",
       "kind": "article"
     },
