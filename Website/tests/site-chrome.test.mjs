@@ -42,5 +42,5 @@ test('Help Center serves the shared controller and every footer logo without rel
 
 test('newsletter landing has an independent, directly accessible signup form',async()=>{
  const notes=await readFile(new URL('news/index.html',root),'utf8');
- assert.match(notes,/<form id="notes-signup"/);assert.doesNotMatch(notes,/oath-shared-header:start|data-newsletter-open/);assert.match(notes,/href="\/admin"/);
+ assert.match(notes,/<form id="notes-signup"/);assert.doesNotMatch(notes,/oath-shared-header:start|data-newsletter-open/);assert.match(notes,/href="https:\/\/news\.oathwallet\.org\/admin"/);
 });
