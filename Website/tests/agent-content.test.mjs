@@ -52,6 +52,10 @@ test('generated guides, full text and index cannot silently become stale',async(
  assert.equal(await readFile(new URL('../public/llms.txt',import.meta.url),'utf8'),guide('https://oathwallet.org'));
  const full=await readFile(new URL('../public/llms-full.txt',import.meta.url),'utf8');assert.doesNotMatch(full,/Editorial article: historical statements describe their publication context/);for(const d of documents)assert.ok(full.includes(await documentText(d,env)),d.url);
  const index=JSON.parse(await readFile(new URL('../public/agent-documents.json',import.meta.url),'utf8'));assert.equal(index.documents.length,documents.length);
+ const news=documents.find(d=>d.kind==='newsletter');
+ const sitemap=await readFile(new URL('../public/news/sitemap.xml',import.meta.url),'utf8');
+ assert.ok(sitemap.includes(`<loc>${news.url}</loc><lastmod>${news.updated_at}</lastmod>`),'Newsletter sitemap and document metadata must share the current modification date');
+ assert.ok((await documentText(news,env)).includes('Updated: '+news.updated_at));
 });
 test('MCP finds recovery guides, networks and the official download',async()=>{
  const r=await call('search_help',{query:'restore iCloud'});assert.ok(r.structuredContent.results.some(x=>x.url.includes('restore')));for(const x of r.structuredContent.results){assert.ok(x.updated_at);assert.ok(x.app_version);assert.ok(x.excerpt);}
