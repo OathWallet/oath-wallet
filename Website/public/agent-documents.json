@@ -1372,7 +1372,7 @@
       "markdown_url": "https://help.oathwallet.org/articles/canceled-replaced.md",
       "title": "What do Canceled and Replaced mean?",
       "summary": "These labels are shown only when the app has evidence of the corresponding transaction state.",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
       "app_version": "Oath 5.1.3 (113)",
       "kind": "help"
@@ -1647,7 +1647,7 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-tron.md",
       "title": "Use TRON in Oath",
       "summary": "Receive, send and inspect TRON assets using the correct account and network.",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
       "app_version": "Oath 5.1.3 (113)",
       "kind": "help"
@@ -1680,7 +1680,7 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-sui.md",
       "title": "Use Sui Network in Oath",
       "summary": "Receive, send and inspect Sui Network assets using the correct account and network.",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
       "app_version": "Oath 5.1.3 (113)",
       "kind": "help"
@@ -1691,7 +1691,7 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-near.md",
       "title": "Use NEAR Protocol in Oath",
       "summary": "Receive, send and inspect NEAR Protocol assets using the correct account and network.",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
       "app_version": "Oath 5.1.3 (113)",
       "kind": "help"
@@ -1713,7 +1713,7 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-stellar.md",
       "title": "Use Stellar in Oath",
       "summary": "Receive, send and inspect Stellar assets using the correct account and network.",
-      "updated_at": "2026-10-28T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
       "app_version": "Oath 5.1.3 (113)",
       "kind": "help"
