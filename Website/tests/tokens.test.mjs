@@ -27,6 +27,7 @@ test('catalog modification dates advance with later source or content without ac
  assert.equal(tokenPageUpdated('2026-11-29'),tokenTemplateUpdated);
  assert.equal(tokenPageUpdated('2027-01-02','2026-11-10'),'2027-01-02');
  assert.equal(tokenPageUpdated('2026-11-29','2027-01-03'),'2027-01-03');
+ assert.equal(tokenPageUpdated('2026-12-02T14:32:00.000Z'),'2026-12-02T14:32:00.000Z');
  for(const date of [undefined,null,'','today','2026-02-30','2026-13-01','2026-12-02T00:00:00Z'])assert.throws(()=>tokenPageUpdated(date));
 });
 
@@ -38,9 +39,9 @@ test('every catalog URL has matching sitemap and document dates, including ordin
   for(const block of xml.match(/<url>[\s\S]*?<\/url>/g)||[]){
    const url=block.match(/<loc>([^<]+)<\/loc>/)[1].replaceAll('&amp;','&');
    const date=block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
-   assert.match(date||'',/^\d{4}-\d{2}-\d{2}$/,url+' missing modification date');
-   assert.ok(date>=source.updatedDate&&date>=tokenTemplateUpdated,url+' date predates published content');
-   assert.ok(date<=new Date().toISOString().slice(0,10),url+' future publication date');
+   assert.ok(Number.isFinite(Date.parse(date)),url+' missing modification date');
+   assert.ok(Date.parse(date)>=Date.parse(source.updatedDate)&&Date.parse(date)>=Date.parse(tokenTemplateUpdated),url+' date predates published content');
+   assert.ok(Date.parse(date)<=Date.now(),url+' future publication date');
    assert.ok(!dates.has(url),url+' duplicate sitemap date');dates.set(url,date);
   }
  }

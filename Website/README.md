@@ -382,8 +382,9 @@ Every canonical token, multi-network overview and paginated directory has a
 `lastmod` date. The same date appears in its JSON document metadata, structured
 HTML and Markdown. It is the latest of the accepted catalog publication date,
 the shared `tokenTemplateUpdated` revision in `src/token-dates.js`, and any
-specific token guidance or answer update. Advance the shared revision when
-changing shared token-page content. Do not use a build or request timestamp;
+specific token guidance or answer update. Advance the shared revision with a
+fixed UTC timestamp when changing shared token-page content, so two updates
+on the same day remain distinguishable. Do not use a build or request timestamp;
 unchanged content must keep its date through subsequent deployments. These are
 page modification dates, separate from the existing source and review dates.
 
