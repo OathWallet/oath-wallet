@@ -376,6 +376,22 @@ The Worker redirects only known public Help collections; unknown names remain
 404. `check-public-reads.py` checks both hosts and the repaired article aliases
 with the default client, so browser-only success cannot hide this regression.
 
+### Token page modification dates
+
+Every canonical token, multi-network overview and paginated directory has a
+`lastmod` date. The same date appears in its JSON document metadata, structured
+HTML and Markdown. It is the latest of the accepted catalog publication date,
+the shared `tokenTemplateUpdated` revision in `src/token-dates.js`, and any
+specific token guidance or answer update. Advance the shared revision when
+changing shared token-page content. Do not use a build or request timestamp;
+unchanged content must keep its date through subsequent deployments. These are
+page modification dates, separate from the existing source and review dates.
+
+Cloudflare's [sitemap parser](https://developers.cloudflare.com/ai-search/configuration/data-source/website/parse-types/)
+uses `lastmod` for change detection and otherwise falls back to daily crawling
+when no `changefreq` exists. The December 2 correction fills 37,081 previously
+undated token URLs without changing their identities or reducing crawl scope.
+
 ### Shared website logo
 
 Edit `content/brand/oath-logo.svg` to update Oath's logo. `npm run build:brand`

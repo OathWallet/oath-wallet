@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {tokenAnswer} from '../src/token-answers.js';
+import {tokenPageUpdated} from '../src/token-dates.js';
+import {priorityUpdated} from '../src/seo-guidance.js';
 import {tokenLabel,tokenPageTitle} from '../src/token-titles.js';
 import {qualifyTokenTitles,qualifyOverviewTitles} from '../scripts/token-titles.mjs';
 import manifest from '../src/tokens-manifest.json' with {type:'json'};
@@ -128,9 +130,11 @@ test('reviewed introductions, metadata and sitemap dates follow the exact projec
     }
     const page=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'][0];
     assert.equal(page.description,answer.description);
-    assert.equal(page.dateModified,answer.updated);
+    const modified=tokenPageUpdated(manifest.source.updated,answer.updated,priorityUpdated(path));
+    assert.equal(page.dateModified,modified);
+    assert.ok(md.includes('Updated: '+modified));
     assert.ok(html.includes(`<meta name="description" content="${escapeHTML(answer.description)}">`));
-    assert.ok(xml.includes(`<loc>${origin+path}</loc><lastmod>${answer.updated}</lastmod>`));
+    assert.ok(xml.includes(`<loc>${origin+path}</loc><lastmod>${modified}</lastmod>`));
     const alias=await worker.fetch(new Request(origin+'/tokens/'+slug),env);
     if(coin.assets.length===1){
       assert.equal(alias.status,308);

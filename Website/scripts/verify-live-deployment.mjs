@@ -3,6 +3,9 @@ import {verifyIndexingPolicy} from './verify-indexing-policy.mjs';
 import assert from 'node:assert/strict';
 import {stripAgentSearchTags, stripCloudflareLabyrinth} from './cloudflare-html.mjs';
 import {tokenPageTitle} from '../src/token-titles.js';
+import {tokenPageUpdated} from '../src/token-dates.js';
+import {tokenAnswer} from '../src/token-answers.js';
+import {priorityUpdated} from '../src/seo-guidance.js';
 import {escapeHTML} from '../src/tokens.js';
 import {renderSecurityTxt, securityHosts, securityTxtPath} from '../src/security-txt.js';
 import {campaignAnchors,storeCampaign} from '../src/store-campaigns.js';
@@ -139,6 +142,7 @@ for(let offset=0;offset<titleSamples.length;offset+=5)await Promise.all(titleSam
  assert.ok(html.includes(`<meta name="twitter:title" content="${escaped}">`),path+' Twitter title');
  const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
  assert.equal(graph['@graph'][0].name,title,path+' structured title');
+ assert.equal(graph['@graph'][0].dateModified,tokenPageUpdated(tokens.source.updated,tokenAnswer(asset)?.updated,priorityUpdated(path)),path+' structured modification date');
  if(network){
   const identity=graph['@graph'][0].about?.identifier;
   assert.equal(identity?.propertyID,asset.network,path+' structured network');

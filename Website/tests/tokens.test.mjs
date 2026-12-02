@@ -7,6 +7,7 @@ import {validateSnapshot,assignRoutes,digest,identity,readLedger,nativeAlias} fr
 import {sitemapURLs} from '../scripts/sitemaps.mjs';
 import {transferURL, transferPath} from '../src/transfer-preparation.js';
 import {detailContent,escapeHTML,cachedTokens} from '../src/tokens.js';
+import {tokenPageUpdated,tokenTemplateUpdated} from '../src/token-dates.js';
 import worker from '../src/index.js';
 import manifest from '../src/tokens-manifest.json' with {type:'json'};
 import networks from '../content/networks.json' with {type:'json'};
@@ -21,6 +22,40 @@ const routeSet=new Set(routes.map(r=>r.path));
 const environment=()=>({ASSETS:{async fetch(req){try{const p=new URL(req.url).pathname;return new Response(await read(p),{headers:{'Content-Type':p.endsWith('.html')?'text/html':p.endsWith('.json')?'application/json':'text/plain'}});}catch{return new Response('Missing',{status:404});}}}});
 const env=environment();
 const get=(path,options)=>worker.fetch(new Request(main+path,options),env);
+
+test('catalog modification dates advance with later source or content without accepting invalid dates',()=>{
+ assert.equal(tokenPageUpdated('2026-11-29'),tokenTemplateUpdated);
+ assert.equal(tokenPageUpdated('2027-01-02','2026-11-10'),'2027-01-02');
+ assert.equal(tokenPageUpdated('2026-11-29','2027-01-03'),'2027-01-03');
+ for(const date of [undefined,null,'','today','2026-02-30','2026-13-01','2026-12-02T00:00:00Z'])assert.throws(()=>tokenPageUpdated(date));
+});
+
+test('every catalog URL has matching sitemap and document dates, including ordinary tokens, hubs and pagination',async()=>{
+ assert.equal(manifest.source.updated,source.updatedDate);
+ const dates=new Map();
+ for(const file of (await readdir(new URL('sitemaps/',root))).filter(f=>f.startsWith('tokens-'))){
+  const xml=await read('/sitemaps/'+file);
+  for(const block of xml.match(/<url>[\s\S]*?<\/url>/g)||[]){
+   const url=block.match(/<loc>([^<]+)<\/loc>/)[1].replaceAll('&amp;','&');
+   const date=block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+   assert.match(date||'',/^\d{4}-\d{2}-\d{2}$/,url+' missing modification date');
+   assert.ok(date>=source.updatedDate&&date>=tokenTemplateUpdated,url+' date predates published content');
+   assert.ok(date<=new Date().toISOString().slice(0,10),url+' future publication date');
+   assert.ok(!dates.has(url),url+' duplicate sitemap date');dates.set(url,date);
+  }
+ }
+ const docs=[];
+ for(let page=1;page<=manifest.documentPages;page++)docs.push(...JSON.parse(await read(manifest.prefix+'/documents/'+page+'.json')).documents);
+ assert.equal(dates.size,routes.length);assert.equal(docs.length,routes.length);
+ for(const doc of docs)assert.equal(doc.updated_at,dates.get(doc.url),doc.url+' document date');
+ for(const path of ['/tokens','/tokens?page=2','/tokens/usdt','/networks/base/tokens',manifest.samples[0]]){
+  const html=await(await get(path)).text();
+  const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+  assert.equal(graph[0].dateModified,dates.get(main+path),path+' HTML date');
+  const md=await(await get(path,{headers:{Accept:'text/markdown'}})).text();
+  assert.ok(md.includes('Updated: '+dates.get(main+path)+'\n'),path+' Markdown date');
+ }
+});
 
 test('priority stablecoin guidance keeps the selected token on each network',async()=>{
  for(const [symbol,network]of [['USDT','solana'],['USDT','tron'],['USDC','solana'],['USDC','base']]){
