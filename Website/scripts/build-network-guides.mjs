@@ -1,3 +1,4 @@
+import marketCatalog from '../content/markets.json' with {type:'json'};
 import {assetHeading, chainMark, directoryHeading, rowContents} from '../src/catalog-ui.js';
 import {guidePreview} from '../src/xstock-guides.js';
 import priorityGuidance from '../content/priority-guidance.json' with {type:'json'};
@@ -49,6 +50,7 @@ homeMD=homeMD.replace(/\n{3,}/g,'\n\n');
 await write('index.md',homeMD);
 await mkdir(new URL('networks/',root),{recursive:true});
 for(const n of networks){
+ const market=marketCatalog.coins.find(c=>c.networks.includes(n.id));
  const guide=priorityGuidance.pages['/networks/'+n.slug];
  const title=guide?.pageTitle ? guide.pageTitle+' | Oath' : `${n.name} Wallet: Send & Receive ${n.symbol} on iPhone | Oath`;
  const description=`Learn how to receive ${n.name}, send ${n.symbol}, review network fees and check dApp connection support in Oath Wallet for iPhone and iPad.`;
@@ -69,7 +71,7 @@ for(const n of networks){
  const overview=priorityOverviewHTML('/networks/'+n.slug);
  const receiveHeading=guide?.receive?.title||'Receive '+n.name;
  const receiving=steps(receiveHeading,receive,'receive',guide?.receive?.answer);
- const identity=`<aside class="wallet-panel"><h2>Network details</h2><dl><dt>Native asset</dt><dd>${esc(n.symbol)}</dd><dt>Network family</dt><dd>${esc(n.group)}</dd>${n.chainId?`<dt>Chain ID</dt><dd><code>${n.chainId}</code></dd>`:''}</dl><a class="token-button" href="${app}">Get Oath for iOS</a><!-- wallet-token-directory:start --><!-- wallet-token-directory:end --></aside>`;
+ const identity=`<aside class="wallet-panel"><h2>Network details</h2><dl><dt>Native asset</dt><dd>${esc(n.symbol)}</dd><dt>Price chart</dt><dd><a href="/prices/${market.slug}">${esc(market.symbol)} / USD</a></dd><dt>Network family</dt><dd>${esc(n.group)}</dd>${n.chainId?`<dt>Chain ID</dt><dd><code>${n.chainId}</code></dd>`:''}</dl><a class="token-button" href="${app}">Get Oath for iOS</a><!-- wallet-token-directory:start --><!-- wallet-token-directory:end --></aside>`;
  const body=`<nav class="network-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/networks">Networks</a><span>/</span><span aria-current="page">${esc(n.name)}</span></nav>
  ${assetHeading(chainMark(n,64),n.name,n.symbol+' · '+n.group)}
  ${n.id==='tron'?'<nav class="receive-choices" aria-label="Choose an asset to receive"><a href="#receive">Receive TRX</a><a href="/tokens/usdt/tron">Receive USDT on TRON</a></nav>':''}

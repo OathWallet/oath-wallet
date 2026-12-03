@@ -413,3 +413,22 @@ causes a complete resubmission, not missing coverage. Failed submissions leave
 the previous successful state intact. Use `npm run notify:search -- --dry-run`
 to review the inventory without submitting. Submit each host's sitemap in Bing
 Webmaster Tools separately; accepted notifications do not establish indexing.
+
+## Native coin prices
+
+`content/markets.json` maps the 45 published networks to 35 native currencies.
+`npm run build:markets` generates `/prices`, the coin pages, Markdown mirrors and
+the shared preview. The regular build adds these routes to sitemaps and agent
+discovery. Shared ETH and HYPE networks intentionally reuse one market page.
+
+`src/markets.js` serves fixed, read-only quote and chart endpoints. It batches
+quotes, identifies itself to CoinGecko, and uses DefiLlama history with a
+CoinGecko fallback. Requests are coalesced and cached for five minutes. Original
+provider timestamps, exact asset identity, confidence and bounded responses are
+validated; unavailable or stale data is never replaced with a synthetic price.
+Fantom uses its explicitly labeled native wrapper reference. Naming changes and
+exceptions belong in the catalog notes, not guessed ticker aliases.
+
+Run `node --test tests/markets.test.mjs`, then the normal website checks. Verify
+actual provider coverage and the chart, converter, filter and theme in a browser
+before publishing changes to market identities or the data pipeline.

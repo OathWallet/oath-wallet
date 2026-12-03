@@ -1,3 +1,4 @@
+import marketCatalog from '../content/markets.json' with {type:'json'};
 import compatibility from '../content/compatibility/catalog.json' with {type:'json'};
 import decisionGuides from '../content/decision-guides.json' with {type:'json'};
 import featureCatalog from '../content/features.json' with {type:'json'};
@@ -20,6 +21,8 @@ const pages=['index','ai','features','about','networks','press','security','bug-
 const articlePath=p=>p.replace(/\/articles(?=\/|$)/,'')||'/';
 const pageSummaries={index:'Official Oath Wallet product information, features, downloads and self-custody guidance.',ai:'Official AI reader guide: accurate Oath facts, complete document discovery, Markdown, read-only MCP, provider policies and search indexing.',features:'Explore Oath wallet features and their network and release limitations.',about:'Learn about Oath, its supported platforms, product scope and official source.',networks:'Find network-specific Oath receiving, sending, fees and dApp connection guidance.',press:'Official Oath brand assets, product background and press contacts.',security:'Oath security model, scoped source evidence, review limitations and vulnerability reporting.','bug-bounty':'Oath vulnerability disclosure, program eligibility, evidence requirements and reward policy.',terms:'Read the Oath Wallet terms of service and product conditions.',privacy:'Read how Oath Wallet handles data and the privacy practices of its services.'};
 export const documents=[
+ {url:main+'/prices',markdown_url:main+'/prices.md',title:'Native coin prices and USD charts',summary:'Current USD prices, real historical charts and network guidance for the native currencies of Oath supported chains.',kind:'markets',file:'/prices.md',updated_at:marketCatalog.updated},
+ ...marketCatalog.coins.map(c=>({url:main+'/prices/'+c.slug,markdown_url:main+'/prices/'+c.slug+'.md',title:c.name+' price ('+c.symbol+'/USD) and chart',summary:'Explore '+c.name+' USD prices, historical charts, conversion and supported native networks in Oath.',kind:'market',file:'/prices/'+c.slug+'.md',updated_at:marketCatalog.updated})),
  ...compatibility.pages.map(p=>({url:main+p.path,markdown_url:main+p.path+'.md',title:p.title,summary:p.description,kind:'compatibility',file:p.path+'.md',updated_at:p.updated})),
  ...decisionGuides.pages.map(p=>({url:main+p.path,markdown_url:main+p.path+'.md',title:p.title,summary:p.description,kind:'decision-guide',file:p.path+'.md',updated_at:decisionGuides.updated})),
  ...featureCatalog.features.map(f=>({url:main+f.path,markdown_url:main+f.path+'.md',title:f.name,summary:f.description,kind:'feature',file:f.path+'.md',updated_at:featureCatalog.reviewed,app_version:featureCatalog.version,app_build:featureCatalog.build})),

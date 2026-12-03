@@ -1,3 +1,4 @@
+import {handleMarkets,pricePaths} from './markets.js';
 import {handleCompatibilityDownload} from './compatibility-downloads.js';
 import compatibility from '../content/compatibility/catalog.json' with {type:'json'};
 import {applyTheme} from './theme.js';
@@ -23,7 +24,7 @@ import { articleRoutes } from './article-routes.js';
 import { handleNewsletter, newsletterScheduled } from './newsletter.js';
 import { handleRetiredTradingPages } from './retired-trading-pages.js';
 
-const pageNames = new Set([...compatibility.pages.map(p=>p.path.slice(1)), ...decisionGuides.pages.map(p=>p.path.slice(1)), 'ai', 'features', 'articles', 'support', 'press', 'terms', 'privacy', 'security', 'bug-bounty', 'about', 'networks', ...networkCatalog.networks.map(n => 'networks/' + n.slug), ...featureCatalog.features.map(f => f.path.slice(1))]);
+const pageNames = new Set([...pricePaths.map(p=>p.slice(1)), ...compatibility.pages.map(p=>p.path.slice(1)), ...decisionGuides.pages.map(p=>p.path.slice(1)), 'ai', 'features', 'articles', 'support', 'press', 'terms', 'privacy', 'security', 'bug-bounty', 'about', 'networks', ...networkCatalog.networks.map(n => 'networks/' + n.slug), ...featureCatalog.features.map(f => f.path.slice(1))]);
 const hstsPolicy = 'max-age=31536000; includeSubDomains; preload';
 
 function compatibilityAlias(request) {
@@ -44,7 +45,7 @@ export default {
       catch { analytics = new Response(null, {status: 503, headers: {'Cache-Control': 'no-store'}}); }
     }
     let response;
-    const special = analytics || compatibilityAlias(request) || handleRetiredTradingPages(request) || (['/theme.js','/theme.css'].includes(themePath) ? await env.ASSETS.fetch(request) : null) || handleSecurityTxt(request) || await handleSearchVerification(request, env) || handleRetiredArticle(request) || await handleTransferPreparation(request, env) || await handleAgentContent(request, env) || handleWalletLinks(request) || redirectMisroutedHelpLink(request) || await handleHelp(request, env) || await handleArticleHost(request, env);
+    const special = analytics || await handleMarkets(request,env,ctx) || compatibilityAlias(request) || handleRetiredTradingPages(request) || (['/theme.js','/theme.css'].includes(themePath) ? await env.ASSETS.fetch(request) : null) || handleSecurityTxt(request) || await handleSearchVerification(request, env) || handleRetiredArticle(request) || await handleTransferPreparation(request, env) || await handleAgentContent(request, env) || handleWalletLinks(request) || redirectMisroutedHelpLink(request) || await handleHelp(request, env) || await handleArticleHost(request, env);
     const newsletter = special || await handleNewsletter(request, env);
     if (newsletter) {
       response = newsletter;

@@ -1,3 +1,4 @@
+import {pricePaths} from '../src/markets.js';
 import compatibility from '../content/compatibility/catalog.json' with {type:'json'};
 import {sharePreviewVersion} from '../src/brand.js';
 import decisionGuides from '../content/decision-guides.json' with {type:'json'};
@@ -26,7 +27,7 @@ test('old support URLs permanently redirect to the canonical Help Center',async(
  }
  const sitemap=await(await worker.fetch(new Request('https://oathwallet.org/sitemaps/pages.xml'),env)).text();
  assert.doesNotMatch(sitemap,/\/support|\/articles|articles\.oathwallet/);
- assert.equal([...sitemap.matchAll(/<loc>/g)].length,10 + compatibility.pages.length + networks.networks.length + features.features.length + decisionGuides.pages.length);
+ assert.equal([...sitemap.matchAll(/<loc>/g)].length,pricePaths.length + 10 + compatibility.pages.length + networks.networks.length + features.features.length + decisionGuides.pages.length);
 });
 test('older wrong-host Help links reach existing guides without taking over published articles',async()=>{
  for(const method of ['GET','HEAD'])for(const [host,path,target] of [

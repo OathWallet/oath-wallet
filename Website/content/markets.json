@@ -1,0 +1,438 @@
+{
+  "updated": "2026-12-03",
+  "sourceCommit": "ed6e6155b91dd925f6c62c22f981ab6fed2621ec",
+  "coins": [
+    {
+      "slug": "bitcoin",
+      "name": "Bitcoin",
+      "symbol": "BTC",
+      "gecko": "bitcoin",
+      "networks": [
+        "bitcoin"
+      ],
+      "icon": "/assets/networks/bitcoin.webp",
+      "summary": "Receive native BTC with your Oath address and review your Bitcoin network fee before sending.",
+      "note": ""
+    },
+    {
+      "slug": "ethereum",
+      "name": "Ethereum",
+      "symbol": "ETH",
+      "gecko": "ethereum",
+      "networks": [
+        "ethereum",
+        "arbitrum",
+        "base",
+        "optimism",
+        "linea",
+        "unichain",
+        "robinhood",
+        "scroll",
+        "taiko",
+        "worldchain"
+      ],
+      "icon": "/assets/networks/ethereum.webp",
+      "summary": "Receive, send and manage assets on Ethereum with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "solana",
+      "name": "Solana",
+      "symbol": "SOL",
+      "gecko": "solana",
+      "networks": [
+        "solana"
+      ],
+      "icon": "/assets/networks/solana.webp",
+      "summary": "Keep SOL and supported Solana tokens together, with receiving, sending and compatible dApp connections.",
+      "note": ""
+    },
+    {
+      "slug": "gram",
+      "name": "Gram",
+      "symbol": "GRAM",
+      "gecko": "the-open-network",
+      "networks": [
+        "ton"
+      ],
+      "icon": "/assets/networks/ton.webp",
+      "summary": "Send and receive Gram on iPhone and iPad with Oath Wallet. Gram (GRAM) is the native coin of the TON blockchain, formerly called Toncoin.",
+      "note": "Gram (GRAM), formerly Toncoin (TON), is the native coin of The Open Network. This page tracks that native coin, not a similarly named jetton."
+    },
+    {
+      "slug": "thorchain",
+      "name": "THORChain",
+      "symbol": "RUNE",
+      "gecko": "thorchain",
+      "networks": [
+        "thorchain"
+      ],
+      "icon": "/assets/networks/thorchain.webp",
+      "summary": "Keep RUNE and supported THORChain assets in Oath, and connect to compatible THORChain dApps.",
+      "note": ""
+    },
+    {
+      "slug": "bnb",
+      "name": "BNB",
+      "symbol": "BNB",
+      "gecko": "binancecoin",
+      "networks": [
+        "bnb"
+      ],
+      "icon": "/assets/networks/bnb.webp",
+      "summary": "Receive, send and manage assets on BNB Smart Chain with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "polygon",
+      "name": "Polygon",
+      "symbol": "POL",
+      "gecko": "polygon-ecosystem-token",
+      "networks": [
+        "polygon"
+      ],
+      "icon": "/assets/networks/polygon.webp",
+      "summary": "Receive, send and manage assets on Polygon with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "avalanche",
+      "name": "Avalanche",
+      "symbol": "AVAX",
+      "gecko": "avalanche-2",
+      "networks": [
+        "avalanche"
+      ],
+      "icon": "/assets/networks/avalanche.webp",
+      "summary": "Receive, send and manage assets on Avalanche C-Chain with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "tron",
+      "name": "TRON",
+      "symbol": "TRX",
+      "gecko": "tron",
+      "networks": [
+        "tron"
+      ],
+      "icon": "/assets/networks/tron.webp",
+      "summary": "Manage TRX and supported TRC-20 assets with clear send and receive details.",
+      "note": ""
+    },
+    {
+      "slug": "xrp",
+      "name": "XRP",
+      "symbol": "XRP",
+      "gecko": "ripple",
+      "networks": [
+        "xrpl"
+      ],
+      "icon": "/assets/networks/xrpl.webp",
+      "summary": "Receive XRP, manage supported XRP Ledger assets and review outgoing transfers in Oath.",
+      "note": ""
+    },
+    {
+      "slug": "near",
+      "name": "NEAR Protocol",
+      "symbol": "NEAR",
+      "gecko": "near",
+      "networks": [
+        "near"
+      ],
+      "icon": "/assets/networks/near.webp",
+      "summary": "Receive NEAR and supported tokens, send from Oath and review compatible dApp requests.",
+      "note": ""
+    },
+    {
+      "slug": "sui",
+      "name": "Sui",
+      "symbol": "SUI",
+      "gecko": "sui",
+      "networks": [
+        "sui"
+      ],
+      "icon": "/assets/networks/sui.webp",
+      "summary": "Manage SUI and supported Sui assets, with local transaction review and compatible dApp connections.",
+      "note": ""
+    },
+    {
+      "slug": "aptos",
+      "name": "Aptos",
+      "symbol": "APT",
+      "gecko": "aptos",
+      "networks": [
+        "aptos"
+      ],
+      "icon": "/assets/networks/aptos.webp",
+      "summary": "Manage APT and supported Aptos assets in a native iPhone and iPad wallet.",
+      "note": ""
+    },
+    {
+      "slug": "polkadot",
+      "name": "Polkadot",
+      "symbol": "DOT",
+      "gecko": "polkadot",
+      "networks": [
+        "polkadot"
+      ],
+      "icon": "/assets/networks/polkadot.webp",
+      "summary": "Manage DOT and supported Asset Hub assets in Oath on iPhone and iPad.",
+      "note": ""
+    },
+    {
+      "slug": "stellar",
+      "name": "Stellar",
+      "symbol": "XLM",
+      "gecko": "stellar",
+      "networks": [
+        "stellar"
+      ],
+      "icon": "/assets/networks/stellar.webp",
+      "summary": "Receive and send XLM and supported Stellar assets from Oath.",
+      "note": ""
+    },
+    {
+      "slug": "litecoin",
+      "name": "Litecoin",
+      "symbol": "LTC",
+      "gecko": "litecoin",
+      "networks": [
+        "litecoin"
+      ],
+      "icon": "/assets/networks/litecoin.webp",
+      "summary": "Receive LTC, review activity and send Litecoin from your iPhone or iPad.",
+      "note": ""
+    },
+    {
+      "slug": "dogecoin",
+      "name": "Dogecoin",
+      "symbol": "DOGE",
+      "gecko": "dogecoin",
+      "networks": [
+        "dogecoin"
+      ],
+      "icon": "/assets/networks/dogecoin.webp",
+      "summary": "Manage native DOGE with a clear receiving address and a fee review before you send.",
+      "note": ""
+    },
+    {
+      "slug": "bitcoin-cash",
+      "name": "Bitcoin Cash",
+      "symbol": "BCH",
+      "gecko": "bitcoin-cash",
+      "networks": [
+        "bitcoincash"
+      ],
+      "icon": "/assets/networks/bitcoincash.webp",
+      "summary": "Send and receive BCH on Bitcoin Cash with a dedicated network account.",
+      "note": ""
+    },
+    {
+      "slug": "usdc",
+      "name": "USDC",
+      "symbol": "USDC",
+      "gecko": "usd-coin",
+      "networks": [
+        "arc"
+      ],
+      "icon": "/assets/coin-usdc.svg",
+      "summary": "Receive, send and manage assets on Arc with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": "USDC is included because it is the native fee currency in Oath’s Arc network catalog. Its market price can differ from $1; this page does not assume a fixed peg."
+    },
+    {
+      "slug": "fantom",
+      "name": "Fantom",
+      "symbol": "FTM",
+      "gecko": "fantom",
+      "networks": [
+        "fantom"
+      ],
+      "icon": "/assets/networks/fantom.webp",
+      "summary": "Receive, send and manage assets on Fantom with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": "The live FTM reference comes from Wrapped FTM on Fantom Opera, the native coin’s on-chain wrapper. It is a DEX price reference, not Sonic (S) or the inactive legacy FTM exchange quote. Market capitalization and exchange-wide volume are omitted for this reference.",
+      "llama": "fantom:0x21be370d5312f44cb42ce377bc9b8a0cef1a4c83"
+    },
+    {
+      "slug": "flare",
+      "name": "Flare",
+      "symbol": "FLR",
+      "gecko": "flare-networks",
+      "networks": [
+        "flare"
+      ],
+      "icon": "/assets/networks/flare.webp",
+      "summary": "Receive, send and manage assets on Flare with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "xdai",
+      "name": "xDAI",
+      "symbol": "xDAI",
+      "gecko": "xdai",
+      "networks": [
+        "gnosis"
+      ],
+      "icon": "/assets/networks/gnosis.webp",
+      "summary": "Receive, send and manage assets on Gnosis with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": "xDAI is the native fee currency of Gnosis Chain. This page uses the xDAI market identity, not GNO or an assumed $1 price."
+    },
+    {
+      "slug": "chiliz",
+      "name": "Chiliz",
+      "symbol": "CHZ",
+      "gecko": "chiliz",
+      "networks": [
+        "chiliz"
+      ],
+      "icon": "/assets/networks/chiliz.webp",
+      "summary": "Receive, send and manage assets on Chiliz with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "iotex",
+      "name": "IoTeX",
+      "symbol": "IOTX",
+      "gecko": "iotex",
+      "networks": [
+        "iotex"
+      ],
+      "icon": "/assets/networks/iotex.webp",
+      "summary": "Receive, send and manage assets on IoTeX with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "0g",
+      "name": "0G",
+      "symbol": "0G",
+      "gecko": "zero-gravity",
+      "networks": [
+        "zerog"
+      ],
+      "icon": "/assets/networks/zerog.webp",
+      "summary": "Receive, send and manage assets on 0G with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "sei",
+      "name": "Sei",
+      "symbol": "SEI",
+      "gecko": "sei-network",
+      "networks": [
+        "sei"
+      ],
+      "icon": "/assets/networks/sei.webp",
+      "summary": "Receive, send and manage assets on Sei with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "filecoin",
+      "name": "Filecoin",
+      "symbol": "FIL",
+      "gecko": "filecoin",
+      "networks": [
+        "filecoin"
+      ],
+      "icon": "/assets/networks/filecoin.webp",
+      "summary": "Receive, send and manage assets on Filecoin with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "celo",
+      "name": "Celo",
+      "symbol": "CELO",
+      "gecko": "celo",
+      "networks": [
+        "celo"
+      ],
+      "icon": "/assets/networks/celo.webp",
+      "summary": "Receive, send and manage assets on Celo with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "monad",
+      "name": "Monad",
+      "symbol": "MON",
+      "gecko": "monad",
+      "networks": [
+        "monad"
+      ],
+      "icon": "/assets/networks/monad.webp",
+      "summary": "Receive, send and manage assets on Monad with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "hyperliquid",
+      "name": "Hyperliquid",
+      "symbol": "HYPE",
+      "gecko": "hyperliquid",
+      "networks": [
+        "hyperevm",
+        "elysium"
+      ],
+      "icon": "/assets/networks/hyperevm.webp",
+      "summary": "Receive, send and manage assets on HyperEVM with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "somnia",
+      "name": "Somnia",
+      "symbol": "SOMI",
+      "gecko": "somnia",
+      "networks": [
+        "somnia"
+      ],
+      "icon": "/assets/networks/somnia.webp",
+      "summary": "Receive, send and manage assets on Somnia with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "story",
+      "name": "Data Network (Story)",
+      "symbol": "DATA",
+      "gecko": "story-2",
+      "networks": [
+        "story"
+      ],
+      "icon": "/assets/networks/story.webp",
+      "summary": "Receive, send and manage assets on Story with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": "Oath’s published network catalog calls this chain Story and its native coin IP. The market provider now lists it as Data Network (DATA). This page follows that verified project identity, not another token sharing its ticker.",
+      "reference": "https://www.mexc.com/announcements/article/mexc-to-support-rebranding-of-story-ip-to-data-network-data-17827791536508"
+    },
+    {
+      "slug": "telos",
+      "name": "Telos",
+      "symbol": "TLOS",
+      "gecko": "telos",
+      "networks": [
+        "telos"
+      ],
+      "icon": "/assets/networks/telos.webp",
+      "summary": "Receive, send and manage assets on Telos with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "okb",
+      "name": "OKB",
+      "symbol": "OKB",
+      "gecko": "okb",
+      "networks": [
+        "xlayer"
+      ],
+      "icon": "/assets/networks/xlayer.webp",
+      "summary": "Receive, send and manage assets on X Layer with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
+      "note": ""
+    },
+    {
+      "slug": "plasma",
+      "name": "Plasma",
+      "symbol": "XPL",
+      "gecko": "plasma",
+      "networks": [
+        "plasma"
+      ],
+      "icon": "/assets/networks/plasma.webp",
+      "summary": "Receive, send and manage supported Plasma assets in Oath. Match the selected account, network and asset before using its receiving details.",
+      "note": ""
+    }
+  ]
+}
