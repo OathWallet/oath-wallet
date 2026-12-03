@@ -28,9 +28,10 @@ export function decodeQuotes(gecko, llama, now = Date.now()) {
   });
 }
 
-export function decodeChart(payload, coin, days, provider, now = Date.now()) {
+export function decodeChart(payload, coin, days, provider, now = Date.now(), coarse = false) {
   const range = ranges[days];
   if (!Object.hasOwn(ranges,days)) throw Error('invalid_range');
+  const step = coarse ? Math.max(14400,range.step) : range.step;
   let rows;
   if (provider === 'CoinGecko') rows = payload?.prices;
   else {
@@ -43,14 +44,32 @@ export function decodeChart(payload, coin, days, provider, now = Date.now()) {
   const unique = new Map();
   for (const p of rows) {
     if (!Array.isArray(p) || !positive(p[0]) || !positive(p[1]) || p[0] > now + 60000) throw Error('invalid_point');
-    if (p[0] >= start - range.step * 2000) unique.set(p[0],p[1]);
+    if (p[0] >= start - step * 1000) unique.set(p[0],p[1]);
   }
   const points = [...unique].sort((a,b) => a[0]-b[0]);
-  if (points.length < 2 || now - points.at(-1)[0] > Math.max(5400000,range.step * 1500)) throw Error('stale_series');
-  const covered = points[0][0] <= start + range.step * 2000;
+  if (points.length < 2 || now - points.at(-1)[0] > Math.max(5400000,step * 1500)) throw Error('stale_series');
+  const covered = points[0][0] <= start + step * 1000;
   return {slug:coin.slug, days:Number(days), source:provider === 'CoinGecko'?provider:coin.llama?'DefiLlama · Wrapped FTM on Fantom':'DefiLlama',
-    points, observedAt:points.at(-1)[0], completeRange:covered,
+    points, observedAt:points.at(-1)[0], completeRange:covered, coarseSampling:coarse,
     change:covered?(points.at(-1)[1]/points[0][1]-1)*100:null};
+}
+
+const wxdai='0xe91d153e0b41518a2ce8dd3d7944fa863463a97d';
+// Exact canonical wrapper: https://docs.gnosischain.com/about/tokens/xdai
+// Public GeckoTerminal does not supply an observation time. Keep retrieval
+// separate, and do not attribute wrapped-token capitalization to native xDAI.
+export function decodeAlternativeQuote(payload, slug, now=Date.now()) {
+  if(slug==='xdai') {
+    const row=payload?.data, a=row?.attributes;
+    if(row?.id!=='xdai_'+wxdai || row.type!=='token' || a?.address?.toLowerCase()!==wxdai || a.symbol!=='WXDAI' || a.decimals!==18 || a.coingecko_coin_id!=='xdai' || !positive(Number(a.price_usd)) || !positive(Number(a.total_reserve_in_usd)) || !(Number(a.total_reserve_in_usd)>=10000) || !positive(Number(a.volume_usd?.h24)) || !(Number(a.volume_usd?.h24)>=1000)) throw Error('invalid_quote');
+    return {slug,price:Number(a.price_usd),observedAt:null,retrievedAt:now,source:'GeckoTerminal · Wrapped xDAI',change24h:null,marketCap:null,volume24h:null,high24h:null,low24h:null,circulatingSupply:null};
+  }
+  if(slug==='telos') {
+    const time=Date.parse(payload?.last_updated), q=payload?.quotes?.USD;
+    if(payload?.id!=='tlos-telos' || payload.name!=='Telos' || payload.symbol!=='TLOS' || !recent(time,now) || !positive(q?.price)) throw Error('invalid_quote');
+    return {slug,price:q.price,observedAt:time,source:'CoinPaprika',change24h:finite(q.percent_change_24h),marketCap:quantity(q.market_cap),volume24h:quantity(q.volume_24h),high24h:null,low24h:null,circulatingSupply:quantity(payload.circulating_supply)};
+  }
+  throw Error('invalid_identity');
 }
 
 async function readJSON(url, fetcher) {
@@ -76,6 +95,12 @@ export async function loadQuotes(fetcher=fetch, now=Date.now()) {
   results.forEach((r,i)=>{if(r.status==='rejected')report('quotes_unavailable',requests[i][0]);});
   const values=results.map(r=>r.status==='fulfilled'?r.value:null);
   const quotes=decodeQuotes(...values,now);
+  const alternatives=[['xdai','GeckoTerminal','https://api.geckoterminal.com/api/v2/networks/xdai/tokens/'+wxdai],['telos','CoinPaprika','https://api.coinpaprika.com/v1/tickers/tlos-telos']];
+  await Promise.all(alternatives.map(async([slug,provider,url])=>{
+    const index=quotes.findIndex(q=>q.slug===slug);
+    if(quotes[index].price!==null)return;
+    try{quotes[index]=decodeAlternativeQuote(await readJSON(url,fetcher),slug,now);}catch{report('quotes_unavailable',provider);}
+  }));
   if(!quotes.some(q=>q.price!==null))throw Error('no_quotes');
   return {currency:'USD',fetchedAt:now,quotes};
 }
@@ -85,6 +110,13 @@ export async function loadChart(coin, days, fetcher=fetch, now=Date.now()) {
   const llama='https://coins.llama.fi/chart/'+key(coin)+'?start='+start+'&span='+(Math.ceil(range.seconds/range.step)+1)+'&period='+range.period;
   const candidates=coin.llama?[['DefiLlama',llama]]:[['DefiLlama',llama],['CoinGecko','https://api.coingecko.com/api/v3/coins/'+coin.gecko+'/market_chart?vs_currency=usd&days='+days]];
   for(const [provider,url] of candidates){try{return decodeChart(await readJSON(url,fetcher),coin,days,provider,now);}catch{report('chart_unavailable',provider);}}
+  // Some markets have hourly current quotes but only four-hour historical
+  // observations. Request that real resolution explicitly and label it in UI.
+  if(range.step<14400) {
+    const coarseStart=Math.floor(now/1000/14400)*14400-range.seconds;
+    const url='https://coins.llama.fi/chart/'+key(coin)+'?start='+coarseStart+'&span='+(Math.ceil(range.seconds/14400)+1)+'&period=4h';
+    try{return decodeChart(await readJSON(url,fetcher),coin,days,'DefiLlama',now,true);}catch{report('coarse_chart_unavailable','DefiLlama');}
+  }
   throw Error('no_history');
 }
 

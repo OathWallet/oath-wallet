@@ -423,7 +423,11 @@ discovery. Shared ETH and HYPE networks intentionally reuse one market page.
 
 `src/markets.js` serves fixed, read-only quote and chart endpoints. It batches
 quotes, identifies itself to CoinGecko, and uses DefiLlama history with a
-CoinGecko fallback. Requests are coalesced and cached for five minutes. Original
+CoinGecko fallback. If finer history is unavailable, real four-hour samples are
+requested and explicitly labeled. Exact Telos quotes can fall back to CoinPaprika;
+xDAI can use its canonical WXDAI market on GeckoTerminal after identity and
+liquidity checks. Its retrieval timestamp is kept separate from observation time,
+and wrapper market cap or volume is never assigned to the native currency. Requests are coalesced and cached for five minutes. Original
 provider timestamps, exact asset identity, confidence and bounded responses are
 validated; unavailable or stale data is never replaced with a synthetic price.
 Fantom uses its explicitly labeled native wrapper reference. Naming changes and
