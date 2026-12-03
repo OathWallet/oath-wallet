@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1080" viewBox="0 0 800 1080">
+<rect width="800" height="1080" rx="32" fill="#eff4ff"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<text x="48" y="68" fill="#1956dc" font-size="23" font-weight="700" letter-spacing="2">UNDERSTANDING A BITCOIN PAYMENT</text>
+<text x="48" y="135" fill="#142c58" font-size="46" font-weight="700">Three different jobs.</text>
+<rect x="40" y="181" width="720" height="233" rx="28" fill="#fff"/>
+<circle cx="103" cy="240" r="28" fill="#1956dc"/><text x="103" y="250" text-anchor="middle" fill="#fff" font-size="29" font-weight="700">1</text>
+<text x="153" y="253" fill="#142c58" font-size="39" font-weight="700">Authorize</text>
+<text x="73" y="313" fill="#385275" font-size="31">Your wallet signs the payment.</text>
+<text x="73" y="365" fill="#1956dc" font-size="29">Signing does not confirm it.</text>
+<rect x="40" y="438" width="720" height="233" rx="28" fill="#fff"/>
+<circle cx="103" cy="497" r="28" fill="#1956dc"/><text x="103" y="507" text-anchor="middle" fill="#fff" font-size="29" font-weight="700">2</text>
+<text x="153" y="510" fill="#142c58" font-size="39" font-weight="700">Validate</text>
+<text x="73" y="570" fill="#385275" font-size="31">Nodes check transactions and blocks.</text>
+<text x="73" y="622" fill="#1956dc" font-size="29">Work does not override the rules.</text>
+<rect x="40" y="695" width="720" height="233" rx="28" fill="#fff"/>
+<circle cx="103" cy="754" r="28" fill="#1956dc"/><text x="103" y="764" text-anchor="middle" fill="#fff" font-size="29" font-weight="700">3</text>
+<text x="153" y="767" fill="#142c58" font-size="39" font-weight="700">Confirm</text>
+<text x="73" y="827" fill="#385275" font-size="31">Miners propose blocks; nodes verify.</text>
+<text x="73" y="879" fill="#1956dc" font-size="29">Valid extensions add confirmations.</text>
+<text x="48" y="988" fill="#142c58" font-size="29" font-weight="700">Different roles. One shared payment history.</text>
+<text x="48" y="1034" fill="#385275" font-size="25">Simplified roles: validation happens throughout.</text>
+</g></svg>

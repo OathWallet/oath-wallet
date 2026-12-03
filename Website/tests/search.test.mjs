@@ -98,12 +98,20 @@ test('swap and bridge eligibility appears in every published terms format', asyn
 test('security evidence is pinned and agrees across public representations', async () => {
   const [html,markdown,allText,dataText] = await Promise.all(['security.html','security.md','llms-full.txt','oath-data.json'].map(p=>readFile(new URL(p,publicURL),'utf8')));
   const data=JSON.parse(dataText);
+  const bundledSecurity=allText.split('Canonical: https://oathwallet.org/security\n')[1]?.split('\n---\n')[0];
+  assert.ok(bundledSecurity,'the combined document contains the security page');
   assert.match(data.security.reviewed_source_commit,/^[a-f0-9]{40}$/);
   for (const text of [html,markdown,allText,dataText]) {
-    assert.doesNotMatch(text,/Aperture\/Sources|210,000|210_000|binary-verified|audited by independent firms|580cf943/);
+    assert.doesNotMatch(text,/Aperture\/Sources|binary-verified|audited by independent firms|580cf943/);
     assert.match(text,/Keychain/);
     assert.match(text,/600,000|600_000/);
     assert.match(text,/password/i);
+  }
+  // Reject the retired backup iteration count in security claims, while allowing
+  // unrelated educational numbers such as Bitcoin's 210,000-block halving interval.
+  for (const text of [html,markdown,bundledSecurity,dataText]) {
+    assert.doesNotMatch(text,/210,000|210_000/);
+    assert.match(text,/600,000|600_000/);
   }
   const links=[...html.matchAll(/https:\/\/github\.com\/OathWallet\/oath-wallet\/blob\/([^/]+)\//g)];
   assert.ok(links.length>=7);
