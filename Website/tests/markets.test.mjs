@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {coins,pricePaths,decodeQuotes,decodeAlternativeQuote,decodeChart,loadQuotes,loadChart,handleMarkets} from '../src/markets.js';
+import {coins,pricePaths,decodeQuotes,decodeAlternativeQuote,decodeChart,loadQuotes,loadChart,handleMarkets,quoteCacheTTL} from '../src/markets.js';
 import networks from '../content/networks.json' with {type:'json'};
 import {formatPrice,formatChartPrice,changeText,chartGeometry,chartSegments,quoteTime} from '../public/markets.js';
 const now=Date.parse('2026-12-03T01:00:00Z'),btc=coins.find(c=>c.slug==='bitcoin'),ftm=coins.find(c=>c.slug==='fantom');
@@ -90,4 +90,24 @@ test('missing primary quotes use alternatives without overwriting valid primary 
  assert.equal(results.quotes.filter(q=>q.price!==null).length,2);
  const called=[];await loadQuotes(async url=>{called.push(url);return url.includes('coingecko.com')?Response.json([quote({id:'xdai',symbol:'xdai'}),quote({id:'telos',symbol:'tlos'})]):Response.json({});},now);
  assert.equal(called.length,2);
+});
+
+test('quote cache expiry respects the earliest observation and does not renew on reads',()=>{
+ const data={fetchedAt:now,quotes:[{price:1,observedAt:now-890000},{price:.998,retrievedAt:now}]};
+ assert.equal(quoteCacheTTL(data,now),10);assert.equal(quoteCacheTTL(data,now+5000),5);assert.equal(quoteCacheTTL(data,now+10001),0);
+ assert.equal(quoteCacheTTL({fetchedAt:now,quotes:[{price:1,retrievedAt:now}]},now+299000),1);
+ assert.equal(quoteCacheTTL({fetchedAt:now,quotes:[{price:1,observedAt:now+61000}]},now),0);
+});
+test('expired cached quotes trigger provider refresh even when the edge returns an old entry',async()=>{
+ const previousFetch=globalThis.fetch,previousCaches=globalThis.caches,previousNow=Date.now;
+ const stored=new Map();let clock=now,calls=0;
+ Date.now=()=>clock;
+ globalThis.caches={default:{match:async key=>stored.get(key.url)?.clone(),put:async(key,value)=>{stored.set(key.url,value.clone());}}};
+ globalThis.fetch=async url=>{calls++;return url.includes('api.coingecko.com')?Response.json([quote({last_updated:new Date(clock===now?now-890000:clock).toISOString()})]):new Response(null,{status:503});};
+ try{
+  const request=new Request('https://oathwallet.org/api/markets/quotes');
+  const first=await handleMarkets(request);assert.equal(first.headers.get('Cache-Control'),'public, max-age=10');
+  const count=calls;clock+=5000;const cached=await handleMarkets(request);assert.equal(cached.headers.get('Cache-Control'),'public, max-age=5');assert.equal(calls,count);
+  clock+=6000;const fresh=await handleMarkets(request);assert.ok(calls>count);assert.equal(fresh.headers.get('Cache-Control'),'public, max-age=300');assert.equal((await fresh.json()).quotes[0].observedAt,clock);
+ }finally{globalThis.fetch=previousFetch;Date.now=previousNow;if(previousCaches===undefined)delete globalThis.caches;else globalThis.caches=previousCaches;}
 });

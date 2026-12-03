@@ -120,6 +120,18 @@ export async function loadChart(coin, days, fetcher=fetch, now=Date.now()) {
   throw Error('no_history');
 }
 
+export function quoteCacheTTL(data,now=Date.now()) {
+  if(!Array.isArray(data?.quotes)||!Number.isFinite(data.fetchedAt))return 0;
+  let expires=data.fetchedAt+300000;
+  for(const quote of data.quotes) {
+    if(!positive(quote.price))continue;
+    const stamp=quote.observedAt||quote.retrievedAt;
+    if(!Number.isFinite(stamp)||stamp>now+60000)return 0;
+    expires=Math.min(expires,stamp+900000);
+  }
+  return Math.max(0,Math.min(300,Math.floor((expires-now)/1000)));
+}
+
 const pending=new Map();
 export async function handleMarkets(request, env={}, ctx={}) {
   const url=new URL(request.url);
@@ -134,16 +146,20 @@ export async function handleMarkets(request, env={}, ctx={}) {
   const coin=match&&coins.find(c=>c.slug===match[1]); const days=url.searchParams.get('days')||'1';
   if(!isQuotes&&!coin)return json({error:'Not found'},404);
   if((isQuotes&&url.search)||(coin&&(!Object.hasOwn(ranges,days)||[...url.searchParams.keys()].some(k=>k!=='days')||url.searchParams.getAll('days').length>1)))return json({error:'Unsupported request'},400);
-  const ttl=300;
   const cache=globalThis.caches?.default;
   const cacheKey=new Request('https://oathwallet.org'+url.pathname+(coin?'?days='+days:''));
   try {
-    const cached=await cache?.match(cacheKey); if(cached)return request.method==='HEAD'?new Response(null,cached):cached;
+    const cached=await cache?.match(cacheKey);
+    if(cached) {
+      const remaining=isQuotes?quoteCacheTTL(await cached.clone().json()):300;
+      if(remaining>0){const response=new Response(request.method==='HEAD'?null:cached.body,cached);if(isQuotes)response.headers.set('Cache-Control','public, max-age='+remaining);return response;}
+    }
     const id=cacheKey.url;
     if(!pending.has(id))pending.set(id,(async()=>{
       const data=isQuotes?await loadQuotes():await loadChart(coin,days);
-      const response=new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age='+ttl,'X-Content-Type-Options':'nosniff'}});
-      if(cache){const saving=cache.put(cacheKey,response.clone()).catch(()=>report('cache_write','Cloudflare'));if(ctx.waitUntil)ctx.waitUntil(saving);else await saving;}
+      const ttl=isQuotes?quoteCacheTTL(data):300;
+      const response=new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':ttl?'public, max-age='+ttl:'no-store','X-Content-Type-Options':'nosniff'}});
+      if(cache&&ttl>0){const saving=cache.put(cacheKey,response.clone()).catch(()=>report('cache_write','Cloudflare'));if(ctx.waitUntil)ctx.waitUntil(saving);else await saving;}
       return response;
     })().finally(()=>pending.delete(id)));
     const response=(await pending.get(id)).clone(); return request.method==='HEAD'?new Response(null,response):response;
