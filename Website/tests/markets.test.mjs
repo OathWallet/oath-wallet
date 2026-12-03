@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {coins,pricePaths,decodeQuotes,decodeChart,loadQuotes,loadChart,handleMarkets} from '../src/markets.js';
+import {coins,pricePaths,decodeQuotes,decodeAlternativeQuote,decodeChart,loadQuotes,loadChart,handleMarkets} from '../src/markets.js';
 import networks from '../content/networks.json' with {type:'json'};
-import {formatPrice,changeText,chartGeometry,chartSegments} from '../public/markets.js';
+import {formatPrice,formatChartPrice,changeText,chartGeometry,chartSegments,quoteTime} from '../public/markets.js';
 const now=Date.parse('2026-12-03T01:00:00Z'),btc=coins.find(c=>c.slug==='bitcoin'),ftm=coins.find(c=>c.slug==='fantom');
 const quote=(overrides={})=>({id:'bitcoin',symbol:'btc',current_price:60000,last_updated:new Date(now).toISOString(),market_cap:1e12,price_change_percentage_24h:2,...overrides});
 test('each published network maps to one native market; ETH and HYPE networks share identities',()=>{
@@ -46,6 +46,7 @@ test('API rejects arbitrary IDs, destinations, parameters, ranges and writes bef
 });
 test('formatting preserves small prices and missing values; charts retain gaps and flat series stay finite',()=>{
  assert.equal(formatPrice(null),'—');assert.equal(formatPrice(.000042),'$0.000042');assert.equal(changeText(-1.2),'-1.20%');
+ assert.equal(formatChartPrice(1.0001,.0008),'$1.0001');assert.notEqual(formatChartPrice(1.0001,.0008),formatChartPrice(1.0003,.0008));
  const g=chartGeometry([[1,1],[2,1]],320,250);assert.ok(Number.isFinite(g.y(1)));assert.ok(g.x(2)>g.x(1));
  assert.equal(chartSegments([[1,2],[2,3],[20,4],[21,5]],5).length,2);
 });
@@ -60,4 +61,33 @@ test('chart confidence must be present and within its numeric range',()=>{
 test('provider requests identify Oath and never follow redirects',async()=>{
  const q=await loadQuotes(async (_url,options)=>{assert.match(options.headers['User-Agent'],/OathWalletMarkets/);assert.equal(options.redirect,'manual');return Response.json([quote()]);},now);assert.equal(q.quotes[0].price,60000);
  await assert.rejects(loadQuotes(async()=>new Response(null,{status:302,headers:{Location:'https://example.com'}}),now));
+});
+
+test('alternative Telos quote requires native identity and a fresh provider timestamp',()=>{
+ const row={id:'tlos-telos',name:'Telos',symbol:'TLOS',last_updated:new Date(now).toISOString(),quotes:{USD:{price:.013,percent_change_24h:-1}}};
+ const q=decodeAlternativeQuote(row,'telos',now);assert.equal(q.observedAt,now);assert.equal(q.price,.013);assert.equal(q.source,'CoinPaprika');
+ for(const changes of [{id:'another-telos'},{symbol:'WTLOS'},{name:'Other'},{last_updated:new Date(now-901000).toISOString()},{last_updated:new Date(now+61000).toISOString()},{quotes:{USD:{price:Infinity}}}])assert.throws(()=>decodeAlternativeQuote({...row,...changes},'telos',now));
+});
+const address='0xe91d153e0b41518a2ce8dd3d7944fa863463a97d';
+const wrapped=()=>({data:{id:'xdai_'+address,type:'token',attributes:{address,symbol:'WXDAI',decimals:18,coingecko_coin_id:'xdai',price_usd:'0.998',total_reserve_in_usd:'100000',volume_usd:{h24:'2000'}}}});
+test('xDAI wrapper quotes bind contract, network and liquidity, with retrieval time only',()=>{
+ const q=decodeAlternativeQuote(wrapped(),'xdai',now);assert.equal(q.price,.998);assert.equal(q.observedAt,null);assert.equal(q.retrievedAt,now);assert.equal(quoteTime(q),now);assert.equal(q.marketCap,null);assert.equal(q.volume24h,null);
+ for(const changes of [{address:'0xwrong'},{symbol:'DAI'},{decimals:6},{coingecko_coin_id:'dai'},{price_usd:'NaN'},{total_reserve_in_usd:'Infinity'},{total_reserve_in_usd:'9999'},{volume_usd:{h24:'999'}}]){const p=wrapped();Object.assign(p.data.attributes,changes);assert.throws(()=>decodeAlternativeQuote(p,'xdai',now));}
+ const wrong=wrapped();wrong.data.id='ethereum_'+address;assert.throws(()=>decodeAlternativeQuote(wrong,'xdai',now));
+ assert.equal(quoteTime({observedAt:now-1000,retrievedAt:now}),now-1000);
+});
+test('coarse fallback requests real four-hour history, labels it and still rejects stale data',async()=>{
+ const actual=[[now-86400000,1],[now-72000000,1.01],[now-57600000,1.02],[now-43200000,.99],[now-28800000,1],[now-14400000,1.01]];
+ const payload={coins:{'coingecko:bitcoin':{symbol:'BTC',confidence:.99,prices:actual.map(([t,price])=>({timestamp:t/1000,price}))}}};
+ const calls=[];const result=await loadChart(btc,'1',async url=>{calls.push(url);return url.includes('period=4h')?Response.json(payload):new Response(null,{status:429});},now);
+ assert.equal(calls.length,3);assert.equal(result.coarseSampling,true);assert.deepEqual(result.points,actual);assert.equal(result.observedAt,actual.at(-1)[0]);assert.equal(result.completeRange,true);
+ assert.throws(()=>decodeChart(payload,btc,'1','DefiLlama',now));
+ assert.throws(()=>decodeChart(payload,btc,'1','DefiLlama',now+7200001,true));
+});
+test('missing primary quotes use alternatives without overwriting valid primary observations',async()=>{
+ const row={id:'tlos-telos',name:'Telos',symbol:'TLOS',last_updated:new Date(now).toISOString(),quotes:{USD:{price:.013}}};
+ const results=await loadQuotes(async url=>url.includes('geckoterminal')?Response.json(wrapped()):url.includes('coinpaprika')?Response.json(row):new Response(null,{status:429}),now);
+ assert.equal(results.quotes.filter(q=>q.price!==null).length,2);
+ const called=[];await loadQuotes(async url=>{called.push(url);return url.includes('coingecko.com')?Response.json([quote({id:'xdai',symbol:'xdai'}),quote({id:'telos',symbol:'tlos'})]):Response.json({});},now);
+ assert.equal(called.length,2);
 });
