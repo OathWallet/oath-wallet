@@ -33,7 +33,7 @@ if(typeof document!=='undefined'){
    $$('[data-stat]').forEach(el=>{const v=available?q[el.dataset.stat]:null;el.textContent=['marketCap','volume24h'].includes(el.dataset.stat)?compact(v):formatPrice(v);});convert();
  }
  async function refreshQuotes(){if(refreshing)return;refreshing=true;const button=$('[data-refresh-quotes]');if(button)button.disabled=true;
-  try {const response=await fetch('/api/markets/quotes',{signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error('unavailable');const data=await response.json();
+  try {const response=await fetch('/api/markets/quotes',{cache:'no-cache',signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error('unavailable');const data=await response.json();
    if(!Array.isArray(data.quotes))throw Error('invalid');lastQuotes=data.quotes;let available=0;for(const q of data.quotes){const good=q.price>0&&!age(q);if(good)available++;
     set('[data-row-price="'+q.slug+'"]',good?formatPrice(q.price):'Unavailable');change($('[data-row-change="'+q.slug+'"]'),good?q.change24h:null);if(q.slug===coin)applyQuote(q);}
    set('[data-directory-status]',available+' of '+data.quotes.length+' prices available · refreshed '+new Date(data.fetchedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · USD');
