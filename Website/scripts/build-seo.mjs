@@ -1,3 +1,5 @@
+import {pricePaths} from '../src/markets.js';
+import marketCatalog from '../content/markets.json' with {type:'json'};
 import {aiGuideUpdated, currentStatus as release} from '../src/agent-content.js';
 import {renderMarkdown} from './markdown.mjs';
 import bountyPolicy from '../content/bug-bounty.json' with {type:'json'};
@@ -172,10 +174,11 @@ await write('articles.html',archive);
 // The main sitemap must not retain moved support or article URLs.
 const currentSitemap=await read('sitemap.xml');
 const oldSitemap=currentSitemap.includes('<sitemapindex')?await read('sitemaps/pages.xml'):currentSitemap;
-const mainPaths=[...compatibility.pages.map(p=>p.path),...decisionGuides.pages.map(p=>p.path),'/','/ai','/features','/press','/terms','/privacy','/security','/bug-bounty','/about','/networks',...networkCatalog.networks.map(n=>'/networks/'+n.slug),...featureCatalog.features.map(f=>f.path)];
+const mainPaths=[...pricePaths,...compatibility.pages.map(p=>p.path),...decisionGuides.pages.map(p=>p.path),'/','/ai','/features','/press','/terms','/privacy','/security','/bug-bounty','/about','/networks',...networkCatalog.networks.map(n=>'/networks/'+n.slug),...featureCatalog.features.map(f=>f.path)];
 const dates=new Map([...oldSitemap.matchAll(/<url>[\s\S]*?<loc>([^<]+)<\/loc>[\s\S]*?<lastmod>([^<]+)<\/lastmod>[\s\S]*?<\/url>/g)].map(m=>[m[1],m[2]]));
 dates.set('https://oathwallet.org/press','2026-10-31');
 for (const path of mainPaths) {
+ if(pricePaths.includes(path)){dates.set('https://oathwallet.org'+path,marketCatalog.updated);continue;}
  const lab=compatibility.pages.find(p=>p.path===path);
  if(path==='/ai'){dates.set('https://oathwallet.org'+path,aiGuideUpdated);continue;}
  if(lab){dates.set('https://oathwallet.org'+path,lab.updated);continue;}
