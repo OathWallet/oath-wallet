@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-03T14:16:05Z",
   "sourceCommit": "ed6e6155b91dd925f6c62c22f981ab6fed2621ec",
   "coins": [
     {
@@ -395,7 +395,7 @@
       ],
       "icon": "/assets/networks/story.webp",
       "summary": "Receive, send and manage assets on Story with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
-      "note": "Oath’s published network catalog calls this chain Story and its native coin IP. The market provider now lists it as Data Network (DATA). This page follows that verified project identity, not another token sharing its ticker.",
+      "note": "Oath’s published network catalog calls this chain Story and its native coin IP. The project has since rebranded to Data Network (DATA). This page follows the same project through that naming change.",
       "reference": "https://www.mexc.com/announcements/article/mexc-to-support-rebranding-of-story-ip-to-data-network-data-17827791536508"
     },
     {

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {coins,pricePaths,decodeQuotes,decodeAlternativeQuote,decodeChart,loadQuotes,loadChart,handleMarkets,quoteCacheTTL} from '../src/markets.js';
+import {coins,pricePaths,decodeQuotes,decodeAlternativeQuote,decodeChart,loadQuotes,loadChart,handleMarkets,quoteCacheTTL,chartCacheTTL,selectXdaiPool} from '../src/markets.js';
 import networks from '../content/networks.json' with {type:'json'};
-import {formatPrice,formatChartPrice,changeText,chartGeometry,chartSegments,quoteTime} from '../public/markets.js';
+import {formatPrice,formatChartPrice,changeText,chartGeometry,chartSegments,quoteTime,isCurrentQuote,mergeObservations,newestQuotes,quoteFromHistory} from '../public/markets.js';
 const now=Date.parse('2026-12-03T01:00:00Z'),btc=coins.find(c=>c.slug==='bitcoin'),ftm=coins.find(c=>c.slug==='fantom');
 const quote=(overrides={})=>({id:'bitcoin',symbol:'btc',current_price:60000,last_updated:new Date(now).toISOString(),market_cap:1e12,price_change_percentage_24h:2,...overrides});
 test('each published network maps to one native market; ETH and HYPE networks share identities',()=>{
@@ -89,13 +89,14 @@ test('missing primary quotes use alternatives without overwriting valid primary 
  const results=await loadQuotes(async url=>url.includes('geckoterminal')?Response.json(wrapped()):url.includes('coinpaprika')?Response.json(row):new Response(null,{status:429}),now);
  assert.equal(results.quotes.filter(q=>q.price!==null).length,2);
  const called=[];await loadQuotes(async url=>{called.push(url);return url.includes('coingecko.com')?Response.json([quote({id:'xdai',symbol:'xdai'}),quote({id:'telos',symbol:'tlos'})]):Response.json({});},now);
- assert.equal(called.length,2);
+ assert.ok(!called.some(url=>url.includes('coinpaprika')||url.includes('geckoterminal')));
 });
 
 test('quote cache expiry respects the earliest observation and does not renew on reads',()=>{
  const data={fetchedAt:now,quotes:[{price:1,observedAt:now-890000},{price:.998,retrievedAt:now}]};
  assert.equal(quoteCacheTTL(data,now),10);assert.equal(quoteCacheTTL(data,now+5000),5);assert.equal(quoteCacheTTL(data,now+10001),0);
- assert.equal(quoteCacheTTL({fetchedAt:now,quotes:[{price:1,retrievedAt:now}]},now+299000),1);
+ assert.equal(quoteCacheTTL({fetchedAt:now,quotes:[{price:1,retrievedAt:now}]},now+14000),1);
+ assert.equal(quoteCacheTTL({fetchedAt:now,quotes:[{price:1,retrievedAt:now}]},now+16000),0);
  assert.equal(quoteCacheTTL({fetchedAt:now,quotes:[{price:1,observedAt:now+61000}]},now),0);
 });
 test('expired cached quotes trigger provider refresh even when the edge returns an old entry',async()=>{
@@ -108,6 +109,87 @@ test('expired cached quotes trigger provider refresh even when the edge returns 
   const request=new Request('https://oathwallet.org/api/markets/quotes');
   const first=await handleMarkets(request);assert.equal(first.headers.get('Cache-Control'),'public, max-age=10');
   const count=calls;clock+=5000;const cached=await handleMarkets(request);assert.equal(cached.headers.get('Cache-Control'),'public, max-age=5');assert.equal(calls,count);
-  clock+=6000;const fresh=await handleMarkets(request);assert.ok(calls>count);assert.equal(fresh.headers.get('Cache-Control'),'public, max-age=300');assert.equal((await fresh.json()).quotes[0].observedAt,clock);
+  clock+=6000;const fresh=await handleMarkets(request);assert.ok(calls>count);assert.equal(fresh.headers.get('Cache-Control'),'public, max-age=15');assert.equal((await fresh.json()).quotes[0].observedAt,clock);
  }finally{globalThis.fetch=previousFetch;Date.now=previousNow;if(previousCaches===undefined)delete globalThis.caches;else globalThis.caches=previousCaches;}
+});
+
+test('fresh quotes win over older market snapshots and use a validated 24-hour baseline',()=>{
+ const current={coins:{'coingecko:bitcoin':{symbol:'BTC',price:63000,timestamp:now/1000,confidence:.99}}};
+ const old={coins:{'coingecko:bitcoin':{symbol:'BTC',price:60000,timestamp:(now-86400000)/1000,confidence:.99}}};
+ const q=decodeQuotes([quote({last_updated:new Date(now-60000).toISOString()})],current,now,old)[0];
+ assert.equal(q.price,63000);assert.equal(q.observedAt,now);assert.ok(Math.abs(q.change24h-5)<1e-9);
+ for(const changes of [{symbol:'BCH'},{confidence:.1},{price:0},{price:Infinity},{timestamp:(now-80000000)/1000}]){
+  const invalid={coins:{'coingecko:bitcoin':{...old.coins['coingecko:bitcoin'],...changes}}};
+  assert.equal(decodeQuotes(null,current,now,invalid)[0].change24h,null);
+ }
+});
+
+test('live chart combines a sparse historical observation with a genuine current observation',async()=>{
+ const telos=coins.find(c=>c.slug==='telos');
+ const history={coins:{'coingecko:telos':{symbol:'TLOS',confidence:.99,prices:[{timestamp:(now-1800000)/1000,price:.013}]}}};
+ const latest={coins:{'coingecko:telos':{symbol:'TLOS',confidence:.99,timestamp:now/1000,price:.014}}};
+ const result=await loadChart(telos,'live',async url=>Response.json(url.includes('/prices/historical/')?latest:history),now);
+ assert.equal(result.range,'live');assert.equal(result.completeRange,false);assert.deepEqual(result.points,[[now-1800000,.013],[now,.014]]);
+ assert.equal(result.fetchedAt,now);assert.equal(result.observedAt,now);
+});
+
+test('history survives a current-price outage, and live cache expiry never slides on reads',async()=>{
+ const payload={coins:{'coingecko:bitcoin':{symbol:'BTC',confidence:.99,prices:[{timestamp:(now-3600000)/1000,price:60000},{timestamp:(now-60000)/1000,price:61000}]}}};
+ const result=await loadChart(btc,'live',async url=>url.includes('/prices/historical/')?new Response(null,{status:503}):Response.json(payload),now);
+ assert.equal(result.points.length,2);assert.equal(chartCacheTTL(result,now),60);assert.equal(chartCacheTTL(result,now+59000),1);assert.equal(chartCacheTTL(result,now+61000),0);
+ assert.equal(chartCacheTTL({points},now),0);
+});
+
+test('chart updates preserve real timestamps, remove expired observations and bound memory',()=>{
+ const history=[[now-7200000,1],[now-3600000,2],[now-60000,3]],live=[[now,4]];
+ const merged=mergeObservations(history,live,'live',now);assert.deepEqual(merged,[history[1],history[2],live[0]]);
+ assert.equal(merged.at(-1)[1],4);assert.deepEqual(history,[[now-7200000,1],[now-3600000,2],[now-60000,3]]);
+ const later=mergeObservations(history,live,'live',now+3600001);assert.deepEqual(later,[]);
+ assert.equal(mergeObservations(history,[[now+61000,9],[now,NaN]],'live',now).at(-1)[1],3);
+ assert.ok(mergeObservations([],Array.from({length:3000},(_,i)=>[now-i,1]),'live',now).length<=2000);
+ for(const q of [{price:0,observedAt:now},{price:Infinity,observedAt:now},{price:1,observedAt:now-900001},{price:1,observedAt:now+60001}])assert.equal(isCurrentQuote(q,now),false);
+ assert.equal(isCurrentQuote({price:2,observedAt:now},now),true);
+});
+
+test('partial failures and older responses cannot replace a newer valid quote',()=>{
+ const previous=[{slug:'bitcoin',price:62000,observedAt:now}];
+ assert.deepEqual(newestQuotes(previous,[{slug:'bitcoin',price:null}],now),previous);
+ assert.deepEqual(newestQuotes(previous,[{slug:'bitcoin',price:61000,observedAt:now-1000}],now),previous);
+ const fresh={slug:'bitcoin',price:60000,observedAt:now+1000};
+ assert.deepEqual(newestQuotes(previous,[fresh],now),[fresh]);
+ assert.equal(newestQuotes(previous,[{slug:'bitcoin',price:null}],now+900001)[0].price,null);
+});
+
+test('a newer chart observation updates the headline and converter without losing the 24h baseline',()=>{
+ const q={slug:'bitcoin',price:63000,observedAt:now-1000,change24h:5};
+ const chart={slug:'bitcoin',source:'DefiLlama',points:[[now-60000,60000],[now,66000]]};
+ const latest=quoteFromHistory(q,chart,now);assert.equal(latest.price,66000);assert.equal(latest.observedAt,now);assert.ok(Math.abs(latest.change24h-10)<1e-9);
+ assert.equal(quoteFromHistory(latest,chart,now),latest);
+ assert.equal(quoteFromHistory(q,{...chart,slug:'ethereum'},now),q);
+ assert.equal(quoteFromHistory(q,{...chart,points:[[now-900001,10]]},now),q);
+ assert.equal(quoteFromHistory(null,chart,now).price,66000);
+ const earlyChart=quoteFromHistory(null,chart,now);
+ const enriched=newestQuotes([earlyChart],[q],now)[0];assert.equal(enriched.price,66000);assert.ok(Math.abs(enriched.change24h-10)<1e-9);
+});
+
+test('xDAI pool history requires the correct network, wrapper and sufficient liquidity',()=>{
+ const pool='0x7f90122bf0700f9e7e1f688fe926940e8839f353';
+ const valid={id:'xdai_'+pool,type:'pool',attributes:{address:pool,reserve_in_usd:'20000',volume_usd:{h24:'2000'}},relationships:{quote_token:{data:{id:'xdai_'+address}}}};
+ assert.equal(selectXdaiPool({data:[valid]}),pool);
+ for(const invalid of [{...valid,id:'ethereum_'+pool},{...valid,relationships:{}},{...valid,attributes:{...valid.attributes,reserve_in_usd:'Infinity'}},{...valid,attributes:{...valid.attributes,volume_usd:{h24:'0'}}}])assert.equal(selectXdaiPool({data:[invalid]}),null);
+ const row=decodeChart({data:{type:'ohlcv_request_response',attributes:{ohlcv_list:[[now/1000,1,1,1,.999,3],[(now-3600000)/1000,1,1,1,1.001,2]]}}},coins.find(c=>c.slug==='xdai'),'live','GeckoTerminal',now);
+ assert.deepEqual(row.points,[[now-3600000,1.001],[now,.999]]);assert.equal(row.source,'GeckoTerminal');
+});
+
+
+test('a time-specific live snapshot replaces an upstream-cached quote only after identity and time validation',async()=>{
+ const cached={coins:{'coingecko:bitcoin':{symbol:'BTC',price:60000,timestamp:(now-180000)/1000,confidence:.99}}};
+ const fresh={coins:{'coingecko:bitcoin':{symbol:'BTC',price:61000,timestamp:(now-5000)/1000,confidence:.99}}};
+ const previous={coins:{'coingecko:bitcoin':{symbol:'BTC',price:50000,timestamp:(now-86400000)/1000,confidence:.99}}};
+ const result=await loadQuotes(async url=>url.includes('/prices/current/')?Response.json(cached):url.includes('/prices/historical/'+now/1000+'/')?Response.json(fresh):url.includes('/prices/historical/')?Response.json(previous):new Response(null,{status:503}),now);
+ assert.equal(result.quotes[0].price,61000);assert.equal(result.quotes[0].observedAt,now-5000);assert.ok(Math.abs(result.quotes[0].change24h-22)<1e-9);
+ for(const invalid of [{symbol:'BCH'},{timestamp:(now+61000)/1000},{price:Infinity},{confidence:.1}]){
+  const bad={coins:{'coingecko:bitcoin':{...fresh.coins['coingecko:bitcoin'],...invalid}}};
+  assert.equal(decodeQuotes(null,cached,now,previous,bad)[0].price,60000);
+ }
 });
