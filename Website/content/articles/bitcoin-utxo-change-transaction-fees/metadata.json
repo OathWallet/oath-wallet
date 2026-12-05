@@ -1,8 +1,9 @@
 {
-  "title": "What Is a Bitcoin UTXO? How Change and Transaction Fees Work",
-  "excerpt": "Follow a 60,000-sat Bitcoin payment step by step. See how a wallet selects a UTXO, returns change to you, and calculates the miner fee in sats per virtual byte.",
+  "title": "What Is a Bitcoin UTXO? How Change and Fees Work",
+  "excerpt": "Follow a 60,000-sat payment step by step to see how Bitcoin wallets select UTXOs, return change, and calculate transaction fees in sats per virtual byte.",
   "category": "Guides",
   "published_at": "2026-12-05T13:02:04Z",
+  "updated_at": "2026-12-05T13:16:33Z",
   "cover": "cover.png",
   "cover_alt": "Bitcoin UTXOs explained. A white payment receipt with one input branching into two outputs on Oath blue."
 }
