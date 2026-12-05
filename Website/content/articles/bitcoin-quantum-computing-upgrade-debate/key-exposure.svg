@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="780" viewBox="0 0 840 780">
+  <title>When does a Bitcoin public key appear?</title>
+  <desc>In a fresh P2WPKH output only a key hash appears at receipt. The public key becomes visible when the spend is broadcast. In a Taproot output the public key is visible from receipt.</desc>
+  <rect width="840" height="780" rx="28" fill="#eff4ff"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="48" y="81" fill="#142c58" font-size="45" font-weight="700" letter-spacing="-1.2">When does a public key appear?</text>
+    <rect x="31" y="119" width="778" height="238" rx="21" fill="#fff"/>
+    <text x="60" y="171" fill="#142c58" font-size="34" font-weight="700">Fresh SegWit key-hash output</text>
+    <text x="61" y="222" fill="#465975" font-size="28">Only the hash is visible</text>
+    <text x="483" y="222" fill="#1956dc" font-size="28">Public key visible</text>
+    <path d="M74 256H481" fill="none" stroke="#7b90af" stroke-width="6" stroke-dasharray="10 9"/>
+    <path d="M481 256H755" fill="none" stroke="#1956dc" stroke-width="8"/>
+    <circle cx="74" cy="256" r="8" fill="#fff" stroke="#63799c" stroke-width="3"/>
+    <g fill="#1956dc"><circle cx="481" cy="256" r="9"/><circle cx="755" cy="256" r="9"/></g>
+    <g fill="#334c70" font-size="26"><text x="60" y="310">Receipt</text><text x="481" y="310" text-anchor="middle">Spend broadcast</text><text x="773" y="310" text-anchor="end">Confirmed</text></g>
+    <rect x="31" y="377" width="778" height="238" rx="21" fill="#fff"/>
+    <text x="60" y="430" fill="#142c58" font-size="34" font-weight="700">Taproot output</text>
+    <text x="61" y="480" fill="#1956dc" font-size="28">Public output key visible throughout</text>
+    <path d="M74 514H755" fill="none" stroke="#1956dc" stroke-width="8"/>
+    <g fill="#1956dc"><circle cx="74" cy="514" r="9"/><circle cx="481" cy="514" r="9"/><circle cx="755" cy="514" r="9"/></g>
+    <g fill="#334c70" font-size="26"><text x="60" y="568">Receipt</text><text x="481" y="568" text-anchor="middle">Spend broadcast</text><text x="773" y="568" text-anchor="end">Confirmed</text></g>
+    <text x="48" y="681" fill="#142c58" font-size="28" font-weight="700">Reusing a key changes the first timeline.</text>
+    <text x="48" y="723" fill="#334c70" font-size="26">An earlier spend can already have revealed it.</text>
+  </g>
+</svg>
