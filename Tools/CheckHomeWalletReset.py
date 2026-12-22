@@ -39,9 +39,10 @@ def main():
     identity_start = (home.index(marker, start) if marker in home[start:end]
                       else home.rindex(boundary, start, end) + len(boundary))
     identity = home[identity_start:end]
-    start = home.index('    private var walletNavigation: some View {')
-    start = home.index('                .background {', start)
-    appearance = home[start:home.index('                // Asset details', start)]
+    start = home.index('        .onAppear { homeHasAppeared')
+    appearance = home[start:home.index('        .task(id: backupStatusWalletID)', start)]
+    start = home.index('        .onChange(of: nextSecurityNotice')
+    appearance += home[start:home.index('        .onChange(of: sheet?.id)', start)]
     fixture = (ROOT / 'Tools/HomeWalletResetRegression/Tests.swift').read_text()
     fixture = fixture.replace('// PRODUCTION_SCROLL_IDENTITY', identity)
     fixture = fixture.replace('// PRODUCTION_BACKUP_APPEARANCE', appearance)
@@ -58,9 +59,7 @@ def main():
                 'HomeWalletReset': {'type': 'application', 'platform': 'iOS', 'sources': ['App.swift'],
                     'settings': {'base': {'PRODUCT_BUNDLE_IDENTIFIER': 'org.oathwallet.home-reset-probe', 'INFOPLIST_KEY_UILaunchScreen_Generation': 'YES'}}},
                 'ResetTests': {'type': 'bundle.unit-test', 'platform': 'iOS',
-                    'sources': ['Tests.swift', str(ROOT / 'OathAtmosphere/Shared/OathAutofocus.swift'),
-                                str(ROOT / 'OathAtmosphere/Shared/OathAutofocusGate.swift'),
-                                str(ROOT / 'OathAtmosphere/Home/OathHomeBodySurface.swift')],
+                    'sources': ['Tests.swift', str(ROOT / 'OathAtmosphere/Home/OathHomeBodySurface.swift')],
                     'dependencies': [{'target': 'HomeWalletReset'}, {'package': 'OathNativeRefresh'}],
                     'settings': {'base': {'PRODUCT_BUNDLE_IDENTIFIER': 'org.oathwallet.home-reset-probe.tests'}}}},
             'schemes': {'HomeWalletReset': {'build': {'targets': {'HomeWalletReset': 'all', 'ResetTests': ['test']}},

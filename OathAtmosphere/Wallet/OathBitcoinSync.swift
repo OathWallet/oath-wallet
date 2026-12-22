@@ -69,6 +69,7 @@ actor OathBitcoinSync {
     }
 
     private func refreshSpendable(accountID: String, vault: OathWalletVault, reuseRecentSnapshot: Bool = false) async throws {
+        try Task.checkCancellation()
         guard !isCancelling else { throw CancellationError() }
         if let flight = flights[accountID] { return try await SendTaskValue.value(of: flight.task) }
         let id = UUID()
@@ -84,7 +85,8 @@ actor OathBitcoinSync {
                 let scanID = try await db.beginBitcoinScan(accountID: accountID)
                 do {
                     let snapshot = try await pool.withStableSnapshot { peer in
-                        let scan = try await BitcoinDiscovery(query: peer).scan(state.descriptor, requiredThrough: state.requiredThrough)
+                        let scan = try await BitcoinDiscovery(query: peer).scan(state.descriptor,
+                            requiredThrough: state.requiredThrough, lastUsed: state.lastUsed)
                         try scan.validate(wallet: state.descriptor, requiredThrough: state.requiredThrough)
                         let txids = Set(scan.addresses.flatMap { $0.state.unspent.map(\.txid) })
                         let missing = try await db.bitcoinMissingTransactions(accountID: accountID, txids: txids)

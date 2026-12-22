@@ -288,6 +288,13 @@ actor OathSwapBalanceReads {
         let payDate, nativeDate: Double?
         let attempt: Int
     }
+    typealias Fetch = @Sendable (OathSwapCheckout, OathWalletVault) async throws -> OathSwapBudget
+    private let fetch: Fetch
+
+    init(fetch: @escaping Fetch = { try await OathSwapFunding.balances($0, vault: $1) }) {
+        self.fetch = fetch
+    }
+
     private let reads = OathSwapReadFlights<Key, OathSwapBudget>()
     private var last: (key: Key, value: OathSwapBudget, at: ContinuousClock.Instant)?
 
@@ -298,7 +305,7 @@ actor OathSwapBalanceReads {
 
     func budget(_ key: Key, order: OathSwapCheckout, vault: OathWalletVault) async throws -> OathSwapBudget {
         if let snapshot = cached(key) { return snapshot }
-        let value = try await reads.read(key) { try await OathSwapFunding.balances(order, vault: vault) }
+        let value = try await reads.read(key) { [fetch] in try await fetch(order, vault) }
         try Task.checkCancellation()
         last = (key, value, .now)
         return value

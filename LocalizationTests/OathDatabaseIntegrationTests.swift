@@ -123,13 +123,11 @@ func makeTestDatabase() async throws -> OathDatabase {
                     .listRowInsets(EdgeInsets())
             }.listStyle(.plain)
         }
-        window.rootViewController = UIHostingController(rootView: OathStatusBarHost {
-            SidebarContainer(isPresented: .constant(false), closeLabel: "Close") {
-                TabView { history.tabItem { Text("History") } }
-                    .environment(\.oathTokenArtworkResolver, resolver)
-            } sidebar: { EmptyView() }
-            .environment(\.scenePhase, .active)
-        })
+        let sidebar = SidebarContainer(isPresented: .constant(false), closeLabel: "Close") {
+            TabView { history.tabItem { Text("History") } }
+                .environment(\.oathTokenArtworkResolver, resolver)
+        } sidebar: { EmptyView() }
+        window.rootViewController = UIHostingController(rootView: sidebar.environment(\.scenePhase, .active))
         window.makeKeyAndVisible()
         defer { window.isHidden = true; window.rootViewController = nil; previous?.makeKey() }
         var colors = (green: 0, magenta: 0)

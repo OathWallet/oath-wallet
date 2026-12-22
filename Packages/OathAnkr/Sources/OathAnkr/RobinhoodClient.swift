@@ -119,92 +119,224 @@ public struct RobinhoodClient: Sendable {
               case .object(let object) = try JSONDecoder().decode(SolanaJSON.self, from: bytes) else { throw AnkrError.invalidResponse }
         return object
     }
-    private func discover(owner: String) async throws -> ([RobinhoodToken], [Data]) {
-        if blockscoutKey == nil, let alchemy { return try await alchemyDiscovery(alchemy, owner: owner) }
-        var cursor: String?, visited: Set<String> = [], tokens: [String: RobinhoodToken] = [:], raw: [Data] = []
-        repeat {
-            var params = try Self.cursor(cursor); params["type"] = .string("ERC-20")
-            let response = try await index(path: "addresses/" + owner + "/tokens", params: params)
-            guard let items = response.value["items"].array else { throw AnkrError.invalidResponse }
-            raw.append(response.raw)
-            for item in items {
-                let token = try RobinhoodToken.decode(item["token"])
-                guard tokens[token.reference] == nil else { throw AnkrError.incompleteInventory }
-                tokens[token.reference] = token
-            }
-            cursor = try Self.next(response.value)
-            if let cursor, !visited.insert(cursor).inserted { throw AnkrError.paginationLoop }
-            guard tokens.count <= 100_000, raw.reduce(0, { $0 + $1.count }) <= 64 * 1024 * 1024 else { throw AnkrError.responseTooLarge }
-        } while cursor != nil
-        return (tokens.values.sorted { $0.reference < $1.reference }, raw)
+    private struct Discovery {
+        var references: Set<String> = []
+        var metadata: [String: RobinhoodToken] = [:]
+        var raw: [Data] = []
+        var complete = true
     }
-    public func inventory(owner: String, tracked: [RobinhoodToken] = []) async throws -> RobinhoodInventory {
-        let owner = try RobinhoodIdentity.address(owner)
-        async let discovery = await OathDiagnostics.attempt("token_discovery") { try await discover(owner: owner) }
+
+    // An index supplies candidates, never units. A broken row or a failed next
+    // page must not invalidate the other contracts we've already identified.
+    private func discover(owner: String, alchemy indexer: AlchemyHistoryClient?) async throws -> Discovery {
+        var found = Discovery(), cursor: String?, visited: Set<String> = [], bytes = 0
+        do {
+            repeat {
+                try Task.checkCancellation()
+                let page: Data
+                if let indexer {
+                    var params: [SolanaJSON] = [.string(owner), .string("erc20")]
+                    if let cursor { params.append(.object(["pageKey": .string(cursor)])) }
+                    let reply = try await indexer.request("alchemy_getTokenBalances", params)
+                    guard reply.value["address"].string?.lowercased() == owner else { throw AnkrError.wrongAccount }
+                    guard let balances = reply.value["tokenBalances"].array, balances.count <= 1000 else { throw AnkrError.invalidResponse }
+                    for row in balances {
+                        guard let address = row["contractAddress"].string, AnkrQuantity.address(address) else {
+                            found.complete = false
+                            continue
+                        }
+                        found.references.insert(address.lowercased())
+                    }
+                    page = reply.raw
+                    let key = reply.value["pageKey"]
+                    guard key.isNull || key.string != nil else { throw AnkrError.invalidResponse }
+                    cursor = key.string.flatMap { $0.isEmpty ? nil : $0 }
+                } else {
+                    var params = try Self.cursor(cursor)
+                    params["type"] = .string("ERC-20")
+                    let reply = try await index(path: "addresses/" + owner + "/tokens", params: params)
+                    guard let items = reply.value["items"].array else { throw AnkrError.invalidResponse }
+                    for item in items {
+                        let row = item["token"]
+                        guard row["type"].string == "ERC-20", let address = row["address_hash"].string,
+                              AnkrQuantity.address(address) else {
+                            found.complete = false
+                            continue
+                        }
+                        found.references.insert(address.lowercased())
+                        // Incomplete explorer metadata can be resolved on chain.
+                        if let token = OathDiagnostics.attempt("decode_index_token", body: { try RobinhoodToken.decode(row) }) {
+                            found.metadata[token.reference] = token
+                        }
+                    }
+                    page = reply.raw
+                    cursor = try Self.next(reply.value)
+                }
+                bytes += page.count
+                guard found.references.count <= 10_000, bytes <= 32 * 1024 * 1024, found.raw.count < 200 else {
+                    throw AnkrError.responseTooLarge
+                }
+                found.raw.append(page)
+                if let cursor {
+                    guard cursor.count <= (indexer == nil ? 12_000 : 4096), visited.insert(cursor).inserted else { throw AnkrError.paginationLoop }
+                }
+            } while cursor != nil
+            if !found.complete { throw AnkrError.incompleteInventory }
+        } catch {
+            if error is CancellationError || Task.isCancelled { throw CancellationError() }
+            OathDiagnostics.record(error, component: "robinhood", operation: "token_discovery")
+            found.complete = false
+        }
+        return found
+    }
+
+    private struct TokenBatch: Sendable {
+        var holdings: [RobinhoodHolding] = []
+        var raw: [Data] = []
+        var complete = true
+    }
+
+    private func readTokens(_ refs: [String], known: [String: RobinhoodToken], balanceCall: String, block: String) async throws -> TokenBatch {
+        func call(_ ref: String, _ selector: String) -> (String, [SolanaJSON]) {
+            ("eth_call", [.object(["to": .string(ref), "data": .string(selector)]), .string(block)])
+        }
+        var batch = TokenBatch()
+        // Failed contracts are unknown. Never write a synthetic zero over a saved balance.
+        func unknown(_ ref: String) {
+            batch.complete = false
+            if let token = known[ref] { batch.holdings.append(.init(token: token, amount: nil)) }
+        }
+        let rows: [SolanaJSON]
+        do {
+            let reply = try await rpc(refs.map { call($0, balanceCall) })
+            rows = reply.0
+            batch.raw.append(reply.1)
+        } catch {
+            if error is CancellationError || Task.isCancelled { throw CancellationError() }
+            OathDiagnostics.record(error, component: "robinhood", operation: "token_balances")
+            for ref in refs { unknown(ref) }
+            return batch
+        }
+        // Only look up labels for newly funded contracts. Existing holdings
+        // still need a precision check, even when their balance goes to zero.
+        var pending: [(ref: String, amount: String)] = []
+        for (ref, row) in zip(refs, rows) {
+            guard let amount = OathDiagnostics.attempt("token_balance", body: { try RobinhoodIdentity.amount(Self.result(row)) }) else {
+                unknown(ref)
+                continue
+            }
+            if amount != "0" || known[ref] != nil { pending.append((ref, amount)) }
+        }
+        var start = 0
+        while start < pending.count {
+            var calls: [(String, [SolanaJSON])] = [], offsets: [Int] = []
+            for (ref, _) in pending[start...] {
+                let selectors = known[ref] == nil ? ["0x313ce567", "0x06fdde03", "0x95d89b41"] : ["0x313ce567"]
+                guard calls.count + selectors.count <= 30 else { break }
+                offsets.append(calls.count)
+                calls += selectors.map { call(ref, $0) }
+            }
+            let chunk = pending[start..<(start + offsets.count)]
+            start += chunk.count
+            do {
+                let (metadata, raw) = try await rpc(calls)
+                batch.raw.append(raw)
+                for (candidate, base) in zip(chunk, offsets) {
+                    let ref = candidate.ref
+                    do {
+                        let token: RobinhoodToken
+                        if let saved = known[ref] {
+                            guard try RobinhoodIdentity.amount(Self.result(metadata[base])) == String(saved.decimals) else { throw AnkrError.invalidResponse }
+                            token = saved
+                        } else {
+                            token = try Self.decodeToken(reference: ref, rows: metadata, base: base)
+                        }
+                        batch.holdings.append(.init(token: token, amount: candidate.amount))
+                    } catch {
+                        OathDiagnostics.record(error, component: "robinhood", operation: "token_precision")
+                        unknown(ref)
+                    }
+                }
+            } catch {
+                if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                OathDiagnostics.record(error, component: "robinhood", operation: "token_metadata")
+                for (ref, _) in chunk { unknown(ref) }
+            }
+        }
+        return batch
+    }
+
+    public func inventory(owner: String, tracked: [RobinhoodToken] = [],
+                          fallbackCatalog: (@Sendable () async -> RobinhoodCatalog)? = nil) async throws -> RobinhoodInventory {
+        try await OathDiagnostics.withChain("robinhood") {
+            try await readInventory(owner: RobinhoodIdentity.address(owner), tracked: tracked, fallbackCatalog: fallbackCatalog)
+        }
+    }
+
+    private func readInventory(owner: String, tracked: [RobinhoodToken],
+                               fallbackCatalog: (@Sendable () async -> RobinhoodCatalog)?) async throws -> RobinhoodInventory {
+        var found = Discovery(complete: false)
+        if blockscoutKey != nil || alchemy != nil {
+            found = try await discover(owner: owner, alchemy: blockscoutKey == nil ? alchemy : nil)
+        }
+        if !found.complete, blockscoutKey != nil, let alchemy {
+            let other = try await discover(owner: owner, alchemy: alchemy)
+            found.references.formUnion(other.references)
+            found.raw += other.raw
+            found.complete = other.complete
+        }
+        if found.references.count > 10_000 {
+            // A spam-heavy account exceeded the index budget. Do not expand it
+            // into tens of thousands of calls. Check listed and saved assets.
+            found.references.removeAll()
+            found.complete = false
+        }
+        if !found.complete, let fallbackCatalog {
+            let catalog = await fallbackCatalog()
+            let listed = Set(catalog.ids.keys).union(catalog.stockContracts ?? [])
+            found.references.formUnion(listed.filter(AnkrQuantity.address).sorted().prefix(10_000).map { $0.lowercased() })
+        }
+        // Check canonical assets even if a lagging index returns an empty page.
+        found.references.formUnion(RobinhoodCatalog.core)
+        for token in tracked where token.reference != "native" {
+            found.references.insert(token.reference)
+            found.metadata[token.reference] = token
+        }
+        try Task.checkCancellation()
+        // Pin after pagination, so the snapshot cannot predate a newly indexed transfer.
         let (head, headRaw) = try await rpc([("eth_chainId", []), ("eth_getBlockByNumber", [.string("latest"), .bool(false)])])
         guard try RobinhoodIdentity.amount(Self.result(head[0])) == String(RobinhoodIdentity.chainID) else { throw AnkrError.wrongChain }
         let block = try Self.result(head[1]), height = try RobinhoodIdentity.height(block["number"])
         guard let blockNumber = block["number"].string, let hash = block["hash"].string, AnkrQuantity.hash(hash) else { throw AnkrError.invalidResponse }
-        let discovered = await discovery
-        try Task.checkCancellation()
-        var tokens = Dictionary((discovered?.0 ?? []).map { ($0.reference, $0) }, uniquingKeysWith: { first, _ in first })
-        for token in tracked where token.reference != "native" {
-            if let indexed = tokens[token.reference], indexed.decimals != token.decimals { throw AnkrError.invalidResponse }
-            tokens[token.reference] = tokens[token.reference] ?? token
-        }
-        // Also re-read cached contracts absent from the index, to reconcile
-        // zeroes without trusting an asynchronously updated token list.
-        let list = [RobinhoodToken.native] + tokens.values.sorted { $0.reference < $1.reference }
-        let chunks = stride(from: 0, to: list.count, by: 15).map { Array(list[$0..<min($0 + 15, list.count)]) }
+        let (native, nativeRaw) = try await rpc([("eth_getBalance", [.string(owner), .string(blockNumber)])])
+        let eth = try RobinhoodIdentity.amount(Self.result(native[0]))
+        let list = found.references.sorted(), known = found.metadata
         let body = "0x70a08231" + String(repeating: "0", count: 24) + owner.dropFirst(2)
-        let gathered = try await withThrowingTaskGroup(of: ([RobinhoodHolding], Data).self) { group in
-            var next = 0, output: [RobinhoodHolding] = [], raw: [Data] = []
+        var gathered = TokenBatch(holdings: [.init(token: .native, amount: eth)], raw: [nativeRaw], complete: found.complete)
+        try await withThrowingTaskGroup(of: TokenBatch.self) { group in
+            var next = 0
             func enqueue() {
-                guard next < chunks.count else { return }
-                let chunk = chunks[next]; next += 1
-                group.addTask {
-                    do {
-                        var calls: [(String, [SolanaJSON])] = []
-                        for token in chunk {
-                            if token.reference == "native" { calls.append(("eth_getBalance", [.string(owner), .string(blockNumber)])) }
-                            else {
-                                calls.append(("eth_call", [.object(["to": .string(token.reference), "data": .string(body)]), .string(blockNumber)]))
-                                calls.append(("eth_call", [.object(["to": .string(token.reference), "data": .string("0x313ce567")]), .string(blockNumber)]))
-                            }
-                        }
-                        let (rows, raw) = try await rpc(calls)
-                        var i = 0, holdings: [RobinhoodHolding] = []
-                        for token in chunk {
-                            var amount = OathDiagnostics.attempt("decode_inventory_quantity", body: { try RobinhoodIdentity.amount(Self.result(rows[i])) }); i += 1
-                            if token.reference != "native" {
-                                let decimals = OathDiagnostics.attempt("decode_inventory_quantity", body: { try RobinhoodIdentity.amount(Self.result(rows[i])) }); i += 1
-                                if decimals != String(token.decimals) { amount = nil }
-                            }
-                            holdings.append(.init(token: token, amount: amount))
-                        }
-                        return (holdings, raw)
-                    } catch {
-                        // A failed token-only batch must not discard successful
-                        // native/other batches. The native batch retains the
-                        // existing snapshot recovery and fallback behavior.
-                        guard !Task.isCancelled, !(error is CancellationError), !chunk.contains(where: { $0.reference == "native" }) else { throw error }
-                        OathDiagnostics.record(error, operation: "inventory_token_batch")
-                        return (chunk.map { .init(token: $0, amount: nil) }, Data())
-                    }
-                }
+                guard next < list.count, !Task.isCancelled else { return }
+                let chunk = Array(list[next..<min(next + 30, list.count)])
+                next += chunk.count
+                group.addTask { try await readTokens(chunk, known: known, balanceCall: body, block: blockNumber) }
             }
-            for _ in 0..<min(4, chunks.count) { enqueue() }
-            for try await value in group { output += value.0; raw.append(value.1); enqueue() }
-            return (output, raw)
+            for _ in 0..<4 { enqueue() }
+            for try await batch in group {
+                gathered.holdings += batch.holdings
+                gathered.raw += batch.raw
+                if !batch.complete { gathered.complete = false }
+                enqueue()
+            }
         }
-        guard gathered.0.first(where: { $0.token.reference == "native" })?.amount != nil else { throw AnkrError.invalidResponse }
+        try Task.checkCancellation()
         // Refuse a mixed snapshot if the pinned block was reorganized while
         // batches were in flight. Cached balances remain untouched on failure.
         let (check, checkRaw) = try await rpc([("eth_getBlockByNumber", [.string(blockNumber), .bool(false)])])
         guard try Self.result(check[0])["hash"].string == hash else { throw AnkrError.invalidResponse }
-        let archive = try JSONEncoder().encode(["head": [headRaw, checkRaw], "index": discovered?.1 ?? [], "state": gathered.1])
+        let archive = try JSONEncoder().encode(["head": [headRaw, checkRaw], "index": found.raw, "state": gathered.raw])
         return .init(owner: owner, block: height, blockHash: hash, observedAt: .now,
-                     holdings: gathered.0, complete: discovered != nil && gathered.0.allSatisfy { $0.amount != nil }, raw: archive)
+                     holdings: gathered.holdings, complete: gathered.complete, raw: archive)
     }
     public func history(owner: String, stream: RobinhoodHistoryStream, cursor: String? = nil,
                         from: Double = 0, through: Double = Date().timeIntervalSince1970) async throws -> RobinhoodHistoryPage {
@@ -357,38 +489,21 @@ private extension RobinhoodClient {
             guard try RobinhoodIdentity.amount(Self.result(rows[0])) == String(RobinhoodIdentity.chainID) else { throw AnkrError.wrongChain }
             for (i, ref) in chunk.enumerated() {
                 let base = 1 + i * 3
-                guard let decimals = Int(try RobinhoodIdentity.amount(Self.result(rows[base]))), (0...255).contains(decimals) else { throw AnkrError.invalidResponse }
-                // ERC-20 name/symbol are optional ABI metadata, not evidence of
-                // identity. An absent label must not invent a balance of zero.
-                let fallback = String(ref.prefix(8)) + "…" + ref.suffix(4)
-                let name = try? Self.result(rows[base + 1]).string.flatMap { try? TronIdentity.abiString($0) }
-                let symbol = try? Self.result(rows[base + 2]).string.flatMap { try? TronIdentity.abiString($0) }
-                tokens[ref] = try RobinhoodToken(reference: ref, name: name ?? fallback, symbol: symbol ?? fallback, decimals: decimals)
+                tokens[ref] = try Self.decodeToken(reference: ref, rows: rows, base: base)
             }
         }
         return tokens
     }
-    func alchemyDiscovery(_ index: AlchemyHistoryClient, owner: String) async throws -> ([RobinhoodToken], [Data]) {
-        var cursor: String?, visited: Set<String> = [], refs: Set<String> = [], raw: [Data] = []
-        repeat {
-            var params: [SolanaJSON] = [.string(owner), .string("erc20")]
-            if let cursor { params.append(.object(["pageKey": .string(cursor)])) }
-            let reply = try await index.request("alchemy_getTokenBalances", params)
-            guard reply.value["address"].string?.lowercased() == owner,
-                  let balances = reply.value["tokenBalances"].array, balances.count <= 1000 else { throw AnkrError.invalidResponse }
-            for balance in balances {
-                guard let address = balance["contractAddress"].string else { throw AnkrError.invalidResponse }
-                refs.insert(try RobinhoodIdentity.address(address))
-            }
-            raw.append(reply.raw)
-            guard refs.count <= 10_000, raw.reduce(0, { $0 + $1.count }) <= 32 * 1024 * 1024,
-                  reply.value["pageKey"].isNull || reply.value["pageKey"].string != nil else { throw AnkrError.responseTooLarge }
-            cursor = reply.value["pageKey"].string.flatMap { $0.isEmpty ? nil : $0 }
-            if let cursor { guard cursor.count <= 4096, visited.insert(cursor).inserted else { throw AnkrError.paginationLoop } }
-        } while cursor != nil
-        let tokens = try await alchemyTokens(index, references: refs)
-        return (tokens.values.sorted { $0.reference < $1.reference }, raw)
+    static func decodeToken(reference ref: String, rows: [SolanaJSON], base: Int) throws -> RobinhoodToken {
+        guard let decimals = Int(try RobinhoodIdentity.amount(Self.result(rows[base]))), (0...255).contains(decimals) else { throw AnkrError.invalidResponse }
+        // ERC-20 name/symbol are optional ABI metadata, not evidence of
+        // identity. An absent label must not invent a balance of zero.
+        let fallback = String(ref.prefix(8)) + "…" + ref.suffix(4)
+        let name = try? Self.result(rows[base + 1]).string.flatMap { try? TronIdentity.abiString($0) }
+        let symbol = try? Self.result(rows[base + 2]).string.flatMap { try? TronIdentity.abiString($0) }
+        return try RobinhoodToken(reference: ref, name: name ?? fallback, symbol: symbol ?? fallback, decimals: decimals)
     }
+
     private func alchemyHistory(_ index: AlchemyHistoryClient, owner: String, stream: RobinhoodHistoryStream, cursor: String?) async throws -> Exchange {
         guard stream != .internalTransactions else { throw AnkrError.configurationMissing }
         let saved = try Self.cursor(cursor)

@@ -49,10 +49,9 @@ if args.simulator_check:
         native = native.replace('import Foundation', 'import Foundation\nimport SwiftUI\nimport XCTest')
         native = native.replace('@MainActor final class Home {', '@MainActor @Observable final class Home {')
         (work / 'Production.swift').write_text(queue + offer + status + native)
-        start = home.index('    private var walletNavigation: some View {')
-        start = home.index('                .background {', start)
-        appearance = home[start:home.index('                // Asset details', start)]
-        appearance = appearance.replace('homeHasAppeared', 'home.homeHasAppeared').replace('presentNextSecurityNotice()', 'home.presentNextSecurityNotice()')
+        start = home.index('        .onAppear { homeHasAppeared')
+        appearance = home[start:home.index('        .task(id: backupStatusWalletID)', start)]
+        appearance = appearance.replace('homeHasAppeared', 'home.homeHasAppeared')
         tests = (ROOT / 'Tools/BackupOfferPresentationRegression/Native.swift').read_text()
         (work / 'Tests.swift').write_text(tests.replace('// PRODUCTION_BACKUP_APPEARANCE', appearance))
         (work / 'App.swift').write_text('import SwiftUI\n@main struct Probe: App { var body: some Scene { WindowGroup { Color.clear } } }')
@@ -63,8 +62,7 @@ if args.simulator_check:
                 'BackupProbe': {'type': 'application', 'platform': 'iOS', 'sources': ['App.swift'],
                     'settings': {'base': {'PRODUCT_BUNDLE_IDENTIFIER': 'org.oathwallet.backup-probe', 'INFOPLIST_KEY_UILaunchScreen_Generation': 'YES'}}},
                 'ProbeTests': {'type': 'bundle.unit-test', 'platform': 'iOS',
-                    'sources': ['Production.swift', 'Tests.swift', str(ROOT / 'OathAtmosphere/Shared/OathAutofocus.swift'),
-                                str(ROOT / 'OathAtmosphere/Shared/OathAutofocusGate.swift')],
+                    'sources': ['Production.swift', 'Tests.swift'],
                     'dependencies': [{'target': 'BackupProbe'}],
                     'settings': {'base': {'PRODUCT_BUNDLE_IDENTIFIER': 'org.oathwallet.backup-probe.tests'}}}},
             'schemes': {'BackupProbe': {'build': {'targets': {'BackupProbe': 'all', 'ProbeTests': ['test']}},

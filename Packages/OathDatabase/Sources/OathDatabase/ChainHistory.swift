@@ -11,6 +11,7 @@ public struct ChainHistoryItem: Sendable, Equatable, Identifiable {
     public var routeOutcome: String? = nil
     public var outputTransactionID: String? = nil
     public var outputTransactionHash: String? = nil
+    public internal(set) var receipt: HistoryReceiptSnapshot?
     public var id: String { entry.id }
 
     public init(entry: HistoryEntry, holding: Holding) {
@@ -36,10 +37,12 @@ extension OathDatabase {
     public func chainHistory(walletID: String, networkID: String? = nil,
                              accountID: String? = nil, assetID: String? = nil, currency: String,
                              before: HistoryCursor? = nil, limit: Int = 50, search: String = "", filter: HistoryFilter = .init(),
-                             localeIdentifier: String = Locale.autoupdatingCurrent.identifier, homeScope: Bool = false) async throws -> [ChainHistoryItem] {
-        try await pool.read {
-            try Self.readChainHistory($0, walletID: walletID, networkID: networkID, accountID: accountID, assetID: assetID, currency: currency,
+                             localeIdentifier: String = Locale.autoupdatingCurrent.identifier, homeScope: Bool = false,
+                             prepareReceipts: Bool = false) async throws -> [ChainHistoryItem] {
+        try await pool.read { db in
+            let page = try Self.readChainHistory(db, walletID: walletID, networkID: networkID, accountID: accountID, assetID: assetID, currency: currency,
                                       before: before, limit: Self.pageSize(limit), search: search, filter: filter, localeIdentifier: localeIdentifier, homeScope: homeScope)
+            return prepareReceipts ? try Self.preparingReceipts(db, page: page, currency: currency) : page
         }
     }
 
@@ -47,10 +50,15 @@ extension OathDatabase {
     public func observeChainHistory(walletID: String, networkID: String? = nil,
                                     accountID: String? = nil, assetID: String? = nil, currency: String,
                                     limit: Int = 51, search: String = "", filter: HistoryFilter = .init(),
-                                    localeIdentifier: String = Locale.autoupdatingCurrent.identifier, homeScope: Bool = false) -> AsyncThrowingStream<[ChainHistoryItem], Error> {
-        stream(observing: Self.historyObservationTables) {
-            try Self.readChainHistory($0, walletID: walletID, networkID: networkID, accountID: accountID, assetID: assetID, currency: currency,
+                                    localeIdentifier: String = Locale.autoupdatingCurrent.identifier, homeScope: Bool = false,
+                                    observePrices: Bool = true, prepareReceipts: Bool = false) -> AsyncThrowingStream<[ChainHistoryItem], Error> {
+        // A hidden first page follows new transfers and settlement. Opening History
+        // always fetches current prices and subscribes to subsequent price changes.
+        let tables = observePrices ? Self.historyObservationTables : Self.historyObservationTables.filter { $0 != "prices" && $0 != "exchangeRates" }
+        return stream(observing: tables + (prepareReceipts ? Self.receiptEvidenceTables : [])) { db in
+            let page = try Self.readChainHistory(db, walletID: walletID, networkID: networkID, accountID: accountID, assetID: assetID, currency: currency,
                                       before: nil, limit: max(1, limit), search: search, filter: filter, localeIdentifier: localeIdentifier, homeScope: homeScope)
+            return prepareReceipts ? try Self.preparingReceipts(db, page: page, currency: currency) : page
         }
     }
 
@@ -102,19 +110,51 @@ extension OathDatabase {
     static func readChainHistory(_ db: Database, walletID: String, networkID: String?,
                                          accountID: String?, assetID: String?, currency: String,
                                          before: HistoryCursor?, limit: Int, search: String, filter: HistoryFilter,
-                                         localeIdentifier: String, transactionID: String? = nil, homeScope: Bool = false) throws -> [ChainHistoryItem] {
+                                         localeIdentifier: String, transactionID: String? = nil, homeScope: Bool = false,
+                                         useRecentWindow: Bool = true) throws -> [ChainHistoryItem] {
         guard filter.isValid else { throw StoreError.invalidValue("history filter") }
         let scopeIDs = homeScope ? try homeAccountIDs(db, walletID: walletID) : nil
-        var source = "walletSwapHistoryActivity"
+        let ledger = try historySource(db, walletID: walletID)
+        var source = ledger.nativeSwaps ? "walletSwapHistoryActivity" : ledger.base
         var sourceArguments: StatementArguments = []
-        if networkID == nil, accountID == nil, assetID == nil, transactionID == nil,
-           search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, filter == HistoryFilter() {
-            // Home keeps this first page ready during balance refresh. Apply
-            // visibility, account ownership and pagination before enriching rows
-            // with current quotes. Otherwise every price commit joins/prices the
-            // entire wallet history just to retain the newest 51 entries.
+        var windowStart: Double?
+        let needsMembers = ledger.nativeSwaps && [networkID, accountID, assetID, transactionID].contains { $0 != nil }
+        // All scope predicates share the same native route membership expansion.
+        let memberCTE = needsMembers ? Schema.nativeSwapHistoryCTEs(walletScoped: true) + """
+            , scopedMembers AS MATERIALIZED (
+                SELECT 'exchange:'||hm.groupID AS id,hm.transactionID,hm.accountID,hm.assetID,ht.networkID
+                FROM members hm JOIN transactions ht ON ht.id=hm.transactionID
+            ), scopedActivity AS (\(Schema.nativeSwapActivitySQL(over: ledger.base)))
+
+            """ : ""
+        var scopeSQL = ""
+        var scopeArguments = StatementArguments()
+        // Ordinary transfers have only a source leg; the account/asset index can
+        // serve them directly. Routed entries can also match the other legs.
+        func restrict(_ value: String?, _ column: String, output: String) {
+            guard let value else { return }
+            var matches = ["a." + column + "=?"]
+            scopeArguments += [value]
+            if ledger.hasOutput {
+                matches.append("a." + output + "=?")
+                scopeArguments += [value]
+            }
+            if needsMembers {
+                matches.append("(a.id GLOB 'exchange:*' AND a.id IN (SELECT id FROM scopedMembers WHERE " + column + "=?))")
+                scopeArguments += [value]
+            }
+            scopeSQL += " AND (" + matches.joined(separator: " OR ") + ")"
+        }
+        restrict(networkID, "networkID", output: "outputNetworkID")
+        restrict(transactionID, "transactionID", output: "outputTransactionID")
+        restrict(accountID, "accountID", output: "outputAccountID")
+        restrict(assetID, "assetID", output: "outputAssetID")
+        let pagedSource = transactionID == nil && search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && filter == HistoryFilter()
+        if needsMembers { source = "scopedActivity" }
+        if pagedSource {
+            // Match visible rows and take the page before joining asset metadata and prices.
             var page = """
-                SELECT a.* FROM walletSwapHistoryActivity a WHERE a.walletID=?
+                SELECT a.* FROM \(source) a WHERE a.walletID=?
                 AND EXISTS (SELECT 1 FROM walletAccounts owner WHERE owner.id=a.accountID
                     AND owner.walletID=? AND \(selectedOwner)
                 """
@@ -124,58 +164,73 @@ extension OathDatabase {
                 page += " AND (owner.id IN (\(marks)) OR a.outputAccountID IN (\(marks)))"
                 sourceArguments += StatementArguments(scopeIDs.sorted() + scopeIDs.sorted())
             }
-            page += ")"
+            page += ")" + scopeSQL
+            sourceArguments += scopeArguments
             if let before {
                 page += " AND (a.sortTimestamp,a.id) < (?,?)"
                 sourceArguments += [before.timestamp, before.id]
+            } else if useRecentWindow, ledger.nativeSwaps, limit <= 500 {
+                let floorScope: String
+                var floorArguments: StatementArguments
+                if let accountID, let assetID {
+                    floorScope = "accountID=? AND assetID=?"
+                    floorArguments = [accountID, assetID]
+                } else {
+                    floorScope = "walletID=?"
+                    floorArguments = [walletID]
+                }
+                let floor = try db.cachedStatement(sql: """
+                    SELECT sortTimestamp FROM activity WHERE \(floorScope)
+                    ORDER BY sortTimestamp DESC,id DESC LIMIT 1 OFFSET ?
+                    """)
+                floorArguments += [2 * limit]
+                windowStart = try Double.fetchOne(floor, arguments: floorArguments)
+                if let windowStart {
+                    page += " AND a.sortTimestamp>=?"
+                    sourceArguments += [windowStart]
+                }
             }
             page += " ORDER BY a.sortTimestamp DESC,a.id DESC LIMIT ?"
             sourceArguments += [limit]
             source = "(" + page + ")"
         }
-        var sql = """
+        var sql = memberCTE + """
             SELECT a.id,a.accountID,a.networkID,a.transactionID,a.assetID,a.direction,
                    a.amountAtomic,a.counterparty,a.sortTimestamp AS timestamp,a.outputAssetID,a.received,a.outputAccountID,a.outputTransactionID,a.bridgeProtocol,a.routeOutcome,a.outputOwner,
                    COALESCE(a.reportedOutputHash,(SELECT hash FROM transactions WHERE id=a.outputTransactionID)) AS outputHash,
                    \(historyState) AS state,t.hash,
                    s.reference,s.name,s.symbol,s.decimals,
                    CASE WHEN s.reference='native' THEN COALESCE(s.logo,n.logo) ELSE s.logo END AS logo,COALESCE((SELECT owner FROM solanaActivity WHERE activityID=a.id),owner.address) AS address,
-                   p.value AS usdPrice,p.observedAt AS priceObservedAt,p.source AS priceSource
+                   p.value AS usdPrice,p.observedAt AS priceObservedAt,p.source AS priceSource,
+                   output.networkID AS receivedNetwork,output.reference AS receivedReference,output.name AS receivedName,
+                   output.symbol AS receivedSymbol,output.decimals AS receivedDecimals,output.logo AS receivedLogo,
+                   CASE WHEN dst.id IS NOT NULL THEN COALESCE(a.outputOwner,dst.address) END AS receivedOwner,op.value AS receivedPrice,
+                   op.observedAt AS receivedPriceDate,op.source AS receivedPriceSource
             FROM \(source) a JOIN transactions t ON t.id=a.transactionID
             JOIN walletAccounts owner ON owner.id=a.accountID
             JOIN assets s ON s.id=a.assetID
             JOIN networks n ON n.id=a.networkID
             LEFT JOIN assets output ON output.id=a.outputAssetID
+            LEFT JOIN walletAccounts dst ON output.id IS NOT NULL AND dst.id=COALESCE(a.outputAccountID,a.accountID)
+            LEFT JOIN prices op ON op.rowid=(SELECT rowid FROM prices WHERE assetID=output.id AND currency='USD'
+                AND \(PriceRecord.currentSourcePredicate) ORDER BY \(PriceRecord.preferredOrder) LIMIT 1)
             LEFT JOIN transactionEvidence e ON e.accountID=a.accountID AND e.transactionID=a.transactionID
             LEFT JOIN prices p ON p.assetID=a.assetID AND p.currency='USD'
                 AND p.observedAt=(SELECT observedAt FROM prices WHERE assetID=a.assetID AND currency='USD' AND \(PriceRecord.currentSourcePredicate) ORDER BY \(PriceRecord.preferredOrder) LIMIT 1)
             WHERE a.walletID=? AND owner.walletID=?
             """
         sql += " AND " + selectedOwner
-        var args = sourceArguments + [walletID, walletID]
+        var args: StatementArguments = needsMembers ? [walletID] : []
+        args += sourceArguments + [walletID, walletID]
         if let ids = scopeIDs {
             let marks = Array(repeating: "?", count: ids.count).joined(separator: ",")
             sql += " AND (owner.id IN (\(marks)) OR a.outputAccountID IN (\(marks)))"
             args += StatementArguments(ids.sorted() + ids.sorted())
         }
         let rate = try Self.exchangeRates(db)?.rate(for: currency) ?? (currency == "USD" ? 1 : nil)
-        if let networkID {
-            sql += " AND (a.networkID=? OR a.outputNetworkID=? OR " + historyMember("ht.networkID=?") + ")"
-            args += [networkID, networkID, networkID]
-        }
-        // Asset View All keeps exactly the preview's account and asset scope,
-        // including when searching, paging, and observing background updates.
-        if let transactionID {
-            sql += " AND (a.transactionID=? OR a.outputTransactionID=? OR " + historyMember("hm.transactionID=?") + ")"
-            args += [transactionID, transactionID, transactionID]
-        }
-        if let accountID {
-            sql += " AND (a.accountID=? OR a.outputAccountID=? OR " + historyMember("hm.accountID=?") + ")"
-            args += [accountID, accountID, accountID]
-        }
-        if let assetID {
-            sql += " AND (a.assetID=? OR a.outputAssetID=? OR " + historyMember("hm.assetID=?") + ")"
-            args += [assetID, assetID, assetID]
+        if !pagedSource {
+            sql += scopeSQL
+            args += scopeArguments
         }
         func selected(_ values: [String], column: String) {
             guard !values.isEmpty else { return }
@@ -243,7 +298,15 @@ extension OathDatabase {
         // Live price/history commits reuse the same query shape. Keep the
         // prepared statement on its reader connection, with fresh bindings and
         // a fresh database snapshot on every fetch (never cache transaction rows).
-        let items = try Row.fetchAll(db, SQLRequest<Row>(sql: sql, arguments: args, cached: true)).map { row in
+        let rows = try Row.fetchAll(db, SQLRequest<Row>(sql: sql, arguments: args, cached: true))
+        if windowStart != nil, rows.count < limit {
+            // A selected account, hidden assets or grouped exchange legs can leave the
+            // recent window short. Only a full page proves older entries cannot displace it.
+            return try readChainHistory(db, walletID: walletID, networkID: networkID, accountID: accountID,
+                assetID: assetID, currency: currency, before: before, limit: limit, search: search, filter: filter,
+                localeIdentifier: localeIdentifier, transactionID: transactionID, homeScope: homeScope, useRecentWindow: false)
+        }
+        let items = try rows.map { row in
             let entry = try Self.projectSelfTransferFee(HistoryEntry(row: row), db: db)
             let holding = Holding(accountID: entry.accountID, networkID: entry.networkID, address: row["address"],
                 assetID: entry.assetID, reference: row["reference"], name: row["name"], symbol: row["symbol"],
@@ -255,17 +318,44 @@ extension OathDatabase {
             item.routeOutcome = row["routeOutcome"]
             item.outputTransactionID = row["outputTransactionID"]
             item.outputTransactionHash = row["outputHash"]
-            if let outputID: String = row["outputAssetID"] {
-                item.outputHolding = try Self.historyHolding(db, accountID: row["outputAccountID"] ?? entry.accountID, assetID: outputID, currency: currency, address: row["outputOwner"])
-                item.receivedAtomic = row["received"]
+            item.receivedAtomic = row["received"]
+            if let outputID: String = row["outputAssetID"], let receivedOwner: String = row["receivedOwner"],
+               let network: String = row["receivedNetwork"] {
+                item.outputHolding = Holding(accountID: row["outputAccountID"] ?? entry.accountID, networkID: network,
+                    address: receivedOwner, assetID: outputID, reference: row["receivedReference"], name: row["receivedName"],
+                    symbol: row["receivedSymbol"], decimals: row["receivedDecimals"], logo: row["receivedLogo"],
+                    amountAtomic: nil, balanceObservedAt: nil, usdPrice: row["receivedPrice"], exchangeRate: holding.exchangeRate,
+                    priceObservedAt: row["receivedPriceDate"], priceSource: row["receivedPriceSource"], transactionCount: 0)
             }
             return item
         }
         return items
     }
 
-    private static func historyMember(_ predicate: String) -> String {
-        "EXISTS(SELECT 1 FROM nativeSwapHistoryMembers hm JOIN transactions ht ON ht.id=hm.transactionID WHERE a.id='exchange:'||hm.groupID AND hm.walletID=a.walletID AND (" + predicate + "))"
+    /// Choose inside the same SQLite snapshot as the page. The full view materializes
+    /// route membership before LIMIT, even for wallets with only ordinary transfers.
+    private static func historySource(_ db: Database, walletID: String) throws -> (base: String, nativeSwaps: Bool, hasOutput: Bool) {
+        let statement = try db.cachedStatement(sql: """
+            SELECT EXISTS(SELECT 1 FROM nativeSwapOrders WHERE walletID=? AND stage='swap') AS nativeSwaps,
+                EXISTS(SELECT 1 FROM nativeSwapOrders WHERE walletID=? AND stage='swap' AND source=destination
+                    AND network<>'bitcoin' AND outcome IN ('pending','complete')) AS sameChain,
+                EXISTS(SELECT 1 FROM solanaBridgeReceipts WHERE accountID IN (SELECT id FROM walletAccounts WHERE walletID=?))
+                    OR EXISTS(SELECT 1 FROM evmHistorySwaps WHERE (inputAssetID IS NOT NULL OR bridgeKey IS NOT NULL)
+                    AND accountID IN (SELECT id FROM walletAccounts WHERE walletID=?)) AS indexedRoutes
+            """)
+        guard let flags = try Row.fetchOne(statement, arguments: [walletID, walletID, walletID, walletID]) else {
+            throw StoreError.invalidValue("missing history source")
+        }
+        let nativeSwaps: Bool = flags["nativeSwaps"]
+        if flags["sameChain"] as Bool { return ("indexedSwapHistoryActivity", nativeSwaps, true) }
+        if flags["indexedRoutes"] as Bool { return ("routedHistoryActivity", nativeSwaps, true) }
+        let transfers = """
+            (SELECT a.id,a.walletID,a.accountID,a.networkID,a.transactionID,a.assetID,a.direction,a.amountAtomic,
+                a.counterparty,a.timestamp,a.sortTimestamp,NULL AS outputAssetID,NULL AS received,NULL AS outputAccountID,
+                NULL AS outputTransactionID,NULL AS outputNetworkID,NULL AS bridgeProtocol,NULL AS reportedOutputHash,
+                NULL AS outputOwner,NULL AS routeOutcome FROM visibleActivity a)
+            """
+        return (transfers, nativeSwaps, nativeSwaps)
     }
 
     private static let historyState = """

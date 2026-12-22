@@ -1,0 +1,47 @@
+{
+  "transaction": {
+    "hash": "0xacdec4be38ed04af3ea3aba2c928c5d136deb7a55b553fa5ad5b55960aea44f8",
+    "chainId": "0x38",
+    "blockHash": "0xfae794643892d5a4ed239ff87628f85076b7f381748d6c3e4a0c2abcca33228a",
+    "to": "0x02e5be68d46dac0b524905bff209cf47ee6db2a9",
+    "value": "0x0"
+  },
+  "receipt": {
+    "transactionHash": "0xacdec4be38ed04af3ea3aba2c928c5d136deb7a55b553fa5ad5b55960aea44f8",
+    "blockHash": "0xfae794643892d5a4ed239ff87628f85076b7f381748d6c3e4a0c2abcca33228a",
+    "blockNumber": "0x822be7e",
+    "status": "0x1",
+    "logs": [
+      {
+        "address": "0x2170ed0880ac9a755fd29b2688956bd959f933f8",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x00000000000000000000000008b00ceee2fb66029b53d76110b19eeaabfd1e65",
+          "0x000000000000000000000000dc264714f68d84cf29bc605589405e78bdbe7c9f"
+        ],
+        "data": "0x000000000000000000000000000000000000000000000000002d23c44f1f6800",
+        "removed": false
+      },
+      {
+        "address": "0x55d398326f99059ff775485246999027b3197955",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000f9878a5dd55edc120fde01893ea713a4f032229c",
+          "0x00000000000000000000000020a1aafc179199ddbc8eaf73f5aec5a8adce6967"
+        ],
+        "data": "0x000000000000000000000000000000000000000000000001228cd7a21aaf120c",
+        "removed": false
+      },
+      {
+        "address": "0x2170ed0880ac9a755fd29b2688956bd959f933f8",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000dc264714f68d84cf29bc605589405e78bdbe7c9f",
+          "0x000000000000000000000000f9878a5dd55edc120fde01893ea713a4f032229c"
+        ],
+        "data": "0x000000000000000000000000000000000000000000000000002d23c44f1f6800",
+        "removed": false
+      }
+    ]
+  }
+}

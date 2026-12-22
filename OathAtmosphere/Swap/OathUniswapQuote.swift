@@ -71,10 +71,11 @@ struct OathUniswapQuote: Decodable, Sendable {
         let estimate = OathLiFiQuote.Estimate(fromAmount: intent.amount,
             toAmount: try OathSwapBudget.scale(raw.estimate.toAmount, from: outputDecimals, to: destination.token.decimals),
             toAmountMin: try OathSwapBudget.scale(raw.estimate.toAmountMin, from: outputDecimals, to: destination.token.decimals),
-            approvalAddress: raw.estimate.approvalAddress, feeCosts: [], gasCosts: gas)
+            approvalAddress: raw.estimate.approvalAddress, feeCosts: [], gasCosts: gas,
+            fromAmountUSD: raw.estimate.fromAmountUSD, toAmountUSD: raw.estimate.toAmountUSD)
         return .init(tool: raw.tool, action: .init(fromChainId: raw.action.fromChainId, toChainId: raw.action.toChainId,
-            fromToken: .init(chainId: raw.action.fromToken.chainId, address: source.token.address, decimals: source.token.decimals),
-            toToken: .init(chainId: raw.action.toToken.chainId, address: destination.token.address, decimals: destination.token.decimals),
+            fromToken: .init(chainId: raw.action.fromToken.chainId, address: source.token.address, decimals: source.token.decimals, priceUSD: raw.action.fromToken.priceUSD),
+            toToken: .init(chainId: raw.action.toToken.chainId, address: destination.token.address, decimals: destination.token.decimals, priceUSD: raw.action.toToken.priceUSD),
             fromAddress: raw.action.fromAddress, toAddress: raw.action.toAddress, fromAmount: intent.amount),
             estimate: estimate, transactionRequest: raw.transactionRequest, executionType: raw.executionType, uniswap: self)
     }

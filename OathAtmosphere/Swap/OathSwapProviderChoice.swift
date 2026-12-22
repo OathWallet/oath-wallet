@@ -79,6 +79,7 @@ extension OathLiFiQuote {
         .init(fromChainId: action.fromChainId, toChainId: action.toChainId, fromToken: action.fromToken, toToken: action.toToken,
               fromAmount: action.fromAmount, toAmount: estimate.toAmount, toAmountMin: estimate.toAmountMin,
               gasCostUSD: nil, steps: [.init(toolDetails: .init(name: uniswap == nil ? tool : "Uniswap"), action: .init(fromChainId: action.fromChainId, toChainId: action.toChainId), quotedTerms: self)],
-              fromAddress: action.fromAddress, toAddress: action.toAddress)
+              fromAddress: action.fromAddress, toAddress: action.toAddress,
+              fromAmountUSD: estimate.fromAmountUSD, toAmountUSD: estimate.toAmountUSD)
     }
 }

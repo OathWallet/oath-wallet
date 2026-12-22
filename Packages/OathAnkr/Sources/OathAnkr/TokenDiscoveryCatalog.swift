@@ -25,6 +25,10 @@ public struct TokenDiscoveryEntry: Codable, Sendable, Equatable, Identifiable {
     /// Optional so existing bundled and disk catalogs remain readable.
     public var lifiOrder: Int? = nil
     public var id: String { network + ":" + reference }
+    fileprivate var isCoinGeckoListing: Bool {
+        coinID != nil && source != .lifi && lifiPriceUSD == nil && lifiVerificationStatus == nil &&
+            lifiDecimals == nil && lifiFetchedAt == nil && lifiOrder == nil
+    }
 }
 
 public enum TokenDiscoveryError: Error, Equatable, Sendable { case malformed, unavailable, metadataMissing, http(Int) }
@@ -358,6 +362,18 @@ public actor TokenDiscoveryCatalog {
                 }
             } catch { OathDiagnostics.record(error, component: "token_discovery", operation: "metadata_cache_read") }
         }
+    }
+
+    /// Offline identity lookup for portfolio verification during a directory
+    /// outage. Use the same unambiguous CoinGecko entries as token discovery,
+    /// without starting a refresh, fetching artwork or applying a search cap.
+    public func localListings(on network: String) -> [String: TokenDiscoveryEntry] {
+        load()
+        var listings: [String: TokenDiscoveryEntry] = [:]
+        for entry in identities.values where entry.network == network && entry.isCoinGeckoListing {
+            listings[entry.reference] = entry
+        }
+        return listings
     }
 
     /// Explicit single-chain browsing is not a text search. Return the complete

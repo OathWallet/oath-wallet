@@ -36,6 +36,28 @@ final class SeiTests: XCTestCase, @unchecked Sendable {
         XCTAssertNotNil(decoded.next)
         XCTAssertThrowsError(try IndexedEVMClient.decodeHistory(JSONEncoder().encode(normalized), chain: .sei, owner: "0x3333333333333333333333333333333333333333", stream: .transfers, through: 2_000_000_000))
     }
+    func testGroupedInventoryUsesCountedFungibleGroupWithoutDuplicatingItemsOrTrustingBalances() throws {
+        let rows: [[String: Any]] = (1...51).map { i in
+            let ref = "0x" + String(format: "%040x", i)
+            return ["address": ref, "type": "ERC20", "balance": "not-an-amount",
+                    "token": ["type": "ERC20", "address": ref, "hash": ref, "decimals": 6, "symbol": "USD"]]
+        }
+        let response = try json(["erc20": ["tokens": rows, "count": rows.count],
+                                 "items": rows, "erc721": ["count": 1, "tokens": [["type": "ERC721"]]]])
+        let result = try SeiIndex.normalize(response, resource: "tokens")
+        let items = try XCTUnwrap(result["items"].array)
+        XCTAssertEqual(items.count, 51)
+        XCTAssertNil(try IndexedEVMClient.next(result))
+        XCTAssertEqual(try IndexedEVMToken.decode(items[0]["token"]).decimals, 6)
+        XCTAssertTrue(items[0]["token"]["balance"].isNull)
+        let empty = try json(["erc20": ["count": 0, "tokens": []]])
+        XCTAssertEqual(try SeiIndex.normalize(empty, resource: "tokens")["items"].array?.count, 0)
+        for invalid in [["count": 52, "tokens": rows],
+                        ["count": 1, "tokens": [["type": "ERC721", "address": token]]],
+                        ["count": 1, "tokens": [["address": owner, "token": ["type": "ERC20", "address": token]]]]] as [[String: Any]] {
+            XCTAssertThrowsError(try SeiIndex.normalize(json(["erc20": invalid]), resource: "tokens"))
+        }
+    }
     func testNFTsAreNotFungibleTokensAndMissingPaginationIsNotComplete() throws {
         let normalized = try SeiIndex.normalize(page([["token":["tokenType":"erc721"]]]), resource:"tokens")
         XCTAssertEqual(normalized["items"].array?.count,0)

@@ -2,6 +2,7 @@
 """Exercise the production history model against isolated SQLite on the Mac."""
 from pathlib import Path
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -14,7 +15,9 @@ with tempfile.TemporaryDirectory(prefix="oath-history-presentation-") as tempora
     model = (root / "OathAtmosphere/Assets/OathAssetDetailModel.swift").read_text()
     model = model[model.index("@MainActor @Observable final class OathChainActivityModel"):]
     snapshot = (root / "OathAtmosphere/Home/OathHomePortfolioModel.swift").read_text()
-    snapshot = snapshot[snapshot.index("struct OathHomeHistorySnapshot {"):]
+    declaration = re.search(r"struct OathHomeHistorySnapshot\b[^\n{]*\{", snapshot)
+    assert declaration is not None, "Missing production history snapshot"
+    snapshot = snapshot[declaration.start():]
     snapshot = snapshot[:snapshot.index("\n}") + 2]
     (source / "HistoryModel.swift").write_text(
         "import Foundation\nimport Observation\nimport OathDatabase\nimport OathDiagnostics\n" + snapshot + "\n" + model)

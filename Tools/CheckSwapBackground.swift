@@ -20,7 +20,58 @@ import Foundation
         try await parallelReads()
         try await displayContinuity()
         try await bridgeCache()
+        try await automaticRecovery()
         print("Background checks passed: immediate Max wiring, parallel reads, cancellation, error propagation, exact quote display and expiry gates.")
+    }
+
+    @MainActor static func automaticRecovery() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ProviderFixture.self]
+        let catalog = CheckSwapPreview.makeCatalog(session: URLSession(configuration: configuration), evm: [1: .ethereum, 56: .bnb])
+        let fixture = ProviderFixture.state
+        fixture.mode("normal")
+        defer { fixture.mode("normal") }
+        let networks = try await catalog.networks()
+        let eth = networks.first { $0.id == 1 }!, bnb = networks.first { $0.id == 56 }!
+        let usdc = try await catalog.tokens(on: eth).first { $0.token.address == CheckSwapPreview.usdc }!
+        let pay = OathSwapAsset(network: eth, token: eth.nativeToken, walletReference: "native")
+        let bridge = OathSwapAsset(network: bnb, token: bnb.nativeToken, walletReference: "native")
+        for destination in [usdc, bridge] {
+            let item = OathSwapReview(source: pay, destination: destination, atomic: "10000000000000000")
+            let model = OathSwapQuoteModel()
+            let before = fixture.count("routes")
+            fixture.mode("outage")
+            let lookup = Task {
+                await model.loadForEditor(item, networks: networks, catalog: catalog, immediate: true, forceRefresh: false)
+            }
+            defer { lookup.cancel() }
+            for _ in 0..<100 {
+                if case .failed = model.phase(for: item) { break }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            guard case .failed(.unavailable) = model.phase(for: item) else { fatalError("Missing outage") }
+            precondition(!model.allowsAuthorization(of: item, funded: true))
+            fixture.mode("normal")
+            for _ in 0..<100 where model.availableID == nil { try await Task.sleep(for: .milliseconds(50)) }
+            precondition(model.availableID == item.id && fixture.count("routes") == before + 2)
+            await lookup.value
+
+            fixture.mode("outage")
+            model.reset()
+            let cancelled = Task {
+                await model.loadForEditor(item, networks: networks, catalog: catalog, immediate: true, forceRefresh: true)
+            }
+            for _ in 0..<100 {
+                if case .failed = model.phase(for: item) { break }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            guard case .failed = model.phase(for: item) else { fatalError("Missing failure before edit") }
+            cancelled.cancel()
+            await cancelled.value
+            precondition(fixture.count("routes") == before + 3 && model.availableID == nil)
+        }
+        precondition(!OathSwapRouteIssue.noRoute.retriesAutomatically && !OathSwapRouteIssue.tooLow.retriesAutomatically)
+        print("Passed automatic swap and bridge recovery, authorization gating and cancellation during retry.")
     }
 
     @MainActor static func bridgeCache() async throws {

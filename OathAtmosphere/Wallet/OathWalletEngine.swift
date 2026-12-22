@@ -102,23 +102,48 @@ enum OathWalletEngine {
             throw OathWalletError.invalidPhrase
         }
         let accounts = try secret.derivationAccounts()
+        var evmAddresses: [String: String] = [:]
         let addresses = try accounts.filter { account in
             guard let chains else { return true }
             return OathImportChain(rawValue: account.network).map { chains.contains($0) } == true
         }.map { account -> OathWalletAddress in
             try Task.checkCancellation()
-            guard let chain = OathImportChain(rawValue: account.network),
-                  let key = wallet.getKey(coin: chain.walletCoin, derivationPath: account.derivationPath) else {
-                throw OathWalletError.derivationFailed
-            }
-            let address = chain.walletCoin.deriveAddress(privateKey: key)
-            guard !address.isEmpty, AnyAddress.isValid(string: address, coin: chain.walletCoin) else {
-                throw OathWalletError.derivationFailed
+            guard let chain = OathImportChain(rawValue: account.network) else { throw OathWalletError.derivationFailed }
+            let address: String
+            if chain.isEVM, let cached = evmAddresses[account.derivationPath] {
+                address = cached
+            } else {
+                guard let key = wallet.getKey(coin: chain.walletCoin, derivationPath: account.derivationPath) else {
+                    throw OathWalletError.derivationFailed
+                }
+                address = chain.walletCoin.deriveAddress(privateKey: key)
+                guard !address.isEmpty, AnyAddress.isValid(string: address, coin: chain.walletCoin) else {
+                    throw OathWalletError.derivationFailed
+                }
+                if chain.isEVM { evmAddresses[account.derivationPath] = address }
             }
             return OathWalletAddress(chain: chain, address: address, path: account.derivationPath, accountIndex: account.index)
         }
         return OathWalletProfile(id: secret.id, addresses: addresses,
                                  createdAt: secret.createdAt, backedUp: secret.backedUp)
+    }
+}
+
+extension OathWalletEngine {
+    /// Only public addresses leave the derivation worker. A window shares one
+    /// BIP39 seed expansion, including the original wallet's passphrase.
+    static func discoveryAddresses(secret: OathWalletSecret, chain: OathImportChain, paths: [String]) throws -> [String] {
+        guard chain == .ethereum || chain == .solana,
+              let wallet = HDWallet(mnemonic: secret.mnemonic, passphrase: try secret.bip39Passphrase, check: false) else {
+            throw OathWalletError.derivationFailed
+        }
+        return try paths.map { path in
+            try Task.checkCancellation()
+            guard let key = wallet.getKey(coin: chain.walletCoin, derivationPath: path) else { throw OathWalletError.derivationFailed }
+            let address = chain.walletCoin.deriveAddress(privateKey: key)
+            guard AnyAddress.isValid(string: address, coin: chain.walletCoin) else { throw OathWalletError.derivationFailed }
+            return address
+        }
     }
 }
 
@@ -146,12 +171,9 @@ extension OathImportChain {
 
     var walletPath: String {
         if isEVM { return "m/44'/60'/0'/0/0" }
+        if let network = UTXONetwork(rawValue: id) { return network.firstReceivePath(account: 0) }
         switch self {
         case .aptos: return "m/44'/637'/0'/0'/0'"
-        case .bitcoin: return "m/84'/0'/0'/0/0"
-        case .bitcoincash: return "m/44'/145'/0'/0/0"
-        case .dogecoin: return "m/44'/3'/0'/0/0"
-        case .litecoin: return "m/84'/2'/0'/0/0"
         case .thorchain: return "m/44'/931'/0'/0/0"
         case .near: return "m/44'/397'/0'"
         case .solana: return "m/44'/501'/0'/0'"

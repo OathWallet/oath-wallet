@@ -15,7 +15,6 @@ struct OathSwapReceiptSpotlight: View {
     var receiveFee: (() -> Void)? = nil
     var feeSymbol: String? = nil
     var review: (() -> Void)? = nil
-    var reviewTitle: String? = nil
     var fundsURL: URL? = nil
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.dismiss) private var dismiss
@@ -226,7 +225,7 @@ struct OathSwapReceiptSpotlight: View {
         case .history: strings.text(.swapViewHistory)
         case .checkStatus: strings.text(.swapCheckStatus)
         case .receiveFee: feeSymbol.map { strings.format(.receiveAssetTitle, $0) } ?? strings.text(.receive)
-        case .review: reviewTitle ?? strings.text(.sendRefreshQuote)
+        case .review: strings.text(source == destination ? .wcReviewSwap : .swapReviewBridge)
         case .viewFunds: strings.text(.swapReceiptViewFunds)
         }
     }

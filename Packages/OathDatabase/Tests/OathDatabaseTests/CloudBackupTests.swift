@@ -48,7 +48,7 @@ import GRDB
         XCTAssertEqual(matchedImport, .cloudOnly)
         // Independent database connections represent two presenters racing on Home.
         async let first = db.claimBackupOffer(walletID: created.id)
-        async let second = reopened.claimBackupOffer(walletID: created.id)
+        async let second = reopened.claimBackupOfferWithStatus(walletID: created.id)?.offer
         let winners = try await [first, second].compactMap { $0 }
         XCTAssertEqual(winners, [.cloudOnly])
         try await reopened.updatePendingBackupOffer(walletID: created.id, to: .cloudOnly)
@@ -64,8 +64,28 @@ import GRDB
                                                   encryptedDocument: Data([1])))
         let queued = try await db.wallet(imported.id)?.pendingBackupOffer
         XCTAssertEqual(queued, .cloudOnly, "Queueing an upload does not consume the one-time prompt")
-        let importedOffer = try await relaunched.claimBackupOffer(walletID: imported.id)
-        XCTAssertEqual(importedOffer, .cloudOnly)
+        let importedOffer = try await relaunched.claimBackupOfferWithStatus(walletID: imported.id)
+        XCTAssertEqual(importedOffer?.offer, .cloudOnly)
+        XCTAssertEqual(importedOffer?.cloud, .uploading)
+    }
+
+    func testOfferClaimIncludesCurrentReceiptWithoutStartingObservation() async throws {
+        let (db, url) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        try await db.pool.write {
+            try $0.execute(sql: "UPDATE wallets SET pendingBackupOffer = 'cloudOrManual'")
+        }
+        let job = CloudBackupRecord(walletID: "second", backupID: UUID(), accountID: "fixture", encryptedDocument: Data([1]))
+        try await db.queueCloudBackup(job)
+        try await db.updateCloudBackup(backupID: job.backupID, state: "uploaded")
+        let fresh = try await db.claimBackupOfferWithStatus(walletID: "first")
+        XCTAssertEqual(fresh?.cloud, .unconfirmed)
+        XCTAssertEqual(fresh?.offer, .cloudOrManual)
+        let backedUp = try await db.claimBackupOfferWithStatus(walletID: "second")
+        XCTAssertEqual(backedUp?.cloud, .uploaded)
+        XCTAssertEqual(backedUp?.cloud.visibleOffer(for: backedUp?.offer), .manualOnly)
+        let duplicate = try await db.claimBackupOfferWithStatus(walletID: "second")
+        XCTAssertNil(duplicate)
     }
 
     func testFailedClaimCanRetryAndCompletedCloudOnlyBackupCannotBeClaimed() async throws {
@@ -89,7 +109,7 @@ import GRDB
         let job = CloudBackupRecord(walletID: "second", backupID: UUID(), accountID: "fixture", encryptedDocument: Data([1]))
         try await db.queueCloudBackup(job)
         try await db.updateCloudBackup(backupID: job.backupID, state: "uploaded")
-        let alreadyBackedUp = try await db.claimBackupOffer(walletID: "second")
+        let alreadyBackedUp = try await db.claimBackupOfferWithStatus(walletID: "second")
         XCTAssertNil(alreadyBackedUp)
     }
 

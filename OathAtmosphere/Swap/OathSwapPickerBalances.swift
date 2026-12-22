@@ -91,8 +91,9 @@ struct OathSwapPickerBalances: Sendable {
     }
 
     func assets(starter: [Key: OathSwapAsset], listings: [UInt64: [Key: OathSwapAsset]], details: [Key: OathSwapAsset] = [:],
-                excluding excludedID: String?, query: String) -> [OathSwapAsset] {
+                excluding excludedID: String?, query: String, networks: Set<UInt64>? = nil) -> [OathSwapAsset] {
         walletOrder.compactMap { key in
+            guard networks?.contains(key.networkID) != false else { return nil }
             let refreshed = listings[key.networkID]
             let listed = refreshed == nil || key.reference == "native" ? starter[key] : refreshed?[key]
             let asset = listed ?? details[key] ?? walletAssets[key]
@@ -153,7 +154,7 @@ actor OathSwapWalletInventoryBuilder {
                 guard account.walletID == scope.wallet, account.supportsActiveUse,
                       let chain = OathImportChain(rawValue: account.networkID), validate(account.address, chain) else { continue }
                 if let selected = scope.selection,
-                   (selected.family == .evm && chain.isEVM || selected.family == .solana && chain == .solana),
+                   selected.family.owns(network: chain.id),
                    selected.path != account.derivationPath { continue }
                 checked[chain, default: []].append(account)
             }
@@ -206,7 +207,7 @@ actor OathSwapWalletSearch {
                        catalog: OathLiFiCatalog) async throws -> [OathSwapAsset] {
         try Task.checkCancellation()
         guard !query.isEmpty else {
-            return balances.assets(starter: starter, listings: listings, details: details, excluding: excluding, query: "")
+            return balances.assets(starter: starter, listings: listings, details: details, excluding: excluding, query: "", networks: Set(networks.map(\.id)))
         }
         let seeds = Dictionary(grouping: Array(starter.values), by: { $0.network.id })
         let wallet = balances.assets(starter: starter, listings: listings, details: details, excluding: excluding, query: "")
@@ -276,9 +277,9 @@ actor OathSwapWalletSearch {
 
     func assets(balances: OathSwapPickerBalances, starter: [OathSwapAsset.WalletKey: OathSwapAsset],
                 listings: [UInt64: [OathSwapAsset.WalletKey: OathSwapAsset]],
-                details: [OathSwapAsset.WalletKey: OathSwapAsset], excluding: String?, query: String) throws -> [OathSwapAsset] {
+                details: [OathSwapAsset.WalletKey: OathSwapAsset], excluding: String?, query: String, networks: Set<UInt64>? = nil) throws -> [OathSwapAsset] {
         try Task.checkCancellation()
-        let result = balances.assets(starter: starter, listings: listings, details: details, excluding: excluding, query: query)
+        let result = balances.assets(starter: starter, listings: listings, details: details, excluding: excluding, query: query, networks: networks)
         try Task.checkCancellation()
         return result
     }

@@ -93,6 +93,7 @@ struct OathLiFiQuote: Decodable, Sendable {
         let gasCosts: [Gas]?
         var executionDuration: OathLiFiDuration? = nil
         var fromAmountUSD: OathLiFiToken.Price? = nil
+        var toAmountUSD: OathLiFiToken.Price? = nil
     }
     struct Transaction: Decodable, Sendable {
         let from, to, value: String?

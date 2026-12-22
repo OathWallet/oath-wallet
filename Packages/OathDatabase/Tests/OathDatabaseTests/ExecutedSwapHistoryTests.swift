@@ -170,7 +170,13 @@ import XCTest
             try await db.settleNativeSwap(id: source.order, outcome: "complete", payout: payout)
             for chain in [source, destination] {
                 let rows = try await db.chainHistory(walletID: "w", networkID: chain.network, accountID: chain.account,
-                    assetID: chain.input, currency: "USD")
+                    assetID: chain.input, currency: "USD", prepareReceipts: true)
+                let receipt = try XCTUnwrap(rows.first?.receipt?.details)
+                XCTAssertEqual(receipt.swap?.outputTransactionHash, destination.hash)
+                XCTAssertEqual(receipt.swap?.receivedAtomic, "1234")
+                let payoutMember = try XCTUnwrap(receipt.relatedTransactions.first { $0.entry.hash == destination.hash })
+                XCTAssertEqual(payoutMember.receipt?.details.transaction.hash, destination.hash)
+                XCTAssertNil(payoutMember.receipt?.details.swap)
                 XCTAssertEqual(rows.count, 1, source.network + " -> " + destination.network)
                 XCTAssertEqual(rows.first?.entry.direction, "bridge")
                 XCTAssertEqual(rows.first?.entry.state, "confirmed")
@@ -341,6 +347,7 @@ import XCTest
             XCTAssertEqual(item.entry.accountID, order.accountID, order.network)
             let details = try await db.transactionDetails(accountID: item.entry.accountID,
                 transactionID: item.entry.transactionID, currency: "USD", assetID: item.entry.assetID)
+            XCTAssertEqual(item.receipt?.details, details, order.network)
             XCTAssertEqual(details?.transaction.hash, order.hash, order.network)
             XCTAssertEqual(details?.state, "confirmed", order.network)
             if order.source == order.destination {
@@ -470,6 +477,11 @@ import XCTest
             try sql.execute(sql: "DELETE FROM transactions WHERE id=?", arguments: [c.tx])
         }
         var updates = db.observeNativeSwapTransaction(walletID: "w", id: c.order, currency: "USD").makeAsyncIterator()
+        var receipts = db.observeNativeSwapHistoryReceipt(walletID: "w", id: c.order, currency: "USD").makeAsyncIterator()
+        let firstReceipt = try await receipts.next()
+        let journal = try XCTUnwrap(firstReceipt ?? nil)
+        XCTAssertEqual(journal.order.hash, c.hash)
+        XCTAssertNil(journal.indexed)
         let unindexed = try await updates.next()
         XCTAssertNil(unindexed ?? nil, "Do not substitute a receipt estimate for an indexed amount")
         try await db.pool.write { sql in

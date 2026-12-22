@@ -16,72 +16,103 @@ public actor RobinhoodSynchronizer {
     public init(database: OathDatabase, client: RobinhoodClient, markets: RobinhoodMarkets = RobinhoodMarkets()) {
         self.database = database; self.client = client; self.markets = markets
     }
-    private func catalog() async -> RobinhoodCatalog {
-        if let catalogFlight { return await catalogFlight.1.value }
-        let id = UUID(), task = Task { await self.fetchCatalog() }
+    private func catalogTask() -> Task<RobinhoodCatalog, Never> {
+        if let catalogFlight { return catalogFlight.1 }
+        let id = UUID()
+        let task = Task {
+            let result = await self.fetchCatalog()
+            if self.catalogFlight?.0 == id { self.catalogFlight = nil }
+            return result
+        }
         catalogFlight = (id,task)
-        let result = await task.value
-        if catalogFlight?.0 == id { catalogFlight = nil }
-        return result
+        return task
     }
     private func fetchCatalog() async -> RobinhoodCatalog {
         let saved = await OathDiagnostics.attemptOptional("marketCache", body: { try await database.marketCache(key: "robinhood.catalog") })
         let cached = saved.flatMap { saved in OathDiagnostics.attempt("decode_cached_catalog", body: { try JSONDecoder().decode(RobinhoodCatalog.self, from: saved.payload) }) }
         if let saved, let cached, Date().timeIntervalSince1970 - saved.fetchedAt < 86_400 { return cached }
-        do {
-            let value = try await markets.catalog(); try Task.checkCancellation()
-            try await database.saveMarketCache(.init(key: "robinhood.catalog", source: "CoinGecko", payload: try JSONEncoder().encode(value), fetchedAt: Date().timeIntervalSince1970))
-            return value
-        } catch { OathDiagnostics.record(error); return cached ?? .empty }
+        async let stocks = OathDiagnostics.attempt("robinhood_registry") { try await markets.stockContracts() }
+        let fresh = await OathDiagnostics.attempt("robinhood_catalog") { try await markets.catalog() }
+        guard !Task.isCancelled else { return cached ?? .empty }
+        var ids = fresh?.ids ?? cached?.ids ?? [:]
+        if ids.isEmpty {
+            // Rate limits on a cold start must not hide every listed token.
+            // The local directory already excludes ambiguous contract identities.
+            for entry in await TokenDiscoveryCatalog.shared.tokens(on: "robinhood") {
+                if let id = entry.coinID { ids[entry.reference] = id }
+            }
+        }
+        let value = RobinhoodCatalog(ids: ids, stockContracts: await stocks ?? cached?.stockContracts)
+        if fresh != nil, !Task.isCancelled {
+            _ = await OathDiagnostics.attempt("save_robinhood_catalog") {
+                try await database.saveMarketCache(.init(key: "robinhood.catalog", source: "CoinGecko/Robinhood",
+                    payload: try JSONEncoder().encode(value), fetchedAt: Date().timeIntervalSince1970))
+            }
+        }
+        return value
     }
     public func refresh(accountID: String) async throws {
         let generation = epoch
         guard !Task.isCancelled else { throw CancellationError() }
         if let flight = flights[accountID] { return try await flight.1.value }
         let id = UUID()
-        let task = Task { [database,client,markets] in
-            let ticket = try await database.beginRobinhoodSync(accountID: accountID)
-            guard generation == self.epoch, !Task.isCancelled else { throw CancellationError() }
-            self.startHistory(ticket)
-            do {
-                let tracked = try await database.knownRobinhoodTokens(accountID: accountID)
-                async let inventory = client.inventory(owner: ticket.account.address, tracked: tracked)
-                async let native = await OathDiagnostics.attempt("native_price") { try await markets.nativePrice() }
-                async let freshCatalog = self.catalog()
-                let cachedCatalog: RobinhoodCatalog = await database.refreshCatalog(key: "robinhood.catalog", fallback: .empty)
-                let value = try await inventory; try Task.checkCancellation()
-                try await database.commitRobinhoodInventory(value, ticket: ticket, catalog: cachedCatalog)
-                let catalog = await freshCatalog
-                try Task.checkCancellation()
-                try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID) { catalog.contains($0.reference) }
-                if let price = await native { try await Self.save([price], database: database) }
-                let trackedRefs = Set(try await database.trackedAssets(walletID: ticket.account.walletID).filter { $0.networkID == "robinhood" }.map(\.reference))
-                let refs = value.holdings.filter { $0.token.reference != "native" && $0.amount != "0" &&
-                    (catalog.contains($0.token.reference) || trackedRefs.contains($0.token.reference)) }.map { $0.token.reference }.sorted()
-                await withTaskGroup(of: Void.self) { group in
-                    var next = 0
-                    func enqueue() {
-                        guard next < refs.count, !Task.isCancelled else { return }
-                        let chunk = Array(refs[next..<min(next+30, refs.count)]); next += chunk.count
-                        group.addTask {
-                            do {
-                                var prices = (await OathDiagnostics.attempt("prices", body: { try await markets.prices(references: chunk, catalog: catalog) })) ?? []
-                                try Task.checkCancellation()
-                                let missing = chunk.filter { ref in !prices.contains { $0.reference == ref } }
-                                if !missing.isEmpty { prices += (await OathDiagnostics.attempt("dexPrices", body: { try await markets.dexPrices(references: missing) })) ?? [] }
-                                try Task.checkCancellation(); try await Self.save(prices, database: database)
-                            } catch { OathDiagnostics.record(error);}
-                        }
-                    }
-                    enqueue(); enqueue(); for await _ in group { enqueue() }
-                }
-                try Task.checkCancellation()
-                if !value.complete { throw BalanceRefreshError.incomplete }
-            } catch { OathDiagnostics.record(error); await OathDiagnostics.attempt("failRobinhoodSync", body: { try await database.failRobinhoodSync(ticket, code: Self.code(error)) }); throw error }
+        let task = Task {
+            try await OathDiagnostics.withChain("robinhood") { try await self.runRefresh(accountID: accountID, generation: generation) }
         }
         flights[accountID] = (id,task)
         do { try await task.value; if flights[accountID]?.0 == id { flights[accountID] = nil } }
         catch { OathDiagnostics.record(error); if flights[accountID]?.0 == id { flights[accountID] = nil }; throw error }
+    }
+    private func runRefresh(accountID: String, generation: UUID) async throws {
+        let database = database, client = client, markets = markets
+        let ticket = try await database.beginRobinhoodSync(accountID: accountID)
+        guard generation == self.epoch, !Task.isCancelled else { throw CancellationError() }
+        // History and token discovery share a single index permit and quota.
+        // Don't let backfill queue ahead of the wallet's balance pages.
+        histories.removeValue(forKey: accountID)?.cancel()
+        do {
+            let tracked = try await database.knownRobinhoodTokens(accountID: accountID)
+            let freshCatalog = catalogTask()
+            async let inventory = client.inventory(owner: ticket.account.address, tracked: tracked, fallbackCatalog: { await freshCatalog.value })
+            async let native = await OathDiagnostics.attempt("native_price") { try await markets.nativePrice() }
+            let cachedCatalog: RobinhoodCatalog = await database.refreshCatalog(key: "robinhood.catalog", fallback: .empty)
+            let value = try await inventory; try Task.checkCancellation()
+            self.startHistory(ticket)
+            let complete = try await database.commitRobinhoodInventory(value, ticket: ticket, catalog: cachedCatalog)
+            let catalog = await freshCatalog.value
+            try Task.checkCancellation()
+            try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID) { catalog.contains($0.reference) }
+            if let price = await native { try await Self.save([price], database: database) }
+            let trackedRefs = Set(try await database.trackedAssets(walletID: ticket.account.walletID).filter { $0.networkID == "robinhood" }.map(\.reference))
+            let refs = value.holdings.filter { $0.token.reference != "native" && $0.amount != nil && $0.amount != "0" &&
+                (catalog.contains($0.token.reference) || trackedRefs.contains($0.token.reference)) }.map { $0.token.reference }.sorted()
+            await withTaskGroup(of: Void.self) { group in
+                var next = 0
+                func enqueue() {
+                    guard next < refs.count, !Task.isCancelled else { return }
+                    let chunk = Array(refs[next..<min(next+30, refs.count)]); next += chunk.count
+                    group.addTask {
+                        do {
+                            var prices = (await OathDiagnostics.attempt("prices", body: { try await markets.prices(references: chunk, catalog: catalog) })) ?? []
+                            try Task.checkCancellation()
+                            let missing = chunk.filter { ref in !prices.contains { $0.reference == ref } }
+                            if !missing.isEmpty { prices += (await OathDiagnostics.attempt("dexPrices", body: { try await markets.dexPrices(references: missing) })) ?? [] }
+                            try Task.checkCancellation(); try await Self.save(prices, database: database)
+                        } catch { OathDiagnostics.record(error);}
+                    }
+                }
+                enqueue(); enqueue(); for await _ in group { enqueue() }
+            }
+            try Task.checkCancellation()
+            if !complete { throw BalanceRefreshError.incomplete }
+        } catch {
+            OathDiagnostics.record(error)
+            if histories[accountID] == nil, generation == epoch, !Task.isCancelled, !(error is CancellationError) {
+                self.startHistory(ticket)
+            }
+            await OathDiagnostics.attempt("failRobinhoodSync", body: { try await database.failRobinhoodSync(ticket, code: Self.code(error)) })
+            throw error
+        }
     }
     private static func save(_ prices: [RobinhoodPrice], database: OathDatabase) async throws {
         for quote in prices {
@@ -136,6 +167,7 @@ public actor RobinhoodSynchronizer {
     public func waitForHistory(accountID: String) async { await histories[accountID]?.value }
     private static func code(_ error: Error) -> String {
         if error is CancellationError { return "cancelled" }
+        if error as? BalanceRefreshError == .incomplete { return "incompleteInventory" }
         if let error = error as? AnkrError { return String(describing: error) }; return "storage"
     }
     public func cancel() async {

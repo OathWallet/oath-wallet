@@ -925,11 +925,12 @@ final class OathWalletHomeUITests: XCTestCase {
     }
 
     #if DEBUG && targetEnvironment(simulator)
-    @MainActor private func openFixtureSidebar(extraWallets: Int? = nil) -> XCUIApplication {
+    @MainActor private func openFixtureSidebar(extraWallets: Int? = nil, accounts: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-oath-home-scroll-fixture", "-oath-sidebar-wallets", "-oath.walletTestScope",
                                UUID().uuidString, "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         if let extraWallets { app.launchArguments += ["-oath.sidebarExtraWallets", String(extraWallets)] }
+        if accounts { app.launchArguments.append("-oath-hd-account-fixture") }
         app.launch()
         let open = app.navigationBars.buttons["wallet.sidebar.open"]
         XCTAssertTrue(open.waitForExistence(timeout: 30))

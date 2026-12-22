@@ -2,13 +2,28 @@ import XCTest
 @testable import OathDatabase
 
 final class HDAccountPathDraftTests: XCTestCase {
-    func testDefaultDraftsAllocateUnusedPathsForBothFamilies() throws {
+    func testDefaultDraftsAllocateUnusedPathsForAllFamilies() throws {
         for family in HDAccountFamily.allCases {
             let first = try family.nextDefaultPath(existing: [])
             let second = HDAccountPathDraft(family: family, excluding: [first])
             XCTAssertEqual(second.canonicalPath, try family.nextDefaultPath(existing: [first]))
             let third = HDAccountPathDraft(family: family, excluding: [first, try XCTUnwrap(second.canonicalPath)])
             XCTAssertEqual(try HDAccountPathDraft.paths([second, third], family: family).count, 2)
+        }
+    }
+
+    func testUTXOPathEditorOnlyChangesTheHardenedAccount() throws {
+        for family in HDAccountFamily.allCases where family.isUTXO {
+            var draft = HDAccountPathDraft(family: family, excluding: [])
+            for index in draft.components.indices { draft.setDigits("7", at: index) }
+            draft.setHardened(false, at: 2)
+            draft.appendComponent()
+            draft.removeLastComponent()
+            let path = try XCTUnwrap(draft.canonicalPath)
+            XCTAssertEqual(family.utxoAccountIndex(in: path), 7)
+            XCTAssertThrowsError(try family.canonicalPath(String(path.dropLast()) + "1"))
+            XCTAssertThrowsError(try family.canonicalPath(path.replacingOccurrences(of: "7'", with: "7")))
+            XCTAssertThrowsError(try family.canonicalPath(path.replacingOccurrences(of: "/0/0", with: "/1/0")))
         }
     }
 

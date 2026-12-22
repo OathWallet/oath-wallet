@@ -208,19 +208,44 @@ public struct EVMHistoryBridge: Codable, Sendable, Equatable {
 }
 
 extension EVMHistoryEvidence {
-    /// Nil means an internal native payment needs a trace. ERC-20 payments are
-    /// identified by the emitting contract, indexed recipient and exact units.
+    enum PayoutCredit: Equatable {
+        case received(String), needsTrace, unmatched
+    }
+
+    /// Arc emits the same USDC movement through two interfaces. Its system
+    /// emitter uses ledger units. Celo emits native movements through its CELO contract.
+    static func payoutTransferEmitter(reference: String, chainID: UInt64) -> String? {
+        guard reference == "native" else { return reference.lowercased() }
+        switch chainID {
+        case UInt64(ArcIdentity.chainID): return ArcIdentity.systemEmitter
+        case IndexedEVMChain.celo.chainID: return IndexedEVMChain.celo.nativeERC20
+        default: return nil
+        }
+    }
+
     public func bridgePayout(hash: String, chainID: UInt64, reference: String, recipient: String, amount: String) throws -> Bool? {
+        switch try payoutCredit(hash: hash, chainID: chainID, reference: reference, recipient: recipient, amount: amount) {
+        case .received(let actual): return actual == amount
+        case .needsTrace: return nil
+        case .unmatched: return false
+        }
+    }
+
+    func payoutCredit(hash: String, chainID: UInt64, reference: String, recipient: String, amount: String, decimals: Int? = nil) throws -> PayoutCredit {
         let owner = try EVMSendIdentity.address(recipient)
         let recipientWord = String(repeating: "0", count: 24) + owner.dropFirst(2)
         guard try EVMSendAmount.checked(amount) != "0", AnkrQuantity.hash(hash),
               transaction["hash"].string?.lowercased() == hash, receipt["transactionHash"].string?.lowercased() == hash,
               let block = transaction["blockHash"].string?.lowercased(), AnkrQuantity.hash(block),
               receipt["blockHash"].string?.lowercased() == block, receipt["status"].string == "0x1",
-              let logs = receipt["logs"].array, logs.count <= 2048 else { return false }
-        if let reportedChain = transaction["chainId"].string, try AnkrQuantity.decimal(reportedChain) != String(chainID) { return false }
+              let logs = receipt["logs"].array, logs.count <= 2048 else { return .unmatched }
+        if let reportedChain = transaction["chainId"].string, try AnkrQuantity.decimal(reportedChain) != String(chainID) { return .unmatched }
         if reference == "native", transaction["to"].string?.lowercased() == owner,
-           let raw = transaction["value"].string, try AnkrQuantity.decimal(raw) == amount { return true }
+           let raw = transaction["value"].string {
+            let actual = try AnkrQuantity.decimal(raw)
+            if SwapPayoutEvidence.matchesReportedAmount(amount, actual: actual, decimals: decimals) { return .received(actual) }
+        }
+        let transferEmitter = Self.payoutTransferEmitter(reference: reference, chainID: chainID)
         var incoming = "0", outgoing = "0"
         for log in logs {
             guard log["removed"] != .bool(true), let emitter = log["address"].string?.lowercased(),
@@ -233,16 +258,22 @@ extension EVMHistoryEvidence {
                    topics[0] == EVMHistorySwap.topic("FinTransfer(uint8,uint64,address,uint128,address,string)"),
                    data.hasPrefix("0x" + String(repeating: "0", count: 64)), data.count >= 258 {
                     let words = data.dropFirst(66)
-                    if words.dropFirst(64).prefix(64) == recipientWord,
-                       try AnkrQuantity.decimal("0x" + words.prefix(64)) == amount { return true }
+                    if words.dropFirst(64).prefix(64) == recipientWord {
+                        let actual = try AnkrQuantity.decimal("0x" + words.prefix(64))
+                        if SwapPayoutEvidence.matchesReportedAmount(amount, actual: actual, decimals: decimals) { return .received(actual) }
+                    }
                 }
-            } else if emitter == reference, topics[0] == EVMHistorySwap.transferTopic, data.count == 66 {
+            }
+            if emitter == transferEmitter, topics[0] == EVMHistorySwap.transferTopic, data.count == 66 {
                 let units = try AnkrQuantity.decimal(data)
                 if topics[2].lowercased() == "0x" + recipientWord { incoming = try EVMSendAmount.add(incoming, units) }
                 if topics[1].lowercased() == "0x" + recipientWord { outgoing = try EVMSendAmount.add(outgoing, units) }
             }
         }
-        if reference == "native" { return nil }
-        return try incoming == EVMSendAmount.add(outgoing, amount)
+        if EVMSendAmount.less(outgoing, incoming) {
+            let actual = try EVMSendAmount.subtract(incoming, outgoing)
+            if SwapPayoutEvidence.matchesReportedAmount(amount, actual: actual, decimals: decimals) { return .received(actual) }
+        }
+        return reference == "native" ? .needsTrace : .unmatched
     }
 }

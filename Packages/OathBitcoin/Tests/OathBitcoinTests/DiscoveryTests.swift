@@ -48,6 +48,34 @@ final class DiscoveryTests: XCTestCase, @unchecked Sendable {
         let scan = try await BitcoinDiscovery(query: QueryFixture()).scan(wallet, requiredThrough: [branch.id: 55])
         XCTAssertEqual(scan.addresses.filter { $0.address.branchID == branch.id }.count, 60)
     }
+    func testKnownSpentAddressPrefetchesOnlyTheTrailingGapInOnePass() async throws {
+        let wallet = try BitcoinKeysTests.wallet(), query = QueryFixture()
+        let branch = wallet.branches[0], change = wallet.branches[1]
+        let spent = try BitcoinKeys.addresses(branch: branch, range: 19..<20)[0]
+        await query.configure([spent.scriptHash: .init(confirmed: 0, unconfirmed: 0,
+            history: [.init(txid: String(repeating: "a", count: 64), height: 100)], unspent: [])])
+        let required: [String: UInt32] = [branch.id: 19, change.id: 0]
+        let scan = try await BitcoinDiscovery(query: query).scan(wallet, requiredThrough: required, lastUsed: [branch.id: 19])
+        let batches = await query.batchSizes
+        XCTAssertEqual(batches, [180])
+        XCTAssertEqual(scan.addresses.count, 180)
+        try scan.validate(wallet: wallet, requiredThrough: required)
+    }
+    func testKnownUsageIsOnlyAHintAndRespectsCapAndNewHistory() async throws {
+        let wallet = try BitcoinKeysTests.wallet(), query = QueryFixture()
+        let branch = wallet.branches[0]
+        let addresses = try BitcoinKeys.addresses(branch: branch, range: 0..<40)
+        let required: [String: UInt32] = [branch.id: 0]
+        let stale = try await BitcoinDiscovery(query: query, maximumIndex: 20).scan(wallet,
+            requiredThrough: required, lastUsed: required)
+        XCTAssertEqual(stale.addresses.count, 160)
+        let spent = BitcoinAddressState(confirmed: 0, unconfirmed: 0,
+            history: [.init(txid: String(repeating: "b", count: 64), height: 100)], unspent: [])
+        await query.configure([addresses[0].scriptHash: spent, addresses[39].scriptHash: spent])
+        let scan = try await BitcoinDiscovery(query: query).scan(wallet, requiredThrough: required, lastUsed: required)
+        XCTAssertEqual(scan.addresses.filter { $0.address.branchID == branch.id }.count, 60)
+        try scan.validate(wallet: wallet, requiredThrough: required)
+    }
     func testKnownDeepRangesAreQueriedTogetherAcrossEveryType() async throws {
         let wallet = try BitcoinKeysTests.wallet(), query = QueryFixture()
         let required = Dictionary(uniqueKeysWithValues: wallet.branches.map { ($0.id, UInt32(999)) })
@@ -57,6 +85,16 @@ final class DiscoveryTests: XCTestCase, @unchecked Sendable {
         XCTAssertEqual(batches, [8_000], "Replace 400 serial 20-address branch queries with full batches")
         XCTAssertNoThrow(try scan.validate(wallet: wallet, requiredThrough: required))
     }
+    func testSparseBranchFetchesOnlyOneExtraGapForFirstDeposit() async throws {
+        let wallet = try BitcoinKeysTests.wallet(), query = QueryFixture()
+        let address = try BitcoinKeys.addresses(branch: wallet.branches[0], range: 0..<1)[0]
+        await query.configure([address.scriptHash: .init(confirmed: 0, unconfirmed: 0,
+            history: [.init(txid: String(repeating: "1", count: 64), height: 100)], unspent: [])])
+        let scan = try await BitcoinDiscovery(query: query).scan(wallet)
+        let batches = await query.batchSizes
+        XCTAssertEqual(batches, [160, 20])
+        try scan.validate(wallet: wallet, requiredThrough: [:])
+    }
     func testLargerWindowsPreserveFirstGapAndContinueSpentChangeHistory() async throws {
         let wallet = try BitcoinKeysTests.wallet(), query = QueryFixture()
         let branch = wallet.branches.last!
@@ -65,7 +103,7 @@ final class DiscoveryTests: XCTestCase, @unchecked Sendable {
             history: [.init(txid: String(repeating: "1", count: 64), height: 100)], unspent: [])
         // Index 19 forces another window. Index 100 is beyond the first
         // complete gap and must not change the scanner's discovery contract.
-        await query.configure([addresses[19].scriptHash: spent, addresses[100].scriptHash: spent])
+        await query.configure([addresses[0].scriptHash: spent, addresses[19].scriptHash: spent, addresses[100].scriptHash: spent])
         let scan = try await BitcoinDiscovery(query: query).scan(wallet)
         XCTAssertEqual(scan.addresses.filter { $0.address.branchID == branch.id }.count, 40)
         let batches = await query.batchSizes

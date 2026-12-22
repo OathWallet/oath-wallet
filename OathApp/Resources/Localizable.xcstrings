@@ -310737,343 +310737,343 @@
         "am" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "የቀረው ሂሳብህ ሙሉውን የአውታረ መረብ ክፍያ መሸፈን አይችልም። ከላይ ያለው መጠን ማስተካከያውን ያካትታል፤ ተቀባዩ በትክክል ይህን ይቀበላል።"
+            "value" : "ተቀባዩ የአውታረ መረብ ክፍያው ከተቀነሰ በኋላ የሚታየውን መጠን ይቀበላል።"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يغطي رصيدك المتبقي رسوم الشبكة كاملة. يتضمن المبلغ أعلاه التعديل؛ وهو بالضبط ما سيستلمه المستلم."
+            "value" : "يصل إلى المستلم المبلغ الموضّح بعد خصم رسوم الشبكة."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "অবশিষ্ট ব্যালেন্সে পুরো নেটওয়ার্ক ফি মিটবে না। ওপরের পরিমাণে সমন্বয় ধরা আছে; প্রাপক ঠিক এটিই পাবেন।"
+            "value" : "নেটওয়ার্ক ফি বাদ দিয়ে প্রাপক দেখানো পরিমাণ পাবেন।"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zbývající zůstatek nepokryje celý síťový poplatek. Výše uvedená částka již zahrnuje úpravu; přesně tolik příjemce dostane."
+            "value" : "Příjemce dostane zobrazenou částku po odečtení síťového poplatku."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Din resterende saldo dækker ikke hele netværksgebyret. Beløbet ovenfor er allerede justeret og er præcis det, modtageren får."
+            "value" : "Modtageren får det viste beløb efter fradrag af netværksgebyret."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Restguthaben deckt die Netzwerkgebühr nicht vollständig. Der obige Betrag ist angepasst und entspricht genau dem Empfangsbetrag."
+            "value" : "Der Empfänger erhält den angezeigten Betrag nach Abzug der Netzwerkgebühr."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το υπόλοιπο που απομένει δεν καλύπτει ολόκληρη την προμήθεια δικτύου. Το παραπάνω ποσό περιλαμβάνει την προσαρμογή· αυτό ακριβώς θα λάβει ο παραλήπτης."
+            "value" : "Ο παραλήπτης θα λάβει το ποσό που εμφανίζεται μετά την αφαίρεση των τελών δικτύου."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your remaining balance cannot cover the full network fee. The amount above includes the adjustment; this is exactly what the recipient will receive."
+            "value" : "The recipient gets the amount shown after network fees."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu saldo restante no cubre toda la comisión de red. El importe anterior incluye el ajuste y es exactamente lo que recibirá el destinatario."
+            "value" : "El destinatario recibe el importe mostrado tras descontar la comisión de red."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "موجودی باقی‌مانده کل کارمزد شبکه را پوشش نمی‌دهد. مبلغ بالا تعدیل شده است؛ این دقیقاً مبلغی است که گیرنده دریافت می‌کند."
+            "value" : "گیرنده پس از کسر کارمزد شبکه، مبلغ نمایش‌داده‌شده را دریافت می‌کند."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jäljelle jäävä saldosi ei riitä koko verkkomaksuun. Yllä olevaan määrään on jo tehty tarvittava vähennys. Vastaanottaja saa täsmälleen tämän määrän."
+            "value" : "Vastaanottaja saa näytetyn summan verkkomaksun vähentämisen jälkeen."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hindi sapat ang natitirang balanse para sa buong bayad sa network. Kasama na sa halaga sa itaas ang pagsasaayos; ito mismo ang matatanggap ng tatanggap."
+            "value" : "Matatanggap ng tatanggap ang halagang nakasaad matapos ibawas ang bayad sa network."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre solde restant ne couvre pas tous les frais de réseau. Le montant ci-dessus inclut l’ajustement ; c’est exactement ce que recevra le destinataire."
+            "value" : "Le destinataire reçoit le montant affiché, frais de réseau déduits."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "તમારું બાકી બેલેન્સ સંપૂર્ણ નેટવર્ક ફી આવરી શકતું નથી. ઉપરની રકમમાં ગોઠવણ સામેલ છે; પ્રાપ્તકર્તાને બરાબર આટલી જ રકમ મળશે."
+            "value" : "નેટવર્ક ફી બાદ કર્યા પછી પ્રાપ્તકર્તાને દર્શાવેલી રકમ મળશે."
           }
         },
         "ha" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ma'auninka da ya rage ba zai iya biyan duk kuɗin hanyar sadarwa ba. Adadin da ke sama yana haɗa daidaitawar; wannan shi ne ainihin abin da mai karɓa zai samu."
+            "value" : "Bayan an cire kuɗin hanyar sadarwa, mai karɓa zai karɓi adadin da aka nuna."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "היתרה שנותרה אינה מכסה את מלוא עמלת הרשת. הסכום שלמעלה כולל את ההתאמה; זה בדיוק הסכום שהנמען יקבל."
+            "value" : "לאחר ניכוי עמלת הרשת, המקבל יקבל את הסכום המוצג."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपका बचा बैलेंस पूरा नेटवर्क शुल्क नहीं चुका सकता। ऊपर की रकम में समायोजन शामिल है; प्राप्तकर्ता को ठीक यही रकम मिलेगी।"
+            "value" : "नेटवर्क शुल्क कटने के बाद प्राप्तकर्ता को दिखाई गई राशि मिलेगी।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preostali saldo ne može pokriti punu mrežnu naknadu. Gornji iznos uključuje prilagodbu; primatelj će primiti točno taj iznos."
+            "value" : "Primatelj dobiva prikazani iznos nakon odbitka mrežne naknade."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A fennmaradó egyenleged nem fedezi a teljes hálózati díjat. A fenti összeg már tartalmazza a módosítást; a címzett pontosan ennyit kap."
+            "value" : "A címzett a hálózati díj levonása után a feltüntetett összeget kapja."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saldo tersisa Anda tidak cukup untuk seluruh biaya jaringan. Jumlah di atas sudah disesuaikan; inilah jumlah persis yang diterima penerima."
+            "value" : "Penerima mendapat jumlah yang ditampilkan setelah biaya jaringan dipotong."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il saldo residuo non copre l'intera commissione di rete. L'importo sopra include l'adeguamento: è esattamente ciò che riceverà il destinatario."
+            "value" : "Il destinatario riceve l’importo indicato al netto delle commissioni di rete."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残りの残高では手数料全額を支払えません。上の金額は調整済みで、受取人が受け取る正確な金額です。"
+            "value" : "表示額は、ネットワーク手数料を差し引いた後の受取額です。"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "დარჩენილი ბალანსი სრულ ქსელის საკომისიოს ვერ ფარავს. ზემოთ მოცემული თანხა შესწორებას მოიცავს; მიმღები ზუსტად ამდენს მიიღებს."
+            "value" : "ქსელის საკომისიოს გამოკლების შემდეგ მიმღები მითითებულ თანხას მიიღებს."
           }
         },
         "km" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "សមតុល្យសល់មិនអាចបង់ថ្លៃបណ្ដាញពេញ។ ចំនួនខាងលើរួមការកែតម្រូវ ហើយជាចំនួនពិតដែលអ្នកទទួលនឹងទទួល។"
+            "value" : "អ្នកទទួលនឹងទទួលបានចំនួនទឹកប្រាក់ដែលបានបង្ហាញ ក្រោយកាត់ថ្លៃបណ្តាញ។"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ನಿಮ್ಮ ಉಳಿದ ಶಿಲ್ಕು ಪೂರ್ಣ ನೆಟ್‌ವರ್ಕ್ ಶುಲ್ಕ ಭರಿಸಲು ಸಾಲದು. ಮೇಲಿನ ಮೊತ್ತದಲ್ಲಿ ಹೊಂದಾಣಿಕೆ ಸೇರಿದೆ; ಸ್ವೀಕರಿಸುವವರಿಗೆ ನಿಖರವಾಗಿ ಇಷ್ಟೇ ಸಿಗುತ್ತದೆ."
+            "value" : "ನೆಟ್‌ವರ್ಕ್ ಶುಲ್ಕ ಕಡಿತದ ನಂತರ ಸ್ವೀಕರಿಸುವವರಿಗೆ ತೋರಿಸಿದ ಮೊತ್ತ ಸಿಗುತ್ತದೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "남은 잔액으로 전체 네트워크 수수료를 충당할 수 없습니다. 위 금액은 조정이 반영되었으며 받는 사람이 실제로 받을 정확한 금액입니다."
+            "value" : "표시된 금액은 네트워크 수수료를 뺀 실제 수령액입니다."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ശേഷിക്കുന്ന ബാലൻസ് മുഴുവൻ നെറ്റ്‌വർക്ക് ഫീസിനും മതിയാകില്ല. മുകളിലെ തുക ക്രമീകരണം ഉൾക്കൊള്ളുന്നു; സ്വീകർത്താവിന് കൃത്യമായി ലഭിക്കുന്നത് ഇതാണ്."
+            "value" : "നെറ്റ്‌വർക്ക് ഫീസ് കുറച്ച ശേഷം സ്വീകർത്താവിന് കാണിച്ചിരിക്കുന്ന തുക ലഭിക്കും."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "उरलेली शिल्लक पूर्ण नेटवर्क शुल्क भरू शकत नाही. वरील रकमेत समायोजन समाविष्ट आहे; प्राप्तकर्त्याला नेमकी हीच रक्कम मिळेल."
+            "value" : "नेटवर्क शुल्क वजा केल्यानंतर प्राप्तकर्त्याला दाखवलेली रक्कम मिळेल."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Baki selebihnya tidak dapat menampung yuran rangkaian penuh. Amaun di atas termasuk pelarasan; inilah amaun tepat yang akan diterima penerima."
+            "value" : "Penerima mendapat jumlah yang dipaparkan selepas yuran rangkaian ditolak."
           }
         },
         "my" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ကျန်လက်ကျန်က ကွန်ရက်အခကြေးငွေအပြည့်ကို မကာမိပါ။ အထက်ပါပမာဏတွင် ပြင်ဆင်မှု ပါဝင်ပြီး လက်ခံသူရမည့် ပမာဏအတိအကျ ဖြစ်သည်။"
+            "value" : "ကွန်ရက်ခနုတ်ပြီးနောက် လက်ခံသူသည် ဖော်ပြထားသော ပမာဏကို ရရှိပါမည်။"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den gjenværende saldoen dekker ikke hele nettverksgebyret. Beløpet ovenfor er allerede justert og er nøyaktig det mottakeren får."
+            "value" : "Mottakeren får beløpet som vises, etter at nettverksgebyret er trukket fra."
           }
         },
         "ne" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बाँकी मौज्दातले पूरा नेटवर्क शुल्क धान्दैन। माथिको रकममा समायोजन समावेश छ; प्राप्तकर्ताले ठ्याक्कै यही पाउनेछन्।"
+            "value" : "नेटवर्क शुल्क कटाएपछि प्राप्तकर्ताले देखाइएको रकम पाउनेछन्।"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je resterende saldo kan de volledige netwerkkosten niet dekken. Het bovenstaande bedrag bevat de aanpassing; dit is precies wat de ontvanger ontvangt."
+            "value" : "De ontvanger krijgt het getoonde bedrag na aftrek van de netwerkkosten."
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ଅବଶିଷ୍ଟ ବାଲାନ୍ସ ସମ୍ପୂର୍ଣ୍ଣ ନେଟୱର୍କ ଶୁଳ୍କ ପୂରଣ କରିପାରିବ ନାହିଁ। ଉପର ପରିମାଣରେ ସମନ୍ୱୟ ସାମିଲ ଅଛି; ପ୍ରାପ୍ତକର୍ତ୍ତା ଠିକ୍ ଏତିକି ପାଇବେ।"
+            "value" : "ନେଟୱର୍କ ଶୁଳ୍କ କଟିବା ପରେ ପ୍ରାପ୍ତକର୍ତ୍ତା ଦେଖାଯାଇଥିବା ରାଶି ପାଇବେ।"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਤੁਹਾਡਾ ਬਚਦਾ ਬਕਾਇਆ ਪੂਰੀ ਨੈੱਟਵਰਕ ਫੀਸ ਨਹੀਂ ਦੇ ਸਕਦਾ। ਉੱਪਰਲੀ ਰਕਮ ਵਿੱਚ ਸਮਾਯੋਜਨ ਸ਼ਾਮਲ ਹੈ; ਪ੍ਰਾਪਤਕਰਤਾ ਨੂੰ ਬਿਲਕੁਲ ਇਹੀ ਮਿਲੇਗਾ।"
+            "value" : "ਨੈੱਟਵਰਕ ਫੀਸ ਕੱਟਣ ਤੋਂ ਬਾਅਦ ਪ੍ਰਾਪਤਕਰਤਾ ਨੂੰ ਦਿਖਾਈ ਗਈ ਰਕਮ ਮਿਲੇਗੀ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozostałe saldo nie pokrywa pełnej opłaty sieciowej. Powyższa kwota uwzględnia korektę; dokładnie tyle otrzyma odbiorca."
+            "value" : "Odbiorca otrzyma widoczną kwotę po odliczeniu opłaty sieciowej."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O saldo restante não cobre a taxa de rede inteira. O valor acima inclui o ajuste; é exatamente o que o destinatário receberá."
+            "value" : "O destinatário recebe o valor exibido, já descontada a taxa de rede."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O saldo restante não cobre a taxa de rede completa. O valor acima inclui o ajuste; é exatamente o que o destinatário receberá."
+            "value" : "O destinatário recebe o montante apresentado, já deduzida a taxa de rede."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soldul rămas nu poate acoperi întregul comision de rețea. Suma de mai sus include ajustarea; aceasta este exact suma primită de destinatar."
+            "value" : "Destinatarul primește suma afișată după deducerea comisionului de rețea."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оставшийся баланс не покрывает всю комиссию сети. Сумма выше уже скорректирована: именно столько получит получатель."
+            "value" : "Получатель получит указанную сумму за вычетом комиссии сети."
           }
         },
         "sd" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "توهان جو بچيل بيلنس پوري نيٽ ورڪ في نٿو ڀري سگهي. مٿين مقدار ۾ ترتيب شامل آهي؛ وصول ڪندڙ کي بلڪل اهو ملندو."
+            "value" : "نيٽ ورڪ فيس ڪٽجڻ کان پوءِ وصول ڪندڙ کي ڏيکاريل رقم ملندي."
           }
         },
         "si" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ඉතිරි ශේෂයට සම්පූර්ණ ජාල ගාස්තුව දරාගත නොහැක. ඉහත මුදලට ගැළපීම ඇතුළත්ය; ලබන්නාට ලැබෙන්නේ හරියටම එයයි."
+            "value" : "ජාල ගාස්තුව අඩු කළ පසු ලබන්නාට පෙන්වා ඇති මුදල ලැබේ."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zostávajúci zostatok nepokryje celý sieťový poplatok. Vyššie uvedená suma už zahŕňa úpravu; presne toľko príjemca dostane."
+            "value" : "Príjemca dostane zobrazenú sumu po odpočítaní sieťového poplatku."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaše preostalo stanje ne krije celotne omrežne provizije. Zgornji znesek vključuje prilagoditev; to je točno toliko, kot bo prejel prejemnik."
+            "value" : "Prejemnik prejme prikazani znesek po odbitku omrežnine."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ditt återstående saldo täcker inte hela nätverksavgiften. Beloppet ovan är justerat; det är exakt vad mottagaren får."
+            "value" : "Mottagaren får det visade beloppet efter avdrag för nätverksavgiften."
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salio lako lililobaki haliwezi kulipia ada yote ya mtandao. Kiasi cha juu kinajumuisha marekebisho; hiki ndicho kiasi kamili atakachopokea mpokeaji."
+            "value" : "Mpokeaji atapokea kiasi kilichoonyeshwa baada ya kukatwa kwa ada ya mtandao."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "மீதமுள்ள இருப்பால் முழுப் பிணையக் கட்டணத்தையும் செலுத்த முடியாது. மேலுள்ள தொகையில் சரிசெய்தல் சேர்க்கப்பட்டுள்ளது; பெறுநர் பெறுவது துல்லியமாக இதே தொகை."
+            "value" : "நெட்வொர்க் கட்டணம் கழித்த பிறகு, பெறுநருக்குக் காட்டப்பட்டுள்ள தொகை கிடைக்கும்."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "మీ మిగిలిన నిల్వ పూర్తి నెట్‌వర్క్ రుసుముకు సరిపోదు. పైనున్న మొత్తంలో సవరణ ఉంది; స్వీకర్తకు ఖచ్చితంగా ఇదే అందుతుంది."
+            "value" : "నెట్‌వర్క్ రుసుము తీసివేసిన తర్వాత స్వీకర్తకు చూపిన మొత్తం అందుతుంది."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ยอดที่เหลือไม่พอจ่ายค่าธรรมเนียมเครือข่ายทั้งหมด จำนวนด้านบนปรับแล้ว และเป็นจำนวนที่ผู้รับจะได้รับจริง"
+            "value" : "ผู้รับจะได้รับยอดที่แสดงหลังหักค่าธรรมเนียมเครือข่ายแล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalan bakiyeniz ağ ücretinin tamamını karşılayamıyor. Yukarıdaki tutara düzeltme dahildir; alıcı tam olarak bu tutarı alacak."
+            "value" : "Alıcı, ağ ücreti düşüldükten sonra gösterilen tutarı alır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Залишку балансу недостатньо для всієї комісії мережі. Сума вище враховує коригування; саме стільки отримає одержувач."
+            "value" : "Після вирахування комісії мережі отримувач отримає вказану суму."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آپ کا باقی بیلنس پوری نیٹ ورک فیس نہیں دے سکتا۔ اوپر کی رقم میں تبدیلی شامل ہے؛ وصول کنندہ کو بالکل یہی ملے گا۔"
+            "value" : "نیٹ ورک فیس کٹنے کے بعد وصول کنندہ کو دکھائی گئی رقم ملے گی۔"
           }
         },
         "uz" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qolgan balansingiz to‘liq tarmoq komissiyasini qoplay olmaydi. Yuqoridagi miqdorda tuzatish hisobga olingan; qabul qiluvchi aynan shuni oladi."
+            "value" : "Tarmoq to‘lovi chegirilgach, oluvchi ko‘rsatilgan summani oladi."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Số dư còn lại không đủ trả toàn bộ phí mạng. Số tiền trên đã điều chỉnh; đây chính xác là số tiền người nhận sẽ nhận."
+            "value" : "Người nhận sẽ nhận số tiền hiển thị sau khi trừ phí mạng."
           }
         },
         "yo" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ìyókù rẹ tó kù kò lè kárí gbogbo owó iṣẹ́ nẹ́tíwọ́ọ̀kì. Iye lókè ti ní àtúnṣe; èyí gan-an ni olùgbà yóò gbà."
+            "value" : "Lẹ́yìn tí a bá yọ owó iṣẹ́ nẹ́tíwọ́ọ̀kì kúrò, olùgbà yóò gba iye tó hàn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "剩余余额不足以支付全部网络手续费。上方金额已调整；这就是收款人将收到的准确金额。"
+            "value" : "显示的金额是扣除网络费后收款人实际收到的金额。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "剩餘餘額不足以支付完整網路手續費。上方金額已包含調整；收款人將收到的確切金額即為此金額。"
+            "value" : "顯示的金額是扣除網路費後收款人實際收到的金額。"
           }
         }
       }
@@ -554424,6 +554424,3476 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "兌換已部分完成"
+          }
+        }
+      }
+    },
+    "accounts.discovery.complete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ፍለጋው ተጠናቋል።"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتمل البحث."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অনুসন্ধান শেষ হয়েছে।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledání bylo dokončeno."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søgningen er fuldført."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche abgeschlossen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η αναζήτηση ολοκληρώθηκε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search complete."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Búsqueda completada."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جست‌وجو کامل شد."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haku valmistui."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapos na ang paghahanap."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche terminée."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "શોધ પૂર્ણ થઈ."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An kammala bincike."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החיפוש הושלם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज पूरी हुई।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretraživanje je dovršeno."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A keresés befejeződött."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pencarian selesai."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca completata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索が完了しました。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ძებნა დასრულდა."
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ការស្វែងរកបានបញ្ចប់។"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಹುಡುಕಾಟ ಪೂರ್ಣಗೊಂಡಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색이 완료되었습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "തിരച്ചിൽ പൂർത്തിയായി."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शोध पूर्ण झाला."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carian selesai."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ရှာဖွေမှု ပြီးဆုံးပါပြီ။"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søket er fullført."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज पूरा भयो।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoeken voltooid."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଖୋଜା ସମ୍ପୂର୍ଣ୍ଣ ହେଲା।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਖੋਜ ਪੂਰੀ ਹੋਈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyszukiwanie zakończone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca concluída."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisa concluída."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Căutare finalizată."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск завершён."
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ڳولا مڪمل ٿي."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සෙවීම අවසන්."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyhľadávanie sa dokončilo."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iskanje je končano."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sökningen är klar."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utafutaji umekamilika."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தேடல் முடிந்தது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "శోధన పూర్తయింది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค้นหาเสร็จแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama tamamlandı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошук завершено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلاش مکمل ہو گئی۔"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qidiruv yakunlandi."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tìm kiếm xong."
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ìṣàwárí ti parí."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索完成。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋完成。"
+          }
+        }
+      }
+    },
+    "accounts.discovery.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ቀሪ ሂሳባቸው ዜሮ ቢሆንም የግብይት ታሪክ ያላቸውን መለያዎች ፈልገው ያክሉ።"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث عن الحسابات التي لها سجل معاملات وأضفها، حتى لو كان رصيدها صفرًا."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যালেন্স শূন্য হলেও লেনদেনের ইতিহাস আছে এমন অ্যাকাউন্ট খুঁজে যোগ করুন।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najděte a přidejte účty s historií transakcí, i když mají nulový zůstatek."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find og tilføj konti med en transaktionshistorik, også når saldoen er nul."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konten mit Transaktionsverlauf finden und hinzufügen, auch wenn ihr Guthaben null beträgt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βρείτε και προσθέστε λογαριασμούς με ιστορικό συναλλαγών, ακόμη και με μηδενικό υπόλοιπο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find and add accounts with transaction history, even when their balance is zero."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca y añade cuentas con historial de transacciones, aunque su saldo sea cero."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حساب‌هایی را که سابقهٔ تراکنش دارند پیدا و اضافه کنید، حتی اگر موجودی آن‌ها صفر باشد."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etsi ja lisää tilit, joilla on tapahtumahistoriaa, vaikka niiden saldo olisi nolla."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanapin at idagdag ang mga account na may kasaysayan ng transaksyon, kahit zero ang balanse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherchez et ajoutez les comptes ayant un historique de transactions, même si leur solde est nul."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "બૅલેન્સ શૂન્ય હોય તોપણ વ્યવહારોનો ઇતિહાસ ધરાવતાં ખાતાં શોધીને ઉમેરો."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nemo kuma ƙara asusun da ke da tarihin ma'amaloli, ko da babu kuɗi a cikinsu."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אפשר לאתר ולהוסיף חשבונות עם היסטוריית עסקאות, גם אם היתרה שלהם אפס."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेन-देन का इतिहास रखने वाले खाते खोजें और जोड़ें, भले ही उनका बैलेंस शून्य हो।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronađite i dodajte račune s poviješću transakcija, čak i ako je saldo nula."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keresse meg és adja hozzá a tranzakciós előzményekkel rendelkező fiókokat akkor is, ha az egyenlegük nulla."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temukan dan tambahkan akun yang memiliki riwayat transaksi, meskipun saldonya nol."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trova e aggiungi gli account con una cronologia delle transazioni, anche se il saldo è zero."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残高がゼロでも、取引履歴があるアカウントを検索して追加します。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მოძებნეთ და დაამატეთ ანგარიშები, რომლებსაც აქვთ ტრანზაქციების ისტორია, თუნდაც ნულოვანი ბალანსით."
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ស្វែងរក និងបន្ថែមគណនីដែលមានប្រវត្តិប្រតិបត្តិការ ទោះបីជាសមតុល្យសូន្យក៏ដោយ។"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಬಾಕಿ ಶೂನ್ಯವಾಗಿದ್ದರೂ ವಹಿವಾಟಿನ ಇತಿಹಾಸ ಹೊಂದಿರುವ ಖಾತೆಗಳನ್ನು ಹುಡುಕಿ ಸೇರಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잔액이 0이어도 거래 내역이 있는 계정을 찾아 추가합니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ബാലൻസ് പൂജ്യമാണെങ്കിലും ഇടപാട് ചരിത്രമുള്ള അക്കൗണ്ടുകൾ കണ്ടെത്തി ചേർക്കുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शिल्लक शून्य असली तरी व्यवहारांचा इतिहास असलेली खाती शोधून जोडा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari dan tambah akaun yang mempunyai sejarah transaksi, walaupun bakinya sifar."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "လက်ကျန် သုညဖြစ်နေသော်လည်း ငွေလွှဲမှတ်တမ်းရှိသော အကောင့်များကို ရှာဖွေပြီး ထည့်ပါ။"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finn og legg til kontoer med transaksjonshistorikk, selv om saldoen er null."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मौज्दात शून्य भए पनि कारोबारको इतिहास भएका खाताहरू खोजेर थप्नुहोस्।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek en voeg accounts met een transactiegeschiedenis toe, ook als het saldo nul is."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ବାଲାନ୍ସ ଶୂନ ଥିଲେ ମଧ୍ୟ କାରବାର ଇତିହାସ ଥିବା ଖାତା ଖୋଜି ଯୋଡ଼ନ୍ତୁ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਬਕਾਇਆ ਸਿਫ਼ਰ ਹੋਣ ’ਤੇ ਵੀ ਲੈਣ-ਦੇਣ ਦਾ ਇਤਿਹਾਸ ਰੱਖਣ ਵਾਲੇ ਖਾਤੇ ਲੱਭ ਕੇ ਸ਼ਾਮਲ ਕਰੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znajdź i dodaj konta z historią transakcji, nawet jeśli ich saldo wynosi zero."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontre e adicione contas com histórico de transações, mesmo que o saldo seja zero."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontre e adicione contas com histórico de transações, mesmo que o saldo seja zero."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Găsește și adaugă conturi cu istoric de tranzacții, chiar dacă au sold zero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найдите и добавьте аккаунты с историей транзакций, даже если их баланс равен нулю."
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لين دين جي تاريخ رکندڙ اڪائونٽ ڳولي شامل ڪريو، ڀلي انهن جو بيلنس ٻڙي هجي."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ශේෂය ශුන්‍ය වුවත් ගනුදෙනු ඉතිහාසයක් ඇති ගිණුම් සොයා එක් කරන්න."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nájdite a pridajte účty s históriou transakcií, aj keď majú nulový zostatok."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poiščite in dodajte račune z zgodovino transakcij, tudi če je njihovo stanje nič."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitta och lägg till konton med transaktionshistorik, även när saldot är noll."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tafuta na uongeze akaunti zenye historia ya miamala, hata ikiwa salio ni sifuri."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இருப்பு பூஜ்ஜியமாக இருந்தாலும் பரிவர்த்தனை வரலாறு உள்ள கணக்குகளைக் கண்டறிந்து சேர்க்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "బ్యాలెన్స్ సున్నా అయినా లావాదేవీల చరిత్ర ఉన్న ఖాతాలను కనుగొని జోడించండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค้นหาและเพิ่มบัญชีที่มีประวัติธุรกรรม แม้ยอดคงเหลือจะเป็นศูนย์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakiyesi sıfır olsa bile işlem geçmişi olan hesapları bul ve ekle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знайдіть і додайте облікові записи з історією транзакцій, навіть якщо їхній баланс нульовий."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لین دین کی ہسٹری والے اکاؤنٹس تلاش کر کے شامل کریں، چاہے ان کا بیلنس صفر ہو۔"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balansi nol bo‘lsa ham, tranzaksiyalar tarixi bor hisoblarni toping va qo‘shing."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm và thêm các tài khoản có lịch sử giao dịch, kể cả khi số dư bằng không."
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wa kí o sì fi àwọn àkọọ́lẹ̀ tó ní ìtàn ìdúnàádúrà kún un, bí owó inú wọn bá tilẹ̀ jẹ́ òdo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找并添加有交易记录的账户，即使余额为零。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尋找並加入有交易紀錄的帳戶，即使餘額為零。"
+          }
+        }
+      }
+    },
+    "accounts.discovery.partial" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "አንዳንድ የግብይት ታሪኮችን ማረጋገጥ አልተቻለም። እንደገና ይፈልጉ።"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر التحقق من بعض سجلات المعاملات. أعد البحث للمحاولة مرة أخرى."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কিছু লেনদেনের ইতিহাস যাচাই করা যায়নি। আবার অনুসন্ধান করুন।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Část historie se nepodařilo ověřit. Spusťte hledání znovu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noget af historikken kunne ikke kontrolleres. Søg igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Teil des Verlaufs konnte nicht geprüft werden. Starte die Suche erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατός ο έλεγχος μέρους του ιστορικού. Επαναλάβετε την αναζήτηση."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some history could not be checked. Run the search again to retry."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar parte del historial. Vuelve a buscar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بررسی بخشی از سابقه ممکن نبود. دوباره جست‌وجو کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osaa historiasta ei voitu tarkistaa. Tee haku uudelleen."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi nasuri ang bahagi ng kasaysayan. Maghanap muli."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une partie de l’historique n’a pas pu être vérifiée. Relancez la recherche."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "કેટલાક વ્યવહારોનો ઇતિહાસ તપાસી શકાયો નથી. ફરી શોધો."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ba a iya duba wani ɓangare na tarihin ba. Sake bincikawa."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לבדוק חלק מההיסטוריה. יש להפעיל שוב את החיפוש."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ लेन-देन का इतिहास जाँचा नहीं जा सका। दोबारा खोजें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dio povijesti nije bilo moguće provjeriti. Ponovite pretraživanje."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az előzmények egy részét nem sikerült ellenőrizni. Indítsa újra a keresést."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebagian riwayat tidak dapat diperiksa. Ulangi pencarian."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile verificare parte della cronologia. Ripeti la ricerca."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部の履歴を確認できませんでした。もう一度検索してください。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ისტორიის ნაწილის შემოწმება ვერ მოხერხდა. გაიმეორეთ ძებნა."
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "មិនអាចពិនិត្យប្រវត្តិមួយចំនួនបានទេ។ សូមស្វែងរកម្ដងទៀត។"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಕೆಲವು ವಹಿವಾಟಿನ ಇತಿಹಾಸವನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೊಮ್ಮೆ ಹುಡುಕಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일부 거래 내역을 확인하지 못했습니다. 다시 검색해 주세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ചില ഇടപാട് വിവരങ്ങൾ പരിശോധിക്കാനായില്ല. വീണ്ടും തിരയുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "काही व्यवहारांचा इतिहास तपासता आला नाही. पुन्हा शोधा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebahagian sejarah transaksi tidak dapat disemak. Ulangi carian."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "မှတ်တမ်းအချို့ကို မစစ်ဆေးနိုင်ပါ။ ထပ်မံရှာဖွေပါ။"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deler av historikken kunne ikke kontrolleres. Søk på nytt."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केही कारोबारको इतिहास जाँच गर्न सकिएन। फेरि खोज्नुहोस्।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een deel van de geschiedenis kon niet worden gecontroleerd. Zoek opnieuw."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "କିଛି କାରବାର ଇତିହାସ ଯାଞ୍ଚ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଖୋଜନ୍ତୁ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਕੁਝ ਲੈਣ-ਦੇਣ ਦਾ ਇਤਿਹਾਸ ਜਾਂਚਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਦੁਬਾਰਾ ਖੋਜੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się sprawdzić części historii. Wyszukaj ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar parte do histórico. Faça a busca novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar parte do histórico. Repita a pesquisa."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O parte din istoric nu a putut fi verificată. Reia căutarea."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить часть истории. Повторите поиск."
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ڪجهه لين دين جي تاريخ جاچي نه سگهياسين. ٻيهر ڳولا ڪريو."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉතිහාසයේ කොටසක් පරීක්ෂා කළ නොහැකි විය. නැවත සොයන්න."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Časť histórie sa nepodarilo overiť. Spustite vyhľadávanie znova."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela zgodovine ni bilo mogoče preveriti. Ponovite iskanje."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En del av historiken kunde inte kontrolleras. Sök igen."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baadhi ya historia haikuweza kukaguliwa. Tafuta tena."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சில பரிவர்த்தனை விவரங்களைச் சரிபார்க்க முடியவில்லை. மீண்டும் தேடவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "కొంత లావాదేవీల చరిత్రను తనిఖీ చేయలేకపోయాము. మళ్లీ శోధించండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตรวจสอบประวัติบางส่วนไม่ได้ โปรดค้นหาอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişin bir bölümü kontrol edilemedi. Aramayı yeniden başlatın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося перевірити частину історії. Повторіть пошук."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کچھ ہسٹری کی جانچ نہیں ہو سکی۔ دوبارہ تلاش کریں۔"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarixning bir qismini tekshirib bo‘lmadi. Qayta qidiring."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể kiểm tra một phần lịch sử. Hãy tìm kiếm lại."
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kò lè ṣàyẹ̀wò apá kan nínú ìtàn náà. Ṣe ìṣàwárí lẹ́ẹ̀kansi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分交易记录未能核实。请重新搜索。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法核實部分交易紀錄。請重新搜尋。"
+          }
+        }
+      }
+    },
+    "accounts.discovery.stopped" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ፍለጋው ቆሟል።"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقف البحث."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অনুসন্ধান বন্ধ হয়েছে।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledání bylo zastaveno."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søgningen blev stoppet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche angehalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η αναζήτηση σταμάτησε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search stopped."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Búsqueda detenida."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جست‌وجو متوقف شد."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haku pysäytettiin."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itinigil ang paghahanap."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche arrêtée."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "શોધ બંધ થઈ."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An dakatar da bincike."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החיפוש הופסק."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज रोक दी गई।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretraživanje je zaustavljeno."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A keresés leállt."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pencarian dihentikan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca interrotta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索を停止しました。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ძებნა შეჩერდა."
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ការស្វែងរកត្រូវបានបញ្ឈប់។"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಹುಡುಕಾಟ ನಿಂತಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색이 중지되었습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "തിരച്ചിൽ നിർത്തി."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शोध थांबवला."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carian dihentikan."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ရှာဖွေမှုကို ရပ်လိုက်ပါပြီ။"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søket ble stoppet."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज रोकियो।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoeken gestopt."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଖୋଜା ବନ୍ଦ ହେଲା।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਖੋਜ ਰੋਕ ਦਿੱਤੀ ਗਈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyszukiwanie zatrzymane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca interrompida."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisa interrompida."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Căutare oprită."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск остановлен."
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ڳولا روڪي وئي."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සෙවීම නතර කෙරිණි."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyhľadávanie sa zastavilo."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iskanje je ustavljeno."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sökningen stoppades."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utafutaji umesimamishwa."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தேடல் நிறுத்தப்பட்டது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "శోధన ఆగిపోయింది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุดการค้นหาแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama durduruldu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошук зупинено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلاش روک دی گئی۔"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qidiruv to‘xtatildi."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã dừng tìm kiếm."
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dá ìṣàwárí dúró."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索已停止。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋已停止。"
+          }
+        }
+      }
+    },
+    "accounts.discovery.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ጥቅም ላይ የዋሉ መለያዎችን ፈልግ"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتشاف الحسابات المستخدمة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যবহৃত অ্যাকাউন্ট খুঁজুন"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najít používané účty"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find brugte konti"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genutzte Konten finden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εύρεση χρησιμοποιημένων λογαριασμών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discover Used Accounts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar cuentas utilizadas"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یافتن حساب‌های استفاده‌شده"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etsi käytetyt tilit"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanapin ang mga nagamit na account"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher les comptes utilisés"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "વપરાયેલાં ખાતાં શોધો"
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nemo asusun da aka yi amfani da su"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "איתור חשבונות שהיו בשימוש"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस्तेमाल किए गए खाते खोजें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronađi korištene račune"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Használt fiókok keresése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari akun yang pernah digunakan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trova gli account utilizzati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用履歴のあるアカウントを検索"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამოყენებული ანგარიშების მოძებნა"
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ស្វែងរកគណនីដែលធ្លាប់ប្រើ"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಬಳಸಿದ ಖಾತೆಗಳನ್ನು ಹುಡುಕಿ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용 이력이 있는 계정 찾기"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഉപയോഗിച്ച അക്കൗണ്ടുകൾ കണ്ടെത്തുക"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वापरलेली खाती शोधा"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari akaun yang pernah digunakan"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "အသုံးပြုခဲ့သော အကောင့်များကို ရှာရန်"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finn brukte kontoer"
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रयोग गरिएका खाताहरू खोज्नुहोस्"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikte accounts zoeken"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ବ୍ୟବହୃତ ଖାତା ଖୋଜନ୍ତୁ"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਵਰਤੇ ਹੋਏ ਖਾਤੇ ਲੱਭੋ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znajdź używane konta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrar contas utilizadas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrar contas utilizadas"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Găsește conturile utilizate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найти использованные аккаунты"
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استعمال ٿيل اڪائونٽ ڳوليو"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "භාවිත කළ ගිණුම් සොයන්න"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nájsť používané účty"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poišči uporabljene račune"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitta använda konton"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tafuta akaunti zilizotumiwa"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பயன்படுத்திய கணக்குகளைக் கண்டறி"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఉపయోగించిన ఖాతాలను కనుగొనండి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค้นหาบัญชีที่เคยใช้งาน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanılmış hesapları bul"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знайти використані облікові записи"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استعمال شدہ اکاؤنٹس تلاش کریں"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ishlatilgan hisoblarni topish"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm tài khoản đã sử dụng"
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wa àwọn àkọọ́lẹ̀ tí a ti lò"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找使用过的账户"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尋找使用過的帳戶"
+          }
+        }
+      }
+    },
+    "send.submitted_at" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "የተላከበት ጊዜ"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وقت الإرسال"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জমা দেওয়ার সময়"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čas odeslání"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afsendelsestidspunkt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesendet am"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ώρα υποβολής"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submitted at"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha de envío"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زمان ارسال"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lähetysaika"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oras ng pagpapadala"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date d’envoi"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "મોકલ્યાનો સમય"
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokacin aikawa"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מועד השליחה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भेजने का समय"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrijeme slanja"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beküldés ideje"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waktu pengiriman"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data di invio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信日時"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაგზავნის დრო"
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ពេលវេលាផ្ញើ"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸಲ್ಲಿಸಿದ ಸಮಯ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제출 일시"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സമർപ്പിച്ച സമയം"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पाठवण्याची वेळ"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa dihantar"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ပေးပို့သည့်အချိန်"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sendetidspunkt"
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पठाइएको समय"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verzendtijd"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ପଠାଇବା ସମୟ"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਭੇਜਣ ਦਾ ਸਮਾਂ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas wysłania"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data de envio"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data de envio"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data trimiterii"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время отправки"
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موڪلڻ جو وقت"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "යැවූ වේලාව"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čas odoslania"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čas oddaje"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skickades"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muda wa kutuma"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அனுப்பிய நேரம்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పంపిన సమయం"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เวลาที่ส่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönderim zamanı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час надсилання"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بھیجنے کا وقت"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuborilgan vaqt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời gian gửi"
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Àkókò tí a fi ránṣẹ́"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提交时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提交時間"
+          }
+        }
+      }
+    },
+    "swap.agreement.accept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "በአገልግሎት ውሎቹና በግላዊነት ፖሊሲው እስማማለሁ።"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أوافق على شروط الخدمة وسياسة الخصوصية."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আমি পরিষেবার শর্তাবলি ও গোপনীয়তা নীতিতে সম্মত।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souhlasím s podmínkami služby a zásadami ochrany osobních údajů."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg accepterer servicevilkårene og privatlivspolitikken."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich stimme den Nutzungsbedingungen und der Datenschutzerklärung zu."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συμφωνώ με τους όρους χρήσης και την πολιτική απορρήτου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I agree to the Terms of Service and Privacy Policy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acepto los términos del servicio y la política de privacidad."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شرایط خدمات و سیاست حفظ حریم خصوصی را می‌پذیرم."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyväksyn käyttöehdot ja tietosuojakäytännön."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sumasang-ayon ako sa Mga Tuntunin ng Serbisyo at Patakaran sa Privacy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’accepte les conditions d’utilisation et la politique de confidentialité."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "હું સેવાની શરતો અને ગોપનીયતા નીતિ સાથે સંમત છું."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na amince da Sharuɗɗan Sabis da Manufar Sirri."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אני מסכים לתנאי השירות ולמדיניות הפרטיות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं सेवा की शर्तें और गोपनीयता नीति स्वीकार करता हूँ।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prihvaćam uvjete pružanja usluge i pravila privatnosti."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elfogadom a szolgáltatási feltételeket és az adatvédelmi szabályzatot."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saya menyetujui Ketentuan Layanan dan Kebijakan Privasi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accetto i termini di servizio e l’informativa sulla privacy."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用規約とプライバシーポリシーに同意します。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ვეთანხმები მომსახურების პირობებსა და კონფიდენციალურობის პოლიტიკას."
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ខ្ញុំយល់ព្រមនឹងលក្ខខណ្ឌសេវាកម្ម និងគោលការណ៍ឯកជនភាព។"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸೇವಾ ನಿಯಮಗಳು ಮತ್ತು ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಒಪ್ಪುತ್ತೇನೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서비스 약관과 개인정보 처리방침에 동의합니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സേവന നിബന്ധനകളും സ്വകാര്യതാ നയവും ഞാൻ അംഗീകരിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मला सेवा अटी आणि गोपनीयता धोरण मान्य आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saya bersetuju dengan Syarat Perkhidmatan dan Dasar Privasi."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ဝန်ဆောင်မှုစည်းကမ်းချက်များနှင့် ကိုယ်ရေးအချက်အလက်မူဝါဒကို သဘောတူပါသည်။"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg godtar tjenestevilkårene og personvernerklæringen."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "म सेवाका सर्तहरू र गोपनीयता नीतिमा सहमत छु।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik ga akkoord met de servicevoorwaarden en het privacybeleid."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ମୁଁ ସେବା ସର୍ତ୍ତ ଓ ଗୋପନୀୟତା ନୀତିରେ ସମ୍ମତ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਮੈਂ ਸੇਵਾ ਦੀਆਂ ਸ਼ਰਤਾਂ ਅਤੇ ਪਰਦੇਦਾਰੀ ਨੀਤੀ ਨਾਲ ਸਹਿਮਤ ਹਾਂ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akceptuję warunki świadczenia usług i politykę prywatności."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concordo com os Termos de Serviço e a Política de Privacidade."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceito os Termos de Serviço e a Política de Privacidade."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept condițiile de utilizare și politica de confidențialitate."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я принимаю условия использования и политику конфиденциальности."
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مان خدمت جي شرطن ۽ رازداري جي پاليسي سان متفق آهيان."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සේවා කොන්දේසි සහ පෞද්ගලිකත්ව ප්‍රතිපත්තියට එකඟ වෙමි."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Súhlasím s podmienkami služby a zásadami ochrany súkromia."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strinjam se s pogoji uporabe in pravilnikom o zasebnosti."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jag godkänner användarvillkoren och integritetspolicyn."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninakubali Masharti ya Huduma na Sera ya Faragha."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சேவை விதிமுறைகளையும் தனியுரிமைக் கொள்கையையும் ஏற்கிறேன்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సేవా నిబంధనలు మరియు గోప్యతా విధానాన్ని అంగీకరిస్తున్నాను."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฉันยอมรับข้อกำหนดการให้บริการและนโยบายความเป็นส่วนตัว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hizmet Koşullarını ve Gizlilik Politikasını kabul ediyorum."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я приймаю умови користування та політику конфіденційності."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میں سروس کی شرائط اور رازداری کی پالیسی سے اتفاق کرتا ہوں۔"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xizmat shartlari va maxfiylik siyosatiga roziman."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tôi đồng ý với Điều khoản dịch vụ và Chính sách quyền riêng tư."
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mo fara mọ́ àwọn òfin ìlò iṣẹ́ àti ìlànà àṣírí."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我同意服务条款和隐私政策。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我同意服務條款與隱私權政策。"
+          }
+        }
+      }
+    },
+    "swap.agreement.law" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "የምኖርበትና አሁን የምገኝበት ቦታ ሕጎች ንብረቶችን ለመለዋወጥና በአውታረ መረቦች መካከል ለማዛወር ይፈቅዱልኛል።"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسمح لي قوانين مكان إقامتي ومكان وجودي الحالي بمبادلة الأصول ونقلها بين الشبكات."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আমার বাসস্থান ও বর্তমান অবস্থানের আইন আমাকে সম্পদ বিনিময় এবং এক নেটওয়ার্ক থেকে অন্য নেটওয়ার্কে স্থানান্তরের অনুমতি দেয়।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zákony v místě mého bydliště i současného pobytu mi dovolují směňovat aktiva a převádět je mezi sítěmi."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lovgivningen dér, hvor jeg bor, og dér, hvor jeg befinder mig, tillader mig at veksle aktiver og overføre dem mellem netværk."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Gesetze an meinem Wohnort und meinem aktuellen Aufenthaltsort erlauben mir, Vermögenswerte zu tauschen und zwischen Netzwerken zu übertragen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι νόμοι του τόπου κατοικίας μου και του τόπου όπου βρίσκομαι επιτρέπουν την ανταλλαγή περιουσιακών στοιχείων και τη μεταφορά τους μεταξύ δικτύων."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The laws where I live and where I am now allow me to swap and bridge assets."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las leyes de mi lugar de residencia y del lugar donde me encuentro me permiten intercambiar activos y transferirlos entre redes."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قوانین محل سکونت و محل حضور کنونی‌ام به من اجازه می‌دهند دارایی‌ها را مبادله کنم و میان شبکه‌ها انتقال دهم."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asuinpaikkani ja nykyisen oleskelupaikkani lait sallivat minun vaihtaa varoja ja siirtää niitä verkosta toiseen."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinahihintulutan ako ng batas sa aking tirahan at sa kasalukuyan kong lokasyon na magpalitan ng mga asset at ilipat ang mga ito sa pagitan ng mga network."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La loi de mon lieu de résidence et celle du lieu où je me trouve m’autorisent à échanger des actifs et à les transférer entre réseaux."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "હું જ્યાં રહું છું અને હાલ જ્યાં છું ત્યાંના કાયદા મને સંપત્તિની અદલાબદલી અને નેટવર્ક વચ્ચે તેની હેરફેર કરવાની પરવાનગી આપે છે."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokokin wurin da nake zaune da wurin da nake yanzu suna ba ni damar musanya kadarori da tura su tsakanin hanyoyin sadarwa."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החוקים במקום מגוריי ובמקום שבו אני נמצא כעת מתירים לי להחליף נכסים ולהעבירם בין רשתות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जहाँ मैं रहता हूँ और जहाँ मैं अभी हूँ, वहाँ के कानून मुझे संपत्तियों की अदला-बदली और नेटवर्कों के बीच उनका हस्तांतरण करने की अनुमति देते हैं।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakoni u mjestu mog prebivališta i trenutačnog boravka dopuštaju mi zamjenu imovine i prijenos između mreža."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lakóhelyem és a jelenlegi tartózkodási helyem szerinti jog lehetővé teszi számomra az eszközök cseréjét és hálózatok közötti átvitelét."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hukum di tempat tinggal saya dan di lokasi saya saat ini mengizinkan saya menukar aset dan memindahkannya antarjaringan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le leggi del luogo in cui risiedo e di quello in cui mi trovo mi consentono di scambiare attività e trasferirle tra reti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "居住地と現在地の法律により、私は資産を交換し、ネットワーク間で移転することを認められています。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩემი საცხოვრებელი და ამჟამინდელი ადგილსამყოფლის კანონები მაძლევს აქტივების გაცვლისა და ქსელებს შორის გადატანის უფლებას."
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ច្បាប់នៅកន្លែងដែលខ្ញុំរស់នៅ និងកន្លែងដែលខ្ញុំកំពុងស្ថិតនៅ អនុញ្ញាតឱ្យខ្ញុំប្ដូរទ្រព្យ និងផ្ទេរទ្រព្យរវាងបណ្ដាញ។"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ನಾನು ವಾಸಿಸುವ ಮತ್ತು ಪ್ರಸ್ತುತ ಇರುವ ಸ್ಥಳಗಳ ಕಾನೂನುಗಳು ಆಸ್ತಿಗಳನ್ನು ವಿನಿಮಯ ಮಾಡಲು ಹಾಗೂ ನೆಟ್‌ವರ್ಕ್‌ಗಳ ನಡುವೆ ವರ್ಗಾಯಿಸಲು ನನಗೆ ಅನುಮತಿ ನೀಡುತ್ತವೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "거주지와 현재 위치의 법률에 따라 자산을 교환하고 네트워크 간에 이전할 수 있습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഞാൻ താമസിക്കുന്ന സ്ഥലത്തെയും ഇപ്പോൾ ഉള്ള സ്ഥലത്തെയും നിയമങ്ങൾ ആസ്തികൾ കൈമാറ്റം ചെയ്യാനും നെറ്റ്‌വർക്കുകൾക്കിടയിൽ മാറ്റാനും എന്നെ അനുവദിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "माझ्या निवासस्थानाचे आणि सध्याच्या ठिकाणाचे कायदे मला मालमत्तेची अदलाबदल आणि नेटवर्कदरम्यान हस्तांतरण करण्याची परवानगी देतात."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undang-undang di tempat tinggal saya dan di lokasi semasa saya membenarkan saya menukar aset dan memindahkannya antara rangkaian."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ကျွန်ုပ်နေထိုင်ရာနှင့် လက်ရှိရောက်ရှိရာဒေသ၏ ဥပဒေများက ပိုင်ဆိုင်မှုများ လဲလှယ်ခြင်းနှင့် ကွန်ရက်များအကြား လွှဲပြောင်းခြင်းကို ခွင့်ပြုသည်။"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lovene der jeg bor og der jeg befinner meg nå, tillater meg å bytte eiendeler og overføre dem mellom nettverk."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "म बस्ने र अहिले रहेको स्थानका कानुनले मलाई सम्पत्ति साट्न र नेटवर्कहरूबीच सार्न अनुमति दिन्छन्।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volgens de wet waar ik woon en waar ik nu ben, mag ik activa wisselen en tussen netwerken overdragen."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ମୋ ବାସସ୍ଥାନ ଓ ବର୍ତ୍ତମାନର ଅବସ୍ଥାନର ଆଇନ ମୋତେ ସମ୍ପତ୍ତି ବିନିମୟ ଓ ନେଟୱର୍କ ମଧ୍ୟରେ ସ୍ଥାନାନ୍ତର କରିବାକୁ ଅନୁମତି ଦିଏ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਜਿੱਥੇ ਮੈਂ ਰਹਿੰਦਾ ਹਾਂ ਅਤੇ ਜਿੱਥੇ ਮੈਂ ਹੁਣ ਹਾਂ, ਉੱਥੋਂ ਦੇ ਕਾਨੂੰਨ ਮੈਨੂੰ ਸੰਪਤੀਆਂ ਦੀ ਅਦਲਾ-ਬਦਲੀ ਅਤੇ ਨੈੱਟਵਰਕਾਂ ਵਿਚਕਾਰ ਤਬਾਦਲਾ ਕਰਨ ਦੀ ਆਗਿਆ ਦਿੰਦੇ ਹਨ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawo w miejscu mojego zamieszkania i obecnego pobytu pozwala mi wymieniać aktywa i przenosić je między sieciami."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As leis do local onde moro e de onde estou permitem que eu troque ativos e os transfira entre redes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As leis do local onde resido e do local onde me encontro permitem-me trocar ativos e transferi-los entre redes."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legile din locul în care locuiesc și din cel în care mă aflu îmi permit să schimb active și să le transfer între rețele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Законы по месту моего жительства и фактического пребывания разрешают мне обменивать активы и переводить их между сетями."
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منهنجي رهائش واري هنڌ ۽ منهنجي موجوده هنڌ جا قانون مون کي اثاثن جي مٽاسٽا ۽ نيٽ ورڪن جي وچ ۾ منتقلي جي اجازت ڏين ٿا."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මා පදිංචි ස්ථානයේ සහ දැන් සිටින ස්ථානයේ නීති අනුව මට වත්කම් හුවමාරු කිරීමට හා ජාල අතර මාරු කිරීමට අවසර ඇත."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zákony v mieste môjho bydliska aj súčasného pobytu mi umožňujú zamieňať aktíva a prevádzať ich medzi sieťami."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakoni v kraju mojega prebivališča in trenutnega bivanja mi dovoljujejo menjavo sredstev in prenose med omrežji."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagarna där jag bor och där jag befinner mig tillåter mig att växla tillgångar och överföra dem mellan nätverk."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sheria za mahali ninapoishi na nilipo sasa zinaniruhusu kubadilisha mali na kuzihamisha kati ya mitandao."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நான் வசிக்கும் இடத்திலும் தற்போது இருக்கும் இடத்திலும் உள்ள சட்டங்கள் சொத்துகளைப் பரிமாறவும் நெட்வொர்க்குகளுக்கு இடையே மாற்றவும் என்னை அனுமதிக்கின்றன."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నేను నివసించే చోట, ప్రస్తుతం ఉన్న చోట వర్తించే చట్టాలు ఆస్తులను మార్పిడి చేయడానికి, నెట్‌వర్క్‌ల మధ్య బదిలీ చేయడానికి నన్ను అనుమతిస్తాయి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กฎหมายของถิ่นที่อยู่และสถานที่ที่ฉันอยู่ในขณะนี้อนุญาตให้ฉันแลกเปลี่ยนสินทรัพย์และโอนข้ามเครือข่ายได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaşadığım ve şu anda bulunduğum yerdeki yasalar varlık takasına ve ağlar arası aktarıma izin veriyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закони за місцем мого проживання та нинішнього перебування дозволяють мені обмінювати активи й переказувати їх між мережами."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میری رہائش اور میرے موجودہ مقام کے قوانین مجھے اثاثوں کے تبادلے اور نیٹ ورکس کے درمیان منتقلی کی اجازت دیتے ہیں۔"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yashash joyim va hozir turgan joyim qonunlari aktivlarni ayirboshlash va tarmoqlar o‘rtasida o‘tkazishga ruxsat beradi."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pháp luật nơi tôi cư trú và nơi tôi đang có mặt cho phép tôi hoán đổi tài sản và chuyển chúng giữa các mạng."
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Òfin ibi tí mo ń gbé àti ibi tí mo wà nísinsìnyí gba mí láyè láti pààrọ̀ ohun ìní àti láti gbé e láàárín àwọn nẹ́tíwọ́ọ̀kì."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的居住地和当前所在地的法律允许我兑换资产及进行跨链转移。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的居住地及目前所在地的法律允許我兌換資產及進行跨鏈移轉。"
+          }
+        }
+      }
+    },
+    "swap.agreement.locality" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "እኔም ሆንኩ የምወክለው ድርጅት በተከለከለ አካባቢ መኖሪያ፣ ዜግነት፣ የምስረታ ቦታ፣ የተመዘገበ ቢሮ ወይም አካላዊ መገኘት ከሌለን ብቻ እነዚህን ባህሪያት እጠቀማለሁ።"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لن أستخدم هذه الميزات إلا إذا لم أكن أنا أو أي مؤسسة أمثلها مقيمين أو حاملين لجنسية أو مسجلين كشركة أو أصحاب مقر مسجل أو موجودين فعليًا في منطقة محظورة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আমি বা আমার প্রতিনিধিত্ব করা কোনো সংস্থার বাসস্থান, নাগরিকত্ব, প্রতিষ্ঠার স্থান, নিবন্ধিত কার্যালয় বা শারীরিক উপস্থিতি কোনো নিষিদ্ধ এলাকায় না থাকলেই আমি এই সুবিধাগুলি ব্যবহার করব।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyto funkce budu používat jen tehdy, pokud já ani organizace, kterou zastupuji, nemáme v zakázané oblasti bydliště, občanství, místo založení, zapsané sídlo ani fyzickou přítomnost."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg bruger kun disse funktioner, hvis hverken jeg eller en organisation, jeg repræsenterer, har bopæl, statsborgerskab, stiftelsessted, registreret hjemsted eller fysisk tilstedeværelse i et forbudt område."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich nutze diese Funktionen nur, wenn weder ich noch eine von mir vertretene Organisation durch Wohnsitz, Staatsangehörigkeit, Gründung, eingetragenen Sitz oder Aufenthalt mit einem verbotenen Gebiet verbunden sind."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θα χρησιμοποιώ αυτές τις λειτουργίες μόνο εφόσον ούτε εγώ ούτε ο οργανισμός που εκπροσωπώ έχουμε κατοικία, ιθαγένεια, τόπο σύστασης, καταστατική έδρα ή φυσική παρουσία σε απαγορευμένη περιοχή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I will only use these features if neither I nor an organisation I represent has a residence, citizenship, incorporation, registered office or physical presence in a prohibited locality."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo usaré estas funciones si ni yo ni ninguna entidad a la que represente tenemos residencia, ciudadanía, constitución legal, domicilio social ni presencia física en un territorio prohibido."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنها در صورتی از این قابلیت‌ها استفاده می‌کنم که نه من و نه سازمانی که نماینده‌اش هستم، در منطقه‌ای ممنوع اقامت، تابعیت، محل تأسیس، دفتر ثبت‌شده یا حضور فیزیکی نداشته باشیم."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytän näitä toimintoja vain, jos minulla tai edustamallani organisaatiolla ei ole kielletyllä alueella asuinpaikkaa, kansalaisuutta, perustamispaikkaa, rekisteröityä toimipaikkaa tai fyysistä läsnäoloa."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gagamitin ko lamang ang mga tampok na ito kung ako at ang anumang organisasyong kinakatawan ko ay walang tirahan, pagkamamamayan, lugar ng pagkakatatag, rehistradong opisina o pisikal na presensya sa isang ipinagbabawal na lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je n’utiliserai ces fonctions que si ni moi ni un organisme que je représente ne sommes liés à un territoire interdit par la résidence, la nationalité, la constitution en société, le siège social ou la présence physique."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "જો હું અથવા હું જે સંસ્થાનું પ્રતિનિધિત્વ કરું છું તે પ્રતિબંધિત વિસ્તારમાં રહેઠાણ, નાગરિકત્વ, કંપનીની સ્થાપના, નોંધાયેલી કચેરી કે ભૌતિક હાજરી ધરાવતાં ન હોઈએ તો જ હું આ સુવિધાઓ વાપરીશ."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zan yi amfani da waɗannan fasaloli ne kawai idan ni da duk ƙungiyar da nake wakilta ba mu da mazauni, zama ɗan ƙasa, wurin kafa kamfani, ofishin rajista ko kasancewa a zahiri a yankin da aka haramta."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אשתמש בתכונות אלה רק אם אין לי או לארגון שאני מייצג מגורים, אזרחות, התאגדות, משרד רשום או נוכחות פיזית באזור אסור."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं इन सुविधाओं का उपयोग तभी करूँगा जब मेरा या मेरे द्वारा प्रतिनिधित्व की जाने वाली किसी संस्था का किसी प्रतिबंधित क्षेत्र से निवास, नागरिकता, निगमन, पंजीकृत कार्यालय या भौतिक उपस्थिति का संबंध न हो।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ove ću značajke upotrebljavati samo ako ni ja ni organizacija koju zastupam nemamo prebivalište, državljanstvo, mjesto osnivanja, registrirano sjedište niti fizičku prisutnost na zabranjenom području."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csak akkor használom ezeket a funkciókat, ha sem engem, sem az általam képviselt szervezetet nem köt tiltott területhez lakóhely, állampolgárság, alapítási hely, bejegyzett székhely vagy fizikai jelenlét."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saya hanya akan menggunakan fitur ini jika saya maupun organisasi yang saya wakili tidak memiliki tempat tinggal, kewarganegaraan, tempat pendirian, kantor terdaftar, atau keberadaan fisik di wilayah terlarang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Userò queste funzioni solo se né io né un ente che rappresento abbiamo residenza, cittadinanza, costituzione societaria, sede legale o presenza fisica in un territorio vietato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私自身および私が代表する組織のいずれも、禁止地域に居住地、国籍、法人設立地、登記上の事務所、または物理的な所在を有しない場合に限り、これらの機能を使用します。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ამ ფუნქციებს მხოლოდ მაშინ გამოვიყენებ, თუ არც მე და არც ჩემ მიერ წარმოდგენილ ორგანიზაციას აკრძალულ ტერიტორიასთან არ გვაკავშირებს საცხოვრებელი ადგილი, მოქალაქეობა, დაფუძნების ადგილი, რეგისტრირებული ოფისი ან ფიზიკური ყოფნა."
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ខ្ញុំនឹងប្រើមុខងារទាំងនេះ លុះត្រាតែទាំងខ្ញុំ និងអង្គភាពដែលខ្ញុំតំណាង មិនមានទីលំនៅ សញ្ជាតិ កន្លែងបង្កើតនីតិបុគ្គល ការិយាល័យចុះបញ្ជី ឬវត្តមានផ្ទាល់នៅក្នុងតំបន់ហាមឃាត់។"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ನನಗಾಗಲಿ ನಾನು ಪ್ರತಿನಿಧಿಸುವ ಸಂಸ್ಥೆಗಾಗಲಿ ನಿಷೇಧಿತ ಪ್ರದೇಶದಲ್ಲಿ ನಿವಾಸ, ಪೌರತ್ವ, ಸಂಸ್ಥೆ ಸ್ಥಾಪಿಸಿದ ಸ್ಥಳ, ನೋಂದಾಯಿತ ಕಚೇರಿ ಅಥವಾ ಭೌತಿಕ ಹಾಜರಾತಿ ಇಲ್ಲದಿದ್ದರೆ ಮಾತ್ರ ಈ ಸೌಲಭ್ಯಗಳನ್ನು ಬಳಸುತ್ತೇನೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "본인과 본인이 대표하는 단체 모두 금지 지역에 거주지, 시민권, 법인 설립지, 등록 사무소 또는 실제 소재지를 두고 있지 않은 경우에만 이 기능을 사용하겠습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "എനിക്കോ ഞാൻ പ്രതിനിധീകരിക്കുന്ന സ്ഥാപനത്തിനോ നിരോധിത പ്രദേശത്ത് താമസം, പൗരത്വം, കമ്പനി രൂപീകരിച്ച സ്ഥലം, രജിസ്റ്റർ ചെയ്ത ഓഫീസ് അല്ലെങ്കിൽ ഭൗതിക സാന്നിധ്യം ഇല്ലെങ്കിൽ മാത്രമേ ഞാൻ ഈ സൗകര്യങ്ങൾ ഉപയോഗിക്കൂ."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "माझे किंवा मी प्रतिनिधित्व करत असलेल्या संस्थेचे प्रतिबंधित प्रदेशात निवासस्थान, नागरिकत्व, संस्थापनेचे ठिकाण, नोंदणीकृत कार्यालय किंवा प्रत्यक्ष वास्तव्य नसल्यासच मी ही वैशिष्ट्ये वापरेन."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saya hanya akan menggunakan ciri ini jika saya dan mana-mana organisasi yang saya wakili tidak mempunyai tempat tinggal, kewarganegaraan, tempat pemerbadanan, pejabat berdaftar atau kehadiran fizikal di kawasan larangan."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ကျွန်ုပ်နှင့် ကျွန်ုပ်ကိုယ်စားပြုသည့် အဖွဲ့အစည်းတို့တွင် တားမြစ်နယ်မြေ၌ နေထိုင်ရာ၊ နိုင်ငံသားဖြစ်မှု၊ ကုမ္ပဏီဖွဲ့စည်းရာ၊ မှတ်ပုံတင်ရုံး သို့မဟုတ် ကိုယ်တိုင်ရောက်ရှိနေမှု မရှိမှသာ ဤလုပ်ဆောင်ချက်များကို အသုံးပြုပါမည်။"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg bruker bare disse funksjonene hvis verken jeg eller en organisasjon jeg representerer, har bosted, statsborgerskap, stiftelsessted, registrert kontor eller fysisk tilstedeværelse i et forbudt område."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "म वा मैले प्रतिनिधित्व गर्ने संस्थाको कुनै निषेधित क्षेत्रमा बसोबास, नागरिकता, संस्थापना, दर्ता कार्यालय वा भौतिक उपस्थिति नभएमा मात्र म यी सुविधाहरू प्रयोग गर्नेछु।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik gebruik deze functies alleen als ikzelf en elke organisatie die ik vertegenwoordig geen banden hebben met een verboden gebied via woonplaats, staatsburgerschap, oprichting, statutaire zetel of fysieke aanwezigheid."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ମୋର କିମ୍ବା ମୁଁ ପ୍ରତିନିଧିତ୍ୱ କରୁଥିବା ସଂସ୍ଥାର କୌଣସି ନିଷିଦ୍ଧ ଅଞ୍ଚଳରେ ବାସସ୍ଥାନ, ନାଗରିକତା, ନିଗମ ଗଠନ ସ୍ଥାନ, ପଞ୍ଜୀକୃତ କାର୍ଯ୍ୟାଳୟ କିମ୍ବା ପ୍ରତ୍ୟକ୍ଷ ଉପସ୍ଥିତି ନଥିଲେ ହିଁ ମୁଁ ଏହି ସୁବିଧାଗୁଡ଼ିକ ବ୍ୟବହାର କରିବି।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਮੈਂ ਇਹ ਸੁਵਿਧਾਵਾਂ ਤਾਂ ਹੀ ਵਰਤਾਂਗਾ ਜੇ ਕਿਸੇ ਮਨਾਹੀ ਵਾਲੇ ਖੇਤਰ ਨਾਲ ਮੇਰਾ ਜਾਂ ਮੇਰੀ ਨੁਮਾਇੰਦਗੀ ਵਾਲੀ ਸੰਸਥਾ ਦਾ ਰਿਹਾਇਸ਼, ਨਾਗਰਿਕਤਾ, ਕੰਪਨੀ ਦੀ ਸਥਾਪਨਾ, ਰਜਿਸਟਰਡ ਦਫ਼ਤਰ ਜਾਂ ਸਰੀਰਕ ਮੌਜੂਦਗੀ ਦਾ ਸਬੰਧ ਨਾ ਹੋਵੇ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Będę korzystać z tych funkcji tylko wtedy, gdy ani mnie, ani reprezentowanej przeze mnie organizacji nie łączy z zakazanym obszarem miejsce zamieszkania, obywatelstwo, miejsce założenia, zarejestrowana siedziba ani fizyczna obecność."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só usarei estes recursos se nem eu nem uma entidade que represento tiver residência, cidadania, constituição societária, sede registrada ou presença física em um território proibido."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só utilizarei estas funcionalidades se nem eu nem uma entidade que represente tivermos residência, cidadania, constituição societária, sede registada ou presença física num território proibido."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voi folosi aceste funcții numai dacă nici eu, nici organizația pe care o reprezint nu avem reședință, cetățenie, loc de înființare, sediu social sau prezență fizică pe un teritoriu interzis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я буду использовать эти функции, только если ни я, ни представляемая мной организация не связаны с запрещённой территорией местом жительства, гражданством, местом учреждения, юридическим адресом или фактическим присутствием."
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مان اهي سهولتون تڏهن ئي استعمال ڪندس جڏهن منهنجي يا جنهن اداري جي مان نمائندگي ڪريان ٿو تنهن جي ڪنهن ممنوع علائقي ۾ رهائش، شهريت، قانوني قيام، رجسٽرڊ آفيس يا جسماني موجودگي نه هجي."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මට හෝ මා නියෝජනය කරන ආයතනයකට තහනම් ප්‍රදේශයක පදිංචිය, පුරවැසිභාවය, සංස්ථාපනය කළ ස්ථානය, ලියාපදිංචි කාර්යාලයක් හෝ භෞතික පැවැත්මක් නොමැති නම් පමණක් මෙම පහසුකම් භාවිත කරමි."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieto funkcie budem používať len vtedy, ak ja ani organizácia, ktorú zastupujem, nemáme v zakázanej oblasti bydlisko, občianstvo, miesto založenia, zapísané sídlo ani fyzickú prítomnosť."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te funkcije bom uporabljal le, če niti jaz niti organizacija, ki jo zastopam, na prepovedanem območju nimava prebivališča, državljanstva, kraja ustanovitve, registriranega sedeža ali fizične prisotnosti."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jag använder endast dessa funktioner om varken jag eller en organisation som jag företräder har hemvist, medborgarskap, bolagsbildning, registrerat säte eller fysisk närvaro i ett förbjudet område."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nitatumia huduma hizi tu ikiwa mimi na shirika lolote ninalowakilisha hatuna makazi, uraia, mahali pa kuanzishwa kisheria, ofisi iliyosajiliwa wala uwepo wa kimwili katika eneo lililopigwa marufuku."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "எனக்கோ நான் பிரதிநிதித்துவப்படுத்தும் நிறுவனத்துக்கோ தடைசெய்யப்பட்ட பகுதியில் வசிப்பிடம், குடியுரிமை, நிறுவனம் உருவாக்கப்பட்ட இடம், பதிவு செய்யப்பட்ட அலுவலகம் அல்லது நேரடியான இருப்பு இல்லாவிட்டால் மட்டுமே இந்த அம்சங்களைப் பயன்படுத்துவேன்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నాకు లేదా నేను ప్రాతినిధ్యం వహించే సంస్థకు నిషేధిత ప్రాంతంలో నివాసం, పౌరసత్వం, సంస్థ స్థాపన స్థలం, నమోదిత కార్యాలయం లేదా భౌతిక ఉనికి లేకపోతేనే ఈ సౌకర్యాలను ఉపయోగిస్తాను."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฉันจะใช้ฟีเจอร์เหล่านี้เฉพาะเมื่อทั้งฉันและองค์กรที่ฉันเป็นตัวแทนไม่มีถิ่นที่อยู่ สัญชาติ สถานที่จดทะเบียนจัดตั้ง สำนักงานจดทะเบียน หรือการปรากฏตัวทางกายภาพในพื้นที่ต้องห้าม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu özellikleri yalnızca ben veya temsil ettiğim kuruluş yasaklı bir bölgede ikamet etmiyorsa, o bölgenin vatandaşlığına sahip değilse, orada kurulmamışsa, kayıtlı bir merkezi yoksa ve fiilen orada bulunmuyorsa kullanacağım."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я користуватимуся цими функціями лише за умови, що ані я, ані організація, яку я представляю, не пов’язані із забороненою територією місцем проживання, громадянством, місцем заснування, юридичною адресою чи фактичною присутністю."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میں یہ سہولتیں صرف اس صورت میں استعمال کروں گا جب کسی ممنوعہ علاقے سے میری یا میرے زیرِ نمائندگی ادارے کی رہائش، شہریت، قانونی تشکیل، رجسٹرڈ دفتر یا جسمانی موجودگی کا تعلق نہ ہو۔"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Men yoki men vakillik qilayotgan tashkilot taqiqlangan hududda yashamasa, uning fuqarosi bo‘lmasa, u yerda tashkil etilmagan, ro‘yxatdan o‘tgan idoraga ega bo‘lmagan va jismonan u yerda bo‘lmagan taqdirdagina bu funksiyalardan foydalanaman."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tôi chỉ sử dụng các tính năng này nếu cả tôi và tổ chức tôi đại diện đều không cư trú, mang quốc tịch, được thành lập, có trụ sở đăng ký hoặc hiện diện thực tế tại khu vực bị cấm."
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Èmi yóò lo àwọn iṣẹ́ wọ̀nyí bí èmi àti àjọ èyíkéyìí tí mo ń ṣojú kò bá ní ibùgbé, ìlú-abínibí, ibi tí a ti dá àjọ sílẹ̀ lábẹ́ òfin, ọ́fíìsì tí a forúkọ sílẹ̀, tàbí wíwà ní ara ní agbègbè tí a fòfin dè."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在我本人及我所代表的机构均未在受限地区居住、拥有其公民身份、在当地注册成立、设有注册办事处或实际位于当地时，我才会使用这些功能。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在我本人及我所代表的機構均未在受限地區居住、擁有其公民身分、在當地註冊成立、設有註冊辦事處或實際位於當地時，我才會使用這些功能。"
+          }
+        }
+      }
+    },
+    "swap.agreement.risk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "አደጋዎቹን እረዳለሁ። ንብረቶችን በደህንነትና በኃላፊነት ለመለዋወጥና በአውታረ መረቦች መካከል ለማዛወር አውቃለሁ።"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أفهم المخاطر وأعرف كيف أُبادل الأصول وأنقلها بين الشبكات بأمان ومسؤولية."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আমি ঝুঁকিগুলি বুঝি এবং নিরাপদে ও দায়িত্বের সঙ্গে সম্পদ বিনিময় ও বিভিন্ন নেটওয়ার্কের মধ্যে স্থানান্তর করতে জানি।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozumím rizikům a umím bezpečně a odpovědně směňovat aktiva a převádět je mezi sítěmi."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg forstår risiciene og ved, hvordan jeg veksler aktiver og overfører dem mellem netværk sikkert og ansvarligt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich kenne die Risiken und weiß, wie ich Vermögenswerte sicher und verantwortungsvoll tausche und zwischen Netzwerken übertrage."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κατανοώ τους κινδύνους και γνωρίζω πώς να ανταλλάσσω και να μεταφέρω περιουσιακά στοιχεία μεταξύ δικτύων με ασφάλεια και υπευθυνότητα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I understand the risks and know how to swap and bridge assets securely and responsibly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entiendo los riesgos y sé cómo intercambiar activos y transferirlos entre redes de forma segura y responsable."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطرات را درک می‌کنم و می‌دانم چگونه با ایمنی و مسئولیت‌پذیری دارایی‌ها را مبادله و میان شبکه‌ها منتقل کنم."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ymmärrän riskit ja osaan vaihtaa varoja ja siirtää niitä verkosta toiseen turvallisesti ja vastuullisesti."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nauunawaan ko ang mga panganib at marunong akong magpalitan at maglipat ng mga asset sa pagitan ng mga network nang ligtas at responsable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je comprends les risques et sais échanger des actifs et les transférer entre réseaux de manière sûre et responsable."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "હું જોખમો સમજું છું અને સુરક્ષિત તથા જવાબદાર રીતે સંપત્તિની અદલાબદલી અને નેટવર્ક વચ્ચે તેની હેરફેર કરવાનું જાણું છું."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na fahimci haɗarin kuma na san yadda ake musanya kadarori da tura su tsakanin hanyoyin sadarwa cikin aminci da ɗaukar alhaki."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אני מבין את הסיכונים ויודע כיצד להחליף נכסים ולהעבירם בין רשתות בבטחה ובאחריות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं जोखिम समझता हूँ और जानता हूँ कि सुरक्षित और ज़िम्मेदार तरीके से संपत्तियों की अदला-बदली और नेटवर्कों के बीच उनका हस्तांतरण कैसे किया जाता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Razumijem rizike i znam sigurno i odgovorno zamjenjivati imovinu i prenositi je između mreža."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ismerem a kockázatokat, és tudom, hogyan cserélhetek és vihetek át eszközöket hálózatok között biztonságosan és felelősen."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saya memahami risikonya dan tahu cara menukar aset serta memindahkannya antarjaringan dengan aman dan bertanggung jawab."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprendo i rischi e so come scambiare attività e trasferirle tra reti in modo sicuro e responsabile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私はリスクを理解し、安全かつ責任をもって資産を交換し、ネットワーク間で移転するための知識と技能を備えています。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მესმის რისკები და ვიცი, როგორ გავცვალო აქტივები და გადავიტანო ისინი ქსელებს შორის უსაფრთხოდ და პასუხისმგებლობით."
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ខ្ញុំយល់ពីហានិភ័យ និងដឹងពីរបៀបប្ដូរ និងផ្ទេរទ្រព្យរវាងបណ្ដាញដោយសុវត្ថិភាព និងការទទួលខុសត្រូវ។"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಅಪಾಯಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಂಡಿದ್ದೇನೆ ಮತ್ತು ಆಸ್ತಿಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಹಾಗೂ ಜವಾಬ್ದಾರಿಯಿಂದ ವಿನಿಮಯ ಮಾಡಲು ಹಾಗೂ ನೆಟ್‌ವರ್ಕ್‌ಗಳ ನಡುವೆ ವರ್ಗಾಯಿಸಲು ನನಗೆ ತಿಳಿದಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위험을 이해하며 자산을 안전하고 책임 있게 교환하고 네트워크 간에 이전할 지식과 능력이 있습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അപകടസാധ്യതകൾ എനിക്കു മനസ്സിലുണ്ട്. സുരക്ഷിതമായും ഉത്തരവാദിത്തത്തോടെയും ആസ്തികൾ കൈമാറ്റം ചെയ്യാനും നെറ്റ്‌വർക്കുകൾക്കിടയിൽ മാറ്റാനും എനിക്കറിയാം."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मला जोखीम समजतात आणि सुरक्षितपणे व जबाबदारीने मालमत्तेची अदलाबदल आणि नेटवर्कदरम्यान हस्तांतरण कसे करायचे हे माहीत आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saya memahami risikonya dan tahu cara menukar aset serta memindahkannya antara rangkaian dengan selamat dan bertanggungjawab."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "အန္တရာယ်များကို နားလည်ပြီး ပိုင်ဆိုင်မှုများကို လုံခြုံစွာ၊ တာဝန်ယူစွာ လဲလှယ်ခြင်းနှင့် ကွန်ရက်များအကြား လွှဲပြောင်းခြင်းတို့ကို ပြုလုပ်တတ်ပါသည်။"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeg forstår risikoen og vet hvordan jeg bytter eiendeler og overfører dem mellom nettverk på en trygg og ansvarlig måte."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "म जोखिम बुझ्छु र सुरक्षित तथा जिम्मेवार रूपमा सम्पत्ति साट्न र नेटवर्कहरूबीच सार्न जान्दछु।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik begrijp de risico’s en weet hoe ik activa veilig en verantwoord kan wisselen en tussen netwerken kan overdragen."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ମୁଁ ବିପଦ ବୁଝେ ଓ ନିରାପଦ ଏବଂ ଦାୟିତ୍ୱବାନ ଭାବେ ସମ୍ପତ୍ତି ବିନିମୟ ଓ ନେଟୱର୍କ ମଧ୍ୟରେ ସ୍ଥାନାନ୍ତର କରିବା ଜାଣେ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਮੈਂ ਜੋਖਮ ਸਮਝਦਾ ਹਾਂ ਅਤੇ ਸੁਰੱਖਿਅਤ ਤੇ ਜ਼ਿੰਮੇਵਾਰ ਢੰਗ ਨਾਲ ਸੰਪਤੀਆਂ ਦੀ ਅਦਲਾ-ਬਦਲੀ ਅਤੇ ਨੈੱਟਵਰਕਾਂ ਵਿਚਕਾਰ ਤਬਾਦਲਾ ਕਰਨਾ ਜਾਣਦਾ ਹਾਂ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozumiem ryzyko i wiem, jak bezpiecznie i odpowiedzialnie wymieniać aktywa oraz przenosić je między sieciami."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendo os riscos e sei como trocar ativos e transferi-los entre redes com segurança e responsabilidade."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compreendo os riscos e sei trocar ativos e transferi-los entre redes de forma segura e responsável."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Înțeleg riscurile și știu să schimb active și să le transfer între rețele în siguranță și în mod responsabil."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я понимаю риски и умею безопасно и ответственно обменивать активы и переводить их между сетями."
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مان خطرا سمجهان ٿو ۽ محفوظ ۽ ذميوار طريقي سان اثاثن جي مٽاسٽا ۽ نيٽ ورڪن جي وچ ۾ منتقلي ڪرڻ ڄاڻان ٿو."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අවදානම් තේරුම් ගෙන ඇති අතර වත්කම් ආරක්ෂිතව හා වගකීමෙන් හුවමාරු කිරීමට හා ජාල අතර මාරු කිරීමට මම දනිමි."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozumiem rizikám a viem bezpečne a zodpovedne zamieňať aktíva a prevádzať ich medzi sieťami."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Razumem tveganja ter znam varno in odgovorno menjati sredstva in jih prenašati med omrežji."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jag förstår riskerna och vet hur jag växlar tillgångar och överför dem mellan nätverk på ett säkert och ansvarsfullt sätt."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninaelewa hatari na najua jinsi ya kubadilisha mali na kuzihamisha kati ya mitandao kwa usalama na kwa uwajibikaji."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஆபத்துகளைப் புரிந்துகொண்டுள்ளேன். சொத்துகளைப் பாதுகாப்பாகவும் பொறுப்புடனும் பரிமாறவும் நெட்வொர்க்குகளுக்கு இடையே மாற்றவும் எனக்குத் தெரியும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నష్టభయాలను అర్థం చేసుకున్నాను. ఆస్తులను సురక్షితంగా, బాధ్యతాయుతంగా మార్పిడి చేయడం, నెట్‌వర్క్‌ల మధ్య బదిలీ చేయడం నాకు తెలుసు."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฉันเข้าใจความเสี่ยงและรู้วิธีแลกเปลี่ยนสินทรัพย์และโอนข้ามเครือข่ายอย่างปลอดภัยและรับผิดชอบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riskleri anlıyorum ve varlıkları güvenli ve sorumlu bir şekilde takas etmeyi ve ağlar arasında aktarmayı biliyorum."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я розумію ризики й умію безпечно та відповідально обмінювати активи й переказувати їх між мережами."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میں خطرات سمجھتا ہوں اور اثاثوں کا تبادلہ اور نیٹ ورکس کے درمیان منتقلی محفوظ اور ذمہ دارانہ انداز میں کرنا جانتا ہوں۔"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xatarlarni tushunaman va aktivlarni xavfsiz hamda mas’uliyat bilan ayirboshlash va tarmoqlar o‘rtasida o‘tkazishni bilaman."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tôi hiểu các rủi ro và biết cách hoán đổi, chuyển tài sản giữa các mạng một cách an toàn và có trách nhiệm."
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mo lóye àwọn ewu, mo sì mọ bí mo ṣe lè pààrọ̀ ohun ìní àti gbé e láàárín àwọn nẹ́tíwọ́ọ̀kì láìséwu àti pẹ̀lú ojúṣe."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我了解相关风险，并具备安全、负责任地兑换资产和进行跨链转移所需的知识与技能。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我瞭解相關風險，並具備安全且負責任地兌換資產及進行跨鏈移轉所需的知識與技能。"
           }
         }
       }

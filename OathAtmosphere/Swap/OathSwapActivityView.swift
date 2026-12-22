@@ -182,7 +182,7 @@ struct OathSwapActivityHost: ViewModifier {
     let session: OathWalletSession
     let available: Bool
     let openHistory: (NativeSwapOrder?) -> Void
-    let openSwap: () -> Void
+    let openSwap: (() -> Void)?
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.scenePhase) private var scene
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -202,7 +202,7 @@ struct OathSwapActivityHost: ViewModifier {
                 if canShow, let banner = model.banner, let item = model.bannerItem {
                     Button {
                         if item.status == .readyForReview || item.status == .quoteChanged,
-                           model.banner?.id == banner.id, model.recovery(for: item.id) != nil {
+                           model.banner?.id == banner.id, model.recovery(for: item.id) != nil, let openSwap {
                             model.dismissBanner(banner.id)
                             model.requestReview(item.id)
                             openSwap()
@@ -240,13 +240,13 @@ struct OathSwapActivityHost: ViewModifier {
             .sheet(item: Binding(get: { model.sheet }, set: { model.sheet = $0 }), onDismiss: {
                 if wantsHistory { openHistory(historyAfterDismiss) }
                 wantsHistory = false; historyAfterDismiss = nil
-                if let id = reviewAfterDismiss { model.requestReview(id); openSwap() }
+                if let id = reviewAfterDismiss, let openSwap { model.requestReview(id); openSwap() }
                 reviewAfterDismiss = nil
                 model.sheetClosed()
             }) { selection in
                 OathSwapActivitySheet(session: session, selectedID: selection.transferID, openHistory: { order in
                     historyAfterDismiss = order; wantsHistory = true; model.sheet = nil
-                }, review: { id in reviewAfterDismiss = id; model.sheet = nil })
+                }, review: openSwap == nil ? nil : { id in reviewAfterDismiss = id; model.sheet = nil })
                     .oathLanguage(strings.language)
             }
     }

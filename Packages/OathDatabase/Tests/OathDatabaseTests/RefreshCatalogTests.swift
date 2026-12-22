@@ -11,6 +11,8 @@ private actor RefreshFailureCapture: DiagnosticTransport {
 }
 private actor CatalogGateFeed: AnkrTransport {
  var catalogEntered=false; var nativeRead=false; var pinnedRead=false
+ var rateLimited = false
+ func rateLimitCatalog() { rateLimited = true }
  var discoveryFails=false; var tokenReadFails=false; var failedBatchToken: String?
  func failBatch(_ reference: String) { failedBatchToken = reference }
  var ready: Bool { catalogEntered && nativeRead && pinnedRead }
@@ -20,12 +22,18 @@ private actor CatalogGateFeed: AnkrTransport {
  func send(_ request: URLRequest) async throws -> (Data,Int) {
   let url=request.url!
   if url.host=="api.coingecko.com" && url.path=="/api/v3/coins/list" {
+   if rateLimited { return (Data(), 429) }
    catalogEntered=true
    await withCheckedContinuation { gate=$0 }
    return try fixtureJSON([["id":"fixture","platforms":["unichain":"0x2222222222222222222222222222222222222222"]]])
   }
   if url.host=="api.coinbase.com" { return try fixtureJSON(["data":["base":"ETH","currency":"USD","amount":"2"]]) }
   if discoveryFails && url.path.hasSuffix("/tokens") { throw URLError(.notConnectedToInternet) }
+  if rateLimited && url.path.hasSuffix("/tokens") {
+   let tokens = ["0x4200000000000000000000000000000000000006", "0x2222222222222222222222222222222222222222"]
+   return try fixtureJSON(["items": tokens.map { ["token":["type":"ERC-20","address_hash":$0,"name":"Wrapped Ether","symbol":"WETH","decimals":"18"]] },
+                           "next_page_params": NSNull()])
+  }
   if url.path.hasSuffix("/tokens") { return try fixtureJSON(["items":[["token":["type":"ERC-20","address_hash":"0x2222222222222222222222222222222222222222","name":"Fixture","symbol":"FIX","decimals":"18"]]],"next_page_params":NSNull()]) }
   if request.httpBody==nil { return try fixtureJSON(["items":[],"next_page_params":NSNull()]) }
   let object=try JSONSerialization.jsonObject(with:request.httpBody!)
@@ -56,6 +64,30 @@ private actor CatalogGateFeed: AnkrTransport {
 }
 
 @MainActor final class RefreshCatalogTests: XCTestCase {
+    func testColdRateLimitedCatalogShowsFundedListedContractAndRejectsSameSymbol() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let db = try await OathDatabase.open(at: folder.appendingPathComponent("wallet.sqlite"))
+        try await db.seed(networks: [.init(id: "unichain", name: "Unichain", family: "evm", symbol: "ETH", decimals: 18, derivationPath: "", logo: "", sortOrder: 0)],
+            assets: [.init(id: "unichain:native", networkID: "unichain", reference: "native", name: "Ether", symbol: "ETH", decimals: 18)])
+        try await db.importWalletIfNeeded(.init(id: "wallet", name: "Fixture", kind: "watchOnly", vaultReference: "fixture", createdAt: 1),
+            accounts: [.init(id: "account", walletID: "wallet", networkID: "unichain", address: "0x1111111111111111111111111111111111111111", derivationPath: "")])
+        let feed = CatalogGateFeed()
+        await feed.rateLimitCatalog()
+        let service = IndexedEVMSynchronizer(database: db, client: try IndexedEVMClient(chain: .unichain, apiKey: "fixture", transport: feed),
+                                             markets: IndexedEVMMarkets(chain: .unichain, transport: feed))
+        try await service.refresh(accountID: "account")
+        await service.cancel()
+        let all = try await db.managedAssets(walletID: "wallet", currency: "USD")
+        XCTAssertEqual(all.holdings.filter { $0.reference != "native" && $0.amountAtomic == "10" }.count, 2)
+        let home = try await db.snapshot(walletID: "wallet", currency: "USD")
+        let tokens = home.holdings.filter { $0.reference != "native" }
+        XCTAssertEqual(tokens.map(\.reference), ["0x4200000000000000000000000000000000000006"])
+        XCTAssertEqual(tokens.first?.amountAtomic, "10")
+        let cache = try await db.marketCache(key: "unichain.catalog")
+        XCTAssertNil(cache, "A rate-limited refresh must allow a later live retry")
+    }
+
     func testHeldCatalogDoesNotBlockBalancesAndEnrichmentCannotReplayOldUnits() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

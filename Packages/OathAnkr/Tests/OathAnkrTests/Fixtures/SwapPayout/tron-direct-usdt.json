@@ -1,0 +1,48 @@
+{
+  "transaction": {
+    "txID": "63395d13342336aa97cf7333d51b588671368f4be7bee7cc9e7e459efadcb9ba",
+    "ret": [
+      {
+        "contractRet": "SUCCESS"
+      }
+    ],
+    "raw_data": {
+      "contract": [
+        {
+          "parameter": {
+            "value": {
+              "owner_address": "41e78cc21a0dfb6e840d52652224493b60d02ed628",
+              "contract_address": "41a614f803b6fd780986a42c78ec9c7f77e6ded13c",
+              "data": "a9059cbb000000000000000000000000023d023a39792c314fad3e0fc1c9f97613e84191000000000000000000000000000000000000000000000000000000007718a107"
+            },
+            "type_url": "type.googleapis.com/protocol.TriggerSmartContract"
+          },
+          "type": "TriggerSmartContract"
+        }
+      ]
+    }
+  },
+  "receipt": {
+    "id": "63395d13342336aa97cf7333d51b588671368f4be7bee7cc9e7e459efadcb9ba",
+    "blockNumber": 88438306,
+    "blockTimeStamp": 1795989258000,
+    "receipt": {
+      "energy_usage": 130285,
+      "energy_usage_total": 130285,
+      "net_usage": 345,
+      "result": "SUCCESS",
+      "energy_penalty_total": 100635
+    },
+    "log": [
+      {
+        "address": "a614f803b6fd780986a42c78ec9c7f77e6ded13c",
+        "topics": [
+          "ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "000000000000000000000000e78cc21a0dfb6e840d52652224493b60d02ed628",
+          "000000000000000000000000023d023a39792c314fad3e0fc1c9f97613e84191"
+        ],
+        "data": "000000000000000000000000000000000000000000000000000000007718a107"
+      }
+    ]
+  }
+}

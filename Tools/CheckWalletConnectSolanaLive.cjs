@@ -13,7 +13,8 @@ const chains={devnet:'solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1',testnet:'solana:4
 const pub=crypto.createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),owner.toBuffer()]),format:'der',type:'spki'});
 function verifyTransaction(text){const tx=w.VersionedTransaction.deserialize(Buffer.from(text,'base64'));const index=tx.message.staticAccountKeys.findIndex(x=>x.equals(owner));if(index<0||!crypto.verify(null,Buffer.from(tx.message.serialize()),pub,Buffer.from(tx.signatures[index])))throw Error('Signature verification');return tx;}
 async function run(){
- const c=new w.Connection(`https://api.${f.network}.solana.com`,'confirmed');
+ const endpoint=f.network==='devnet'&&process.env.OATH_SOLANA_ANKR_KEY?`https://rpc.ankr.com/solana_devnet/${process.env.OATH_SOLANA_ANKR_KEY}`:`https://api.${f.network}.solana.com`;
+ const c=new w.Connection(endpoint,'confirmed');
  const b58=require('bs58');const base58=b58.default||b58;
  const message=Buffer.from('Oath Solana WalletConnect test-only challenge');
  const m=await bridge(f.network,'solana_signMessage',{pubkey:f.sender,message:base58.encode(message)});
@@ -67,4 +68,4 @@ async function run(){
  fs.mkdirSync('output',{recursive:true});fs.writeFileSync('output/walletconnect-solana-live.json',JSON.stringify({testedAt:new Date().toISOString(),layer:'production Swift protocol/signing/RPC with independent JS verification; no relay/UI',checks:report},null,2)+'\n');
  console.log('PASS',report.length,'Solana WalletConnect core live checks');
 }
-run().catch(e=>{console.error('Live check failed:',e.message);process.exitCode=1});
+run().catch(e=>{const key=process.env.OATH_SOLANA_ANKR_KEY;console.error('Live check failed:',key?String(e.message).split(key).join('[redacted]'):e.message);process.exitCode=1});

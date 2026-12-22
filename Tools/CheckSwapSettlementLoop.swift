@@ -16,12 +16,22 @@ import Foundation
             state.seen[row.id, default: 0] += 1
             await Task.yield()
             state.checking -= 1
-        }, pause: { @MainActor in
+        }, waitForWork: { preconditionFailure("Active receipts must retain their retry interval") }, pause: { @MainActor in
             state.turns += 1
             if state.turns == 10 { state.active = false }
         })
         precondition(state.seen.count == 70 && state.seen.values.allSatisfy { $0 == 10 }, "No newest-50 limit or eight-attempt cutoff")
         precondition(state.maximum <= 4, "Bound parallel destination requests")
+
+        let idle = State()
+        try await OathSwapSettlementLoop.run(active: { idle.active }, page: { after in
+            idle.turns += 1
+            return idle.checking == 1 && after == nil ? [Row(id: "new")] : []
+        }, refresh: { row in idle.seen[row.id] = 1 }, waitForWork: { @MainActor in
+            precondition(idle.turns == 1)
+            idle.checking = 1
+        }, pause: { @MainActor in idle.active = false })
+        precondition(idle.turns == 3 && idle.seen == ["new": 1], "Wake an idle wallet once, then process the new receipt")
 
         let cancelled = State()
         let task = Task { @MainActor in
@@ -30,7 +40,7 @@ import Foundation
                     cancelled.checking += 1
                     do { try await Task.sleep(for: .seconds(30)) } catch { } // Expected parent cancellation.
                     cancelled.checking -= 1
-                })
+                }, waitForWork: { preconditionFailure("Cancellation during an active batch") })
         }
         while cancelled.checking == 0 { await Task.yield() }
         task.cancel()

@@ -74,6 +74,11 @@ enum OathStringKey: String, CaseIterable, Sendable {
     case evmAccountsDetail = "accounts.evm.detail"
     case evmAccountNumber = "accounts.evm.number"
     case evmAddAccount = "accounts.evm.add"
+    case hdDiscover = "accounts.discovery.title"
+    case hdDiscoverHelp = "accounts.discovery.help"
+    case hdDiscoveryComplete = "accounts.discovery.complete"
+    case hdDiscoveryStopped = "accounts.discovery.stopped"
+    case hdDiscoveryPartial = "accounts.discovery.partial"
     case evmCustomPaths = "accounts.evm.paths"
     case evmBackupPaths = "accounts.evm.backup"
     case hdPathComponent = "accounts.path.component"
@@ -451,6 +456,7 @@ enum OathStringKey: String, CaseIterable, Sendable {
     case sendSending = "send.sending"
     case sendLoadingFee = "send.loading_fee"
     case sendSubmitted = "send.submitted"
+    case sendSubmittedAt = "send.submitted_at"
     case sendSent = "send.sent"
     case sendChecking = "send.checking"
     case sendSubmittedDetail = "send.submitted_detail"
@@ -1366,4 +1372,8 @@ enum OathStringKey: String, CaseIterable, Sendable {
     case permissionInvalid = "permissions.permissionInvalid"
     case wcContractAddress
     case wcWalletDescription
+    case swapAgreementLocality = "swap.agreement.locality"
+    case swapAgreementLaw = "swap.agreement.law"
+    case swapAgreementRisk = "swap.agreement.risk"
+    case swapAgreementAccept = "swap.agreement.accept"
 }

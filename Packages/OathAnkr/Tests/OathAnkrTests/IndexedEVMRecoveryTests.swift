@@ -92,6 +92,25 @@ final class IndexedEVMRecoveryTests: XCTestCase, @unchecked Sendable {
         return try await IndexedEVMClient(chain: chain, apiKey: "primaryFixture", alchemyAPIKey: key, transport: transport)
             .inventory(owner: recoveryOwner, tracked: [token])
     }
+    // The three RPC-only networks deliberately have no configured recovery
+    // provider. A generic Alchemy key must not enable an invented endpoint.
+    func testRPCOnlyNetworksRetainOutageInsteadOfInventingAnEmptyInventory() async throws {
+        for chain in IndexedEVMChain.allCases where chain.usesRPCCatalog {
+            for failure in [IndexedRecoveryTransport.Failure.tls, .afterHead, .http(429), .http(503)] {
+                let transport = IndexedRecoveryTransport(chain: chain, failure: failure)
+                do {
+                    _ = try await inventory(transport, chain: chain)
+                    XCTFail("Expected RPC outage for \(chain)")
+                } catch {
+                    if case .http(let status) = failure { XCTAssertEqual(error as? AnkrError, .http(status)) }
+                    else { XCTAssertEqual(error as? AnkrError, .transport) }
+                }
+                let counts = await transport.counts()
+                XCTAssertGreaterThan(counts.0, 0)
+                XCTAssertEqual(counts.1, 0)
+            }
+        }
+    }
     func testBothChainsRecoverTLSAndPreserveExactBalances() async throws {
         // RPC-catalog chains have separate RPCMainnetTests fixtures.
         for chain in IndexedEVMChain.allCases.filter({ !$0.usesRPCCatalog }) {
@@ -152,7 +171,8 @@ final class IndexedEVMRecoveryTests: XCTestCase, @unchecked Sendable {
                 let transport = IndexedRecoveryTransport(chain: chain, failure: .both)
                 do { _ = try await inventory(transport, chain: chain, key: key); XCTFail("Never fabricate a zero balance") }
                 catch { XCTAssertEqual(error as? AnkrError,.transport) }
-                let counts = await transport.counts(); XCTAssertEqual(counts.0,3); XCTAssertEqual(counts.1,key == nil && ![.story, .celo, .chiliz, .filecoin, .sei, .zerog, .iotex].contains(chain) ? 0:3)
+                let counts = await transport.counts(); XCTAssertEqual(counts.0,3); let hasBackup = !chain.usesRPCCatalog && (key != nil || ![.unichain, .monad].contains(chain))
+                XCTAssertEqual(counts.1, hasBackup ? 3 : 0)
             }
         }
     }

@@ -452,13 +452,16 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
 struct OathNavigationSheetDetentAnchor: UIViewControllerRepresentable {
     let contentHeight: CGFloat?
     let reduceMotion: Bool
-
+    // For measurements taken below the navigation bar, add that inset once.
+    // A presentation-level owner can also receive an already measured sheet height.
+    var addsNavigationInset = true
     var onMeasuredHeight: ((CGFloat) -> Void)? = nil
 
     func makeUIViewController(context: Context) -> Controller { Controller() }
     func updateUIViewController(_ controller: Controller, context: Context) {
         controller.contentHeight = contentHeight
         controller.reduceMotion = reduceMotion
+        controller.addsNavigationInset = addsNavigationInset
         controller.onMeasuredHeight = onMeasuredHeight
         controller.scheduleUpdate()
     }
@@ -466,6 +469,7 @@ struct OathNavigationSheetDetentAnchor: UIViewControllerRepresentable {
     @MainActor final class Controller: UIViewController {
         var contentHeight: CGFloat?
         var reduceMotion = false
+        var addsNavigationInset = true
         var onMeasuredHeight: ((CGFloat) -> Void)?
         private weak var fittedSheet: UISheetPresentationController?
         private var resolvedHeight: CGFloat?
@@ -517,18 +521,21 @@ struct OathNavigationSheetDetentAnchor: UIViewControllerRepresentable {
                     guard !controller.isBeingDismissed else { return }
                     // This anchor occupies the navigation content below its
                     // toolbar. The system adds the bottom safe area itself.
-                    let topInset = max(0, view.convert(.zero, to: controller.view).y)
+                    let topInset = addsNavigationInset ? max(0, view.convert(.zero, to: controller.view).y) : 0
                     let scale = max(traitCollection.displayScale, 1)
                     let height = contentHeight.map { ceil(($0 + topInset) * scale) / scale }
                     let isNewSheet = fittedSheet !== sheet
                     guard isNewSheet || height != resolvedHeight else { return }
                     fittedSheet = sheet
-                    resolvedHeight = height
                     if let onMeasuredHeight {
+                        resolvedHeight = height
                         if let height { onMeasuredHeight(height) }
                         return
                     }
                     let changes = {
+                        // Keep the installed detent at its old value until UIKit
+                        // captures the start of the native resize animation.
+                        self.resolvedHeight = height
                         if isNewSheet {
                             self.installDetent(on: sheet)
                         } else {

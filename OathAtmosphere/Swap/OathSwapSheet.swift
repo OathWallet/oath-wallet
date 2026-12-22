@@ -27,6 +27,7 @@ enum OathReviewedSwap: Sendable {
 }
 
 struct OathSwapSheet: View {
+    @Binding var agreementStage: OathSwapAgreementStage
     let review: OathSwapReview
     let quote: OathSwapQuoteModel
     let format: OathSendAmountFormat
@@ -34,6 +35,7 @@ struct OathSwapSheet: View {
     let session: OathWalletSession
     let currency: String
     let payPrice: Decimal?
+    var receivePrice: Decimal? = nil
     let preparation: OathSwapPreparation?
     let routePreparation: OathSwapRoutePreparation?
     let checkoutChanged: (Bool) -> Void
@@ -91,8 +93,11 @@ struct OathSwapSheet: View {
         return navigation
     }
 
+    private var showsCheckout: Bool { agreementStage == .accepted && session.isUnlocked }
+
     private var pageID: String {
-        phase == .passcode ? "passcode" : "review"
+        guard showsCheckout else { return agreementStage == .loading ? "agreement.loading" : "agreement" }
+        return phase == .passcode ? "passcode" : "review"
     }
 
     private var footer: some View {
@@ -105,26 +110,28 @@ struct OathSwapSheet: View {
         .disabled(working || !canContinue || (notice ?? blockingNotice) != nil)
         .accessibilityIdentifier("swap.authorize")
         .frame(maxWidth: OathActionMetrics.maximumWidth)
-        .padding(.horizontal, 20).padding(.vertical, 14).frame(maxWidth: .infinity)
+        .padding(.horizontal, 20).padding(.top, 14).frame(maxWidth: .infinity)
         .background(Color(uiColor: OathSurfaceColors.groupedCanvas))
         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { footerHeight = $0 }
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            OathContentSizedSheet(contentID: pageID, navigation: navigation, opaqueBackground: true,
-                                  bottomActionHeight: phase == .review ? footerHeight : 0) {
-                content.fixedSize(horizontal: false, vertical: true)
+            // Keep the same native detent while agreement, review and passcode change height.
+            OathContentSizedSheet(contentID: pageID, navigation: showsCheckout ? navigation : nil, opaqueBackground: true,
+                                  bottomActionHeight: showsCheckout && phase == .review ? footerHeight : 0) {
+                if showsCheckout {
+                    content.fixedSize(horizontal: false, vertical: true)
+                } else {
+                    OathSwapAgreementGate(state: $agreementStage, onClose: { dismiss() })
+                }
             }
-            if phase == .review { footer }
+            if showsCheckout && phase == .review { footer }
         }
         .presentationCompactAdaptation(.sheet)
-        .interactiveDismissDisabled(working)
+        .interactiveDismissDisabled(working || (!showsCheckout && agreementStage == .saving))
         .environment(\.oathShimmersWhileLoading, false)
-        .onAppear {
-            visible = true
-            refreshBiometry()
-        }
+        .onAppear { visible = true }
         .onDisappear {
             visible = false
             if !working { pending?.work.claimed = false }
@@ -132,7 +139,7 @@ struct OathSwapSheet: View {
         .onChange(of: scene) { _, next in
             if next == .background, pinned != nil || pending != nil { interrupted = true }
         }
-        .onChange(of: scene == .active && session.security.biometricsEnabled && !session.biometricRepairNeeded) { _, active in
+        .onChange(of: showsCheckout && scene == .active && session.security.biometricsEnabled && !session.biometricRepairNeeded, initial: true) { _, active in
             if active { refreshBiometry() }
         }
         .onChange(of: session.isUnlocked) { _, unlocked in if !unlocked { dismiss() } }
@@ -143,11 +150,16 @@ struct OathSwapSheet: View {
         case .review:
             let selection = displayed
             let issue = notice ?? (pinned == nil ? blockingNotice : nil)
+            let valuationRoute = selection?.routeDraft?.route ?? selection?.first.quote.previewRoute() ?? route
+            let values = valuationRoute.flatMap { OathSwapQuoteValues(route: $0, receiveAtomic: selection?.payout,
+                payPrice: payPrice, receivePrice: receivePrice, currency: currency, exchangeRate: session.portfolio?.displayExchangeRate) }
+            let money = OathAssetAmountFormat(locale: strings.language.locale, selectedCurrencyCode: currency)
             VStack(spacing: 0) {
                 OathSwapPayoutSummary(review: review, route: route, preparing: selection == nil && issue == nil, format: format,
                                       reviewedReceive: selection?.payout, reviewedMinimum: selection?.minimum,
+                                      estimatedFiat: values?.estimatedFiat(locale: strings.language.locale) { money.money($0) },
                                       maximumFee: reviewedFee(selection), totalDebit: selection == nil ? consent?.maximumDebit : nil)
-                if let issue {
+                if let issue, !issue.refreshesAutomatically {
                     let deposit = issue.nativeDeposit(source: review.source.network)
                     OathSwapInlineFeedback(notice: issue,
                         actionTitle: deposit.map { strings.format(.receiveAssetTitle, $0.symbol) } ?? strings.text(issue.recoveryKey ?? .sendEditAmount)) {
@@ -219,7 +231,7 @@ struct OathSwapSheet: View {
     }
 
     private func begin(_ selection: OathReviewedSwap) {
-        guard visible, phase == .review, !working, pinned == nil, notice == nil, canContinue, blockingNotice == nil,
+        guard visible, showsCheckout, phase == .review, !working, pinned == nil, notice == nil, canContinue, blockingNotice == nil,
               offer?.order.id == selection.order.id, selection.order.isCurrent(in: session), scene == .active else { return }
         guard quote.isFresh(for: review), (0...90).contains(Date.now.timeIntervalSince(selection.first.created)) else { retry(); return }
         OathSwapTiming.mark("Checkout tapped", selection.order.id)
@@ -249,7 +261,7 @@ struct OathSwapSheet: View {
     }
 
     private func beginQuoted() {
-        guard visible, phase == .review, !working, pending == nil, pinned == nil, canContinue,
+        guard visible, showsCheckout, phase == .review, !working, pending == nil, pinned == nil, canContinue,
               notice == nil, blockingNotice == nil, scene == .active else { return }
         guard quote.canOpenReview(for: review), let route, let work = makeWork() else { retry(); return }
         if work.claimed { didPrepare(); return }
@@ -314,7 +326,10 @@ struct OathSwapSheet: View {
         case OathWalletError.throttled: phase = .passcode; passcodeError = .unlockWait
         default:
             cancelAuthorization()
-            notice = .preparation(error, source: review.source)
+            let issue = OathSwapNotice.preparation(error, source: review.source)
+            // Only refresh the quote. A new authorization always requires another tap.
+            if issue.refreshesAutomatically { retry() }
+            else { notice = issue }
         }
     }
 
@@ -574,6 +589,7 @@ struct OathSwapPayoutSummary: View {
     let format: OathSendAmountFormat
     var reviewedReceive: String? = nil
     var reviewedMinimum: String? = nil
+    var estimatedFiat: String? = nil
     var maximumFee: String? = nil
     var totalDebit: String? = nil
     @Environment(\.oathLocalizer) private var strings
@@ -591,7 +607,7 @@ struct OathSwapPayoutSummary: View {
         let minimum = (reviewedMinimum ?? route?.toAmountMin).flatMap { OathSwapReviewAmount($0, decimals: decimals, role: .minimumPayout) }
         let canExpand = [pay, receive, minimum].contains { $0?.isAbbreviated == true }
         VStack(spacing: 0) {
-            precisionControl(.wcEstimatedReceive, amount: receive, asset: review.destination, canExpand: canExpand) {
+            precisionControl(.wcEstimatedReceive, amount: receive, asset: review.destination, canExpand: canExpand, valuation: estimatedFiat) {
                 VStack(spacing: 5) {
                     OathSwapAssetLogo(asset: review.destination, size: receiveLogoSize)
                         .clipShape(Circle())
@@ -601,6 +617,9 @@ struct OathSwapPayoutSummary: View {
                     Text(verbatim: strings.text(.wcEstimatedReceive))
                         .oathFont(.subheadline, weight: .medium).foregroundStyle(.secondary)
                     payoutAmount(receive)
+                    if let estimatedFiat {
+                        Text(verbatim: estimatedFiat).oathFont(.subheadline).foregroundStyle(.secondary)
+                    }
                     networkLabel(review.destination)
                 }
                 .multilineTextAlignment(.center)
@@ -729,7 +748,7 @@ struct OathSwapPayoutSummary: View {
     }
 
     private func precisionControl<Content: View>(_ label: OathStringKey, amount: OathSwapReviewAmount?,
-                                                asset: OathSwapAsset, canExpand: Bool,
+                                                asset: OathSwapAsset, canExpand: Bool, valuation: String? = nil,
                                                 @ViewBuilder content: () -> Content) -> some View {
         let interactive = canExpand && amount != nil
         let amountLabel = strings.invariant(number(amount) + " " + asset.symbol)
@@ -745,6 +764,6 @@ struct OathSwapPayoutSummary: View {
             }
         }
         .accessibilityLabel(Text(verbatim: strings.text(label)))
-        .accessibilityValue(Text(verbatim: [amountLabel, asset.network.chain.name, state].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityValue(Text(verbatim: [amountLabel, valuation, asset.network.chain.name, state].compactMap { $0 }.joined(separator: ", ")))
     }
 }

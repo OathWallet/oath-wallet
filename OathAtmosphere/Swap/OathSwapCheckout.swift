@@ -54,7 +54,7 @@ struct OathSwapCheckout: Identifiable, Hashable, Sendable {
             guard record.walletID == snapshot.wallet.id, record.networkID == chain.id,
                   record.supportsActiveUse, OathScanAddress.decode(record.address, chain: chain) != nil else { return false }
             if filterBySelection, let scope = session.selectedHomeAccount,
-               (scope.family == .evm && chain.isEVM || scope.family == .solana && chain == .solana) {
+               scope.family.owns(network: chain.id) {
                 return record.derivationPath == scope.path
             }
             return true

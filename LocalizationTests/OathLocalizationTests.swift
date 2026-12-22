@@ -1,6 +1,7 @@
 import XCTest
 import UIKit
 import SwiftUI
+import OathDatabase
 @testable import OathAtmosphere
 
 final class OathLocalizationTests: XCTestCase {
@@ -67,7 +68,7 @@ final class OathLocalizationTests: XCTestCase {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let previousKeyWindow = scene.keyWindow
         let window = UIWindow(windowScene: scene)
-        window.overrideUserInterfaceStyle = .light
+        window.overrideUserInterfaceStyle = .dark
         let sample = AppearanceSample()
         window.rootViewController = UIHostingController(rootView:
             AppearanceProbe(sample: sample))
@@ -87,7 +88,7 @@ final class OathLocalizationTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(50))
         }
         XCTAssertEqual(sample.scheme, .dark)
-        window.overrideUserInterfaceStyle = .light
+        host.rootView = root(.light)
         for _ in 0..<30 where sample.scheme != .light {
             try await Task.sleep(for: .milliseconds(50))
         }

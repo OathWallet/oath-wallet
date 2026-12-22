@@ -20,7 +20,7 @@ enum OathHDPathBindings {
     }
 }
 
-/// Shared EVM/Solana editor. Only the selected numeric component is a text input;
+/// Shared HD account editor. Only the selected numeric component is a text input;
 /// the complete path remains visible, with native number-pad and Stepper editing.
 struct OathHDPathEditor: View {
     @Binding var draft: HDAccountPathDraft
@@ -33,7 +33,7 @@ struct OathHDPathEditor: View {
     init(draft: Binding<HDAccountPathDraft>, number: Int,
          focusedPath: FocusState<UUID?>.Binding, onRemove: @escaping () -> Void) {
         _draft = draft; self.number = number; self.focusedPath = focusedPath; self.onRemove = onRemove
-        _selection = State(initialValue: draft.wrappedValue.family == .solana
+        _selection = State(initialValue: draft.wrappedValue.family != .evm
             ? min(2, draft.wrappedValue.components.count - 1) : draft.wrappedValue.components.count - 1)
     }
 
@@ -42,7 +42,7 @@ struct OathHDPathEditor: View {
     private func componentLabel(_ index: Int) -> String {
         // The third BIP44 component is the account. Other custom structures use
         // position labels without claiming a specific derivation convention.
-        if index == 2, draft.components.first?.value == 44, draft.components.first?.hardened == true {
+        if index == 2, draft.family.isUTXO || draft.components.first?.value == 44, draft.components.first?.hardened == true {
             return strings.text(.walletAccount)
         }
         return strings.format(.hdPathComponent, strings.number(index + 1))
@@ -59,11 +59,11 @@ struct OathHDPathEditor: View {
                         draft.appendComponent(); selection = draft.components.count - 1
                         focusedPath.wrappedValue = draft.id
                     } label: { Label(strings.text(.hdPathAddComponent), systemImage: "plus") }
-                    .disabled(draft.components.count >= HDAccountPathDraft.maximumComponents)
+                    .disabled(draft.family.isUTXO || draft.components.count >= HDAccountPathDraft.maximumComponents)
                     Button {
                         draft.removeLastComponent(); selection = selected
                     } label: { Label(strings.text(.hdPathRemoveComponent), systemImage: "minus") }
-                    .disabled(draft.components.count <= 1)
+                    .disabled(draft.family.isUTXO || draft.components.count <= 1)
                     Divider()
                     Button(role: .destructive) {
                         if focusedPath.wrappedValue == draft.id { focusedPath.wrappedValue = nil }
@@ -93,6 +93,7 @@ struct OathHDPathEditor: View {
                                             in: RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(.plain)
+                        .disabled(!draft.canEditComponent(at: index))
                         .accessibilityLabel(componentLabel(index))
                         .accessibilityValue(value.text)
                         .accessibilityAddTraits(index == selected ? .isSelected : [])

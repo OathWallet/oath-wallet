@@ -271,6 +271,8 @@ public struct SendRecord: Codable, Equatable, Sendable, FetchableRecord, Persist
     public var signedPayload: Data?
     public var transactionID: String?
     public var failureCode: String?
+    /// First handoff to the broadcaster. A dispatch does not imply network acceptance.
+    public internal(set) var broadcastStartedAt: Double?
     public var createdAt: Double
     public var updatedAt: Double
     public init(id: String, walletID: String, accountID: String, networkID: String, assetID: String, idempotencyKey: String, recipient: String, amountAtomic: String, state: String, nonce: String? = nil, signedPayload: Data? = nil, transactionID: String? = nil, failureCode: String? = nil, createdAt: Double, updatedAt: Double) {

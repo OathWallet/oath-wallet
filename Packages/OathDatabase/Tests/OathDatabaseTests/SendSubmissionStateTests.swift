@@ -35,11 +35,13 @@ extension EVMSendJournalTests {
             try await db.queueEVMSend(sendID: "included", plan: plan)
             let signed = try EVMSendCrypto.sign(plan, privateKey: key)
             try await db.journalEVMSignature(sendID: "included", signed: signed)
-            _ = try await db.transitionSend("included", from: "signed", to: "broadcast")
+            let broadcast = try await db.transitionSend("included", from: "signed", to: "broadcast")
+            let submittedAt = Date(timeIntervalSince1970: try XCTUnwrap(broadcast.broadcastStartedAt))
             try await db.settleEVMSend(sendID: "included", receipt: .init(hash: signed.hash, outcome: .accepted))
             var observer = db.observeSendSubmission(walletID: "w1", networkID: network.rawValue, hash: signed.hash).makeAsyncIterator()
             let pending = try await observer.next()
             XCTAssertEqual(pending??.outcome, .submitted)
+            XCTAssertEqual(pending??.submittedAt, submittedAt)
             let inclusion = EVMSendInclusion(succeeded: true, blockHash: "0x" + String(repeating: "a", count: 64), fee: 500, height: 123, timestamp: 123)
             try await db.settleEVMSend(sendID: "included", receipt: .init(hash: signed.hash, outcome: .accepted, inclusion: inclusion))
             let confirmed = try await observer.next()
@@ -51,9 +53,11 @@ extension EVMSendJournalTests {
             let reopened = try await OathDatabase.open(at: folder.appendingPathComponent("db.sqlite"))
             let restored = try await reopened.sendSubmission(walletID: "w1", networkID: network.rawValue, hash: signed.hash)
             XCTAssertEqual(restored?.outcome, .confirmed)
+            XCTAssertEqual(restored?.submittedAt, submittedAt)
             try await db.settleEVMSend(sendID: "included", receipt: .init(hash: signed.hash, outcome: .unknown))
             let reorg = try await observer.next()
             XCTAssertEqual(reorg??.outcome, .awaitingConfirmation)
+            XCTAssertEqual(reorg??.submittedAt, submittedAt)
             let reverted = EVMSendInclusion(succeeded: false, blockHash: "0x" + String(repeating: "b", count: 64), fee: 500, height: 124, timestamp: 124)
             try await db.settleEVMSend(sendID: "included", receipt: .init(hash: signed.hash, outcome: .accepted, inclusion: reverted))
             let failed = try await observer.next()
@@ -118,10 +122,16 @@ extension EVMSendJournalTests {
             try await db.pool.write { sql in
                 try TransactionRecord(id: network + ":hash", networkID: network, hash: "hash", state: "pending", timestamp: 1, updatedAt: 1).insert(sql)
                 try sql.execute(sql: "INSERT INTO \(table)(sendID,plan) VALUES('s',X'00')")
-                try sql.execute(sql: "UPDATE sends SET state='broadcast',signedPayload=X'00',transactionID=? WHERE id='s'", arguments: [network + ":hash"])
+                try sql.execute(sql: "UPDATE sends SET state='signed',signedPayload=X'00',transactionID=? WHERE id='s'", arguments: [network + ":hash"])
             }
             let before = try await db.sendSubmission(walletID: "w", networkID: network, hash: "hash")
             XCTAssertEqual(before?.accepted, false, network)
+            XCTAssertNil(before?.submittedAt, network)
+            let broadcast = try await db.transitionSend("s", from: "signed", to: "broadcast")
+            let submittedAt = Date(timeIntervalSince1970: try XCTUnwrap(broadcast.broadcastStartedAt))
+            let dispatched = try await db.sendSubmission(walletID: "w", networkID: network, hash: "hash")
+            XCTAssertEqual(dispatched?.outcome, .checking, network)
+            XCTAssertEqual(dispatched?.submittedAt, submittedAt, network)
             if table == "bitcoinSendPlans" {
                 do { try await db.acknowledgeBitcoinSend("s", hash: "wrong"); XCTFail("Wrong hash accepted") } catch {}
                 try await db.acknowledgeBitcoinSend("s", hash: "hash")
@@ -133,9 +143,19 @@ extension EVMSendJournalTests {
             }
             let after = try await db.sendSubmission(walletID: "w", networkID: network, hash: "hash")
             XCTAssertEqual(after?.accepted, true, network)
+            XCTAssertEqual(after?.submittedAt, submittedAt, network)
             try await db.pool.write { try $0.execute(sql: "UPDATE sends SET state='failed' WHERE id='s'") }
             let failed = try await db.sendSubmission(walletID: "w", networkID: network, hash: "hash")
             XCTAssertEqual(failed?.accepted, false, network)
+            XCTAssertEqual(failed?.submittedAt, submittedAt, network)
+            // A pre-migration send only has a date if its provider acknowledgement was recorded.
+            try await db.pool.write { try $0.execute(sql: "UPDATE sends SET broadcastStartedAt=NULL WHERE id='s'") }
+            let legacy = try await db.sendSubmission(walletID: "w", networkID: network, hash: "hash")
+            if table == "bitcoinSendPlans" {
+                XCTAssertNotNil(legacy?.submittedAt, network)
+            } else {
+                XCTAssertEqual(legacy?.submittedAt, network == "sui" ? nil : Date(timeIntervalSince1970: 1), network)
+            }
             try await db.reconcileWalletLifecycle([.init(id: "w", deletedAt: 10)])
             let deleted = try await db.sendSubmission(walletID: "w", networkID: network, hash: "hash")
             XCTAssertNil(deleted)

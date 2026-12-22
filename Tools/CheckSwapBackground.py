@@ -24,6 +24,13 @@ quote_draft = editor[editor.index('    private var quoteDraft:'):editor.index(' 
 assert 'maximumRequest' not in quote_draft, 'Max must not suppress estimate discovery'
 funding = (root / 'OathAtmosphere/Swap/OathSwapFunding.swift').read_text()
 sheet = (root / 'OathAtmosphere/Swap/OathSwapSheet.swift').read_text()
+receipt = (root / 'OathAtmosphere/Swap/OathSwapReceiptSpotlight.swift').read_text()
+assert '.sendRefreshQuote' not in editor + sheet + receipt
+assert 'quote.loadForEditor(' in editor and 'swap.catalogError' not in editor
+assert 'if pay?.marksAmountInvalid == true { return (pay, nil) }' in editor
+assert '!notice.refreshesAutomatically' in editor and '!issue.refreshesAutomatically' in sheet
+funding_task = editor[editor.index('    private var fundingTask:'):editor.index('    private var balanceKey:')]
+assert 'key.id.accounts != nil' in funding_task, 'Indicative estimates must not wait for funding before refreshing'
 assert 'firstAvailable: true' in funding
 assert 'private typealias FundingKey = OathSwapFundingIdentity' in editor
 funding_identity = editor[editor.index('    private var fundingKey:'):editor.index('    private var fundingTask:')]

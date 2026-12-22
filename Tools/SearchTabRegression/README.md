@@ -5,14 +5,14 @@ This small simulator-only fixture compiles the production
 rows and minimal localization dependencies; it does not initialize a vault, send
 network requests, or access a real wallet.
 
-The test checks Wallet → Search → Close → History → Search → Close → Wallet →
-Search, including filtering, the context-specific placeholder, keyboard
-submission, bottom field placement with/without the keyboard, and absence of a
-persistent field on browsing tabs. It also checks Search → asset → Home using
+The test opens History from the Wallet toolbar, checks its transaction search
+field, then returns to Wallet and opens asset search from the bottom bar.
+It checks filtering, the placeholder, keyboard submission and bottom field
+placement with and without the keyboard. It also checks Search → asset → Home using
 both native Back and the edge-swipe gesture, with the keyboard visible or
 dismissed, then reopens search to check that the previous query was cleared.
-The fixture mirrors Home's selection handoff and compiles the production search
-presentation modifier; the full-app counterpart is
+The fixture uses Home's tab behavior and a native SwiftUI search field.
+The full-app counterpart for the custom asset search row is
 `OathWalletHomeUITests.testNativeHomeBarsAndAssetSearch`.
 
 Asset selection closes the native search presentation and routes through Home's

@@ -4,11 +4,14 @@ import XCTest
 
 private actor BatchTraffic {
     var sizes: [String: [Int]] = [:]
+    var windows: [Int] = []
+    func recordWindow(_ count: Int) { windows.append(count) }
     var active = 0
     var peak = 0
-    func begin(host: String, count: Int) {
+    func begin(host: String, count: Int) -> Int {
         sizes[host, default: []].append(count)
         active += 1; peak = max(peak, active)
+        return sizes[host, default: []].count
     }
     func end() { active -= 1 }
 }
@@ -18,22 +21,28 @@ private actor BatchWire: ElectrumTransport {
     let traffic: BatchTraffic
     let failAt: Int?
     let bias: Int64
-    var batches = 0
     init(_ server: ElectrumServer, traffic: BatchTraffic, failAt: Int? = nil, bias: Int64 = 0) {
         self.server = server; self.traffic = traffic; self.failAt = failAt; self.bias = bias
     }
     nonisolated func close() {}
+    func exchangeBatches(_ batches: [Data], timeout: TimeInterval) async throws -> [Data] {
+        if batches.count == 1 { return [try await exchange(batches[0], timeout: timeout)] }
+        await traffic.recordWindow(batches.count)
+        let replies = try await BitcoinConcurrent.map(batches, limit: 4) { batch in
+            try await self.exchange(batch, timeout: timeout)
+        }
+        return replies.reversed()
+    }
     func exchange(_ data: Data, timeout: TimeInterval) async throws -> Data {
         let calls = try XCTUnwrap(JSONDecoder().decode(JSONValue.self, from: data).array)
-        if calls.first?["method"]?.string == "server.version" {
+        if ["server.version", "blockchain.headers.subscribe"].contains(calls.first?["method"]?.string ?? "") {
             return try await StubTransport(.empty).exchange(data, timeout: timeout)
         }
         guard calls.count <= server.batchLimit else { throw BitcoinError.batchUnsupported }
-        batches += 1
-        await traffic.begin(host: server.host, count: calls.count)
+        let number = await traffic.begin(host: server.host, count: calls.count)
         do {
             try await Task.sleep(for: .milliseconds(5))
-            if batches == failAt { throw BitcoinError.disconnected }
+            if number == failAt { throw BitcoinError.disconnected }
             let values = try calls.map { call -> JSONValue in
                 let hash = try XCTUnwrap(call["params"]?.array?.first?.string)
                 let amount = try XCTUnwrap(Int64(hash.suffix(8), radix: 16)) + 1 + bias
@@ -59,8 +68,70 @@ private actor BatchWire: ElectrumTransport {
     }
 }
 
+private actor MempoolChangeWire: ElectrumTransport {
+    private(set) var reads = 0
+    nonisolated func close() {}
+    func exchange(_ data: Data, timeout: TimeInterval) async throws -> Data {
+        let calls = try XCTUnwrap(JSONDecoder().decode(JSONValue.self, from: data).array)
+        if calls.first?["method"]?.string == "blockchain.scripthash.get_balance" {
+            reads += 1
+            if reads == 1 { return try await StubTransport(.inconsistent).exchange(data, timeout: timeout) }
+        }
+        return try await StubTransport(.empty).exchange(data, timeout: timeout)
+    }
+}
+
 final class ElectrumBatchingTests: XCTestCase, @unchecked Sendable {
     private func hashes(_ count: Int) -> [String] { (0..<count).map { String(format: "%064x", $0) } }
+
+    func testStableSnapshotPipelinesWithinPeerCapsAndOrdersReversedFrames() async throws {
+        let input = hashes(160)
+        for cap in [12, 300] {
+            let traffic = BatchTraffic()
+            let pool = ElectrumPool(servers: [.init("peer", batchLimit: cap)]) { BatchWire($0, traffic: traffic) }
+            let snapshot = try await pool.withStableSnapshot { try await $0.query(scriptHashes: input) }
+            XCTAssertEqual(snapshot.value.map(\.confirmed), Array(1...160).map(Int64.init))
+            let windows = await traffic.windows, sizes = await traffic.sizes["peer"] ?? []
+            XCTAssertEqual(windows, cap == 12 ? Array(repeating: 4, count: 10) : [4, 3])
+            XCTAssertTrue(sizes.allSatisfy { $0 <= cap && $0.isMultiple(of: 3) })
+            XCTAssertEqual(sizes.reduce(0, +), 480)
+        }
+    }
+
+    func testIncompleteRepeatedAndMixedFramesCannotSatisfySnapshot() throws {
+        func response(_ ids: [Int]) throws -> Data {
+            try JSONEncoder().encode(ids.map { ["id": $0, "result": $0] })
+        }
+        let batches: [Set<Int>] = [[1, 2], [3, 4]]
+        for ids in [[[1, 2]], [[1, 2], [1, 2]], [[1, 2], [3]], [[1, 4], [2, 3]], [[1, 2], [3, 5]]] {
+            let frames = try ids.map(response)
+            XCTAssertThrowsError(try ElectrumBatch.decode(frames, expecting: batches, context: [:])) {
+                XCTAssertEqual($0 as? BitcoinError, .invalidResponse)
+            }
+        }
+    }
+
+    func testDisconnectDiscardsPipelineAndRetriesAsSingleBatches() async throws {
+        let traffic = BatchTraffic(), input = hashes(16)
+        let pool = ElectrumPool(servers: [.init("peer", batchLimit: 12)]) {
+            BatchWire($0, traffic: traffic, failAt: 2)
+        }
+        // Only the pipelined attempt fails. Subsequent retries must start
+        // with a new wire and use single batches for this snapshot.
+        let snapshot = try await pool.withStableSnapshot { try await $0.query(scriptHashes: input) }
+        XCTAssertEqual(snapshot.value.map(\.confirmed), Array(1...16).map(Int64.init))
+        let windows = await traffic.windows
+        XCTAssertEqual(windows, [4])
+    }
+
+    func testMempoolDriftDoesNotPutPinnedConnectionOnCooldown() async throws {
+        let wire = MempoolChangeWire(), wallet = try BitcoinKeysTests.wallet()
+        let pool = ElectrumPool(servers: [.init("peer", batchLimit: 600)]) { _ in wire }
+        let snapshot = try await pool.withStableSnapshot { try await BitcoinDiscovery(query: $0).scan(wallet) }
+        try snapshot.value.validate(wallet: wallet, requiredThrough: [:])
+        let reads = await wire.reads
+        XCTAssertEqual(reads, 2)
+    }
 
     func testSmallFallbackDoesNotThrottleLargePeer() async throws {
         let traffic = BatchTraffic()

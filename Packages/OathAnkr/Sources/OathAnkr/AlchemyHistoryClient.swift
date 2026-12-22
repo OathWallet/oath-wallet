@@ -3,8 +3,8 @@ import OathDiagnostics
 
 /// Address-filtered discovery only. Consumers verify mined transactions and
 /// logs against receipts before committing them. Never use rounded `value`.
-struct AlchemyHistoryClient: Sendable {
-    enum Network: String, Sendable {
+public struct AlchemyHistoryClient: Sendable {
+    public enum Network: String, Sendable {
         case arc = "arc-mainnet", robinhood = "robinhood-mainnet"
         var chainID: Int { self == .arc ? ArcIdentity.chainID : RobinhoodIdentity.chainID }
         var diagnosticChain: String { self == .arc ? "arc" : "robinhood" }
@@ -16,7 +16,7 @@ struct AlchemyHistoryClient: Sendable {
     private let transport: any AnkrTransport
     private let permits = AnkrPermits(count: 1)
 
-    init(network: Network, apiKey: String, transport: any AnkrTransport) throws {
+    public init(network: Network, apiKey: String, transport: any AnkrTransport = AnkrHTTPTransport()) throws {
         guard !apiKey.isEmpty, apiKey.count <= 256,
               apiKey.utf8.allSatisfy({ (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) || $0 == 45 || $0 == 95 }) else { throw AnkrError.configurationMissing }
         self.network = network; self.transport = transport
@@ -24,11 +24,13 @@ struct AlchemyHistoryClient: Sendable {
     }
     func request(_ method: String, _ params: [SolanaJSON]) async throws -> Reply {
         try await OathDiagnostics.withChain(network.diagnosticChain) {
-            try await requestInContext(method, params)
+            let (values, raw) = try await batch([(method, params)])
+            return Reply(value: values[0], raw: raw)
         }
     }
-    private func requestInContext(_ method: String, _ params: [SolanaJSON]) async throws -> Reply {
-        let calls: SolanaJSON = .array([("eth_chainId", [SolanaJSON]()), (method, params)].enumerated().map { i, call in
+    private func batch(_ operations: [(String, [SolanaJSON])]) async throws -> ([SolanaJSON], Data) {
+        let requests = [("eth_chainId", [SolanaJSON]())] + operations
+        let calls: SolanaJSON = .array(requests.enumerated().map { i, call in
             .object(["jsonrpc": .string("2.0"), "id": .number(String(i)), "method": .string(call.0), "params": .array(call.1)])
         })
         var request = URLRequest(url: endpoint); request.httpMethod = "POST"; request.timeoutInterval = 20
@@ -43,21 +45,22 @@ struct AlchemyHistoryClient: Sendable {
                     guard status == 200 else { throw AnkrError.http(status) }
                     guard data.count <= 8 * 1024 * 1024 else { throw AnkrError.responseTooLarge }
                     let json = try JSONDecoder().decode(SolanaJSON.self, from: data)
-                    guard let rows = json.array, rows.count == 2,
-                          rows.allSatisfy({ $0["jsonrpc"].string == "2.0" }),
-                          rows.filter({ $0["id"].integer == 0 }).count == 1,
-                          rows.filter({ $0["id"].integer == 1 }).count == 1 else { throw AnkrError.invalidResponse }
-                    let chain = rows.first { $0["id"].integer == 0 }!, response = rows.first { $0["id"].integer == 1 }!
-                    guard try ArcIdentity.amount(Self.result(chain)) == String(network.chainID) else { throw AnkrError.wrongChain }
-                    let value = try Self.result(response)
-                    await permits.release(); return .init(value: value, raw: data)
+                    guard let rows = json.array, rows.count == requests.count else { throw AnkrError.invalidResponse }
+                    let ordered = rows.sorted { ($0["id"].integer ?? UInt64.max) < ($1["id"].integer ?? UInt64.max) }
+                    guard ordered.enumerated().allSatisfy({ id, row in
+                        row["jsonrpc"].string == "2.0" && row["id"].integer == UInt64(id)
+                    }) else { throw AnkrError.invalidResponse }
+                    guard try ArcIdentity.amount(Self.result(ordered[0])) == String(network.chainID) else { throw AnkrError.wrongChain }
+                    let values = try ordered.dropFirst().map(Self.result)
+                    await permits.release()
+                    return (values, data)
                 } catch {
                     OathDiagnostics.record(error, operation: "alchemy_history")
                     if Task.isCancelled || error is CancellationError { throw CancellationError() }
                     let retry: Bool
                     switch error {
                     case AnkrError.http(let status): retry = status == 429 || (500...599).contains(status)
-                    case AnkrError.transport: retry = true
+                    case AnkrError.transport, AnkrError.rpc(429): retry = true
                     default: retry = false
                     }
                     if retry && attempt < 2 { try await Task.sleep(for: .milliseconds(500 * (1 << attempt))); continue }
@@ -72,6 +75,42 @@ struct AlchemyHistoryClient: Sendable {
         guard case .object(let object) = row, let value = object["result"], !value.isNull else { throw AnkrError.invalidResponse }
         return value
     }
+    /// Look for one transfer in each direction. The nonce also catches failed
+    /// transactions, which do not produce a transfer. Both chains expose an
+    /// internal-transfer index. Use one chain-checked RPC envelope per five owners.
+    public func discoveryActivity(owners: [String]) async throws -> Set<String> {
+        let accounts = try owners.map(ArcIdentity.address)
+        let categories = ["external", "internal", "erc20", "erc721", "erc1155"]
+        var used = Set<String>()
+        for start in stride(from: 0, to: accounts.count, by: 5) {
+            let chunk = accounts[start..<min(start + 5, accounts.count)]
+            var operations: [(String, [SolanaJSON])] = []
+            for owner in chunk {
+                operations.append(("eth_getTransactionCount", [.string(owner), .string("latest")]))
+                for direction in ["fromAddress", "toAddress"] {
+                    let filter: SolanaJSON = .object([direction: .string(owner), "fromBlock": .string("0x0"),
+                        "toBlock": .string("latest"), "maxCount": .string("0x1"), "excludeZeroValue": .bool(false),
+                        "category": .array(categories.map(SolanaJSON.string))])
+                    operations.append(("alchemy_getAssetTransfers", [filter]))
+                }
+            }
+            let (values, _) = try await batch(operations)
+            for (offset, owner) in chunk.enumerated() {
+                if try ArcIdentity.amount(values[3 * offset]) != "0" { used.insert(owner) }
+                for (direction, field) in ["from", "to"].enumerated() {
+                    let response = values[3 * offset + 1 + direction]
+                    guard let rows = response["transfers"].array, rows.count <= 1 else { throw AnkrError.invalidResponse }
+                    if let row = rows.first {
+                        guard row[field].string?.lowercased() == owner, row["hash"].string.map(AnkrQuantity.hash) == true,
+                              row["category"].string.map(categories.contains) == true else { throw AnkrError.wrongAccount }
+                        used.insert(owner)
+                    } else if !response["pageKey"].isNull { throw AnkrError.incompleteInventory }
+                }
+            }
+        }
+        return used
+    }
+
     func transfers(owner: String, incoming: Bool, categories: [String], from: Int64 = 0,
                    through: Int64? = nil, ascending: Bool = false, cursor: String? = nil) async throws -> Page {
         try await OathDiagnostics.withChain(network.diagnosticChain) {

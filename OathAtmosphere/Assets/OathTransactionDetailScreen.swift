@@ -11,8 +11,20 @@ struct OathSubmittedTransactionDetail: View {
     let order: NativeSwapOrder
     let session: OathWalletSession
     @Environment(\.oathLocalizer) private var strings
-    @State private var item: ChainHistoryItem?
-    @State private var resolved = false
+    private struct JournalLookup {
+        let scope: [String]
+        let receipt: NativeSwapHistoryReceipt?
+    }
+    @State private var lookup: JournalLookup?
+    private var lookupScope: [String] { [order.walletID, order.id, currency] }
+    private var selected: ChainHistoryItem? {
+        if let lookup, lookup.scope == lookupScope { return lookup.receipt?.indexed }
+        return cachedItem
+    }
+    private var journal: NativeSwapOrder? {
+        if let lookup, lookup.scope == lookupScope { return lookup.receipt?.order }
+        return order
+    }
     @State private var failed = false
     @State private var retry = 0
 
@@ -24,49 +36,64 @@ struct OathSubmittedTransactionDetail: View {
     private var cachedItem: ChainHistoryItem? {
         guard currentWallet, let cached = session.homeHistory, cached.walletID == order.walletID,
               cached.currency == currency else { return nil }
-        return cached.items.first { $0.entry.accountID == order.accountID &&
+        let matches = cached.items.filter { $0.entry.accountID == order.accountID &&
             $0.entry.networkID == order.network && $0.entry.hash == order.hash }
+        return order.preferredHistoryItem(in: matches)
     }
 
     var body: some View {
         Group {
-            if currentWallet, let selected = item ?? (resolved ? nil : cachedItem) {
-                OathTransactionDetailScreen(entry: selected.entry, holding: selected.holding,
-                    networkName: OathImportChain(rawValue: selected.entry.networkID)?.name ?? selected.entry.networkID,
-                    currency: currency, balancesHidden: session.balancesHidden)
-            } else {
-                OathEmptyStateScrollView {
-                    OathEmptyState(title: strings.text(.assetTransaction), systemImage: "doc.text.magnifyingglass",
-                        description: strings.text(failed ? .sendLoadFailed : .swapWaitingForIndex), isError: failed) {
-                        if failed { OathButton(strings.text(.tryAgain)) { retry += 1 } }
-                        if currentWallet, let url = OathImportChain(rawValue: order.network)?.transactionExplorerURL(hash: order.hash) {
-                            Link(strings.text(.transactionViewExplorer), destination: url)
+            if currentWallet, let selected {
+                OathTransactionDetailScreen(item: selected, currency: currency, balancesHidden: session.balancesHidden, loadDatabase: session.vault.database)
+            } else if currentWallet, let order = journal {
+                // A signature is durable before the indexer produces activity rows.
+                // Show the actual journal evidence while observing that handoff.
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        let status = OathSwapReceiptStatus.transaction(stage: order.stage, outcome: order.verifiedOutcome,
+                            chain: order.chainState, bridge: order.source != order.destination)
+                        OathSettingsRow(title: strings.text(.transactionStatus), value: strings.text(status.title), accessory: .none)
+                        if order.stage == "swap", let saved = order.receiptDetails,
+                           let units = OathSendAmount.units(saved.amount, decimals: saved.decimals) {
+                            OathSettingsRow(title: strings.text(.pay), value: session.balancesHidden ? "••••" : units + " " + order.pay, accessory: .none)
                         }
+                        if let payout = order.payout, let units = OathSendAmount.units(payout.amount, decimals: payout.decimals) {
+                            OathSettingsRow(title: strings.text(.assetReceived), value: session.balancesHidden ? "••••" : units + " " + payout.symbol, accessory: .none)
+                        }
+                        if let time = order.signedAt {
+                            OathSettingsRow(title: strings.text(.assetTime), value: Date(timeIntervalSince1970: time).formatted(
+                                .dateTime.day().month(.abbreviated).year().hour().minute().locale(strings.language.locale)), accessory: .none)
+                        }
+                        OathSettingsRow(title: strings.text(.tokenNetwork), value: OathImportChain(rawValue: order.network)?.name ?? order.network, accessory: .none)
+                        if let url = OathImportChain(rawValue: order.network)?.transactionExplorerURL(hash: order.hash) {
+                            Link(strings.text(.transactionViewExplorer), destination: url).padding(20)
+                        }
+                        if failed { OathButton(strings.text(.tryAgain)) { retry += 1 }.padding(20) }
                     }
                 }
                 .navigationTitle(strings.text(.assetTransaction))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar(.hidden, for: .bottomBar, .tabBar)
+            } else if currentWallet {
+                OathEmptyState(strings.text(.assetTransaction), systemImage: "doc.text.magnifyingglass",
+                    description: strings.text(.sendLoadFailed))
             }
         }
         .task(id: "\(order.id):\(currency):\(currentWallet):\(retry)") {
-            item = nil
-            resolved = false
             failed = false
-            guard currentWallet else { return }
+            guard currentWallet else { lookup = nil; return }
+            let scope = lookupScope
             await OathDiagnostics.withChain(order.network) {
                 await OathDiagnostics.$operationID.withValue(UUID()) {
                     do {
                         let database = try await session.vault.database()
-                        for try await value in database.observeNativeSwapTransaction(walletID: order.walletID, id: order.id, currency: currency) {
+                        for try await value in database.observeNativeSwapHistoryReceipt(walletID: order.walletID, id: order.id, currency: currency) {
                             guard !Task.isCancelled, currentWallet else { return }
-                            item = value
-                            resolved = true
+                            lookup = JournalLookup(scope: scope, receipt: value)
                         }
                     } catch {
                         guard !Task.isCancelled, currentWallet else { return }
                         OathDiagnostics.record(error, component: "history", operation: "resolve_submitted_transaction")
-                        resolved = true
                         failed = true
                     }
                 }
@@ -76,11 +103,13 @@ struct OathSubmittedTransactionDetail: View {
 }
 
 struct OathTransactionDetailScreen: View {
-    let entry: HistoryEntry
-    let holding: Holding
-    let networkName: String
+    let item: ChainHistoryItem
+    private var entry: HistoryEntry { item.entry }
+    private var holding: Holding { item.holding }
+    private var networkName: String { OathImportChain(rawValue: entry.networkID)?.name ?? entry.networkID }
     let currency: String
     let balancesHidden: Bool
+    let loadDatabase: @Sendable () async throws -> OathDatabase
     var includesSwap = true
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.colorScheme) private var colorScheme
@@ -90,7 +119,19 @@ struct OathTransactionDetailScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var bitcoinEvidence: BitcoinFeeRelationships?
     @State private var swapProgress: ThorchainSwapProgress?
-    @State private var details: TransactionDetails?
+    private struct ReceiptObservation {
+        let scope: [String]
+        let details: TransactionDetails?
+    }
+    @State private var observation: ReceiptObservation?
+    private var receiptScope: [String] {
+        [entry.accountID, entry.transactionID, entry.assetID, currency, includesSwap ? "route" : "member"]
+    }
+    private var details: TransactionDetails? {
+        if let observation, observation.scope == receiptScope { return observation.details }
+        guard item.receipt?.currency == currency else { return nil }
+        return item.receipt?.details
+    }
     @State private var share: OathTransactionSharePayload?
     @State private var exportFailed = false
     @State private var contentWidth: CGFloat = 390
@@ -114,13 +155,18 @@ struct OathTransactionDetailScreen: View {
 
     var body: some View {
         ScrollView {
-            receipt()
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear.onAppear { contentWidth = proxy.size.width }
-                            .onChange(of: proxy.size.width) { _, width in contentWidth = width }
+            if details == nil {
+                OathEmptyState(strings.text(.assetTransaction), systemImage: "doc.text.magnifyingglass",
+                    description: strings.text(.sendLoadFailed))
+            } else {
+                receipt()
+                    .background {
+                        GeometryReader { proxy in
+                            Color.clear.onAppear { contentWidth = proxy.size.width }
+                                .onChange(of: proxy.size.width) { _, width in contentWidth = width }
+                        }
                     }
-                }
+            }
         }
         .background(Color(uiColor: OathSurfaceColors.groupedCanvas).ignoresSafeArea())
         .navigationTitle(strings.text(.assetTransaction))
@@ -132,6 +178,7 @@ struct OathTransactionDetailScreen: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     OathButton(strings.text(.transactionShareImage), systemImage: "photo", feedback: .share) { exportImage() }
+                        .disabled(details == nil)
                         .accessibilityIdentifier("transaction.shareImage")
                     if let explorerURL {
                         OathButton(strings.text(.transactionShareLink), systemImage: "link", feedback: .share) {
@@ -167,16 +214,23 @@ struct OathTransactionDetailScreen: View {
                     .oathConfirmationControl()
             }
         }
-        .task(id: "\(entry.accountID)|\(entry.transactionID)|\(currency)") {
-            details = nil
-            do {
-                let database = try await OathDataEnvironment.shared.database()
-                for try await value in database.observeTransactionDetails(accountID: entry.accountID,
-                    transactionID: entry.transactionID, currency: currency, assetID: entry.assetID, includeSwap: includesSwap) {
-                    try Task.checkCancellation()
-                    details = value
+        .task(id: receiptScope) {
+            let scope = receiptScope
+            await OathDiagnostics.withChain(entry.networkID) {
+                await OathDiagnostics.$operationID.withValue(UUID()) {
+                    do {
+                        let database = try await loadDatabase()
+                        for try await value in database.observeTransactionDetails(accountID: entry.accountID,
+                            transactionID: entry.transactionID, currency: currency, assetID: entry.assetID, includeSwap: includesSwap) {
+                            try Task.checkCancellation()
+                            observation = ReceiptObservation(scope: scope, details: value)
+                        }
+                    } catch {
+                        guard !Task.isCancelled else { return }
+                        OathDiagnostics.record(error, component: "history", operation: "observe_receipt")
+                    }
                 }
-            } catch { OathDiagnostics.record(error); /* Preserve the last cached projection on interruption. */ }
+            }
         }
         .task(id: [entry.networkID, entry.hash, details?.state ?? entry.state, scenePhase == .active ? "active" : "inactive"]) {
             guard entry.networkID == "bitcoin", scenePhase == .active else { return }
@@ -203,7 +257,7 @@ struct OathTransactionDetailScreen: View {
         .task(id: [entry.accountID, entry.hash, scenePhase == .active ? "active" : "inactive"]) {
             guard entry.networkID == "solana", scenePhase == .active else { return }
             do {
-                let db = try await OathDataEnvironment.shared.database()
+                let db = try await loadDatabase()
                 guard let wallet = try await db.account(entry.accountID)?.walletID else { return }
                 while !Task.isCancelled {
                     await OathSwapHistoryEnrichment.shared.refreshSolana(walletID: wallet, signature: entry.hash, db: db)
@@ -229,7 +283,10 @@ struct OathTransactionDetailScreen: View {
                   let output = item.outputHolding, let to = OathImportChain(rawValue: output.networkID) else { return nil }
             return from.name + " → " + to.name
         }
-        return OathTransactionReceiptContent(state: details?.state ?? entry.state, routeOutcome: details?.swap?.routeOutcome, timestamp: details?.transaction.timestamp ?? entry.timestamp,
+        let transactionState = details?.state ?? entry.state
+        let isBridge = route?.bridgeProtocol != nil
+        return OathTransactionReceiptContent(state: transactionState, routeOutcome: route?.routeOutcome,
+            isBridge: isBridge, timestamp: details?.transaction.timestamp ?? entry.timestamp,
             networkName: networks ?? networkName, fee: details?.transaction.feeAtomic == nil ? nil : feeText,
             showsSenderTotal: entry.showsSenderTotal && entry.transactionID == self.entry.transactionID,
             total: details?.totalAmount, currency: currency,
@@ -252,7 +309,7 @@ struct OathTransactionDetailScreen: View {
                 amount: OathAssetHistoryFormatting.amount(entry, holding: holding), balancesHidden: balancesHidden) {
                 OathTransactionReceiptLogo(networkID: holding.networkID, reference: holding.reference,
                     name: holding.name, symbol: holding.symbol, source: holding.logo, identity: holding.artworkIdentity,
-                    state: entry.state, direction: entry.direction, exporting: exporting, artwork: tokenArtwork,
+                    state: isBridge ? transactionState : entry.state, direction: entry.direction, exporting: exporting, artwork: tokenArtwork,
                     onResolved: { tokenArtwork = $0 })
             }
             }
@@ -267,9 +324,7 @@ struct OathTransactionDetailScreen: View {
             }
             ForEach(details?.relatedTransactions ?? []) { transaction in
                 NavigationLink {
-                    OathTransactionDetailScreen(entry: transaction.entry, holding: transaction.holding,
-                        networkName: OathImportChain(rawValue: transaction.entry.networkID)?.name ?? transaction.entry.networkID,
-                        currency: currency, balancesHidden: balancesHidden, includesSwap: false)
+                    OathTransactionDetailScreen(item: transaction, currency: currency, balancesHidden: balancesHidden, loadDatabase: loadDatabase, includesSwap: false)
                 } label: {
                     OathSettingsRow(title: OathAssetHistoryFormatting.title(transaction.entry, holding: transaction.holding, strings: strings),
                         value: OathImportChain(rawValue: transaction.entry.networkID)?.name)
@@ -308,6 +363,7 @@ struct OathTransactionDetailScreen: View {
 struct OathTransactionReceiptContent<Header: View, Supplement: View>: View {
     let state: String
     var routeOutcome: String? = nil
+    var isBridge = false
     let timestamp: Double
     let networkName: String
     let fee: String?
@@ -353,7 +409,12 @@ struct OathTransactionReceiptContent<Header: View, Supplement: View>: View {
         VStack(spacing: 0) {
             header().padding(.horizontal, 20).padding(.bottom, 12)
             VStack(spacing: 0) {
-                row(.transactionStatus, strings.text(OathAssetHistoryFormatting.status(routeOutcome ?? state)))
+                row(.transactionStatus, strings.text(OathAssetHistoryFormatting.status(isBridge ? state : (routeOutcome ?? state))))
+                if isBridge, let routeOutcome {
+                    let delivery = routeOutcome == "complete" ? OathStringKey.swapDelivered : OathAssetHistoryFormatting.status(routeOutcome)
+                    row(.wcDeliveryStage, strings.text(delivery))
+                        .accessibilityIdentifier("transaction.delivery")
+                }
                 if timestamp > 0 {
                     row(.assetTime, Date(timeIntervalSince1970: timestamp).formatted(
                         .dateTime.day().month(.abbreviated).year().hour().minute().locale(strings.language.locale)))

@@ -6,6 +6,7 @@ import XCTest
         let app = XCUIApplication()
         app.launch()
         let wallet = app.navigationBars.buttons["wallet.sidebar.open"]
+        let history = app.navigationBars.buttons["home.history"]
         let scanner = app.navigationBars.buttons["home.scanner"]
         XCTAssertTrue(wallet.waitForExistence(timeout: 5))
         func expect(_ value: String) {
@@ -19,6 +20,11 @@ import XCTest
             add(attachment)
         }
         func checkNativeHeight() {
+            XCTAssertTrue(history.isHittable)
+            XCTAssertTrue(scanner.isHittable)
+            XCTAssertLessThanOrEqual(wallet.frame.maxX, history.frame.minX)
+            XCTAssertLessThan(history.frame.maxX, scanner.frame.minX)
+            XCTAssertEqual(history.frame.midY, scanner.frame.midY, accuracy: 1)
             XCTAssertEqual(wallet.frame.height, scanner.frame.height, accuracy: 1)
             XCTAssertEqual(wallet.frame.midY, scanner.frame.midY, accuracy: 1)
         }

@@ -151,7 +151,12 @@ public actor NearClient {
             // Older providers flatten UNKNOWN_ACCOUNT to this exact protocol
             // message. Other server/contract failures must not become zero.
             if error["cause"]["name"].string == "UNKNOWN_ACCOUNT" || error["data"]["cause"]["name"].string == "UNKNOWN_ACCOUNT" { throw NearError.accountMissing }
-            if params["request_type"].string == "view_account", let id = params["account_id"].string,
+            // An index can retain retired token contracts. The same exact
+            // missing-account response on a token call needs no second node.
+            let tokenRead = params["request_type"].string == "call_function" &&
+                (params["method_name"].string == "ft_metadata" || params["method_name"].string == "ft_balance_of")
+            if params["request_type"].string == "view_account" || (tokenRead && code == -32000),
+               let id = params["account_id"].string,
                error["data"].string == "account \(id) does not exist while viewing" { throw NearError.accountMissing }
             if error["cause"]["name"].string == "CONTRACT_EXECUTION_ERROR" { throw NearError.contract }
             throw NearError.rpc(code)

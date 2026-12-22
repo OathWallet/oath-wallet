@@ -1,13 +1,15 @@
 // Creates an isolated, disposable THORNode test chain. Never uses an app wallet.
 // Requires Docker and @cosmjs/proto-signing + WalletCore 4.8.4 in an external SDK directory.
-// Env: OATH_THOR_SDK_ROOT, WALLET_CORE_NODE_MODULE. Stops if the container name exists.
+// Env: OATH_THOR_SDK_ROOT, WALLET_CORE_NODE_MODULE, OATH_THOR_TEST_CONTAINER.
+// Stops if the container name exists; never replaces a previous test chain.
 const fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto');
 const {execFileSync}=require('child_process'),{createRequire}=require('module');
 const requireSDK=createRequire(path.join(process.env.OATH_THOR_SDK_ROOT||process.cwd(),'package.json'));
 const {DirectSecp256k1Wallet}=requireSDK('@cosmjs/proto-signing');
 const {initWasm}=require(process.env.WALLET_CORE_NODE_MODULE||'@trustwallet/wallet-core');
 const image='registry.gitlab.com/thorchain/thornode@sha256:bc5961057911c516ed365367369023a6077900c6ac93019dbf8b9abd4f80a0fb';
-const name='oath-thorchain-send-test';
+const name=process.env.OATH_THOR_TEST_CONTAINER||'oath-thorchain-send-test';
+if(!/^oath-thor[a-z0-9-]{1,48}$/.test(name))throw Error('Invalid test container name');
 function docker(...args){return execFileSync('docker',args,{encoding:'utf8',maxBuffer:4*1024*1024});}
 (async()=>{
  const existing=docker('ps','-a','--filter','name=^/'+name+'$','--format','{{.Names}}').trim();

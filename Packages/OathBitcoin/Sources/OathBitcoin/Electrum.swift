@@ -64,7 +64,30 @@ enum ElectrumBatch {
     static func decode(_ data: Data, ids: Set<Int>, context: [String: String] = [:],
                        broadcast: (id: Int, txid: String)? = nil,
                        optionalTransactionID: Int? = nil) throws -> [Int: JSONValue] {
-        guard case .array(let values) = try JSONDecoder().decode(JSONValue.self, from: data) else { throw BitcoinError.batchUnsupported }
+        try decode([data], expecting: [ids], context: context, broadcast: broadcast, optionalTransactionID: optionalTransactionID)
+    }
+
+    // A peer may finish the last batch first. Match each frame to its own
+    // request IDs, rejecting partial, repeated or cross-batch replies.
+    static func decode(_ frames: [Data], expecting batches: [Set<Int>], context: [String: String],
+                       broadcast: (id: Int, txid: String)? = nil,
+                       optionalTransactionID: Int? = nil) throws -> [Int: JSONValue] {
+        guard frames.count == batches.count else { throw BitcoinError.invalidResponse }
+        var remaining = batches
+        var result: [Int: JSONValue] = [:]
+        for frame in frames {
+            guard case .array(let values) = try JSONDecoder().decode(JSONValue.self, from: frame) else { throw BitcoinError.batchUnsupported }
+            guard let number = values.first?["id"]?.integer, let first = Int(exactly: number),
+                  let index = remaining.firstIndex(where: { $0.contains(first) }) else { throw BitcoinError.invalidResponse }
+            let ids = remaining.remove(at: index)
+            let decoded = try decode(values, ids: ids, context: context, broadcast: broadcast, optionalTransactionID: optionalTransactionID)
+            try result.merge(decoded) { _, _ in throw BitcoinError.invalidResponse }
+        }
+        return result
+    }
+
+    private static func decode(_ values: [JSONValue], ids: Set<Int>, context: [String: String],
+                               broadcast: (id: Int, txid: String)?, optionalTransactionID: Int?) throws -> [Int: JSONValue] {
         var results: [Int: JSONValue] = [:]
         for value in values {
             guard let number = value["id"]?.integer, let id = Int(exactly: number), ids.contains(id), results[id] == nil else { throw BitcoinError.invalidResponse }
@@ -122,7 +145,20 @@ enum ElectrumBatch {
 /// flight per leased connection. Timeouts/cancellation resume exactly once.
 protocol ElectrumTransport: Sendable {
     func exchange(_ data: Data, timeout: TimeInterval) async throws -> Data
+    func exchangeBatches(_ batches: [Data], timeout: TimeInterval) async throws -> [Data]
     func close()
+}
+
+extension ElectrumTransport {
+    // Transports without stream framing may only support one request at a time.
+    func exchangeBatches(_ batches: [Data], timeout: TimeInterval) async throws -> [Data] {
+        var frames: [Data] = []
+        for batch in batches {
+            try Task.checkCancellation()
+            frames.append(try await exchange(batch, timeout: timeout))
+        }
+        return frames
+    }
 }
 
 final class ElectrumWire: ElectrumTransport, @unchecked Sendable {
@@ -131,7 +167,10 @@ final class ElectrumWire: ElectrumTransport, @unchecked Sendable {
     private var ready = false
     private var ended = false
     private var buffer = Data()
-    private var pending: CheckedContinuation<Data, Error>?
+    private var pending: CheckedContinuation<[Data], Error>?
+    private var expectedFrames = 0
+    private var replies: [Data] = []
+    private var replyBytes = 0
     private var outgoing: Data?
     private var deadline: DispatchWorkItem?
     private var diagnosticChain = OathDiagnostics.chain
@@ -156,6 +195,13 @@ final class ElectrumWire: ElectrumTransport, @unchecked Sendable {
     }
 
     func exchange(_ data: Data, timeout: TimeInterval = 12) async throws -> Data {
+        try await exchangeBatches([data], timeout: timeout)[0]
+    }
+
+    // Keep one deadline, cancellation owner and TLS connection. Send separate
+    // newline-delimited JSON-RPC batches together without exceeding a peer's cap.
+    func exchangeBatches(_ batches: [Data], timeout: TimeInterval) async throws -> [Data] {
+        guard !batches.isEmpty, batches.count <= 4 else { throw BitcoinError.invalidResponse }
         let chain = OathDiagnostics.chain, operation = OathDiagnostics.operationID ?? UUID(), trace = OathDiagnostics.trace
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()
@@ -164,7 +210,10 @@ final class ElectrumWire: ElectrumTransport, @unchecked Sendable {
                     guard !self.ended, self.pending == nil else { continuation.resume(throwing: BitcoinError.disconnected); return }
                     self.diagnosticChain = chain; self.diagnosticOperation = operation; self.diagnosticTrace = trace
                     self.pending = continuation
-                    self.outgoing = data + Data([10])
+                    self.expectedFrames = batches.count
+                    var payload = Data()
+                    for batch in batches { payload.append(batch); payload.append(10) }
+                    self.outgoing = payload
                     let deadline = DispatchWorkItem { self.fail(BitcoinError.timeout) }
                     self.deadline = deadline
                     self.queue.asyncAfter(deadline: .now() + timeout, execute: deadline)
@@ -191,15 +240,20 @@ final class ElectrumWire: ElectrumTransport, @unchecked Sendable {
         connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] data, _, complete, error in
             guard let self, !self.ended else { return }
             if let data { self.buffer.append(data) }
-            guard self.buffer.count <= 16 * 1_024 * 1_024 else { self.fail(BitcoinError.invalidResponse); return }
+            guard self.replyBytes + self.buffer.count <= 16 * 1_024 * 1_024 else { self.fail(BitcoinError.invalidResponse); return }
             while let newline = self.buffer.firstIndex(of: 10) {
                 let line = Data(self.buffer.prefix(upTo: newline)); self.buffer.removeSubrange(...newline)
                 if line.isEmpty { continue }
                 // A header subscription can notify between batch responses.
                 if Self.isNotification(line) { continue }
                 guard let pending = self.pending else { self.fail(BitcoinError.invalidResponse); return }
+                self.replies.append(line)
+                self.replyBytes += line.count
+                guard self.replies.count == self.expectedFrames else { continue }
                 self.pending = nil; self.deadline?.cancel(); self.deadline = nil
-                pending.resume(returning: line)
+                let frames = self.replies
+                self.replies = []; self.replyBytes = 0
+                pending.resume(returning: frames)
             }
             if let error {
                 self.record(error, operation: "receive")
@@ -210,6 +264,9 @@ final class ElectrumWire: ElectrumTransport, @unchecked Sendable {
         }
     }
     static func isNotification(_ data: Data) -> Bool {
+        // All normal batch replies are arrays. Avoid parsing the full history
+        // twice on the network queue just to rule out a notification object.
+        if data.first == 91 { return false } // [
         guard let value = try? JSONDecoder().decode(JSONValue.self, from: data) else { return false }
         // Electrum permits JSON-RPC 1.0 (null ID) as well as 2.0 (no ID).
         // These are subscription updates, not replies to the pending batch.
@@ -227,6 +284,7 @@ final class ElectrumWire: ElectrumTransport, @unchecked Sendable {
     private func fail(_ error: Error) {
         guard !ended else { return }
         ended = true; ready = false; outgoing = nil; buffer.removeAll()
+        replies.removeAll(); replyBytes = 0
         deadline?.cancel(); deadline = nil
         let continuation = pending; pending = nil
         connection.cancel(); continuation?.resume(throwing: error)
@@ -306,6 +364,9 @@ public actor ElectrumPool: BitcoinAddressQuerying {
     private let transactionFallback: (@Sendable ([String]) async throws -> [String: Data])?
     private let requestTimeout: TimeInterval
     private var snapshotReconnectAvailable: Bool
+    // Only a single-peer BTC snapshot owns the wire for an entire scan.
+    // Other pools already distribute work across independent connections.
+    private var pipelineDepth = 1
     private var archiveRecovered = false
     private var snapshotBackoff: [String: Date] = [:]
     // A coordinator deadline can cancel a request before its transport timeout
@@ -340,6 +401,16 @@ public actor ElectrumPool: BitcoinAddressQuerying {
         self.requestTimeout = requestTimeout
         self.snapshotBackoffLifetime = snapshotBackoffLifetime
         snapshotReconnectAvailable = snapshot
+        if snapshot, network == .bitcoin, servers.count == 1, let server = servers.first, server.batchLimit <= 300 {
+            pipelineDepth = 4
+        }
+    }
+
+    // Large public peers can drop a stream carrying two full 300-call
+    // batches. Bound the whole window to 300 calls, keep address triplets
+    // together, and retain the smaller limit of peers such as Blockstream.
+    private func snapshotBatchLimit(_ limit: Int) -> Int {
+        pipelineDepth > 1 ? min(limit / 3, 25) * 3 : limit
     }
     public func diagnostics() -> [ElectrumAttempt] { attempts }
     public func close() {
@@ -431,6 +502,7 @@ public actor ElectrumPool: BitcoinAddressQuerying {
 
     private func request<Value: Sendable>(_ requests: [RPCRequest], broadcastTXID: String? = nil,
                                          allowTransactionAbsence: Bool = false,
+                                         pipeline: Bool = false,
                                          decode: @Sendable ([Int: JSONValue]) throws -> Value) async throws -> Value {
         guard !requests.isEmpty else { return try decode([:]) }
         var tried = Set<Int>()
@@ -443,6 +515,7 @@ public actor ElectrumPool: BitcoinAddressQuerying {
             tried.insert(i)
             let server = peers[i].server
             var stage = "request"
+            var pipelined = false
             do {
                 let wire: any ElectrumTransport
                 if let existing = peers[i].wire { wire = existing }
@@ -478,12 +551,22 @@ public actor ElectrumPool: BitcoinAddressQuerying {
                 // failover restart the whole logical batch on the next peer;
                 // never combine partial balances from different providers.
                 var result: [Int: JSONValue] = [:]
-                for start in stride(from: 0, to: requests.count, by: server.batchLimit) {
+                let batchLimit = pipeline ? snapshotBatchLimit(server.batchLimit) : server.batchLimit
+                let width = batchLimit * (pipeline ? pipelineDepth : 1)
+                for start in stride(from: 0, to: requests.count, by: width) {
                     try Task.checkCancellation()
-                    let chunk = Array(requests[start..<min(start + server.batchLimit, requests.count)])
-                    let payload = try JSONEncoder().encode(chunk)
-                    let values = try ElectrumBatch.decode(await wire.exchange(payload, timeout: requestTimeout), ids: Set(chunk.map(\.id)), context: ["chain": network.rawValue, "host": server.host, "method": chunk.prefix(4).map(\.method).joined(separator: ",")], broadcast: broadcast, optionalTransactionID: optionalTransactionID)
-                    result.merge(values) { old, _ in old }
+                    let end = min(start + width, requests.count)
+                    let chunks = stride(from: start, to: end, by: batchLimit).map {
+                        requests[$0..<min($0 + batchLimit, end)]
+                    }
+                    let payloads = try chunks.map { try JSONEncoder().encode(Array($0)) }
+                    pipelined = chunks.count > 1
+                    let frames = try await wire.exchangeBatches(payloads, timeout: requestTimeout)
+                    try Task.checkCancellation()
+                    let values = try ElectrumBatch.decode(frames, expecting: chunks.map { Set($0.map(\.id)) },
+                        context: ["chain": network.rawValue, "host": server.host, "method": requests[start..<end].prefix(4).map(\.method).joined(separator: ",")],
+                        broadcast: broadcast, optionalTransactionID: optionalTransactionID)
+                    try result.merge(values) { _, _ in throw BitcoinError.invalidResponse }
                 }
                 let validated = try decode(result)
                 try Task.checkCancellation()
@@ -499,7 +582,11 @@ public actor ElectrumPool: BitcoinAddressQuerying {
                     record(.init(server: server.host, error: nil, requestCount: requests.count))
                     throw error
                 }
-                peers[i].wire?.close(); peers[i].wire = nil; peers[i].busy = false
+                // The three valid replies can straddle a mempool change.
+                // Keep this socket available for discovery's bounded retry.
+                let retryableDrift = (error as? BitcoinError) == .inconsistentSnapshot
+                if !retryableDrift { peers[i].wire?.close(); peers[i].wire = nil }
+                peers[i].busy = false
                 // Explicit wire shutdown also cancels its exchange without
                 // cancelling the caller's Swift task. Preserve that outcome,
                 // and ignore late failures from already-cancelled work before
@@ -507,10 +594,14 @@ public actor ElectrumPool: BitcoinAddressQuerying {
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
                 OathDiagnostics.record(error, component: "electrum", operation: "request", context: ["chain": network.rawValue, "host": server.host, "stage": stage, "method": requests.prefix(4).map(\.method).joined(separator: ",")])
                 last = (error as? BitcoinError) ?? .invalidResponse
+                // If this peer closes a pipelined stream, the next full
+                // snapshot attempt uses its original single-batch behavior.
+                if pipelined, last == .timeout || last == .disconnected { pipelineDepth = 1 }
                 peers[i].failure = last
                 // A valid RPC rejection is not a broken connection. Allow an
                 // immediate transaction lookup to reconcile an uncertain send.
-                if case .server = last { peers[i].cooldown = .distantPast }
+                if retryableDrift { peers[i].cooldown = .distantPast }
+                else if case .server = last { peers[i].cooldown = .distantPast }
                 else { peers[i].cooldown = Date.now.addingTimeInterval(last == .batchUnsupported || last == .wrongNetwork ? 300 : 15) }
                 record(.init(server: server.host, error: last, requestCount: requests.count))
             }
@@ -549,7 +640,7 @@ public actor ElectrumPool: BitcoinAddressQuerying {
         let starts = Array(stride(from: 0, to: txids.count, by: size))
         let batches = try await BitcoinConcurrent.map(starts, limit: maximumConnections) { start in
             let chunk = Array(txids[start..<min(start + size, txids.count)])
-            do { return try await self.request(chunk.enumerated().map { .init(id: $0.offset, method: "blockchain.transaction.get", params: [.string($0.element), .bool(false)]) }) { values in
+            do { return try await self.request(chunk.enumerated().map { .init(id: $0.offset, method: "blockchain.transaction.get", params: [.string($0.element), .bool(false)]) }, pipeline: true) { values in
                 var result: [String: Data] = [:]
                 for (i, txid) in chunk.enumerated() {
                     guard let hex = values[i]?.string, let raw = Data(hex: hex), try BitcoinTransactions.txid(raw, network: network) == txid else { throw BitcoinError.invalidResponse }
@@ -612,11 +703,35 @@ public actor ElectrumPool: BitcoinAddressQuerying {
         }
     }
 
+    /// Discover a hardened account from its first gap of receive and change
+    /// addresses. Only history is needed here, including for fully spent funds.
+    public func hasAccountHistory(_ descriptor: BitcoinWalletDescriptor) async throws -> Bool {
+        guard descriptor.network == network, !descriptor.branches.isEmpty else { throw BitcoinError.invalidKey }
+        let hashes = try await BitcoinConcurrent.map(descriptor.branches, limit: 4) { branch in
+            try BitcoinKeys.addresses(branch: branch, range: 0..<BitcoinDiscovery.gapLimit).map(\.scriptHash)
+        }.flatMap { $0 }
+        let calls = hashes.enumerated().map { index, hash in
+            RPCRequest(id: index, method: "blockchain.scripthash.get_history", params: [.string(hash)])
+        }
+        return try await request(calls) { replies in
+            var used = false
+            for index in hashes.indices {
+                guard let rows = replies[index]?.array, rows.count <= 100_000 else { throw BitcoinError.invalidResponse }
+                for row in rows {
+                    guard let hash = row["tx_hash"]?.string, Self.hash(hash),
+                          let height = row["height"]?.integer, height >= -1 else { throw BitcoinError.invalidResponse }
+                    used = true
+                }
+            }
+            return used
+        }
+    }
+
     public func query(scriptHashes: [String]) async throws -> [BitcoinAddressState] {
         guard scriptHashes.allSatisfy({ Self.hash($0) }) else { throw BitcoinError.invalidAddress }
         // Full batches on capable peers; request() re-chunks for the actual
         // fallback peer. Only a bounded number of chunks wait for connections.
-        let size = max(1, (peers.map { $0.server.batchLimit }.max() ?? 60) / 3)
+        let size = snapshotBatchLimit(peers.map { $0.server.batchLimit }.max() ?? 60) / 3 * pipelineDepth
         if scriptHashes.count > size {
             let starts = Array(stride(from: 0, to: scriptHashes.count, by: size))
             return try await BitcoinConcurrent.map(starts, limit: maximumConnections) { start in
@@ -633,7 +748,7 @@ public actor ElectrumPool: BitcoinAddressQuerying {
         }
         let maximum = network.maximumMoney
         let outputMaximum = network.maximumOutput
-        return try await request(requests) { result in
+        return try await request(requests, pipeline: true) { result in
             try Self.addressStates(result, count: scriptHashes.count, maximumMoney: maximum, maximumOutput: outputMaximum)
         }
     }

@@ -45,6 +45,8 @@ let package = Package(name: "RouteCheck", platforms: [.macOS("15.5")], dependenc
         binary = Path(subprocess.check_output(["swift", "build", *arguments, "--show-bin-path"], text=True).strip())
         shutil.copy2(root / "OathApp/Resources/UniswapDeployments.json", binary)
         shutil.copy2(root / "OathApp/Resources/LiFiSwapDefaults.json", binary)
+        if "--write-wallet-networks" not in sys.argv:
+            shutil.copy2(root / "OathApp/Resources/SwapWalletNetworks.json", binary)
         registry = dict((chain_id, chain) for chain, chain_id in re.findall(
             r'\.init\(chain: \.(\w+), chainID: (\d+)',
             (root / "OathAtmosphere/Tokens/OathTokenNetwork.swift").read_text()))

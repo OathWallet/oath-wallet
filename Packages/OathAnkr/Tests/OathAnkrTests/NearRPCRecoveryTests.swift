@@ -78,6 +78,15 @@ final class NearRPCRecoveryTests: XCTestCase, @unchecked Sendable {
         let count = await cancelled.requests.count
         XCTAssertEqual(count, 1)
     }
+    func testRetiredTokenDoesNotSpendFallbackQuotaOrReturnZero() async throws {
+        for method in ["ft_metadata", "ft_balance_of"] {
+            let feed = NearRPCRecoveryFeed(.absent)
+            do { _ = try await client(feed).call(contract: "empty.near", method: method, block: recoveryBlock); XCTFail() }
+            catch { XCTAssertEqual(error as? NearError, .accountMissing) }
+            let count = await feed.requests.count
+            XCTAssertEqual(count, 1)
+        }
+    }
     func testFailedFallbackNeverBecomesZeroAndRemainsBounded() async throws {
         for (mode, expected) in [(NearRPCRecoveryFeed.Mode.both, NearError.rpc(-32000)), (.wrongBlock, .wrongBlock), (.httpThenRPC, .rpc(-32000))] {
             let feed = NearRPCRecoveryFeed(mode)

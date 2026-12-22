@@ -41,6 +41,8 @@ struct OathHomeToolbar: ToolbarContent {
     let concealed: Bool
     let scrollState: OathHomeToolbarBalanceState
     let actionsEnabled: Bool
+    let pendingHistoryCount: Int
+    let onHistory: () -> Void
     let onScan: () -> Void
     @Environment(\.oathLocalizer) private var strings
 
@@ -50,7 +52,18 @@ struct OathHomeToolbar: ToolbarContent {
                                        concealed: concealed, scrollState: scrollState)
         }
         ToolbarItem(placement: .topBarTrailing) {
+            OathButton(strings.text(.historyTab), systemImage: "clock.arrow.circlepath", feedback: .navigate, action: onHistory)
+                .labelStyle(.iconOnly)
+                .badge(pendingHistoryCount)
+                .disabled(!actionsEnabled)
+                .accessibilityIdentifier("home.history")
+        }
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
             OathButton(strings.text(.scan), systemImage: "viewfinder", feedback: .scan, action: onScan)
+                .labelStyle(.iconOnly)
                 .disabled(!actionsEnabled)
                 .accessibilityIdentifier("home.scanner")
         }

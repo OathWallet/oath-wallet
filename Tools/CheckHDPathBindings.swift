@@ -39,7 +39,7 @@ import OathDatabase
                 Row(draft: OathHDPathBindings.draft(snapshot, in: source.binding))
             }
             let retained = rows.data.map { rows.content($0).draft }
-            let fieldIndex = fixtures[0].components.count - 1
+            let fieldIndex = family.isUTXO ? 2 : fixtures[0].components.count - 1
 
             // A live number-pad edit must reach the correct source immediately.
             let numberPad = Binding<String>(get: {
@@ -112,6 +112,6 @@ import OathDatabase
             numberPad.wrappedValue = "1"
             check(source.drafts.isEmpty, "Unfinished retiring input was reinserted")
         }
-        print("HD path bindings: \(checks) checks passed for EVM and Solana (native SwiftUI host, no app launch).")
+        print("HD path bindings: \(checks) checks passed across all HD account families (native SwiftUI host, no app launch).")
     }
 }

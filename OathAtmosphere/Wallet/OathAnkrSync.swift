@@ -308,33 +308,21 @@ actor OathSwapHistoryEnrichment {
             try await db.saveSolanaBridge(candidate, sourceReference: reference, decimals: input.decimals, spent: spent,
                                           tool: tool, outcome: "pending", payout: nil)
             guard let leg = report.receiving, leg.chainId == target, let token = leg.token, token.usable, token.chainId == target,
-                  let amount = leg.amount, let hash = leg.txHash, let rawOwner = report.toAddress,
-                  let owner = OathScanAddress.decode(rawOwner, chain: destination.chain)?.address,
-                  destination.chain.transactionExplorerURL(hash: hash) != nil else { throw OathSwapFailure.changed }
+                  let amount = leg.amount, let rawHash = leg.txHash, let rawOwner = report.toAddress,
+                  let owner = OathScanAddress.decode(rawOwner, chain: destination.chain)?.address else { throw OathSwapFailure.changed }
+            let hash = OathSwapSettlementIdentity.hash(rawHash, network: destination.chain.id, evm: destination.chain.isEVM)
+            guard destination.chain.transactionExplorerURL(hash: hash) != nil else { throw OathSwapFailure.changed }
             let network = destination.chain.id
             let output = destination.isNative(token.address) ? "native" : try TokenDiscoveryNetworks.canonical(token.address, network: network)
             let recipient = destination.addressKey(owner)
             let asset = AssetRecord(id: network + ":" + output, networkID: network, reference: output, name: token.name,
                                     symbol: token.symbol, decimals: token.decimals)
             let delivery = try BridgePayout(asset: asset, recipient: recipient,
-                hash: OathSwapSettlementIdentity.hash(hash, network: network, evm: destination.chain.isEVM),
+                hash: hash,
                 amount: amount).ledgerUnits(isEVM: destination.chain.isEVM)
-            var blockHash: String?
-            if destination.chain.isEVM {
-                guard let chain = EVMSendNetwork(rawValue: network), chain.chainID == target else { throw OathSwapFailure.unsupported }
-                let client = try OathTokenRPCConfiguration.bundled().makeEVMSendClient(network: chain)
-                blockHash = try await client.confirmedBridgePayoutBlock(hash: delivery.hash, reference: output,
-                    recipient: recipient, amount: delivery.amount)
-                guard blockHash != nil else { return }
-            }
-            if !destination.chain.isEVM {
-                let indexed = try await db.hasIndexedBridgePayout(delivery, sourceAccountID: candidate.accountID)
-                if !indexed {
-                    guard try await OathSwapSettlement.confirmedPayout(delivery, network: destination) else { return }
-                }
-            }
-            payout = BridgePayout(asset: delivery.asset, recipient: recipient, hash: delivery.hash,
-                amount: delivery.amount, blockHash: blockHash)
+            guard let credit = try await OathSwapSettlement.confirmedCredit(delivery, network: destination,
+                database: db, sourceAccountID: candidate.accountID, completedDelivery: outcome == .complete) else { return }
+            payout = credit
         }
         try Task.checkCancellation()
         try await db.saveSolanaBridge(candidate, sourceReference: reference, decimals: input.decimals, spent: spent,

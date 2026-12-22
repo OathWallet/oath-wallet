@@ -235,7 +235,7 @@ struct OathSwapReceipt: View {
                             }
                         }
                     }
-                })
+                }, waitForWork: { try await db.waitForPendingNativeSwap(walletID: walletID) })
             } catch {
                 guard !Task.isCancelled, !(error is CancellationError), active() else { return }
                 OathDiagnostics.record(error, component: "swap", operation: "observe_settlement")
@@ -367,43 +367,55 @@ struct OathSwapReceipt: View {
         // native value/trace use 18. Keep provider units for route continuation,
         // and use ledger units only when verifying the actual chain credit.
         let evidence = try payout.ledgerUnits(isEVM: network.chain.isEVM)
-        if try await database.hasIndexedBridgePayout(evidence, sourceAccountID: order.accountID) { return NativeSwapPayout(payout) }
-        if try await OathDiagnostics.withChain(network.chain.id, operation: {
-            try await confirmedPayout(evidence, network: network)
-        }) { return NativeSwapPayout(payout) }
-        return nil
+        guard let actual = try await confirmedCredit(evidence, network: network, database: database, sourceAccountID: order.accountID,
+            completedDelivery: outcome == .complete && order.source != order.destination),
+              outcome != .pending || actual.amount == evidence.amount else { return nil }
+        return try NativeSwapPayout(actual.scaled(to: asset.decimals))
     }
 
-    static func confirmedPayout(_ payout: BridgePayout, network: OathSwapNetwork) async throws -> Bool {
-        let configuration = OathTokenRPCConfiguration.bundled()
-        if network.chain.isEVM, let evm = EVMSendNetwork(rawValue: network.chain.id), evm.chainID == network.id {
-            return try await configuration.makeEVMSendClient(network: evm).confirmedBridgePayoutBlock(
-                hash: payout.hash, reference: payout.asset.reference, recipient: payout.recipient, amount: payout.amount) != nil
+    static func confirmedCredit(_ payout: BridgePayout, network: OathSwapNetwork,
+                                database: OathDatabase, sourceAccountID: String, completedDelivery: Bool) async throws -> BridgePayout? {
+        if let indexed = try await database.indexedBridgeCredit(payout, sourceAccountID: sourceAccountID) { return indexed }
+        return try await OathDiagnostics.withChain(network.chain.id) {
+            if network.chain.isEVM {
+                guard let chain = EVMSendNetwork(rawValue: network.chain.id), chain.chainID == network.id else { throw OathSwapFailure.unsupported }
+                let client = try OathTokenRPCConfiguration.bundled().makeEVMSendClient(network: chain)
+                guard let credit = try await client.confirmedBridgeCredit(hash: payout.hash, reference: payout.asset.reference,
+                    recipient: payout.recipient, amount: payout.amount, decimals: payout.asset.decimals) else { return nil }
+                return BridgePayout(asset: payout.asset, recipient: payout.recipient, hash: payout.hash,
+                                    amount: credit.amount, blockHash: credit.blockHash)
+            }
+            guard let amount = try await confirmedNonEVMCredit(payout, network: network, completedDelivery: completedDelivery) else { return nil }
+            return BridgePayout(asset: payout.asset, recipient: payout.recipient, hash: payout.hash, amount: amount)
         }
+    }
+
+    private static func confirmedNonEVMCredit(_ payout: BridgePayout, network: OathSwapNetwork, completedDelivery: Bool) async throws -> String? {
+        let configuration = OathTokenRPCConfiguration.bundled()
         switch network.chain {
         case .tron:
-            return try await configuration.makeTronSendClient().confirmedSwapPayout(hash: payout.hash,
-                recipient: payout.recipient, reference: payout.asset.reference, amount: payout.amount)
+            return try await configuration.makeTronSendClient().confirmedSwapCredit(hash: payout.hash,
+                recipient: payout.recipient, reference: payout.asset.reference, amount: payout.amount, decimals: payout.asset.decimals, completedDelivery: completedDelivery)
         case .solana:
             do {
                 let rows = try await configuration.makeSolanaReceiptClient().transactions(signatures: [payout.hash], owner: payout.recipient)
-                guard let row = rows.first else { return false }
-                return try SwapPayoutEvidence.solana(row, hash: payout.hash, reference: payout.asset.reference, decimals: payout.asset.decimals, amount: payout.amount)
+                guard let row = rows.first else { return nil }
+                return try SwapPayoutEvidence.solanaCredit(row, hash: payout.hash, reference: payout.asset.reference, decimals: payout.asset.decimals, amount: payout.amount)
             } catch SolanaError.missingTransaction {
                 // diagnostics: swap-receipt-not-finalized. A null finalized receipt
                 // is expected while the receiving transaction is still confirming.
-                return false
+                return nil
             }
         case .sui:
-            return try await configuration.makeSuiSendClient().confirmedSwapPayout(hash: payout.hash,
-                recipient: payout.recipient, reference: payout.asset.reference, amount: payout.amount)
+            return try await configuration.makeSuiSendClient().confirmedSwapCredit(hash: payout.hash,
+                recipient: payout.recipient, reference: payout.asset.reference, amount: payout.amount, decimals: payout.asset.decimals)
         case .stellar:
-            return try await configuration.makeStellarSendClient().confirmedSwapPayout(hash: payout.hash,
-                recipient: payout.recipient, reference: payout.asset.reference, amount: payout.amount)
+            return try await configuration.makeStellarSendClient().confirmedSwapCredit(hash: payout.hash,
+                recipient: payout.recipient, reference: payout.asset.reference, amount: payout.amount, decimals: payout.asset.decimals)
         case .bitcoin:
-            guard payout.asset.reference == "native", payout.asset.decimals == 8 else { return false }
-            return try await BitcoinConnectClient().confirmedSwapPayout(hash: payout.hash, recipient: payout.recipient, amount: payout.amount)
-        default: return false
+            guard payout.asset.reference == "native", payout.asset.decimals == 8 else { return nil }
+            return try await BitcoinConnectClient().confirmedSwapPayout(hash: payout.hash, recipient: payout.recipient, amount: payout.amount) ? payout.amount : nil
+        default: return nil
         }
     }
 }

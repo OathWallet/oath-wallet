@@ -2,8 +2,8 @@ import Foundation
 
 /// Ordered, bounded structured concurrency. A large recovery must not create
 /// thousands of tasks waiting for a socket, and one failure cancels siblings.
-enum BitcoinConcurrent {
-    static func map<Input: Sendable, Output: Sendable>(
+public enum BitcoinConcurrent {
+    public static func map<Input: Sendable, Output: Sendable>(
         _ inputs: [Input], limit: Int,
         operation: @escaping @Sendable (Input) async throws -> Output
     ) async throws -> [Output] {

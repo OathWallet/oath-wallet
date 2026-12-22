@@ -435,6 +435,11 @@ public actor StellarSendClient {
         return .init(hash:signed.hash,outcome:.unknown)
     }
     public func confirmedSwapPayout(hash: String, recipient: String, reference: String, amount: String) async throws -> Bool {
+        let credit = try await confirmedSwapCredit(hash: hash, recipient: recipient, reference: reference, amount: amount)
+        return SwapPayoutEvidence.isExactCredit(credit, amount: amount)
+    }
+
+    public func confirmedSwapCredit(hash: String, recipient: String, reference: String, amount: String, decimals: Int? = nil) async throws -> String? {
         guard TronIdentity.hash(hash) else { throw StellarSendError.malformed }
         for (index, endpoint) in rpcEndpoints.enumerated() {
             do {
@@ -442,14 +447,14 @@ public actor StellarSendClient {
                 async let transaction = rpc("getTransaction", ["hash": .string(hash)], endpoint: endpoint)
                 let (identity, value) = try await (info, transaction)
                 guard identity["passphrase"].string == network.passphrase else { throw StellarSendError.wrongNetwork }
-                if try StellarSwapPayout.matches(value, hash: hash, recipient: recipient, reference: reference, amount: amount) { return true }
+                if let credit = try StellarSwapPayout.credit(value, hash: hash, recipient: recipient, reference: reference, amount: amount, decimals: decimals) { return credit }
             } catch {
                 if Task.isCancelled || error is CancellationError { throw CancellationError() }
                 OathDiagnostics.record(error, component: "swap", operation: "stellar_payout", context: ["chain": "stellar"])
                 if index == rpcEndpoints.count - 1 || !Self.retryable(error) { throw error }
             }
         }
-        return false
+        return nil
     }
 
     public func status(_ signed: StellarSignedSend,plan:StellarSendPlan) async throws -> StellarSendReceipt {

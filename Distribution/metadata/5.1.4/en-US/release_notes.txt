@@ -1,0 +1,23 @@
+What's new in Oath Wallet 5.1.4
+
+Accounts
+- Discover previously used accounts where supported.
+- Add and manage Bitcoin, Bitcoin Cash, Litecoin and Dogecoin accounts alongside existing account options.
+
+Swapping and bridging
+- Wallet-aware asset and route selection.
+- Clearer quote, fee and local-currency estimates, with automatic recovery from temporary quote failures.
+- A first-use agreement before checkout.
+- Improved payout matching and settlement handling across supported routes.
+
+History and receipts
+- Account-specific activity and prepared transaction details with less repeated loading.
+- Separate source-confirmation and destination-delivery information for bridges.
+- A more compact send-result sheet, recorded broadcast start time and clearer fee-adjustment messages.
+
+Other improvements
+- Refined wallet refresh, balance-period selection and account settings.
+- Bitcoin discovery, Solana balance reads and supported EVM history and token metadata fixes.
+- Localized labels for the new controls.
+
+Available routes depend on the network, asset pair, wallet type and provider.

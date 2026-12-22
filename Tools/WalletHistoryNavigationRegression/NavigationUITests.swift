@@ -1,6 +1,19 @@
 import XCTest
 
 @MainActor final class NavigationUITests: XCTestCase {
+    func testSwapReceiptReturnsThroughHistoryToHome() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        app.tabBars.buttons["Swap"].tap()
+        app.buttons["View receipt"].tap()
+        XCTAssertTrue(app.staticTexts["receipt"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["history.wallet"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["home.history"].waitForExistence(timeout: 5))
+    }
+
     func testSwitchWalletDiscardsReceiptsButSameWalletRetainsNavigation() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -8,7 +21,7 @@ import XCTest
         func openHistory(search: Bool) {
             let button = app.tabBars.buttons["History"]
             XCTAssertTrue(button.waitForExistence(timeout: 5))
-            if !button.isSelected { button.tap() }
+            button.tap()
             if search {
                 let field = app.searchFields["Search transactions"]
                 XCTAssertTrue(field.waitForExistence(timeout: 5))
@@ -38,11 +51,16 @@ import XCTest
             assertLabel("receipt", "Wallet 2 receipt")
 
             app.buttons["switch.wallet"].tap()
+            assertLabel("active.wallet", "Wallet 1")
             openHistory(search: search)
             assertLabel("history.wallet", "Wallet 1 history")
             XCTAssertFalse(app.staticTexts["receipt"].exists, "Switching back must not resurrect either old receipt")
-            if app.buttons["Cancel"].isHittable { app.buttons["Cancel"].tap() }
-            app.tabBars.buttons["Wallet"].tap()
+            if search {
+                let close = app.navigationBars.buttons["Close"]
+                if close.exists { close.tap() } else { app.buttons["Cancel"].tap() }
+            }
+            app.navigationBars.buttons["BackButton"].tap()
+            assertLabel("active.wallet", "Wallet 1")
         }
     }
 }

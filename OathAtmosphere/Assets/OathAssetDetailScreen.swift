@@ -11,12 +11,13 @@ struct OathAssetDetailScreen: View {
     @Environment(\.oathWalletSidebar) private var sidebar
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.scenePhase) private var scenePhase
+    @State private var history: OathChainActivityModel
     @State private var model = OathAssetDetailModel()
     @State private var sheet: Sheet?
     @State private var showsScanner = false
     @State private var scannedRecipient: OathScannedRecipient?
     @State private var scanUsesCurrentAsset = true
-    @State private var selectedTransaction: HistoryEntry?
+    @State private var selectedTransaction: ChainHistoryItem?
     @State private var showsAllActivity = false
     private enum Sheet: Identifiable {
         case receive, send, information, verification, priceChart
@@ -30,7 +31,18 @@ struct OathAssetDetailScreen: View {
             }
         }
     }
-    private var holding: Holding {
+    init(route: OathAssetRoute, session: OathWalletSession) {
+        self.route = route
+        self.session = session
+        let current = Self.resolvedHolding(route, session)
+        let seed = session.historyPage(for: .init(current), walletID: route.walletID,
+                                        currency: session.portfolio?.currency ?? "USD")
+        _history = State(initialValue: OathChainActivityModel(seed: seed))
+    }
+
+    private var holding: Holding { Self.resolvedHolding(route, session) }
+
+    private static func resolvedHolding(_ route: OathAssetRoute, _ session: OathWalletSession) -> Holding {
         if let current = session.portfolio?.holdings.first(where: { $0.id == route.holding.id }) { return current }
         if route.holding.networkID == "solana",
            let activeAddress = session.portfolio?.holdings.first(where: {
@@ -98,10 +110,10 @@ struct OathAssetDetailScreen: View {
                 isEnabled: active && !session.changingWallet,
                 refreshIdentity: "\(route.walletID):\(holding.id):\(holding.address)",
                 action: refresh) {
-                OathHeaderScrollContent(viewportHeight: geometry.size.height, fillsViewport: model.history.isEmpty) {
+                OathHeaderScrollContent(viewportHeight: geometry.size.height, fillsViewport: centersEmptyHistory) {
                     summary()
                 } content: {
-                    OathEmptyStateLayout(centersContent: model.history.isEmpty) {
+                    OathEmptyStateLayout(centersContent: centersEmptyHistory) {
                         Text(strings.text(.assetActivity)).oathFont(.title3, weight: .bold)
                             .accessibilityAddTraits(.isHeader)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -132,13 +144,15 @@ struct OathAssetDetailScreen: View {
         .toolbar(.hidden, for: .bottomBar, .tabBar)
         .navigationDestination(isPresented: Binding(get: { selectedTransaction != nil }, set: { if !$0 { selectedTransaction = nil } })) {
             if let selectedTransaction {
-                OathTransactionDetailScreen(entry: model.history.first { $0.id == selectedTransaction.id }?.entry ?? selectedTransaction,
-                    holding: holding, networkName: networkName, currency: currency, balancesHidden: session.balancesHidden)
+                let item = history.items.first { $0.id == selectedTransaction.id } ?? selectedTransaction
+                OathTransactionDetailScreen(item: item,
+                    currency: item.receipt?.currency ?? history.displayCurrency, balancesHidden: session.balancesHidden,
+                    loadDatabase: session.vault.database)
             }
         }
         .navigationDestination(isPresented: $showsAllActivity) {
             OathChainActivityScreen(walletID: route.walletID, networkID: holding.networkID,
-                networkName: networkName, accountID: holding.accountID, assetID: holding.assetID, session: session)
+                networkName: networkName, accountID: holding.accountID, assetID: holding.assetID, assetScope: .init(holding), initialPage: history.assetPage, session: session)
                 .toolbar(.hidden, for: .tabBar)
         }
         .oathNativeAppBar(title: strings.invariant(holding.name))
@@ -194,9 +208,22 @@ struct OathAssetDetailScreen: View {
         .onChange(of: session.portfolio?.wallet.id) { _, walletID in
             if walletID != route.walletID { cancelScan() }
         }
-        .task(id: metadataReady) {
-            guard metadataReady else { return }
-            await model.observeHistory(walletID: route.walletID, accountID: holding.accountID, assetID: holding.assetID, currency: currency)
+        .task(id: "\(historyVisible):\(route.walletID):\(holding.id):\(holding.address):\(currency):\(session.selectedHomeAccount?.identity ?? ""):\(strings.language.locale.identifier):\(history.attempt)") {
+            guard historyVisible else { return }
+            let scope = OathHomeHistorySnapshot.Asset(holding)
+            await OathDiagnostics.$chain.withValue(scope.networkID) {
+                await OathDiagnostics.$operationID.withValue(UUID()) {
+                    await history.observe(walletID: route.walletID, networkID: scope.networkID, accountID: scope.accountID,
+                        assetID: scope.assetID, currency: currency, query: "", filter: .init(), localeIdentifier: strings.language.locale.identifier,
+                        seed: session.historyPage(for: scope, walletID: route.walletID, currency: currency),
+                        accountPath: session.selectedHomeAccount?.identity, assetScope: scope,
+                        database: session.vault.database, remember: session.rememberHomeHistory)
+                }
+            }
+        }
+        .task(id: historyVisible && metadataReady && history.hasCurrentPage ? route.walletID : nil) {
+            guard historyVisible, metadataReady, history.hasCurrentPage else { return }
+            await OathSwapHistoryEnrichment.shared.observe(walletID: route.walletID)
         }
         .task(id: metadataReady) {
             guard metadataReady else { return }
@@ -370,13 +397,18 @@ struct OathAssetDetailScreen: View {
         return OathAssetAmountFormat(locale: strings.language.locale, selectedCurrencyCode: quoteCurrency).money(converted)
     }
 
+    private var historyVisible: Bool { active && !holding.isCatalogPreview && !showsAllActivity }
+    private var centersEmptyHistory: Bool { history.items.isEmpty && (holding.isCatalogPreview || history.hasCurrentPage) }
+
     private var activity: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if model.history.isEmpty {
-                if model.loadingHistory && !route.holding.isCatalogPreview {
-                    ProgressView().frame(maxWidth: .infinity).padding(24)
+            if history.items.isEmpty {
+                if history.failed {
+                    OathButton(strings.text(.tryAgain)) { history.loadMoreOrRetry() }
+                } else if !history.hasCurrentPage && !holding.isCatalogPreview {
+                    OathActivityPlaceholders(count: 5, showsDate: true).padding(.horizontal, -20)
                 } else {
-                    let incomplete = model.historyFailed || session.portfolio?.accountSync.contains(where: {
+                    let incomplete = session.portfolio?.accountSync.contains(where: {
                         $0.accountID == holding.accountID && $0.stream != "balances" && !$0.complete
                     }) == true
                     OathEmptyState(strings.text(incomplete ? .assetActivity : .assetActivityEmpty),
@@ -385,11 +417,14 @@ struct OathAssetDetailScreen: View {
                 }
             } else {
                 VStack(spacing: 0) {
-                    OathActivityRows(items: Array(model.history.prefix(5)),
-                        currency: currency, balancesHidden: session.balancesHidden) { selectedTransaction = $0.entry }
+                    OathActivityRows(items: Array(history.items.prefix(5)),
+                        currency: history.displayCurrency, balancesHidden: session.balancesHidden) { selectedTransaction = $0 }
                 }.padding(.horizontal, -20)
+                if history.failed {
+                    OathButton(strings.text(.tryAgain)) { history.loadMoreOrRetry() }
+                }
             }
-            if model.hasMoreHistory {
+            if history.items.count > 5 {
                 OathButton { showsAllActivity = true } label: {
                     Text(strings.text(.assetViewAllActivity))
                         .oathFont(.body, weight: .medium)

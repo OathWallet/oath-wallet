@@ -46,6 +46,36 @@ import GRDB
         return (db, folder)
     }
 
+    func testFirstPageCarriesCurrencyScopedReceiptsAndRefreshesFeesWithoutChangingRows() async throws {
+        let (db, folder) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let start = ContinuousClock.now
+        var pages = db.observeChainHistory(walletID: "w", currency: "EUR", limit: 51, prepareReceipts: true).makeAsyncIterator()
+        let first = try await pages.next()
+        let page = try XCTUnwrap(first)
+        XCTAssertEqual(page.count, 51)
+        let readyAt = ContinuousClock.now
+        for item in page {
+            let receipt = try XCTUnwrap(item.receipt)
+            XCTAssertEqual(receipt.currency, "EUR")
+            XCTAssertEqual(receipt.details.transaction.hash, item.entry.hash)
+            XCTAssertTrue(receipt.details.historyEntries.contains { $0.id == item.id })
+        }
+        let elapsed = readyAt.duration(to: .now)
+        print("First-page SQLite read and preparation:", start.duration(to: readyAt), "51 in-memory receipt accesses:", elapsed)
+        let selected = try XCTUnwrap(page.first { $0.entry.accountID == "a2" })
+        XCTAssertNil(selected.receipt?.details.transaction.feeAtomic)
+        try await db.pool.write { sql in
+            try sql.execute(sql: "UPDATE transactions SET feeAtomic='1000000000000000' WHERE id='second-account'")
+        }
+        let updated = try await pages.next()
+        let receipt = try XCTUnwrap(updated?.first { $0.id == selected.id }?.receipt)
+        XCTAssertEqual(receipt.details.transaction.feeAtomic, "1000000000000000")
+        XCTAssertEqual(receipt.details.feeFiatValue, Decimal(string: "1.8"))
+        XCTAssertEqual(receipt.details.fromAddresses, ["public-a2"])
+        XCTAssertEqual(receipt.details.toAddresses, ["public-receiver"])
+    }
+
     func testPreviewContainsOnlyFiveNewestAssetEntries() async throws {
         let (db, folder) = try await fixture()
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -184,6 +214,26 @@ import GRDB
         XCTAssertEqual(changed?.count, 231)
         let unknownFX = try await db.chainHistory(walletID: "w", networkID: "ethereum", currency: "JPY")
         XCTAssertTrue(unknownFX.allSatisfy { $0.holding.price == nil })
+    }
+
+    func testHiddenHistoryTracksLedgerWithoutReloadingForPriceTicks() async throws {
+        let (db, folder) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let hidden = db.observeChainHistory(walletID: "w", currency: "USD", homeScope: true, observePrices: false)
+        var background = hidden.makeAsyncIterator()
+        var visible = db.observeChainHistory(walletID: "w", currency: "USD", homeScope: true).makeAsyncIterator()
+        let first = try await background.next()
+        let initialVisible = try await visible.next()
+        XCTAssertEqual(first, initialVisible)
+        try await db.savePrices([.init(assetID: "native", currency: "USD", value: "1234", observedAt: 900, source: "fixture")])
+        let repriced = try await visible.next()
+        XCTAssertEqual(repriced?.first { $0.holding.assetID == "native" }?.holding.usdPrice, "1234")
+        try await db.pool.write { sql in
+            try sql.execute(sql: "UPDATE activity SET counterparty='updated' WHERE id='second-account'")
+        }
+        let next = try await background.next()
+        XCTAssertEqual(next?.first { $0.id == "second-account" }?.entry.counterparty, "updated")
+        XCTAssertEqual(next?.first { $0.holding.assetID == "native" }?.holding.usdPrice, "1234")
     }
 
     func testWalletHistoryIncludesAllChainsButOnlyThisWallet() async throws {

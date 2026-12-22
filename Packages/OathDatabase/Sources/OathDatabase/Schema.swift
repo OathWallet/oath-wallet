@@ -1637,6 +1637,17 @@ enum Schema {
         migrations.registerMigration("v123_native_swap_balances") { db in
             try installNativeSwapBalanceRefresh(db)
         }
+        migrations.registerMigration("v124_send_broadcast_time") { db in
+            try db.execute(sql: "ALTER TABLE sends ADD COLUMN broadcastStartedAt DOUBLE")
+        }
+        migrations.registerMigration("v125_history_lookup_indexes") { db in
+            try db.execute(sql: """
+                CREATE INDEX evm_history_exchange_accounts ON evmHistorySwaps(accountID)
+                    WHERE inputAssetID IS NOT NULL OR bridgeKey IS NOT NULL;
+                DROP INDEX nativeSwapOrders_leg_stage;
+                CREATE UNIQUE INDEX nativeSwapOrders_leg_stage ON nativeSwapOrders(routeID,routeLeg,stage);
+                """)
+        }
         return migrations
     }
 }

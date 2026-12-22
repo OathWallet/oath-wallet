@@ -34,6 +34,23 @@ private actor SweatMetadataTransport: AnkrTransport {
         XCTAssertEqual(token.symbol, "SWEAT")
         XCTAssertEqual(token.name, "SWEAT")
     }
+    func testLegacyMetadataRequiresExactReferenceVersionAndPrecision() async throws {
+        for (reference, spec, symbol, precision) in [("token.sendertge.near", "ft-1.0", "ASI", 18),
+                                                     ("token.v1.realisnetwork.near", "ft-1.0.1", "LIS", 12)] {
+            var metadata = fields
+            metadata["spec"] = .string(spec)
+            metadata["symbol"] = .string(symbol)
+            metadata["name"] = .string(symbol)
+            metadata["decimals"] = .number(String(precision))
+            let client = try NearClient(apiKey: "fixture", transport: SweatMetadataTransport(.object(metadata)))
+            let token = try await client.token(reference, block: .init(hash: NearTests.blockHash, height: 123, timestamp: 1700000000))
+            XCTAssertEqual(token.reference, reference)
+            XCTAssertEqual(token.decimals, precision)
+            XCTAssertThrowsError(try NearToken.decode(.object(metadata), reference: "other.near"))
+            metadata["decimals"] = .number("9")
+            XCTAssertThrowsError(try NearToken.decode(.object(metadata), reference: reference))
+        }
+    }
     func testCompatibilityDoesNotAcceptOtherContractsOrInvalidMetadata() throws {
         XCTAssertThrowsError(try NearToken.decode(.object(fields), reference: "other.near"))
         for (key, value) in [("spec", NearJSON.string("ft-2.0")), ("spec", .null),

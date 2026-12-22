@@ -33,6 +33,12 @@ public enum WalletCloudBackupStatus: Equatable, Sendable {
     }
 }
 
+/// The local receipt used to authorize the offer, read in the same transaction.
+public struct WalletBackupOfferClaim: Equatable, Sendable {
+    public let offer: WalletBackupOffer
+    public let cloud: WalletCloudBackupStatus
+}
+
 extension OathDatabase {
     /// Observe only the local upload receipt, without reading the encrypted document.
     public func observeBackupOfferStatus(walletID: String) -> AsyncThrowingStream<WalletCloudBackupStatus, Error> {
@@ -56,15 +62,20 @@ extension OathDatabase {
 
     /// Only the caller that consumes an eligible offer may present it.
     public func claimBackupOffer(walletID: String) async throws -> WalletBackupOffer? {
+        try await claimBackupOfferWithStatus(walletID: walletID)?.offer
+    }
+
+    public func claimBackupOfferWithStatus(walletID: String) async throws -> WalletBackupOfferClaim? {
         try await storageWrite { db in
             guard let offer = try WalletBackupOffer.fetchOne(db, sql: """
                 SELECT pendingBackupOffer FROM wallets WHERE id = ? AND deletedAt IS NULL
-                """, arguments: [walletID]),
-                  try Self.backupOfferStatus(db, walletID: walletID).visibleOffer(for: offer) != nil else { return nil }
+                """, arguments: [walletID]) else { return nil }
+            let status = try Self.backupOfferStatus(db, walletID: walletID)
+            guard status.visibleOffer(for: offer) != nil else { return nil }
             try db.execute(sql: """
                 UPDATE wallets SET pendingBackupOffer = NULL, needsBackupOfferReview = NULL WHERE id = ?
                 """, arguments: [walletID])
-            return offer
+            return WalletBackupOfferClaim(offer: offer, cloud: status)
         }
     }
 

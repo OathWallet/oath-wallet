@@ -24,6 +24,13 @@ assert "observeSwapHoldings(" in swap
 assert "assetFilter" not in swap and "homeHoldings(" not in swap and "hiddenAssetIDs" not in swap
 picker = (root / "OathAtmosphere/Swap/OathSwapPickerBalances.swift").read_text()
 assert "homeIDs" not in picker and "homeOrder" not in picker
+filters = (root / "OathAtmosphere/Home/OathAssetFilterSheet.swift").read_text()
+assert "OathDoneButton" not in filters and "onApply" not in filters
+assert "filters.reset()" in filters and "assetFilterReset" in filters
+assert "interactiveDismissDisabled" not in filters and ".disabled(saving)" not in filters
+for field in ["sort", "networkIDs", "groupsTokensByChain", "hidesUnverifiedTokens", "hidesZeroBalances"]:
+    assert "binding(\\." + field + ")" in filters
+assert "filters.setMinimum($0)" in filters and "filters.setMaximum($0)" in filters
 with tempfile.TemporaryDirectory(prefix="oath-home-portfolio-") as temporary:
     work = Path(temporary)
     source = work / "Sources/HomeChecks"
@@ -41,6 +48,9 @@ with tempfile.TemporaryDirectory(prefix="oath-home-portfolio-") as temporary:
     shutil.copyfile(root / "Tools/CheckLiveAssetFilters.swift", source / "CheckLiveAssetFilters.swift")
     shutil.copyfile(root / "Tools/CheckSwapWalletTokens.swift", source / "CheckSwapWalletTokens.swift")
     shutil.copyfile(root / "Tools/CheckSwapResponsiveness.swift", source / "CheckSwapResponsiveness.swift")
+    restoration = (root / "OathAtmosphere/Wallet/OathWalletRestoration.swift").read_text()
+    family = restoration[restoration.index("extension HDAccountFamily {"):restoration.index("extension HomeAccountSelection {")]
+    (source / "HDAccountFamily.swift").write_text("import OathDatabase\n" + family)
     (work / "Package.swift").write_text('''// swift-tools-version: 6.1
 import PackageDescription
 let package = Package(name: "HomeChecks", platforms: [.macOS("15.5")],

@@ -347,6 +347,7 @@ struct OathScanner: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     OathCloseButton { model.disappear(); onClose() }.tint(.white)
+                        .accessibilityIdentifier(identifier + ".close")
                 }
                 ToolbarItem(placement: .principal) {
                     Text(strings.text(.scan)).oathFont(.headline).foregroundStyle(.white)

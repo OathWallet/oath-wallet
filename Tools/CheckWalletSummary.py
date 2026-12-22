@@ -54,6 +54,7 @@ with tempfile.TemporaryDirectory(prefix="oath-wallet-summary-") as temporary:
     executable = work / "CheckWalletSummary"
     subprocess.run(["swiftc", str(layouts),
                     str(root / "OathAtmosphere/Shared/OathActionMetrics.swift"),
+                    str(root / "OathAtmosphere/Shared/OathLoadingPlaceholder.swift"),
                     str(root / "OathAtmosphere/Shared/OathBalanceConcealment.swift"),
                     str(root / "OathAtmosphere/Home/OathWalletSummary.swift"),
                     str(root / "Tools/CheckWalletSummary.swift"), "-o", str(executable)], check=True)

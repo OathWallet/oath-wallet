@@ -188,6 +188,11 @@ public actor SuiSendClient {
     }
 
     public func confirmedSwapPayout(hash: String, recipient: String, reference: String, amount: String) async throws -> Bool {
+        let credit = try await confirmedSwapCredit(hash: hash, recipient: recipient, reference: reference, amount: amount)
+        return SwapPayoutEvidence.isExactCredit(credit, amount: amount)
+    }
+
+    public func confirmedSwapCredit(hash: String, recipient: String, reference: String, amount: String, decimals: Int? = nil) async throws -> String? {
         guard try SuiSendCrypto.unbase58(hash).count == 32 else { throw SuiSendError.malformed }
         let text = """
         query($digest:String!) { chainIdentifier transaction(digest:$digest) {
@@ -198,9 +203,9 @@ public actor SuiSendClient {
         """
         let data = try await query(text, ["digest": .string(hash)], stage: "swap_payout")
         let value = data["transaction"]
-        if value.isNull || value["effects"]["checkpoint"].isNull { return false }
+        if value.isNull || value["effects"]["checkpoint"].isNull { return nil }
         let transaction = try SuiDecoding.transaction(value, owner: recipient, tokens: [:])
-        return try SwapPayoutEvidence.sui(transaction, hash: hash, recipient: recipient, reference: reference, amount: amount)
+        return try SwapPayoutEvidence.suiCredit(transaction, hash: hash, recipient: recipient, reference: reference, amount: amount, decimals: decimals)
     }
 
     public func status(digest:String) async throws -> SuiSendReceipt {

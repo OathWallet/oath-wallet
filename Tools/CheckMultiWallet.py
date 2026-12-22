@@ -9,6 +9,7 @@ are replaced with no-network stubs; their real implementations have package test
 from pathlib import Path
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -48,6 +49,28 @@ with tempfile.TemporaryDirectory(prefix="oath-multiwallet-") as temporary:
     ]
     for file in files:
         shutil.copyfile(root / "OathAtmosphere" / file, sources / Path(file).name)
+    # This harness exercises ordinary vault/account operations. Swap grants are
+    # exercised against unmodified production members by CheckSwapHandoff.py;
+    # they must not pull the complete native checkout UI into this Mac target.
+    host_vault = sources / "OathWalletVault.swift"
+    vault_text = host_vault.read_text()
+    for declaration in ["private func swapRouteKey(", "func authorizeSwapRoute(", "func verifiedSwapRoute(",
+                        "func withSwapConsent(", "func withValidatedSwap(", "func withDirectSwapAuthorization(",
+                        "private func swapSigningContents("]:
+        start = vault_text.index("    " + declaration)
+        end = vault_text.index("\n    }", start) + len("\n    }")
+        vault_text = vault_text[:start] + vault_text[end:]
+    vault_text, grant_sites = re.subn(
+        r"        if let approved = try swapSigningContents\([\s\S]*?\n        } else {",
+        "        do {", vault_text)
+    assert grant_sites == 6, "Review the account harness when signing-family entry points change"
+    vault_text = "\n".join(line for line in vault_text.split("\n") if not any(
+        marker in line for marker in ["@TaskLocal private static var directSwapID", "private var directSwapGrants:",
+                                     "private var pendingSwapConsents:", "directSwapGrants.removeAll()", "pendingSwapConsents.removeAll()"] ))
+    host_vault.write_text(vault_text)
+    host_session = sources / "OathWalletSession.swift"
+    host_session.write_text("\n".join(line for line in host_session.read_text().split("\n") if not any(
+        marker in line for marker in ["let swapActivity =", "let swapPreparation =", "let swapScreen =", "swapScreen.setWallet("] )))
     # Compile the production row, operation state and refresh queue used by the
     # session. The unrelated token-search screen model has its own host harness.
     managed = (root / "OathAtmosphere/Tokens/OathManageTokensModel.swift").read_text()
@@ -148,6 +171,10 @@ struct HDWallet {
     chain_properties = "extension OathImportChain {\n" + engine[engine.index("    var walletPath: String {"):]
     fixture = '''
 enum OathWalletEngine {
+    static func discoveryAddresses(secret: OathWalletSecret, chain: OathImportChain, paths: [String]) throws -> [String] {
+        paths.map { path in chain == .solana ? fixtureSolanaAddress(secret, path: path) :
+            "0x" + SHA256.hash(data: Data(path.utf8)).prefix(20).map { String(format: "%02x", $0) }.joined() }
+    }
     static func fixtureSolanaAddress(_ secret: OathWalletSecret, path: String) -> String {
         // Intentionally synthetic public metadata; never represents a real key.
         let alphabet = Array("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz")
@@ -469,12 +496,21 @@ actor OathPostSendBalanceRefresh {
     func pause() async { }
     func reset() async { }
 }
+actor RefreshScopeCapture {
+    struct Call: Sendable { let operation: String; let accountIDs: [String] }
+    static let shared = RefreshScopeCapture()
+    private(set) var calls: [Call] = []
+    func record(operation: String, accountIDs: [String]) {
+        calls.append(Call(operation: operation, accountIDs: accountIDs))
+    }
+}
 actor OathBitcoinSync {
     static let shared = OathBitcoinSync()
     private var refreshFailure: (any Error)?
     func setRefreshFailure(_ error: (any Error)?) { refreshFailure = error }
     func refresh(accountID: String, vault: OathWalletVault) async throws {
         try Task.checkCancellation()
+        await RefreshScopeCapture.shared.record(operation: "bitcoin", accountIDs: [accountID])
         if let refreshFailure { throw refreshFailure }
     }
     func cancel() async { }
@@ -642,6 +678,11 @@ extension OathPostSendBalanceRefresh { func submitted(walletID: String, networkI
         (sources / "OathTokenSearchRequest.swift").write_text("import Foundation\nimport OathDatabase\n" + request[start:end])
         scope = (root / "OathAtmosphere/Tokens/OathAssetSearchScope.swift").read_text()
         (sources / "OathAssetSearchScope.swift").write_text(scope)
+    if "--swap-agreement" in sys.argv:
+        check = sources / "CheckMultiWallet.swift"
+        check.write_text(check.read_text().replace("@main", ""))
+        shutil.copyfile(root / "OathAtmosphere/Swap/OathSwapAgreementStore.swift", sources / "OathSwapAgreementStore.swift")
+        shutil.copyfile(root / "Tools/CheckSwapAgreement.swift", sources / "CheckSwapAgreement.swift")
     if "--lifecycle" in sys.argv:
         shutil.copyfile(root / "Tools/CheckSendFailure.swift", sources / "CheckSendFailure.swift")
         check = sources / "CheckMultiWallet.swift"

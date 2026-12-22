@@ -38,7 +38,7 @@ public actor TronSynchronizer {
                 try Task.checkCancellation()
                 try await database.commitTronInventory(inventory, ticket: ticket, catalog: initialCatalog)
                 let catalog = await directory
-                try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID, enrichment: { asset in
+                try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID, useLocalListings: catalog.isEmpty, enrichment: { asset in
                     catalog[asset.reference].map { .init(name: $0.name, symbol: $0.symbol, logo: $0.logo) }
                 }) { catalog[$0.reference]?.decimals == $0.decimals }
                 self.startHistory(ticket, catalog: catalog)

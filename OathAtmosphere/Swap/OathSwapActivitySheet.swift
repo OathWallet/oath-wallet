@@ -5,14 +5,14 @@ struct OathSwapActivitySheet: View {
     let session: OathWalletSession
     let selectedID: String?
     let openHistory: (NativeSwapOrder?) -> Void
-    let review: (String) -> Void
+    let review: ((String) -> Void)?
     @State private var path: [String]
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.dismiss) private var dismiss
     private var model: OathSwapActivityModel { session.swapActivity }
 
     init(session: OathWalletSession, selectedID: String?, openHistory: @escaping (NativeSwapOrder?) -> Void,
-         review: @escaping (String) -> Void) {
+         review: ((String) -> Void)?) {
         self.session = session; self.selectedID = selectedID; self.openHistory = openHistory; self.review = review
         _path = State(initialValue: selectedID.map { [$0] } ?? [])
     }
@@ -85,7 +85,7 @@ struct OathSwapActivitySheet: View {
         } else if let order = item.orders.first {
             OathSwapReceipt(order: order, session: session, openHistory: { openHistory(order) })
         } else {
-            OathSwapActivityUnsubmittedDetail(item: item, session: session, review: { review(item.id) })
+            OathSwapActivityUnsubmittedDetail(item: item, session: session, review: review.map { action in { action(item.id) } })
         }
     }
 }
@@ -93,7 +93,7 @@ struct OathSwapActivitySheet: View {
 private struct OathSwapActivityUnsubmittedDetail: View {
     let item: OathSwapActivityItem
     let session: OathWalletSession
-    let review: () -> Void
+    let review: (() -> Void)?
     @Environment(\.oathLocalizer) private var strings
     @State private var feeDeposit: OathWalletAddress?
     private var recovery: OathSwapActivityModel.Recovery? { session.swapActivity.recovery(for: item.id) }

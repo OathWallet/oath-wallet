@@ -85,8 +85,12 @@ import OathDiagnostics
 extension OathEVMSendModel {
     static func resultVisualFixture(hash: String) -> OathEVMSendModel {
         let model = OathEVMSendModel()
-        model.submission = .init(txid: hash, accepted: true)
+        model.completeVisualFixture(hash: hash)
         return model
+    }
+
+    func completeVisualFixture(hash: String) {
+        submission = .init(txid: hash, accepted: true)
     }
 }
 #endif

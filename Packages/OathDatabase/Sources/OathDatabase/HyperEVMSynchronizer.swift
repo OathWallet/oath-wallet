@@ -61,7 +61,7 @@ public actor HyperEVMSynchronizer {
                 try await database.commitHyperEVMInventory(value, ticket: ticket, catalog: cachedCatalog)
                 let catalog = await freshCatalog
                 try Task.checkCancellation()
-                try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID) { catalog.contains($0.reference) }
+                try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID, useLocalListings: catalog.ids.isEmpty) { catalog.contains($0.reference) }
                 if let price = await native { try await Self.save([price], database: database) }
                 let refs = value.holdings.filter { $0.token.reference != "native" && $0.amount != "0" }.map { $0.token.reference }.sorted()
                 await withTaskGroup(of: Void.self) { group in

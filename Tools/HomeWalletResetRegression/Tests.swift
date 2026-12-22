@@ -35,14 +35,17 @@ private struct HomeFixture: View {
     @Bindable var model: WalletFixture
     let strings: FixtureStrings
     private var profile: WalletFixture? { model }
-    private var claimedBackupOffers: [UUID: String] { [model.id: "synthetic-offer"] }
+    @State private var homeHasAppeared = false
+    private var accountScopeIdentity: String { model.id.uuidString }
+    private struct ToolbarBalance { func reset() {} }
+    private let toolbarBalance = ToolbarBalance()
     private var nextSecurityNotice: BackupCandidate? {
-        model.backupPending && model.sheet == nil && !model.customizing && !model.pendingCustomization
+        homeHasAppeared && model.backupPending && model.sheet == nil && !model.customizing && !model.pendingCustomization
             ? BackupCandidate(walletID: model.id) : nil
     }
 
-    private func presentNextSecurityNotice(afterHomeAppearance: Bool = false) {
-        guard afterHomeAppearance, nextSecurityNotice != nil else { return }
+    private func presentNextSecurityNotice() {
+        guard nextSecurityNotice != nil else { return }
         model.beforeBackup?()
         model.backupsPresented += 1
         model.backupPending = false
@@ -51,31 +54,10 @@ private struct HomeFixture: View {
 
     var body: some View {
         TabView {
-            NavigationStack {
-                NativeRefreshScroll(identifier: "home.scroll", tint: .white,
-                    indicator: .progressRing, timing: .brief, refreshIdentity: profile?.id.uuidString,
-                    action: {}, onFailure: {}, onScroll: { _ in }) {
-                    OathHeaderScrollContent(viewportHeight: 800) {
-                        VStack {
-                            Text("Total Balance")
-                            Text(model.balance).font(.system(size: 58, weight: .semibold))
-                                .accessibilityIdentifier("fixture.balance")
-                        }.foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 320)
-                    } content: {
-                        Text("Assets").frame(maxWidth: .infinity, alignment: .leading).padding(20)
-                    }
-                    ForEach(0..<80) { index in
-                        HStack { Text("Asset \(index)"); Spacer(); Text(model.balance) }
-                            .padding(20).frame(height: 78).background(.background)
-                    }
-                }
-                // PRODUCTION_SCROLL_IDENTITY
-                .modifier(OathHeaderScrollBackground { Color.blue })
-                // PRODUCTION_BACKUP_APPEARANCE
-                .navigationTitle("Wallet")
-                .navigationBarTitleDisplayMode(.inline)
-            }.tabItem { Label("Home", systemImage: "wallet.bifold") }
+            NavigationStack { walletList }
+                .tabItem { Label("Home", systemImage: "wallet.bifold") }
         }
+        // PRODUCTION_BACKUP_APPEARANCE
         .sheet(item: $model.sheet, onDismiss: {
             if model.pendingCustomization {
                 model.pendingCustomization = false
@@ -88,6 +70,32 @@ private struct HomeFixture: View {
         .fullScreenCover(isPresented: $model.customizing) { Text("Customize Wallet") }
         .environment(\.layoutDirection, strings.language.isRightToLeft ? .rightToLeft : .leftToRight)
         .environment(\.scenePhase, .active)
+    }
+
+    private var walletList: some View {
+        ScrollViewReader { scroll in
+            NativeRefreshScroll(identifier: "home.scroll", tint: .white,
+                indicator: .progressRing, timing: .brief, refreshIdentity: profile?.id.uuidString,
+                action: {}, onFailure: {}, onScroll: { _ in }) {
+                OathHeaderScrollContent(viewportHeight: 800) {
+                    VStack {
+                        Text("Total Balance")
+                        Text(model.balance).font(.system(size: 58, weight: .semibold))
+                            .accessibilityIdentifier("fixture.balance")
+                    }.foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 320)
+                } content: {
+                    Text("Assets").frame(maxWidth: .infinity, alignment: .leading).padding(20)
+                }
+                .id("home.summary")
+                ForEach(0..<80) { index in
+                    HStack { Text("Asset \(index)"); Spacer(); Text(model.balance) }
+                        .padding(20).frame(height: 78).background(.background)
+                }
+            }
+            // PRODUCTION_SCROLL_IDENTITY
+            .navigationTitle("Wallet")
+            .navigationBarTitleDisplayMode(.inline)
+        }
     }
 }
 

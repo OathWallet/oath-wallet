@@ -343,3 +343,232 @@ struct OathTokenRPCConfiguration: Sendable {
 enum OathTokenLookupError: Error, Equatable, Sendable {
     case invalidAddress, notToken, metadataUnavailable, unavailable, wrongNetwork, malformedResponse, configurationMissing
 }
+
+/// Construct each client once per search, retaining its connection and rate budgets.
+extension OathTokenRPCConfiguration {
+    struct HDHistorySource: Sendable {
+        let network: String
+        let check: @Sendable (String) async throws -> Bool
+        var batch: (@Sendable ([String]) async throws -> Set<String>)? = nil
+        var positiveFallback: (@Sendable ([String]) async throws -> Set<String>)? = nil
+    }
+
+    func hdHistorySources() throws -> [HDHistorySource] {
+        let networks = OathImportChain.enabledCases.filter(\.isEVM)
+        let advanced = networks.compactMap { AnkrChain(networkID: $0.id) }.filter(\.supportsAdvancedAPI)
+        let client = try AnkrClient(apiKey: ankrKey)
+        let index = HDHistoryIndex()
+        var sources: [HDHistorySource] = [.init(network: "evm") { owner in
+            try await client.hasIndexedActivity(address: owner, chains: advanced)
+        }]
+        for network in networks where !advanced.contains(where: { $0.networkID == network.id }) {
+            let check: @Sendable (String) async throws -> Bool
+            if network == .arc {
+                let client = try ArcClient(indexKey: envioKey, alchemyAPIKey: alchemyKey)
+                check = { owner in
+                    let end = try await client.head().height + 1
+                    var from: Int64 = 0
+                    while from < end {
+                        let page = try await client.history(owner: owner, from: from, through: end)
+                        if !page.transactions.isEmpty || !page.events.isEmpty { return true }
+                        guard page.nextBlock > from else { throw AnkrError.paginationLoop }
+                        from = page.nextBlock
+                    }
+                    return false
+                }
+            } else if network == .hyperevm {
+                let client = try HyperEVMClient(apiKey: ankrKey)
+                check = { owner in
+                    for stream in HyperEVMHistoryStream.allCases {
+                        if try await Self.firstHDHistoryPage({ cursor in
+                            let page = try await client.history(owner: owner, stream: stream, cursor: cursor)
+                            return (!page.events.isEmpty, page.next)
+                        }) { return true }
+                    }
+                    return false
+                }
+            } else if network == .robinhood {
+                let client = try RobinhoodClient(apiKey: ankrKey, blockscoutKey: blockscoutKey, alchemyAPIKey: alchemyKey)
+                check = { owner in
+                    for stream in client.historyStreams {
+                        if try await Self.firstHDHistoryPage({ cursor in
+                            let page = try await client.history(owner: owner, stream: stream, cursor: cursor)
+                            return (!page.events.isEmpty, page.next)
+                        }) { return true }
+                    }
+                    if !client.historyStreams.contains(.internalTransactions) {
+                        // This Alchemy configuration cannot certify internal-only activity.
+                        return try await index.robinhoodActivity(owner: owner)
+                    }
+                    return false
+                }
+            } else if let chain = IndexedEVMChain(rawValue: network.id) {
+                if chain == .plasma {
+                    let rpc = try IndexedEVMClient(chain: .plasma, apiKey: ankrKey)
+                    sources.append(.init(network: network.id, check: { owner in
+                        try await index.plasmaActivity(owners: [owner]).contains(owner.lowercased())
+                    }, batch: index.plasmaActivity, positiveFallback: rpc.nativeAccountEvidence))
+                    continue
+                } else if chain.usesRPCCatalog {
+                    check = { try await index.hasActivity(chain: chain, owner: $0) }
+                } else {
+                    let client = try IndexedEVMClient(chain: chain, apiKey: ankrKey, alchemyAPIKey: chain == .unichain ? nil : alchemyKey)
+                    check = { owner in
+                        if [.story, .filecoin, .chiliz, .celo, .unichain].contains(chain) {
+                            return try await client.hasAccountHistoryCounters(owner: owner)
+                        }
+                        for stream in chain.historyStreams {
+                            if try await Self.firstHDHistoryPage({ cursor in
+                                let page = try await client.history(owner: owner, stream: stream, cursor: cursor)
+                                return (!page.events.isEmpty, page.next)
+                            }) { return true }
+                        }
+                        return false
+                    }
+                }
+            } else {
+                // An unregistered future network cannot silently certify an empty account.
+                check = { _ in throw AnkrError.wrongChain }
+            }
+            if (network == .arc || network == .robinhood), let alchemyKey, !alchemyKey.isEmpty {
+                let history = try AlchemyHistoryClient(network: network == .arc ? .arc : .robinhood, apiKey: alchemyKey)
+                sources.append(.init(network: network.id, check: check, batch: history.discoveryActivity))
+            } else {
+                sources.append(.init(network: network.id, check: check))
+            }
+        }
+        return sources
+    }
+
+    private static func firstHDHistoryPage(_ page: (String?) async throws -> (Bool, String?)) async throws -> Bool {
+        var cursor: String?, seen = Set<String>()
+        repeat {
+            try Task.checkCancellation()
+            let (used, next) = try await page(cursor)
+            if used { return true }
+            if let next, !seen.insert(next).inserted { throw AnkrError.paginationLoop }
+            cursor = next
+        } while cursor != nil
+        return false
+    }
+}
+
+struct OathHDHistoryLookup: Sendable {
+    let family: HDAccountFamily
+    let vault: OathWalletVault
+    let walletID: String
+    let generation: UUID
+    let pool: ElectrumPool?
+    let solana: SolanaClient?
+    let sources: [OathTokenRPCConfiguration.HDHistorySource]
+
+    init(family: HDAccountFamily, vault: OathWalletVault, walletID: String, generation: UUID,
+         configuration: OathTokenRPCConfiguration) throws {
+        self.family = family
+        self.vault = vault
+        self.walletID = walletID
+        self.generation = generation
+        pool = UTXONetwork(rawValue: family.rawValue).map { ElectrumPool(network: $0) }
+        solana = family == .solana ? try configuration.makeSolanaReceiptClient() : nil
+        sources = family == .evm ? try configuration.hdHistorySources() : []
+    }
+
+    func lookup(account: Int, children: Range<Int>) async throws -> [HDDiscoveryPage] {
+        if let pool, let network = UTXONetwork(rawValue: family.rawValue) {
+            let descriptor = try await vault.hdDiscoveryDescriptor(walletID: walletID, generation: generation, network: network, account: UInt32(account))
+            let result = try await Self.evidence(network: family.rawValue) { try await pool.hasAccountHistory(descriptor) }
+            let paths = result == true ? HDAccountDiscovery.paths(family: family, account: account, child: 0) : []
+            return [.init(paths: paths, complete: result != nil)]
+        }
+        let groups = children.map { HDAccountDiscovery.paths(family: family, account: account, child: $0) }
+        let paths = groups.flatMap { $0 }
+        let addresses = try await vault.hdDiscoveryAddresses(walletID: walletID, generation: generation,
+            chain: family == .solana ? .solana : .ethereum, paths: paths)
+        let states = try await activity(addresses: addresses)
+        var offset = 0
+        return groups.map { paths in
+            let results = states[offset..<offset + paths.count]
+            offset += paths.count
+            return .init(paths: zip(paths, results).compactMap { $1 == true ? $0 : nil }, complete: !results.contains(nil))
+        }
+    }
+
+    func activity(addresses: [String]) async throws -> [Bool?] {
+        if let solana {
+            return try await OathDiagnostics.withChain("solana") { try await solana.discoveryActivity(owners: addresses) }
+        }
+        guard family == .evm else { throw AnkrError.wrongChain }
+        return try await Self.evmActivity(addresses, sources: sources)
+    }
+
+    static func evmActivity(_ addresses: [String], sources: [OathTokenRPCConfiguration.HDHistorySource]) async throws -> [Bool?] {
+        guard let multichain = sources.first else { throw AnkrError.configurationMissing }
+        var states = try await Self.check(multichain, addresses: addresses)
+        // Refill each slot as soon as its explorer finishes. A slow index must
+        // not hold up unrelated networks. Already proven paths are skipped.
+        return try await withThrowingTaskGroup(of: ([Int], [Bool?]).self) { group in
+            var next = 1
+            func enqueue() {
+                let pending = addresses.indices.filter { states[$0] != true }
+                guard next < sources.count, !pending.isEmpty else { return }
+                let source = sources[next]
+                next += 1
+                group.addTask {
+                    let reply = try await Self.check(source, addresses: pending.map { addresses[$0] })
+                    return (pending, reply)
+                }
+            }
+            for _ in 0..<min(5, sources.count - 1) { enqueue() }
+            for try await (indices, reply) in group {
+                try Task.checkCancellation()
+                for (i, value) in zip(indices, reply) where states[i] != true {
+                    if value != false { states[i] = value }
+                }
+                if states.allSatisfy({ $0 == true }) {
+                    group.cancelAll()
+                    break
+                }
+                enqueue()
+            }
+            return states
+        }
+    }
+
+    private static func check(_ source: OathTokenRPCConfiguration.HDHistorySource, addresses: [String]) async throws -> [Bool?] {
+        try await OathDiagnostics.$chain.withValue(source.network) {
+            if let batch = source.batch {
+                do {
+                    let used = try await batch(addresses)
+                    return addresses.map { used.contains($0.lowercased()) }
+                } catch {
+                    if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                    OathDiagnostics.record(error, component: "hd_accounts", operation: "discover_history_batch", context: ["chain": source.network])
+                    if let fallback = source.positiveFallback {
+                        do {
+                            let used = try await fallback(addresses)
+                            return addresses.map { used.contains($0.lowercased()) ? true : nil }
+                        } catch {
+                            if Task.isCancelled || error is CancellationError { throw CancellationError() }
+                            OathDiagnostics.record(error, component: "hd_accounts", operation: "discover_native_batch", context: ["chain": source.network])
+                            return addresses.map { _ in nil }
+                        }
+                    }
+                }
+            }
+            return try await HDAccountDiscovery.parallel(addresses, limit: 2) { address in
+                try await evidence(network: source.network) { try await source.check(address) }
+            }
+        }
+    }
+
+    private static func evidence(network: String, _ check: @Sendable () async throws -> Bool) async throws -> Bool? {
+        try await OathDiagnostics.$chain.withValue(network) {
+            do { return try await check() }
+            catch {
+                if Task.isCancelled || error is CancellationError { throw CancellationError() }
+                OathDiagnostics.record(error, component: "hd_accounts", operation: "discover_history")
+                return nil
+            }
+        }
+    }
+}

@@ -244,7 +244,7 @@ actor OathHomePortfolioBuilder {
 
 }
 
-/// A bounded first page from the native SQL index, ready before Home is revealed.
+/// The most recent first page for the selected wallet and account.
 /// It contains display metadata only, never credentials or signing material.
 struct OathHomeHistorySnapshot: Equatable {
     static let pageSize = 50
@@ -254,26 +254,34 @@ struct OathHomeHistorySnapshot: Equatable {
     let localeIdentifier: String
     let items: [ChainHistoryItem]
     var accountPath: String? = nil
+    var asset: Asset? = nil
+    var isPreview = false
 
-    static func preload(database: OathDatabase, walletID: String, currency: String, localeIdentifier: String,
-                        timeout: Duration = readTimeout) async throws -> [ChainHistoryItem] {
-        // Home can finish opening even if SQLite cannot grant a History reader.
-        // Canceling iteration releases the stream without waiting for the underlying SQL.
-        try await withThrowingTaskGroup(of: [ChainHistoryItem].self) { group in
-            group.addTask {
-                let pages = database.observeChainHistory(walletID: walletID, currency: currency,
-                                                         limit: pageSize + 1, localeIdentifier: localeIdentifier, homeScope: true)
-                for try await page in pages { return page }
-                throw CancellationError()
-            }
-            group.addTask {
-                try await Task.sleep(for: timeout)
-                throw DiagnosticFailure("history_first_page_timeout")
-            }
-            defer { group.cancelAll() }
-            guard let page = try await group.next() else { throw CancellationError() }
-            return page
+    struct Asset: Hashable {
+        let networkID: String
+        let accountID: String
+        let assetID: String
+        let address: String
+
+        init(_ holding: Holding) {
+            networkID = holding.networkID
+            accountID = holding.accountID
+            assetID = holding.assetID
+            address = holding.address
         }
+    }
+
+    // The wallet page can supply known rows immediately. Only the asset query
+    // knows whether older rows or grouped swap members also match.
+    func preview(for scope: Asset) -> Self? {
+        func matches(_ holding: Holding) -> Bool {
+            holding.networkID == scope.networkID && holding.accountID == scope.accountID
+                && holding.assetID == scope.assetID && (scope.networkID != "solana" || holding.address == scope.address)
+        }
+        let rows = items.filter { matches($0.holding) || $0.outputHolding.map(matches) == true }
+        guard !rows.isEmpty else { return nil }
+        return Self(walletID: walletID, currency: currency, localeIdentifier: localeIdentifier,
+                    items: rows, accountPath: accountPath, asset: scope, isPreview: true)
     }
 }
 

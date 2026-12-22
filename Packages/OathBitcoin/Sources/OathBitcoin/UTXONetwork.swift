@@ -3,6 +3,18 @@ import Foundation
 /// Network rules for the shared public-descriptor discovery and ledger engine.
 public enum UTXONetwork: String, Codable, Sendable, CaseIterable {
     case bitcoin, dogecoin, litecoin, bitcoincash
+    /// First external address in the chain's default mnemonic receive format.
+    public func firstReceivePath(account: UInt32) -> String {
+        let prefix: String
+        switch self {
+        case .bitcoin: prefix = "m/84'/0'/"
+        case .litecoin: prefix = "m/84'/2'/"
+        case .dogecoin: prefix = "m/44'/3'/"
+        case .bitcoincash: prefix = "m/44'/145'/"
+        }
+        return prefix + String(account) + "'/0/0"
+    }
+
     public var maximumMoney: Int64 {
         switch self {
         case .bitcoin, .bitcoincash: 2_100_000_000_000_000

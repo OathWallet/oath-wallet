@@ -23,6 +23,7 @@ struct OathSendFlow: View {
     @State private var polkadot = OathPolkadotSendModel()
     @State private var near = OathNearSendModel()
     @State private var tron = OathTronSendModel()
+    @State private var reviewSheetHeight: CGFloat?
     @State private var retry = UUID()
     @State private var scannedAssetSearch = OathTokenSearchModel()
     private let scannedRecipient: OathScannedRecipient?
@@ -110,7 +111,7 @@ struct OathSendFlow: View {
                                 }
                                     .navigationTitle(strings.text(.sendAmount))
                             case .review:
-                                OathSendReviewPage(model: model, session: session, bitcoin: bitcoin, sui: sui, xrpl: xrpl, stellar: stellar, tron: tron, ton: ton, solana: solana, aptos: aptos, thorchain: thorchain, evm: evm, arc: arc, polkadot: polkadot, near: near, onClose: { dismiss() })
+                                OathSendReviewPage(model: model, session: session, bitcoin: bitcoin, sui: sui, xrpl: xrpl, stellar: stellar, tron: tron, ton: ton, solana: solana, aptos: aptos, thorchain: thorchain, evm: evm, arc: arc, polkadot: polkadot, near: near, onClose: { dismiss() }, sheetHeight: $reviewSheetHeight)
                             }
                         }
                     }
@@ -125,7 +126,7 @@ struct OathSendFlow: View {
         .oathLanguage(strings.language)
         .environment(\.oathScanSession, session)
         .oathInteractionBlocked(!allowed)
-        .presentationDetents([.large])
+        .modifier(OathSendSheetSizing(height: model.path.last == .review ? reviewSheetHeight : nil))
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(!allowed || isSubmitting)
         .task(id: scenePhase == .active ? model.balanceIdentity(session: session) : nil) {
@@ -185,7 +186,9 @@ struct OathSendFlow: View {
             }
         }
         .onChange(of: model.path) { _, path in
-            if path.last != .review { bitcoin.cancel(); sui.cancel(); xrpl.cancel(); stellar.cancel(); tron.cancel(); near.cancel(); polkadot.cancel(); solana.cancel(); aptos.cancel(); thorchain.cancel(); arc.cancel(); evm.cancel(); ton.cancel() }
+            guard path.last != .review else { return }
+            reviewSheetHeight = nil
+            bitcoin.cancel(); sui.cancel(); xrpl.cancel(); stellar.cancel(); tron.cancel(); near.cancel(); polkadot.cancel(); solana.cancel(); aptos.cancel(); thorchain.cancel(); arc.cancel(); evm.cancel(); ton.cancel()
         }
         .onChange(of: allowed) { _, allowed in
             // The session may see removal before the database observation delivers it.
@@ -269,6 +272,20 @@ struct OathSendFlow: View {
         .id(model.searchScope)
     }
 
+}
+
+/// Keep the same native detent installed across navigation, passcode and receipt updates.
+struct OathSendSheetSizing: ViewModifier {
+    let height: CGFloat?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.background {
+            OathNavigationSheetDetentAnchor(contentHeight: height, reduceMotion: reduceMotion, addsNavigationInset: false)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
 }
 
 struct OathSendLogo: View {

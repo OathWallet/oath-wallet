@@ -57,13 +57,16 @@ public struct NearToken: Codable, Sendable, Equatable {
     public let logo: String?
     public static let native = NearToken(reference:"native",name:"NEAR Protocol",symbol:"NEAR",decimals:24,logo:nil)
     static func decode(_ json: NearJSON, reference: String) throws -> Self {
-        // The deployed SWEAT contract uses the abbreviated ft-1.0 marker.
-        // Accept that exact compatibility case while preserving required fields
-        // and decimals validation for both inventory and send preparation.
-        let spec = json["spec"].string
-        let supported = spec == "ft-1.0.0" || (reference == "token.sweat" && spec == "ft-1.0")
-        guard supported, let d = json["decimals"].integer, d <= 255,
+        guard let d = json["decimals"].integer, d <= 255,
               let name = json["name"].string, let symbol = json["symbol"].string else { throw NearError.malformed }
+        // A few deployed contracts use nonstandard NEP-148 version markers.
+        // Accept only their observed identities. Never infer units from a ticker.
+        switch (json["spec"].string, reference) {
+        case ("ft-1.0.0", _), ("ft-1.0", "token.sweat"): break
+        case ("ft-1.0", "token.sendertge.near") where d == 18: break
+        case ("ft-1.0.1", "token.v1.realisnetwork.near") where d == 12: break
+        default: throw NearError.malformed
+        }
         return .init(reference:try NearIdentity.reference(reference),name:TokenMetadataName.name(name, symbol: symbol, reference: reference),symbol:(try? TronIdentity.clean(symbol,limit:64)) ?? "TOKEN",decimals:Int(d),logo:ArtworkSource.normalized(json["icon"].string))
     }
 }

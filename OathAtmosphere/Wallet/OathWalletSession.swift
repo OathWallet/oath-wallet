@@ -41,6 +41,15 @@ final class OathWalletSession {
     // current navigation/sheet hierarchy. Secrets still live only in the vault.
     private(set) var displayedProfile: OathWalletProfile?
     @ObservationIgnored private var storedPortfolio: WalletSnapshot?
+    struct PortfolioContext: Equatable {
+        let wallet: WalletRecord
+        let accounts: [AccountRecord]
+        let currency: String
+        let selectedAccount: HomeAccountSelection?
+    }
+    // Navigation and account-scoped tasks only need a new value when their inputs change.
+    private(set) var portfolioContext: PortfolioContext?
+    private(set) var displayExchangeRate: Decimal?
     private(set) var portfolioRevision: UInt64 = 0
     private(set) var hasObservedHomeBalance = false
     // Navigation observes identity, not every quantity/checkpoint in a snapshot.
@@ -51,7 +60,14 @@ final class OathWalletSession {
         set {
             withMutation(keyPath: \.portfolio) { storedPortfolio = newValue }
             let selection = newValue?.selectedAccount
-            if selectedHomeAccount != selection { selectedHomeAccount = selection }
+            let context = newValue.map { PortfolioContext(wallet: $0.wallet, accounts: $0.accounts, currency: $0.currency, selectedAccount: selection) }
+            if portfolioContext != context { portfolioContext = context }
+            let rate = newValue?.displayExchangeRate
+            if displayExchangeRate != rate { displayExchangeRate = rate }
+            if selectedHomeAccount != selection {
+                assetHistoryPages.removeAll()
+                selectedHomeAccount = selection
+            }
             swapScreen.setWallet(newValue?.wallet.id, selection: selection)
             portfolioRevision &+= 1
             let hidden = portfolio?.settings["balancesHidden"] == "true"
@@ -72,6 +88,7 @@ final class OathWalletSession {
     // and does not change signing rules or wallet protection.
     private(set) var multisigNoticeStates: [UUID: MultisigNoticeState] = [:]
     private(set) var stablecoinSecurityStates: [UUID: StablecoinSecurityState] = [:]
+    @ObservationIgnored private var assetHistoryPages: [OathHomeHistorySnapshot] = []
     private(set) var homeHistory: OathHomeHistorySnapshot?
     // Display evidence belongs to the wallet session, not a visible Home pill.
     // Keep it through modal presentation, scene inactivity and authentication.
@@ -96,12 +113,14 @@ final class OathWalletSession {
     @ObservationIgnored private var deletionTimer: Task<Void, Never>?
     private(set) var changingWallet = false
     private(set) var resetting = false
-    private(set) var bitcoinRefreshing = false
+    private var activeBitcoinRefreshes = 0
+    var bitcoinRefreshing: Bool { activeBitcoinRefreshes > 0 }
     private(set) var bitcoinRefreshFailed = false
     private(set) var bitcoinRevision = 0
     private(set) var usesSyntheticPortfolio = false
     @ObservationIgnored private var fixtureRefreshWork: (@MainActor @Sendable () async throws -> Void)?
     @ObservationIgnored private var homeActivationWork: Task<Void, Never>?
+    @ObservationIgnored private var bitcoinDiscoveryWork: Task<Void, Never>?
     @ObservationIgnored private var bitcoinWork: Task<Void, Never>?
     @ObservationIgnored private var solanaWork: Task<Void, Never>?
     @ObservationIgnored private var ankrWork: Task<Void, Never>?
@@ -143,6 +162,11 @@ final class OathWalletSession {
     let vault: OathWalletVault
     @ObservationIgnored private var generation = UUID() {
         didSet {
+            activeBitcoinRefreshes = 0
+            bitcoinDiscoveryWork?.cancel()
+            bitcoinDiscoveryWork = nil
+            homeActivationWork?.cancel()
+            homeActivationWork = nil
             assetFilterEditorState?.model.cancel()
             assetFilterEditorState = nil
         }
@@ -487,7 +511,6 @@ final class OathWalletSession {
         tokenSelection.cancel()
         managedTokenOperations.cancel(); managedTokenRefreshes.cancel()
         solanaWork?.cancel(); solanaWork = nil
-        bitcoinRefreshing = false
         portfolioRefresh.stop()
         balanceSnapshotWork?.cancel(); balanceSnapshotWork = nil
         walletsObservation?.cancel()
@@ -790,10 +813,10 @@ final class OathWalletSession {
     func refreshBitcoin() async throws {
         guard case .home(let current) = state else { return }
         let token = generation
-        let ids = current.addresses.filter { UTXONetwork(rawValue: $0.chain.id) != nil }.compactMap(\.accountID)
+        let ids = Set(current.addresses.filter { UTXONetwork(rawValue: $0.chain.id) != nil }.compactMap(\.accountID))
         guard !ids.isEmpty else { return }
-        bitcoinRefreshing = true
-        defer { if token == generation { bitcoinRefreshing = false } }
+        activeBitcoinRefreshes += 1
+        defer { if token == generation { activeBitcoinRefreshes -= 1 } }
         do {
             async let quote: Void = refreshBitcoinPrice()
             try await withThrowingTaskGroup(of: Void.self) { group in
@@ -1676,18 +1699,26 @@ final class OathWalletSession {
         try await addHDAccounts(walletID: walletID, family: .evm, paths: paths)
     }
 
-    func addHDAccounts(walletID: String, family: HDAccountFamily, paths: [String]) async throws {
+    func addHDAccounts(walletID: String, family: HDAccountFamily, paths: [String], discoveryGeneration: UUID? = nil) async throws {
         try await OathDiagnostics.$operationID.withValue(UUID()) {
-            try await OathDiagnostics.$chain.withValue(family == .solana ? "solana" : nil) {
-                _ = try await changeWallet { try await $0.addHDAccounts(walletID: walletID, family: family, paths: paths) }
+            try await OathDiagnostics.$chain.withValue(family == .evm ? nil : family.rawValue) {
+                _ = try await changeWallet { try await $0.addHDAccounts(walletID: walletID, family: family, paths: paths, discoveryGeneration: discoveryGeneration) }
             }
         }
         OathHaptics.shared.play(.success)
     }
 
+    func importDiscoveredHDAccounts(_ paths: [String], walletID: String, family: HDAccountFamily, generation: UUID) async throws -> Int {
+        try Task.checkCancellation()
+        let additions = try await vault.newDiscoveredHDPaths(paths, walletID: walletID, family: family, generation: generation)
+        guard !additions.isEmpty else { return 0 }
+        try await addHDAccounts(walletID: walletID, family: family, paths: additions, discoveryGeneration: generation)
+        return additions.count
+    }
+
     func removeHDAccount(walletID: String, selection: HomeAccountSelection, authorization: UUID) async throws {
         try await OathDiagnostics.$operationID.withValue(OathDiagnostics.operationID ?? UUID()) {
-            try await OathDiagnostics.$chain.withValue(selection.family == .solana ? "solana" : nil) {
+            try await OathDiagnostics.$chain.withValue(selection.family == .evm ? nil : selection.family.rawValue) {
                 _ = try await changeWallet { try await $0.removeHDAccount(walletID: walletID, selection: selection, authorization: authorization) }
             }
         }
@@ -1813,7 +1844,7 @@ final class OathWalletSession {
             observeBalanceDay(database: database, walletID: snapshot.wallet.id, currency: snapshot.currency,
                 interval: BalanceDaySummary.interval(containing: Date()), token: token)
         } else {
-            homePortfolio.reset(); homeHistory = nil
+            homePortfolio.reset(); assetHistoryPages.removeAll(); homeHistory = nil
             stopBalanceDayObservation(); balanceDaySummary = nil
             displayedProfile = nil
             lockReason = .automatic
@@ -1837,6 +1868,22 @@ final class OathWalletSession {
             guard token == self?.generation, !Task.isCancelled else { return }
             await OathDiagnostics.attempt("refresh_bitcoin") { try await self?.refreshBitcoin() }
         }
+        // Home refreshes the selected account. Give newly added or restored
+        // siblings their first full receive/change scan without holding up Home.
+        bitcoinDiscoveryWork?.cancel()
+        let visible = Set(snapshot?.accounts.map(\.id) ?? [])
+        let undisplayed = profile.addresses.filter {
+            UTXONetwork(rawValue: $0.chain.id) != nil && $0.accountID.map { !visible.contains($0) } == true
+        }
+        bitcoinDiscoveryWork = Task { [weak self] in
+            // Each sibling already races multiple peers. Bound the number of
+            // additional scans so a large restore leaves capacity for Home.
+            _ = await OathDiagnostics.attempt("discover_hd_accounts") { [weak self] in
+                _ = try await BitcoinConcurrent.map(undisplayed, limit: 2) { [weak self] address in
+                    await self?.discoverBitcoinAccount(address, database: database, token: token)
+                }
+            }
+        }
         let initialBitcoinWork = bitcoinWork
         ankrWork?.cancel()
         ankrRefreshFailed = false
@@ -1849,6 +1896,20 @@ final class OathWalletSession {
             // A missing quote or failed provider must not prevent comparison of
             // the usable total after the first discovery cycle has finished.
             await self.recordBalanceSnapshot(.balanceUpdate, settled: true)
+        }
+    }
+
+    private func discoverBitcoinAccount(_ address: OathWalletAddress, database: OathDatabase, token: UUID) async {
+        guard token == generation, isUnlocked, !Task.isCancelled, let id = address.accountID else { return }
+        await OathDiagnostics.$chain.withValue(address.chain.id) {
+            await OathDiagnostics.$operationID.withValue(UUID()) {
+                // A failed sibling must not prevent discovery of later accounts.
+                _ = await OathDiagnostics.attempt("discover_hd_account") {
+                    guard try await database.bitcoinState(accountID: id)?.lastSuccess == nil,
+                          token == generation, isUnlocked, !Task.isCancelled else { return }
+                    try await OathBitcoinSync.shared.refresh(accountID: id, vault: vault)
+                }
+            }
         }
     }
 
@@ -1870,22 +1931,16 @@ final class OathWalletSession {
             formattingLocale: locale, sortingLocale: locale, hiddenAssetIDs: snapshot.hiddenAssetIDs)
         // SQL and formatting run on their own executors. No provider request or
         // authentication callback controls the availability of saved rows.
-        async let history = OathDiagnostics.attempt("prepare_home_history") {
-            try await OathHomeHistorySnapshot.preload(database: database, walletID: snapshot.wallet.id,
-                                                      currency: snapshot.currency, localeIdentifier: locale)
-        }
         let day = BalanceDaySummary.interval(containing: Date())
         async let dailySummary = OathDiagnostics.attempt("prepare_balance_day") {
             try await database.balanceDay(walletID: snapshot.wallet.id, currency: snapshot.currency, interval: day)
         }
         let prepared = try await homePortfolio.prepare(input)
-        let items = await history
         let summary = await dailySummary
         guard token == generation, !Task.isCancelled else { throw CancellationError() }
         try homePortfolio.publish(prepared)
-        if let items {
-            homeHistory = .init(walletID: snapshot.wallet.id, currency: snapshot.currency, localeIdentifier: locale, items: items)
-        } else if homeHistory?.walletID != snapshot.wallet.id || homeHistory?.currency != snapshot.currency {
+        if homeHistory?.walletID != snapshot.wallet.id || homeHistory?.currency != snapshot.currency {
+            assetHistoryPages.removeAll()
             homeHistory = nil
         }
         // Preserve the matching last-known baseline if this best-effort local
@@ -1895,10 +1950,32 @@ final class OathWalletSession {
             || balanceDaySummary?.interval != day { balanceDaySummary = nil }
     }
 
+    func historyPage(for asset: OathHomeHistorySnapshot.Asset?, walletID: String, currency: String) -> OathHomeHistorySnapshot? {
+        guard isUnlocked, !changingWallet, !resetting, portfolioContext?.wallet.id == walletID,
+              portfolioContext?.currency == currency else { return nil }
+        let path = selectedHomeAccount?.identity
+        if let asset, let page = assetHistoryPages.last(where: {
+            $0.asset == asset && $0.walletID == walletID && $0.currency == currency && $0.accountPath == path
+        }) { return page }
+        guard let homeHistory, homeHistory.walletID == walletID, homeHistory.currency == currency,
+              homeHistory.accountPath == path else { return nil }
+        if let asset { return homeHistory.preview(for: asset) }
+        return homeHistory
+    }
+
     func rememberHomeHistory(_ page: OathHomeHistorySnapshot) {
         guard isUnlocked, !changingWallet, !resetting, portfolio?.wallet.id == page.walletID,
-              portfolio?.currency == page.currency, portfolio?.selectedAccountIdentity == page.accountPath, homeHistory != page else { return }
-        homeHistory = page
+              portfolio?.currency == page.currency, portfolio?.selectedAccountIdentity == page.accountPath else { return }
+        if let asset = page.asset {
+            assetHistoryPages.removeAll { $0.asset == asset }
+            assetHistoryPages.append(page)
+            if assetHistoryPages.count > 12 { assetHistoryPages.removeFirst() }
+        } else if homeHistory != page {
+            // An updated ledger can insert, hide or regroup a previously cached row.
+            // Open screens keep their own visible page and observe these commits.
+            assetHistoryPages.removeAll()
+            homeHistory = page
+        }
     }
 
     // Keep one local page ready for transactions committed while another tab is open.
@@ -1910,7 +1987,7 @@ final class OathWalletSession {
                 let db = try await vault.database()
                 try Task.checkCancellation()
                 for try await page in db.observeChainHistory(walletID: walletID, currency: currency,
-                    limit: OathHomeHistorySnapshot.pageSize + 1, localeIdentifier: localeIdentifier, homeScope: true) {
+                    limit: OathHomeHistorySnapshot.pageSize + 1, localeIdentifier: localeIdentifier, homeScope: true, observePrices: false, prepareReceipts: true) {
                     guard !Task.isCancelled, token == generation else { return }
                     rememberHomeHistory(.init(walletID: walletID, currency: currency,
                                               localeIdentifier: localeIdentifier, items: page, accountPath: accountPath))
@@ -1966,7 +2043,7 @@ final class OathWalletSession {
         guard token == generation, case .home(let active) = state, active.id == walletID else { return }
         snapshotRequest &+= 1
         let request = snapshotRequest, revision = portfolioRevision
-        let changes = await Self.compare(portfolio, with: value)
+        let changes = try await Self.compare(portfolio, with: value)
         guard token == generation, isUnlocked, request == snapshotRequest, revision == portfolioRevision,
               !Task.isCancelled else { return }
         if changes.changed { portfolio = value }
@@ -1975,15 +2052,14 @@ final class OathWalletSession {
         if changes.balanceChanged {
             scheduleBalanceSnapshot(token: token)
         }
-        let updated = try OathWalletProfile.stored(value)
-        if active != updated { publishHome(updated) }
+        if active != changes.profile { publishHome(changes.profile) }
     }
 
     @concurrent private static func compare(_ previous: WalletSnapshot?, with value: WalletSnapshot)
-        async -> (changed: Bool, balanceChanged: Bool) {
+        async throws -> (changed: Bool, balanceChanged: Bool, profile: OathWalletProfile) {
         let balanceChanged = previous?.currency != value.currency || previous?.totalFiat != value.totalFiat
             || previous?.valuationComplete != value.valuationComplete || previous?.holdings != value.holdings
-        return (balanceChanged || previous != value, balanceChanged)
+        return (balanceChanged || previous != value, balanceChanged, try OathWalletProfile.stored(value))
     }
 
     #if DEBUG && targetEnvironment(simulator)
@@ -2051,7 +2127,7 @@ final class OathWalletSession {
             generation = UUID()
             managedTokenOperations.cancel(); managedTokenRefreshes.cancel()
             displayedProfile = nil; portfolio = nil; wallets = []; recentlyDeletedWallets = []
-            homePortfolio.reset(); homeHistory = nil
+            homePortfolio.reset(); assetHistoryPages.removeAll(); homeHistory = nil
             stopBalanceDayObservation(); balanceDaySummary = nil
             deletionTimer?.cancel(); deletionTimer = nil
             completingInitialSetup = false
@@ -2092,7 +2168,7 @@ final class OathWalletSession {
         unlockWork?.cancel(); unlockWork = nil
         observationCurrency = nil
         displayedProfile = nil; portfolio = nil; wallets = []; recentlyDeletedWallets = []
-        homePortfolio.reset(); homeHistory = nil
+        homePortfolio.reset(); assetHistoryPages.removeAll(); homeHistory = nil
         stopBalanceDayObservation(); balanceDaySummary = nil
         deletionTimer?.cancel(); deletionTimer = nil
         changingWallet = false; busy = false; notice = nil

@@ -22,6 +22,8 @@ struct OathSendReviewPage: View {
     @Bindable var polkadot: OathPolkadotSendModel
     @Bindable var near: OathNearSendModel
     let onClose: @MainActor () -> Void
+    @Binding var sheetHeight: CGFloat?
+    @Environment(\.timeZone) private var timeZone
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -35,6 +37,10 @@ struct OathSendReviewPage: View {
     @State private var savedRecipient: Bool?
     @State private var contactLookupFailed = false
     @State private var contactLookupRetry = UUID()
+    @ScaledMetric(relativeTo: .largeTitle) private var receiptAmountSize: CGFloat = 51
+    @State private var reviewHeight: CGFloat?
+    @State private var receiptHeight: CGFloat?
+    @State private var showsTokenAmountFirst = false
     @State private var receiptState: SendSubmissionState?
     @State private var receiptHash: String?
     @State private var receiptObservationFailed = false
@@ -157,17 +163,19 @@ struct OathSendReviewPage: View {
         case .submitted, .replaced, .expired: nil
         }
     }
-    private var receiptTransition: AnyTransition {
-        reduceMotion ? .opacity : AnyTransition(.blurReplace)
-    }
-    private var receiptAnimation: Animation {
-        reduceMotion ? .easeOut(duration: 0.12) : .smooth(duration: 0.35)
-    }
     private var showsRecipientReceipt: Bool {
         receiptOutcome == .submitted || receiptOutcome == .confirmed
     }
-    private var recipientReceiptKey: OathStringKey {
-        receiptOutcome == .confirmed ? .sendConfirmedRecipient : .sendSubmittedRecipient
+    private var receiptStatus: OathStringKey {
+        switch receiptOutcome {
+        case .submitted, .awaitingConfirmation: .assetReorged
+        case .confirmed: .assetConfirmed
+        case .failed: .assetFailed
+        case .cancelled: .assetCanceled
+        case .replaced: .assetReplaced
+        case .checking: .sendChecking
+        case .expired: .permissionExpired
+        }
     }
     private var receiptObservationID: String? {
         guard let submission, scenePhase == .active, session.isUnlocked else { return nil }
@@ -486,16 +494,30 @@ struct OathSendReviewPage: View {
     private var confirmTitle: OathStringKey { model.xrplAccountClosure != nil ? .xrplCloseConfirm : .sendConfirmAndSend }
 
     var body: some View {
-        Group {
-            if let submission = submission { result(submission) }
-            else if passcode {
+        ZStack {
+            if let submission {
+                result(submission)
+            } else if passcode {
                 OathSecretPasscodePage(session: session, busy: busy, notice: noticeBinding,
                     title: confirmTitle, identifier: "send.passcode") { digits in
                     send(digits: digits)
                 }
-            } else { review }
+            } else {
+                review
+            }
         }
-        .navigationTitle(submission == nil ? strings.text(.sendReview) : "")
+        .animation(reduceMotion ? nil : .default, value: submission != nil)
+        .background {
+            if passcode && submission == nil {
+                Color.clear.onAppear { sheetHeight = nil }
+            } else {
+                // Keep the reviewed height until the first receipt layout is ready.
+                OathNavigationSheetDetentAnchor(contentHeight: submission == nil ? reviewHeight : receiptHeight ?? reviewHeight,
+                                               reduceMotion: reduceMotion, onMeasuredHeight: { sheetHeight = $0 })
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
+        }
+        .navigationTitle(strings.text(submission == nil ? .sendReview : receiptTitle))
         .task(id: receiptObservationID) {
             guard receiptObservationID != nil, let submission else { return }
             await observeReceipt(submission)
@@ -594,7 +616,7 @@ struct OathSendReviewPage: View {
                 .toolbar { ToolbarItem(placement: .topBarTrailing) { OathDoneButton { showsMessage = false } } }
             }.oathNativeLocalization()
         }
-        .navigationBarBackButtonHidden(submission != nil)
+        .navigationBarBackButtonHidden(isSubmitting || submission != nil)
     }
 
     private var review: some View {
@@ -742,7 +764,12 @@ struct OathSendReviewPage: View {
 
             }.padding(.horizontal, 20).padding(.vertical, 28)
                 .frame(maxWidth: 600).frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                    if height.isFinite, height > 0 { reviewHeight = height }
+                }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .oathInteractionBlocked(isSubmitting)
         .accessibilityIdentifier("send.review")
     }
@@ -756,97 +783,68 @@ struct OathSendReviewPage: View {
     }
 
     private func result(_ submission: OathBitcoinSubmission) -> some View {
-        let recipient = recipientAddress
-        let fiatAmount = fiat
-        // CashAddr's network prefix stays in the transfer; omit it only from
-        // this receipt's visible and spoken address before shortening it.
-        let cashPrefix = "bitcoincash:"
-        let address = model.chain == .bitcoincash && recipient.lowercased().hasPrefix(cashPrefix)
-            ? String(recipient.dropFirst(cashPrefix.count)) : recipient
-        let compactAddress = address.count > 24 ? String(address.prefix(12)) + "…" + String(address.suffix(8)) : address
-        return OathEmptyStateScrollView(maximumWidth: 600) {
-            VStack(spacing: 24) {
-                resultSymbol(outcome: receiptOutcome)
-                    .frame(width: 72, height: 72)
-                    .accessibilityHidden(true)
-                ZStack {
-                    Text(strings.text(receiptTitle))
-                        .oathFont(.largeTitle, weight: .bold).multilineTextAlignment(.center)
-                        .accessibilityAddTraits(.isHeader)
-                        .id(receiptTitle).transition(receiptTransition)
-                }
-                VStack(spacing: 4) {
-                    Text(fiatAmount ?? native).oathFont(.largeTitle, weight: .medium)
-                    if fiatAmount != nil {
-                        Text(native).oathFont(.subheadline).foregroundStyle(.secondary)
+        let journal = receiptHash == submission.txid ? receiptState : nil
+        return ScrollView {
+            VStack(spacing: 0) {
+                receiptHero
+                OathHairline()
+                VStack(spacing: 0) {
+                    receiptRecipient
+                    OathSendReviewDetail(title: strings.text(.sendSubmittedAt)) {
+                        Text(verbatim: journal?.submittedAt?.formatted(Date.FormatStyle(
+                            date: .abbreviated, time: .shortened, locale: strings.language.locale, timeZone: timeZone
+                        )) ?? "—")
+                        .monospacedDigit().accessibilityIdentifier("send.result.submittedAt")
+                    }.frame(minHeight: 44)
+                    OathSendReviewDetail(title: strings.text(.transactionStatus)) {
+                        HStack(spacing: 6) {
+                            resultSymbol(outcome: receiptOutcome).accessibilityHidden(true)
+                            Text(strings.text(receiptStatus))
+                        }
+                    }.frame(minHeight: 44)
+                }.padding(.vertical, 4)
+                OathHairline()
+                VStack(spacing: 12) {
+                    if !showsRecipientReceipt, let receiptDetail {
+                        Text(strings.text(receiptDetail)).oathFont(.footnote).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     }
-                }
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement(children: .combine)
-                ZStack {
-                    if showsRecipientReceipt {
-                        Text(receiptMessage(compactAddress: compactAddress))
-                            .oathFont(.title3).tint(.primary).multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityLabel(strings.format(recipientReceiptKey, strings.invariant(address)))
-                            .accessibilityIdentifier("send.result.message")
-                            .accessibilityActions {
-                                if savedRecipient == false {
-                                    OathButton(strings.text(.addContact), feedback: .navigate, action: presentContactEditor)
-                                }
-                            }
-                            .environment(\.openURL, OpenURLAction { url in
-                                guard url.absoluteString == "oath-contact://add-recipient", savedRecipient == false,
-                                      session.isUnlocked, !session.resetting else { return .discarded }
-                                presentContactEditor()
-                                return .handled
-                            })
-                            .id(receiptOutcome).transition(receiptTransition)
-                    } else if let receiptDetail {
-                        Text(strings.text(receiptDetail))
-                            .oathFont(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .id(receiptOutcome).transition(receiptTransition)
+                    if receiptOutcome == .failed {
+                        OathButton(strings.text(.sendContactSupport), feedback: .navigate) {
+                            openURL(OathSupportLinks.contact)
+                        }
+                        .oathActionStyle(.secondary)
+                        .accessibilityIdentifier("send.result.contactSupport")
                     }
-                }
-                if receiptOutcome == .failed {
-                    OathButton(strings.text(.sendContactSupport), feedback: .navigate) {
-                        openURL(OathSupportLinks.contact)
+                    if showsRecipientReceipt, contactLookupFailed {
+                        Text(strings.text(.contactsLoadFailed)).oathFont(.footnote).foregroundStyle(.red)
+                        OathButton(strings.text(.tryAgain)) { contactLookupRetry = UUID() }.oathNeutralControl()
                     }
-                    .oathActionStyle(.secondary)
-                    .accessibilityIdentifier("send.result.contactSupport")
-                    .transition(receiptTransition)
-                }
-                if showsRecipientReceipt, contactLookupFailed {
-                    Text(strings.text(.contactsLoadFailed)).oathFont(.footnote).foregroundStyle(.red)
-                    OathButton(strings.text(.tryAgain)) { contactLookupRetry = UUID() }
-                        .oathNeutralControl()
-                }
-                if receiptObservationFailed {
-                    Text(strings.text(.refreshFailed)).oathFont(.footnote).foregroundStyle(.secondary)
-                    OathButton(strings.text(.tryAgain)) { receiptRetry = UUID() }.oathNeutralControl()
-                }
-            }.padding(24).frame(maxWidth: 600).frame(maxWidth: .infinity)
-                .animation(receiptAnimation, value: receiptOutcome)
+                    if receiptObservationFailed {
+                        Text(strings.text(.refreshFailed)).oathFont(.footnote).foregroundStyle(.secondary)
+                        OathButton(strings.text(.tryAgain)) { receiptRetry = UUID() }.oathNeutralControl()
+                    }
+                    if let replacement = journal?.replacementHash ?? submission.replacementHash,
+                       [.cancelled, .replaced].contains(receiptOutcome),
+                       let url = model.chain?.transactionExplorerURL(hash: replacement) {
+                        OathBottomAction(title: strings.text(.transactionReplacement), identifier: "send.result.replacement",
+                                         appearance: .secondary) { openURL(url) }
+                    }
+                    if let url = model.chain?.transactionExplorerURL(hash: submission.txid) {
+                        OathActionButton(title: strings.text(.transactionViewExplorer), icon: "arrow.up.right",
+                                         appearance: .secondary) { openURL(url) }
+                            .accessibilityIdentifier("send.result.explorer")
+                    }
+                }.padding(.top, 16)
+            }
+            .padding(.horizontal, 20).padding(.bottom, 12)
+            .frame(maxWidth: 600).frame(maxWidth: .infinity)
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                if height.isFinite, height > 0 { receiptHeight = height }
+            }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .oathBottomActions(isPresented: model.chain?.transactionExplorerURL(hash: submission.txid) != nil) {
-            VStack(spacing: 12) {
-                if receiptHash == submission.txid, let replacement = receiptState?.replacementHash,
-                   [.cancelled, .replaced].contains(receiptOutcome),
-                   let url = model.chain?.transactionExplorerURL(hash: replacement) {
-                    OathBottomAction(title: strings.text(.transactionReplacement), identifier: "send.result.replacement",
-                                     appearance: .secondary) { openURL(url) }
-                        .transition(receiptTransition)
-                }
-                if let url = model.chain?.transactionExplorerURL(hash: submission.txid) {
-                    OathBottomAction(title: strings.text(.transactionViewExplorer), identifier: "send.result.explorer",
-                                     appearance: .secondary) { openURL(url) }
-                }
-            }
-            .animation(receiptAnimation, value: receiptOutcome)
-        }
         // Keep address-book observation alive across submitted -> confirmed so
         // an unsaved address does not briefly lose its dotted link.
         .task(id: "\(submission.txid)-\(showsRecipientReceipt)-\(contactLookupRetry)") {
@@ -865,9 +863,70 @@ struct OathSendReviewPage: View {
         .accessibilityIdentifier("send.result")
     }
 
+    private var receiptHero: some View {
+        VStack(spacing: 9) {
+            if let holding = model.holding {
+                OathSendLogo(holding: holding, size: 51, showsChainBadge: false)
+            }
+            if let fiatAmount = fiat {
+                OathButton(feedback: .selection) { showsTokenAmountFirst.toggle() } label: {
+                    VStack(spacing: 3) {
+                        receiptAmount(showsTokenAmountFirst ? native : fiatAmount, token: showsTokenAmountFirst)
+                        HStack(spacing: 5) {
+                            Text(verbatim: showsTokenAmountFirst ? fiatAmount : native)
+                            Image(systemName: "arrow.triangle.2.circlepath").accessibilityHidden(true)
+                        }.oathFont(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(strings.text(.sendSwitchUnit))
+                .accessibilityIdentifier("send.result.switchUnit")
+            } else {
+                receiptAmount(native, token: true)
+            }
+            if let chain = model.chain {
+                Text(verbatim: chain.name).oathFont(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .padding(.top, 12).padding(.bottom, 20)
+    }
+
+    private var receiptRecipient: some View {
+        let recipient = recipientAddress
+        // CashAddr's network prefix stays in the transfer; omit it only from
+        // this receipt's visible and spoken address before shortening it.
+        let cashPrefix = "bitcoincash:"
+        let address = model.chain == .bitcoincash && recipient.lowercased().hasPrefix(cashPrefix)
+            ? String(recipient.dropFirst(cashPrefix.count)) : recipient
+        let compactAddress = address.count > 24 ? String(address.prefix(12)) + "…" + String(address.suffix(8)) : address
+        return OathSendReviewDetail(title: strings.text(.sendRecipient)) {
+            let canAdd = showsRecipientReceipt && savedRecipient == false
+            OathButton(feedback: .navigate) {
+                if canAdd { presentContactEditor() } else { showsAddress = true }
+            } label: {
+                Text(verbatim: strings.invariant(compactAddress))
+                    .underline(pattern: .dot, color: .gray.opacity(0.65))
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(strings.invariant(address))
+            .accessibilityHint(strings.text(canAdd ? .addContact : .sendShowAddress))
+            .accessibilityIdentifier("send.result.message")
+        }
+    }
+
+    private func receiptAmount(_ value: String, token: Bool) -> some View {
+        Text(verbatim: value)
+            .oathFont(.largeTitle, weight: .semibold, size: token ? receiptAmountSize * 0.68 : receiptAmountSize)
+            .monospacedDigit().lineLimit(2).minimumScaleFactor(0.6)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private func resultSymbol(outcome: SendSubmissionState.Outcome) -> some View {
         let symbol: String = switch outcome {
-        case .submitted: "checkmark.circle.dotted"
+        case .submitted: "clock"
         case .confirmed: "checkmark.circle.fill"
         case .failed: "exclamationmark.circle"
         case .cancelled: "xmark.circle"
@@ -880,10 +939,9 @@ struct OathSendReviewPage: View {
         case .failed: .red
         case .cancelled, .replaced, .expired: .orange
         }
-        // Keep one Image identity across states so SF Symbols can replace the
-        // whole symbol instead of removing/reinserting it with the text blur.
+        // Keep one Image identity across states so SF Symbols can animate status changes.
         return Image(systemName: symbol)
-            .font(.system(size: 64))
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(color)
             .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace.downUp.wholeSymbol, options: .nonRepeating))
             .symbolEffectsRemoved(reduceMotion)
@@ -891,22 +949,7 @@ struct OathSendReviewPage: View {
 
     private func presentContactEditor() {
         guard savedRecipient == false, session.isUnlocked, !session.resetting else { return }
-        OathHaptics.shared.play(.navigate)
         showsAddContact = true
-    }
-
-    private func receiptMessage(compactAddress: String) -> AttributedString {
-        let address = strings.invariant(compactAddress)
-        var message = AttributedString(strings.format(recipientReceiptKey, address))
-        message.foregroundColor = .secondary
-        if let range = message.range(of: address) {
-            message[range].foregroundColor = .primary
-            if savedRecipient == false {
-                message[range].link = URL(string: "oath-contact://add-recipient")
-                message[range].underlineStyle = Text.LineStyle(pattern: .dot, color: .gray.opacity(0.65))
-            }
-        }
-        return message
     }
 
     private var recipientContactMemo: String {
@@ -1072,30 +1115,59 @@ private struct OathSendFeePlaceholder: View {
 /// Renders the production receipt with synthetic journal states. No transfer is prepared or sent.
 struct OathSendResultVisualFixture: View {
     static var state: String { UserDefaults.standard.string(forKey: "oath.sendResultFixture") ?? "" }
-    static var enabled: Bool { ["submitted", "confirmed", "failed", "canceled", "replaced", "expired"].contains(state) }
+    static var enabled: Bool { ["transitions", "review", "submitted", "confirmed", "failed", "canceled", "replaced", "expired"].contains(state) }
+    static let hash = "0x" + String(repeating: "1", count: 64)
     let session: OathWalletSession
     @State private var presented = false
+    @State private var sheetHeight: CGFloat?
+    @State private var draft = OathSendModel.resultVisualFixture()
+    @State private var transfer = OathEVMSendModel()
 
     var body: some View {
         Color(uiColor: OathSurfaceColors.canvas).ignoresSafeArea()
             .preferredColorScheme(.light)
             .task { presented = true }
             .sheet(isPresented: $presented) {
-                NavigationStack {
-                    OathSendReviewPage.visualFixture(session: session, state: Self.state) { presented = false }
-                        .navigationBarTitleDisplayMode(.inline)
+                NavigationStack(path: $draft.path) {
+                    if Self.state == "transitions" {
+                        OathSendAmountPage(model: draft, session: session) { false }
+                            .navigationTitle("Amount").navigationBarTitleDisplayMode(.inline)
+                            .navigationDestination(for: OathSendModel.Step.self) { _ in fixturePage }
+                    } else {
+                        fixturePage
+                    }
                 }
-                .presentationDetents([.large])
+                .modifier(OathSendSheetSizing(height: sheetHeight))
                 .presentationDragIndicator(.visible)
                 .presentationBackground(Color(uiColor: OathSurfaceColors.canvas))
                 .oathLanguage(.english)
+                .task {
+                    guard Self.state == "transitions" else { return }
+                    do {
+                        try await Task.sleep(for: .seconds(2))
+                        draft.path.append(.review)
+                        try await Task.sleep(for: .seconds(2))
+                        transfer.completeVisualFixture(hash: Self.hash)
+                    } catch is CancellationError {
+                        return // Dismissing the simulator fixture cancels its clock.
+                    } catch {
+                        OathDiagnostics.record(error, component: "send", operation: "visual_fixture_clock")
+                    }
+                }
             }
+    }
+
+    private var fixturePage: some View {
+        OathSendReviewPage.visualFixture(session: session, state: Self.state, onClose: { presented = false },
+                                         sheetHeight: $sheetHeight, draft: draft, transfer: transfer)
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 private extension OathSendReviewPage {
-    static func visualFixture(session: OathWalletSession, state: String, onClose: @escaping @MainActor () -> Void) -> Self {
-        let hash = "0x" + String(repeating: "1", count: 64)
+    static func visualFixture(session: OathWalletSession, state: String, onClose: @escaping @MainActor () -> Void,
+                              sheetHeight: Binding<CGFloat?>, draft: OathSendModel, transfer: OathEVMSendModel) -> Self {
+        let hash = OathSendResultVisualFixture.hash
         let replacement = "0x" + String(repeating: "2", count: 64)
         let progress: SendSubmissionState = switch state {
         case "confirmed": .init(state: "confirmed", accepted: true)
@@ -1105,12 +1177,15 @@ private extension OathSendReviewPage {
         case "expired": .init(state: "failed", accepted: true, failureCode: "expired")
         default: .init(state: "broadcast", accepted: true)
         }
-        var page = Self(model: .resultVisualFixture(), session: session,
+        var page = Self(model: draft, session: session,
                         bitcoin: .init(), sui: .init(), xrpl: .init(), stellar: .init(), tron: .init(),
                         ton: .init(), solana: .init(), aptos: .init(), thorchain: .init(),
-                        evm: .resultVisualFixture(hash: hash), arc: .init(), polkadot: .init(), near: .init(), onClose: onClose)
+                        evm: ["review", "transitions"].contains(state) ? transfer : .resultVisualFixture(hash: hash), arc: .init(), polkadot: .init(),
+                        near: .init(), onClose: onClose, sheetHeight: sheetHeight)
         page._receiptHash = State(initialValue: hash)
-        page._receiptState = State(initialValue: progress)
+        page._receiptState = State(initialValue: .init(state: progress.state, accepted: progress.accepted,
+                                                      failureCode: progress.failureCode, replacementHash: progress.replacementHash,
+                                                      submittedAt: Date(timeIntervalSince1970: 1_796_063_520)))
         page._savedRecipient = State(initialValue: true)
         return page
     }

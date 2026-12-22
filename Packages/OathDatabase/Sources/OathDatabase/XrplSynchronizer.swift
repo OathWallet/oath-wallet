@@ -46,7 +46,7 @@ public actor XrplSynchronizer {
                 try await database.commitXrplInventory(value,ticket:ticket,catalog:cachedCatalog)
                 let catalog = await freshCatalog
                 try Task.checkCancellation()
-                try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID) { catalog.contains($0.reference) }
+                try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID, useLocalListings: catalog.ids.isEmpty) { catalog.contains($0.reference) }
                 let quote = await native
                 if let quote { try Task.checkCancellation(); try await Self.save([quote],database:database) }
                 let refs = value.holdings.filter{$0.amount != "0" && !$0.amount.hasPrefix("-") && ($0.reference != "native" || quote == nil)}.map(\.reference).sorted()

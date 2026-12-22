@@ -2,6 +2,7 @@ import Foundation
 import CryptoKit
 import OathDatabase
 import OathCloudBackup
+import OathAnkr
 
 /// Production session, vault and database. Only key derivation is synthetic.
 @main struct CheckHDAccountManagement {
@@ -22,10 +23,22 @@ import OathCloudBackup
             let id = session.displayedProfile!.id
             let original = try await db.accounts(walletID: id.uuidString)
             let originalAddresses = session.displayedProfile!.addresses
-            let path = family == .evm ? "m/44'/60'/0'/0/1" : "m/44'/501'/1'/0'"
-            let custom = family == .evm ? "m/44'/60'/7'/0/0" : "m/44'/501'/7'/9'"
+            let path = try family.nextDefaultPath(existing: Set(original.filter { family.owns(network: $0.networkID) }.map(\.derivationPath)))
+            let custom = family.utxoReceivePath(account: 7) ?? (family == .evm ? "m/44'/60'/7'/0/0" : "m/44'/501'/7'/9'")
             try await session.addHDAccounts(walletID: id.uuidString, family: family, paths: [path, custom])
             let before = try await db.accounts(walletID: id.uuidString)
+            if family.isUTXO {
+                let added = Set(before.filter { family.owns(network: $0.networkID) && $0.accountIndex > 0 }.map(\.id))
+                let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+                var scanned = Set<String>()
+                repeat {
+                    let calls = await RefreshScopeCapture.shared.calls
+                    scanned = Set(calls.filter { $0.operation == "bitcoin" }.flatMap(\.accountIDs))
+                    if added.isSubset(of: scanned) { break }
+                    try await Task.sleep(for: .milliseconds(20))
+                } while ContinuousClock.now < deadline
+                check(added.count == 2 && added.isSubset(of: scanned), "Creation schedules HD discovery for both added accounts")
+            }
             let selection = HomeAccountSelection(family: family, path: path)
             func remove(_ selection: HomeAccountSelection) async throws {
                 let grant = try await vault.authorizeHDAccountRemoval(walletID: id.uuidString,
@@ -56,7 +69,7 @@ import OathCloudBackup
             check(after == before.filter { !selection.matches(network: $0.networkID, path: $0.derivationPath) }, "Only selected family/path removed")
             check(session.displayedProfile?.id == id && session.selectedHomeAccount == nil, "Removing selected account returns to its wallet")
             let envelope = try JSONDecoder().decode(OathVaultEnvelope.self, from: storage.read("vault-v1")!)
-            check(envelope.version == 30, "Removal journal requires supported vault version")
+            check(envelope.version == (family.isUTXO ? 31 : 30), "Removal journal requires supported vault version")
             let key = try envelope.key(for: pin)
             let secret = try envelope.openContents(using: key).activeWallets.first!
             check(secret.removedHDAccounts == [selection], "Encrypted removal journal persisted")
@@ -64,6 +77,11 @@ import OathCloudBackup
             let data = try await vault.encryptedCloudBackup(walletID: id.uuidString, password: "synthetic-backup-password")
             let backup = try BackupDocument.open(data, password: "synthetic-backup-password")
             check(backup.accounts.allSatisfy { !selection.matches(network: $0.network, path: $0.derivationPath) }, "New backup reflects removed accounts")
+            if family.isUTXO {
+                let recovered = try OathRestoredWallet(backup: backup)
+                let child = recovered.profile.addresses.first { family.owns(network: $0.chain.id) && $0.path == custom }
+                check(child?.accountIndex == 7, "Backup restore preserves the hardened account index")
+            }
             // Simulate a crash after encrypted commit, before public removal.
             let wallet = try await db.wallet(id.uuidString)!
             try await db.importWalletIfNeeded(wallet, accounts: before)
@@ -98,6 +116,11 @@ import OathCloudBackup
             check(session.displayedProfile?.id.uuidString == otherID, "Removing from another wallet does not switch active wallet")
             await session.lock()
         }
+        if let config = ProcessInfo.processInfo.environment["OATH_HD_DISCOVERY_LIVE_CONFIG"] {
+            try await checkLiveDiscoverySources(config)
+        }
+        try await checkDiscoveryEvidence()
+        try await checkDiscoveryPersistence()
         print("HD account management host checks passed: \(checks) (synthetic derivation; no network or device)")
     }
     @MainActor static func checkRemovalAuthentication(session: OathWalletSession, vault: OathWalletVault,
@@ -208,4 +231,118 @@ import OathCloudBackup
         try await vault.setPasscode(pin, authorization: nil)
         return checks
     }
+    private static func checkDiscoveryEvidence() async throws {
+        typealias Source = OathTokenRPCConfiguration.HDHistorySource
+        let sources: [Source] = [
+            .init(network: "evm", check: { $0 == "early" }),
+            .init(network: "fixture", check: { _ in false }, batch: { _ in throw AnkrError.http(529) },
+                  positiveFallback: { _ in ["fallback"] }),
+            .init(network: "fixture", check: { owner in
+                precondition(owner != "early", "A proven path was queried again")
+                return owner == "late"
+            })
+        ]
+        let addresses = ["early", "late", "fallback", "unknown"]
+        let observed = try await OathHDHistoryLookup.evmActivity(addresses, sources: sources)
+        precondition(observed == [true, true, true, nil])
+        let empty = try await OathHDHistoryLookup.evmActivity(["unused"], sources: [sources[0], sources[2]])
+        precondition(empty == [false])
+        print("Independent EVM history checks preserve positive, negative and unavailable evidence")
+    }
+
+    @MainActor private static func checkDiscoveryPersistence() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("oath-discovery-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let db = try await OathDatabase.open(at: dir.appendingPathComponent("wallet.sqlite"))
+        try await OathDataEnvironment.seed(db)
+        let vault = OathWalletVault(storage: WalletMemory(), biometricStore: MemoryBiometrics(), database: db)
+        try await vault.create(digits: [8,6,2,9,1,4], importing: .init(phrase: Array(repeating: "abandon", count: 11).joined(separator: " ") + " about", language: "english"))
+        let session = OathWalletSession(vault: vault)
+        await session.finishedSetup()
+        let id = session.displayedProfile!.id.uuidString
+        let generation = try await vault.hdDiscoveryGeneration(walletID: id)
+        for family in HDAccountFamily.allCases {
+            let used = HDAccountDiscovery.paths(family: family, account: 4, child: family.isUTXO ? 0 : 19)
+            // Include the legacy Solana receive aliases and repeat the discovered path.
+            let matches = HDAccountDiscovery.paths(family: family, account: 0, child: 0) + used + used
+            let added = try await session.importDiscoveredHDAccounts(matches, walletID: id, family: family, generation: generation)
+            precondition(added == 1)
+            let repeated = try await session.importDiscoveredHDAccounts(matches, walletID: id, family: family, generation: generation)
+            precondition(repeated == 0)
+            let saved = try await db.accounts(walletID: id)
+            precondition(saved.contains { family.owns(network: $0.networkID) && $0.derivationPath == used[0] })
+        }
+        // Discovery can return more accounts than a single manual path entry form.
+        let many = (100..<135).flatMap { HDAccountDiscovery.paths(family: .evm, account: $0, child: 0) }
+        let added = try await session.importDiscoveredHDAccounts(many, walletID: id, family: .evm, generation: generation)
+        precondition(added == many.count)
+        let all = try await db.accounts(walletID: id)
+        precondition(Set(all.filter { $0.networkID == "ethereum" }.map(\.derivationPath)).isSuperset(of: many))
+        await vault.lock()
+        do {
+            _ = try await session.importDiscoveredHDAccounts(["m/44'/60'/0'/0/9"], walletID: id, family: .evm, generation: generation)
+            preconditionFailure("A stale discovery was allowed to import")
+        } catch is CancellationError {} catch OathWalletError.locked {}
+        print("HD discovery persistence passed for six families, including repeated imports, Solana aliases and a locked vault")
+    }
+
+    private static func checkLiveDiscoverySources(_ config: String) async throws {
+        let keys = try PropertyListDecoder().decode([String: String].self, from: Data(contentsOf: URL(fileURLWithPath: config)))
+        let configuration = OathTokenRPCConfiguration(ankrKey: keys["AnkrAPIKey"] ?? "", blockscoutKey: keys["BlockscoutAPIKey"],
+                                                      envioKey: keys["EnvioAPIKey"], alchemyKey: keys["AlchemyAPIKey"])
+        let sources = try configuration.hdHistorySources()
+        let advanced = Set(AnkrChain.allCases.filter(\.supportsAdvancedAPI).map(\.networkID))
+        let enabled = Set(OathImportChain.enabledCases.filter(\.isEVM).map(\.id))
+        precondition(Set(sources.map(\.network)).subtracting(["evm"]).union(advanced.intersection(enabled)) == enabled)
+        // This is the second public BIP39 English vector, derived with Wallet Core.
+        let address = "0x58A57ed9d8d624cBD12e2C467D34787555bB1b25"
+        let onlySolana = ProcessInfo.processInfo.environment["OATH_HD_DISCOVERY_LIVE_FAMILY"] == "solana"
+        let results = try await HDAccountDiscovery.parallel(onlySolana ? [] : sources, limit: 4) { source in
+            let start = ContinuousClock.now
+            let result: String
+            do {
+                let used: Bool
+                if let batch = source.batch { used = try await batch([address]).contains(address.lowercased()) }
+                else { used = try await source.check(address) }
+                result = used ? "used" : "no history"
+            } catch {
+                if Task.isCancelled { throw CancellationError() }
+                if let known = error as? AnkrError { result = "unavailable (\(known))" }
+                else { result = "unavailable (\(type(of: error)))" }
+            }
+            let line = "Live EVM history source \(source.network): \(result), \(start.duration(to: .now))"
+            print(line)
+            return result
+        }
+        precondition(onlySolana || results.contains(where: { !$0.hasPrefix("unavailable") }))
+        if let vectors = ProcessInfo.processInfo.environment["OATH_HD_DISCOVERY_LIVE_PUBLIC_ADDRESSES"] {
+            // Optional public-address vectors exported from Wallet Core for the
+            // second English BIP39 test phrase and the documented regression passphrase.
+            let addresses = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: URL(fileURLWithPath: vectors)))
+            let vault = OathWalletVault(storage: WalletMemory(), biometricStore: MemoryBiometrics())
+            let families: [HDAccountFamily] = onlySolana ? [.solana] : [.solana, .evm]
+            _ = try await HDAccountDiscovery.parallel(families, limit: 2) { family in
+                let history = try OathHDHistoryLookup(family: family, vault: vault, walletID: "public-vector", generation: UUID(), configuration: configuration)
+                let start = ContinuousClock.now
+                let complete = try await HDAccountDiscovery.search(family: family) { account, children in
+                    let groups = children.map { HDAccountDiscovery.paths(family: family, account: account, child: $0) }
+                    let owners = try groups.flatMap { $0 }.map { path in
+                        guard let value = addresses[path] else { throw OathWalletError.derivationFailed }
+                        return value
+                    }
+                    let evidence = try await history.activity(addresses: owners)
+                    var index = 0
+                    return groups.map { paths in
+                        let states = evidence[index..<(index + paths.count)]
+                        index += paths.count
+                        return .init(paths: zip(paths, states).compactMap { $1 == true ? $0 : nil }, complete: !states.contains(nil))
+                    }
+                } found: { page in precondition(page.paths.isEmpty, "Unexpected activity on the fresh regression vector") }
+                print("Live full five-account gap, \(family.rawValue), complete=\(complete), \(start.duration(to: .now))")
+                return complete
+            }
+        }
+
+    }
+
 }

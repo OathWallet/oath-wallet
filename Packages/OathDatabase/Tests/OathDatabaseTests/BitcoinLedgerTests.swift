@@ -91,14 +91,14 @@ private struct LedgerQuery: BitcoinAddressQuerying {
         XCTAssertEqual(other.index, 0)
     }
 
-    private func funding(_ descriptor: BitcoinWalletDescriptor, coinbase: Bool = false) async throws -> (BitcoinScan, [String: Data]) {
+    private func funding(_ descriptor: BitcoinWalletDescriptor, coinbase: Bool = false, outputValue: Int64 = 1000) async throws -> (BitcoinScan, [String: Data]) {
         let addresses = try descriptor.branches.map { try BitcoinKeys.addresses(branch: $0, range: 0..<1)[0] }
         var raw = Data([2,0,0,0,1])
         raw += Data(repeating: coinbase ? 0 : 17, count: 32)
         raw += coinbase ? Data([255,255,255,255,2,1,1]) : Data([0,0,0,0,0])
         raw += Data([255,255,255,255,UInt8(addresses.count)])
         for address in addresses {
-            var value = UInt64(1000).littleEndian
+            var value = UInt64(outputValue).littleEndian
             raw += withUnsafeBytes(of: &value) { Data($0) }
             let bytes = stride(from: 0, to: address.script.count, by: 2).map { offset -> UInt8 in
                 let start = address.script.index(address.script.startIndex, offsetBy: offset)
@@ -109,8 +109,8 @@ private struct LedgerQuery: BitcoinAddressQuerying {
         raw += Data(repeating: 0, count: 4)
         let txid = try BitcoinTransactions.txid(raw)
         let replies = Dictionary(uniqueKeysWithValues: addresses.enumerated().map { i, address in
-            (address.scriptHash, BitcoinAddressState(confirmed: 1000, unconfirmed: 0,
-                history: [.init(txid: txid, height: 800_000)], unspent: [.init(txid: txid, vout: i, value: 1000, height: 800_000)]))
+            (address.scriptHash, BitcoinAddressState(confirmed: outputValue, unconfirmed: 0,
+                history: [.init(txid: txid, height: 800_000)], unspent: [.init(txid: txid, vout: i, value: outputValue, height: 800_000)]))
         })
         return (try await BitcoinDiscovery(query: LedgerQuery(replies: replies)).scan(descriptor), [txid: raw])
     }
@@ -423,6 +423,22 @@ private struct LedgerQuery: BitcoinAddressQuerying {
         await pool.close()
     }
 
+    func testRefreshDistinguishesLastUsedAddressFromIssuedAddress() async throws {
+        let (db, _, descriptor) = try await fixture()
+        let first = try await db.bitcoinReceiveAddress(accountID: "a1")
+        let empty = try await db.bitcoinState(accountID: "a1")
+        XCTAssertEqual(empty?.requiredThrough[first.branchID], 0)
+        XCTAssertTrue(empty?.lastUsed.isEmpty == true)
+        let (scan, transactions) = try await funding(descriptor)
+        try await commit(db, scan: scan, transactions: transactions)
+        let next = try await db.bitcoinReceiveAddress(accountID: "a1")
+        let refreshed = try await db.bitcoinState(accountID: "a1")
+        XCTAssertEqual(refreshed?.requiredThrough[next.branchID], 1)
+        XCTAssertEqual(refreshed?.lastUsed, Dictionary(uniqueKeysWithValues: descriptor.branches.map { ($0.id, UInt32(0)) }))
+        let other = try await db.bitcoinState(accountID: "a2")
+        XCTAssertTrue(other?.lastUsed.isEmpty == true)
+    }
+
     func testEveryTypeAndChangeBranchPersistAndReceiveChoiceDoesNotFilterCoins() async throws {
         let (db, url, descriptor) = try await fixture()
         let (scan, transactions) = try await funding(descriptor)
@@ -589,10 +605,18 @@ private struct LedgerQuery: BitcoinAddressQuerying {
         guard ProcessInfo.processInfo.environment["OATH_BITCOIN_LIVE"] == "1" else { throw XCTSkip("Live network check not requested") }
         let (db, url, descriptor) = try await fixture()
         let pool = ElectrumPool()
-        let scan = try await BitcoinDiscovery(query: pool, maximumIndex: 200).scan(descriptor)
-        let transactions = try await pool.transactions(txids: Array(Set(scan.addresses.flatMap { $0.state.unspent.map(\.txid) })))
-        let tip = try await pool.chainTip()
-        try await commit(db, scan: scan, transactions: transactions, tip: tip.height)
+        let saved = try await db.bitcoinState(accountID: "a1")
+        let initial = try XCTUnwrap(saved)
+        let snapshot = try await pool.withStableSnapshot { peer in
+            let scan = try await BitcoinDiscovery(query: peer, maximumIndex: 200).scan(descriptor,
+                requiredThrough: initial.requiredThrough, lastUsed: initial.lastUsed)
+            try scan.validate(wallet: descriptor, requiredThrough: initial.requiredThrough)
+            let txids = Set(scan.addresses.flatMap { $0.state.unspent.map(\.txid) })
+            let missing = try await db.bitcoinMissingTransactions(accountID: "a1", txids: txids)
+            return (scan, try await peer.transactions(txids: missing))
+        }
+        let (scan, transactions) = snapshot.value
+        try await commit(db, scan: scan, transactions: transactions, tip: snapshot.tip.height)
         await pool.close()
         let reopened = try await OathDatabase.open(at: url)
         let state = try await reopened.bitcoinState(accountID: "a1")
@@ -649,6 +673,66 @@ extension BitcoinLedgerTests {
             try await commit(db, scan: empty, transactions: [:], tip: 800201)
             let latest = try await db.bitcoinSenderSnapshot(walletID: "w1", sender: sender, network: network)
             XCTAssertEqual(latest.spendable, "0"); XCTAssertGreaterThanOrEqual(latest.observedAt, first.observedAt)
+        }
+    }
+
+    func testAdditionalHDAccountsDiscoverAndSpendOnlyTheirOwnBranches() async throws {
+        for network in UTXONetwork.allCases {
+            let family = try XCTUnwrap(HDAccountFamily(rawValue: network.rawValue))
+            let (db, url, original) = try await fixture(network: network)
+            defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+            let second = try network.wallet(seed: Data(0..<32), account: 7)
+            let receive = try XCTUnwrap(second.branches.first { $0.change == 0 && $0.type == second.defaultType })
+            let address = try BitcoinKeys.addresses(branch: receive, range: 0..<1)[0]
+            XCTAssertEqual(address.path, family.utxoReceivePath(account: 7))
+            XCTAssertEqual(family.utxoAccountIndex(in: address.path), 7)
+            let record = AccountRecord(id: "child", walletID: "w1", networkID: network.rawValue,
+                address: address.address, derivationPath: address.path, accountIndex: 7)
+            try await db.pool.write { try record.insert($0) }
+            try await db.prepareBitcoin(accountID: record.id, descriptor: second)
+            let (scan, transactions) = try await funding(second, outputValue: 100_000_000)
+            for branch in second.branches {
+                XCTAssertTrue(branch.isHD)
+                XCTAssertTrue(scan.addresses.contains { $0.address.branchID == branch.id && $0.address.index > 0 })
+            }
+            XCTAssertEqual(Set(scan.addresses.map(\.address.change)), [0, 1])
+            try await commit(db, account: record.id, scan: scan, transactions: transactions)
+            // The original account is still unscanned. It cannot block the child's verified funds.
+            let snapshot = try await db.bitcoinSenderSnapshot(walletID: "w1", sender: address.address, network: network)
+            XCTAssertEqual(snapshot.spendable, String(scan.total))
+            let (otherScan, otherTransactions) = try await funding(original)
+            try await commit(db, scan: otherScan, transactions: otherTransactions)
+            let snapshotWithSibling = try await db.bitcoinSenderSnapshot(walletID: "w1", sender: address.address, network: network)
+            XCTAssertEqual(snapshotWithSibling.spendable, snapshot.spendable)
+            let coins = try await db.bitcoinSpendableOutputs(walletID: "w1", network: network, accountID: record.id)
+            XCTAssertEqual(Set(coins.map(\.output.accountID)), [record.id])
+            let change = try await db.bitcoinChangeAddress(accountID: record.id)
+            XCTAssertTrue(change.path.hasPrefix(String(address.path.dropLast(3)) + "1/"))
+            let inputs = coins.map {
+                BitcoinSendCoin(accountID: $0.output.accountID, txid: $0.output.transactionHash, vout: $0.output.outputIndex,
+                    value: $0.output.value, address: $0.derivation, previousTransaction: $0.previousTransaction)
+            }
+            let plan = try BitcoinSendPlan.make(coins: inputs, recipient: address.address, amount: 50_000_000,
+                change: change, ratePerKVByte: network == .dogecoin ? 1_000_000 : 1_000, chain: network)
+            func sign(account: UInt32) throws -> BitcoinSignedSend {
+                let source: (String) -> BitcoinPrivateKeySource = { _ in .seed(Data(0..<32), account: account) }
+                if network == .bitcoincash { return try BitcoinCashSendSigner.sign(plan, source: source) }
+                return try BitcoinSendSigner.sign(plan, source: source)
+            }
+            XCTAssertThrowsError(try sign(account: 0))
+            let signed = try sign(account: UInt32(record.accountIndex))
+            XCTAssertEqual(signed.txid.count, 64)
+            let send = SendRecord(id: "child-send", walletID: "w1", accountID: record.id, networkID: network.rawValue,
+                assetID: network.rawValue + ":native", idempotencyKey: "intent", recipient: address.address,
+                amountAtomic: "1", state: "draft", createdAt: 1, updatedAt: 1)
+            try await db.saveDraft(send)
+            let foreign = try await db.bitcoinSpendableOutputs(walletID: "w1", network: network, accountID: "a1")
+            let other = try XCTUnwrap(foreign.first?.output)
+            do {
+                _ = try await db.queueSend(send.id, outputs: [.init(hash: other.transactionHash, index: other.outputIndex)], restrictToAccount: true)
+                XCTFail("Reserved an output belonging to a different HD account")
+            } catch { XCTAssertEqual(error as? StoreError, .reservationConflict) }
+            _ = try await db.queueSend(send.id, outputs: coins.map { .init(hash: $0.output.transactionHash, index: $0.output.outputIndex) }, restrictToAccount: true)
         }
     }
 

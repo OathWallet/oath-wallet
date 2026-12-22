@@ -158,10 +158,7 @@ public actor SolanaClient {
     }
     private func inventoryInContext(owner: String) async throws -> SolanaInventory {
         guard SolanaIdentity.isAddress(owner) else { throw SolanaError.invalidAddress }
-        let config: SolanaJSON = .object(["commitment": .string("confirmed"), "encoding": .string("jsonParsed")])
-        let calls = [Call(method: "getBalance", params: [.string(owner), .object(["commitment": .string("confirmed")])])] +
-            [SolanaIdentity.tokenProgram, SolanaIdentity.token2022Program].map {
-                Call(method: "getTokenAccountsByOwner", params: [.string(owner), .object(["programId": .string($0)]), config]) }
+        let calls = inventoryCalls(owner: owner)
         let values: [SolanaJSON]
         do { values = try await primaryResults(calls) }
         catch { OathDiagnostics.record(error);
@@ -176,6 +173,74 @@ public actor SolanaClient {
         try Task.checkCancellation()
         return try SolanaDecoding.inventory(owner: owner, values: values)
     }
+    private func inventoryCalls(owner: String) -> [Call] {
+        let config: SolanaJSON = .object(["commitment": .string("confirmed"), "encoding": .string("jsonParsed")])
+        return [Call(method: "getBalance", params: [.string(owner), .object(["commitment": .string("confirmed")])])] +
+            [SolanaIdentity.tokenProgram, SolanaIdentity.token2022Program].map {
+                Call(method: "getTokenAccountsByOwner", params: [.string(owner), .object(["programId": .string($0)]), config]) }
+    }
+
+    /// The authenticated node can prove recent activity immediately. Only
+    /// the archive can certify empty history. Small archive batches respect
+    /// its per-method quota, including individual errors inside HTTP 200.
+    public func discoveryActivity(owners: [String]) async throws -> [Bool?] {
+        guard !owners.isEmpty, owners.allSatisfy(SolanaIdentity.isAddress) else { throw SolanaError.invalidAddress }
+        let config: SolanaJSON = .object(["commitment": .string("finalized"), "limit": .number("1")])
+        func signatureCalls(_ indices: ArraySlice<Int>) -> [Call] {
+            indices.map { Call(method: "getSignaturesForAddress", params: [.string(owners[$0]), config]) }
+        }
+        var evidence = [Bool?](repeating: nil, count: owners.count)
+        let all = Array(owners.indices)
+        for start in stride(from: 0, to: all.count, by: 20) {
+            let indices = all[start..<min(start + 20, all.count)]
+            do {
+                try await verify(primary)
+                let replies = try await batch(signatureCalls(indices), endpoint: primary)
+                for (index, reply) in zip(indices, replies) {
+                    do {
+                        if try !SolanaDecoding.signatures(reply.get()).isEmpty { evidence[index] = true }
+                    } catch { OathDiagnostics.record(error, operation: "hd_signature_result") }
+                }
+            } catch { try Task.checkCancellation(); OathDiagnostics.record(error, operation: "hd_signature_primary") }
+        }
+
+        let pending = owners.indices.filter { evidence[$0] != true }
+        var verifiedInventory = Set<Int>()
+        for start in stride(from: 0, to: pending.count, by: 6) {
+            let indices = pending[start..<min(start + 6, pending.count)]
+            do {
+                try await verify(primary)
+                let results = try await batch(indices.flatMap { inventoryCalls(owner: owners[$0]) }, endpoint: primary)
+                for (offset, index) in indices.enumerated() {
+                    do {
+                        let values = try results[(offset * 3)..<(offset * 3 + 3)].map { try $0.get() }
+                        let inventory = try SolanaDecoding.inventory(owner: owners[index], values: values)
+                        verifiedInventory.insert(index)
+                        if inventory.lamports != "0" || !inventory.accounts.isEmpty { evidence[index] = true }
+                    } catch { OathDiagnostics.record(error, operation: "hd_inventory_result") }
+                }
+            } catch { try Task.checkCancellation(); OathDiagnostics.record(error, operation: "hd_inventory_batch") }
+        }
+
+        let historical = pending.filter { evidence[$0] != true }
+        for start in stride(from: 0, to: historical.count, by: 4) {
+            try Task.checkCancellation()
+            let indices = historical[start..<min(start + 4, historical.count)]
+            do {
+                try await verify(archive)
+                let replies = try await batch(signatureCalls(indices), endpoint: archive)
+                for (index, reply) in zip(indices, replies) {
+                    do {
+                        if try !SolanaDecoding.signatures(reply.get()).isEmpty { evidence[index] = true }
+                        else if verifiedInventory.contains(index) { evidence[index] = false }
+                    } catch { OathDiagnostics.record(error, operation: "hd_signature_archive_result") }
+                }
+            } catch { try Task.checkCancellation(); OathDiagnostics.record(error, operation: "hd_signature_archive") }
+        }
+        try Task.checkCancellation()
+        return evidence
+    }
+
     public func signatures(address: String, before: String? = nil, until: String? = nil, limit: Int = 100) async throws -> SolanaSignaturePage {
         try await OathDiagnostics.withChain("solana") {
             try await signaturesInContext(address: address, before: before, until: until, limit: limit)

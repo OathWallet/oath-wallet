@@ -35,7 +35,7 @@ public struct HDAccountPathDraft: Identifiable, Equatable, Sendable {
         // Automatic numbering is bounded; custom editing remains available at that limit.
         // Expected form validation, not a diagnostics-worthy service failure.
         let path = (try? family.nextDefaultPath(existing: saved))
-            ?? (family == .evm ? "m/44'/60'/0'/0/0" : "m/44'/501'/0'/0'")
+            ?? family.utxoReceivePath(account: 0) ?? (family == .evm ? "m/44'/60'/0'/0/0" : "m/44'/501'/0'/0'")
         components = path.split(separator: "/").dropFirst().map {
             let hardened = $0.last == "'"
             return Component(digits: String(hardened ? $0.dropLast() : $0), hardened: hardened)
@@ -48,8 +48,10 @@ public struct HDAccountPathDraft: Identifiable, Equatable, Sendable {
         return try? family.canonicalPath(Self.rootComponent + "/" + components.map { $0.digits + ($0.hardened ? "'" : "") }.joined(separator: "/"))
     }
 
+    public func canEditComponent(at index: Int) -> Bool { components.indices.contains(index) && (!family.isUTXO || index == 2) }
+
     public mutating func setDigits(_ input: String, at index: Int) {
-        guard components.indices.contains(index) else { return }
+        guard canEditComponent(at: index) else { return }
         // Number pads can use localized decimal digits. Preserve invalid characters
         // (including pasted separators/signs) so validation cannot change their meaning.
         components[index].digits = input.map { character in
@@ -61,28 +63,28 @@ public struct HDAccountPathDraft: Identifiable, Equatable, Sendable {
     }
 
     public mutating func increment(at index: Int) {
-        guard components.indices.contains(index), let value = components[index].value,
+        guard canEditComponent(at: index), let value = components[index].value,
               value < Self.maximumIndex else { return }
         components[index].digits = String(value + 1)
     }
 
     public mutating func decrement(at index: Int) {
-        guard components.indices.contains(index), let value = components[index].value, value > 0 else { return }
+        guard canEditComponent(at: index), let value = components[index].value, value > 0 else { return }
         components[index].digits = String(value - 1)
     }
 
     public mutating func setHardened(_ hardened: Bool, at index: Int) {
-        guard components.indices.contains(index), family != .solana || hardened else { return }
+        guard !family.isUTXO, canEditComponent(at: index), family != .solana || hardened else { return }
         components[index].hardened = hardened
     }
 
     public mutating func appendComponent() {
-        guard components.count < Self.maximumComponents else { return }
+        guard !family.isUTXO, components.count < Self.maximumComponents else { return }
         components.append(Component(digits: "0", hardened: family == .solana))
     }
 
     public mutating func removeLastComponent() {
-        guard components.count > 1 else { return }
+        guard !family.isUTXO, components.count > 1 else { return }
         components.removeLast()
     }
 

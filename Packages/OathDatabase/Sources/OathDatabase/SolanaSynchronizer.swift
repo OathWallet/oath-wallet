@@ -41,7 +41,7 @@ public actor SolanaSynchronizer {
                 try Task.checkCancellation()
                 try await database.commitSolanaInventory(values, ticket: ticket, catalog: initialCatalog)
                 let catalog = try await directory
-                try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID, owner: ticket.owner, enrichment: { asset in
+                try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID, owner: ticket.owner, useLocalListings: catalog.isEmpty, enrichment: { asset in
                     catalog[asset.reference].map { .init(name: $0.name, symbol: $0.symbol, logo: $0.logo) }
                 }) { catalog[$0.reference]?.decimals == $0.decimals }
                 // Launch resumable history only after the public addresses are registered.

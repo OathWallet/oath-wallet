@@ -17,11 +17,20 @@ extension OathWalletSecret {
             BackupWallet.Account(network: $0.id, derivationPath: $0.walletPath, index: 0)
         }
         let evm = additionalEVMAccounts ?? [], solana = additionalSolanaAccounts ?? []
-        guard evm.isEmpty && solana.isEmpty || (!isLocalMnemonic && !isMultisig && privateKey == nil),
-              evm.count <= 32, solana.count <= 32 else { throw OathWalletError.corruptVault }
+        let utxo = additionalUTXOAccounts ?? []
+        var grouped: [HDAccountFamily: [HDAccountDerivation]] = [.evm: evm, .solana: solana]
+        for addition in utxo {
+            guard addition.networks.count == 1, let network = addition.networks.first,
+                  let family = HDAccountFamily(rawValue: network), family.isUTXO,
+                  family.utxoAccountIndex(in: addition.path) == addition.index else { throw OathWalletError.corruptVault }
+            grouped[family, default: []].append(addition)
+        }
+        guard evm.isEmpty && solana.isEmpty && utxo.isEmpty || (!isLocalMnemonic && !isMultisig && privateKey == nil),
+              grouped.values.allSatisfy({ $0.count <= BackupDocument.maximumAccountRecords }) else { throw OathWalletError.corruptVault }
         var identities = Set(accounts.map { $0.network + ":" + String($0.index) })
         var paths = Set(accounts.map { $0.network + ":" + $0.derivationPath })
-        for (family, additions) in [(HDAccountFamily.evm, evm), (.solana, solana)] {
+        for family in HDAccountFamily.allCases {
+            let additions = grouped[family] ?? []
             for addition in additions {
                 guard addition.index >= 0, addition.index < 2_147_483_648,
                       try family.canonicalPath(addition.path) == addition.path,
@@ -29,7 +38,7 @@ extension OathWalletSecret {
                     throw OathWalletError.corruptVault
                 }
                 for network in addition.networks {
-                    guard (family == .solana ? network == "solana" : OathImportChain(rawValue: network)?.isEVM == true),
+                    guard family.owns(network: network),
                           identities.insert(network + ":" + String(addition.index)).inserted,
                           paths.insert(network + ":" + addition.path).inserted else { throw OathWalletError.corruptVault }
                     accounts.append(.init(network: network, derivationPath: addition.path, index: addition.index,
@@ -37,11 +46,11 @@ extension OathWalletSecret {
                 }
             }
         }
-        guard accounts.count <= 1_024 else { throw OathWalletError.corruptVault }
+        guard accounts.count <= BackupDocument.maximumAccountRecords else { throw OathWalletError.corruptVault }
         let removed = removedHDAccounts ?? []
-        guard removed.count <= 66, Set(removed).count == removed.count else { throw OathWalletError.corruptVault }
+        guard removed.count <= BackupDocument.maximumAccountRecords, Set(removed).count == removed.count else { throw OathWalletError.corruptVault }
         for selection in removed {
-            guard try selection.family.canonicalPath(selection.path) == selection.path,
+            guard try selection.family.canonicalPath(selection.path, forNewAccount: false) == selection.path,
                   accounts.contains(where: { selection.matches(network: $0.network, path: $0.derivationPath) }),
                   accounts.contains(where: { account in
                       selection.family.owns(network: account.network) && !removed.contains(where: { $0.matches(network: account.network, path: account.derivationPath) })
@@ -70,7 +79,7 @@ struct OathRestoredWallet: Sendable {
     init(backup: BackupWallet, validator: OathMnemonicValidator? = .bundled) throws {
         try Task.checkCancellation()
         guard backup.name.count <= 100, backup.createdAt.timeIntervalSince1970.isFinite,
-              !backup.accounts.isEmpty, backup.accounts.count <= 1_024,
+              !backup.accounts.isEmpty, backup.accounts.count <= BackupDocument.maximumAccountRecords,
               backup.colorHex == nil || (backup.colorHex!.count == 6 &&
                 backup.colorHex!.utf8.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) })) else {
             throw CloudBackupError.invalidDocument
@@ -254,7 +263,7 @@ struct OathRestoredWalletSetupStore: OathPasscodeSaving {
 
 extension HDAccountFamily {
     func owns(network: String) -> Bool {
-        self == .solana ? network == "solana" : OathImportChain(rawValue: network)?.isEVM == true
+        self == .evm ? OathImportChain(rawValue: network)?.isEVM == true : network == rawValue
     }
 }
 

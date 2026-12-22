@@ -13,6 +13,23 @@ public struct RobinhoodMarkets: Sendable {
     public func catalog() async throws -> RobinhoodCatalog {
         try Self.decodeCatalog(await read(URL(string: "https://api.coingecko.com/api/v3/coins/list?include_platform=true")!))
     }
+    /// Public registry only. No wallet information is sent to Robinhood.
+    public func stockContracts() async throws -> Set<String> {
+        try Self.decodeStockContracts(await read(URL(string: "https://api.robinhood.com/rhj/assets")!))
+    }
+    static func decodeStockContracts(_ data: Data) throws -> Set<String> {
+        let document = try JSONDecoder().decode(SolanaJSON.self, from: data)
+        guard let assets = document["assets"].array, assets.count <= 10_000 else { throw AnkrError.invalidResponse }
+        var contracts = Set<String>()
+        for asset in assets where asset["status"].string == "ASSET_STATUS_ACTIVE" {
+            for deployment in asset["deployments"].array ?? [] where deployment["chainId"].integer == UInt64(RobinhoodIdentity.chainID) {
+                guard let address = deployment["contractAddress"].string, AnkrQuantity.address(address) else { continue }
+                contracts.insert(address.lowercased())
+            }
+        }
+        guard !contracts.isEmpty else { throw AnkrError.invalidResponse }
+        return contracts
+    }
     public static func decodeCatalog(_ data: Data) throws -> RobinhoodCatalog {
         guard let rows = try JSONDecoder().decode(SolanaJSON.self, from: data).array else { throw AnkrError.invalidResponse }
         var ids: [String: String] = [:], ambiguous: Set<String> = []

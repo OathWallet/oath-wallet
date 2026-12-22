@@ -6,7 +6,8 @@ const assert = require('node:assert/strict'), { SignClient } = require('@walletc
 const w = require('@solana/web3.js'), b58 = require('bs58'), base58 = b58.default || b58;
 for (const name of ['log', 'warn', 'info', 'debug', 'error']) console[name] = () => {};
 const keyFile = process.env.OATH_SOLANA_TESTNET_FIXTURE, bridgePath = process.env.OATH_WC_SOLANA_BRIDGE;
-const chains = { devnet: 'solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1', testnet: 'solana:4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z' };
+const chains = { devnet: 'solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1', testnet: 'solana:4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z', legacyDevnet: 'solana:8E9rvCKLFQia2Y35HXjjpWzj8weVo44K' };
+const messageOnly = process.env.OATH_WC_SOLANA_MESSAGE_ONLY === '1';
 const methods = ['solana_getAccounts', 'solana_requestAccounts', 'solana_signMessage', 'solana_signTransaction', 'solana_signAllTransactions', 'solana_signAndSendTransaction'];
 let stage = 'configuration';
 const timer = setTimeout(() => { process.stdout.write('FAIL Solana relay timeout at ' + stage + '\n'); process.exit(1); }, 180000);
@@ -34,7 +35,7 @@ async function run() {
   await wallet.pair({ uri }); const proposal = await proposed;
   const approved = await wallet.approve({ id: proposal.id, namespaces: { solana: { chains: Object.values(chains), accounts: Object.values(chains).map(c => c + ':' + fixture.sender), methods, events: [] } } });
   await approved.acknowledged(); const session = await approval();
-  const report = [{ check: 'devnet-testnet-session', verified: true }];
+  const report = [{ check: 'devnet-testnet-historical-devnet-session', verified: true }];
   async function request(method, params, chain = chains.devnet) {
     stage = method;
     const incoming = new Promise(resolve => wallet.once('session_request', resolve));
@@ -54,7 +55,8 @@ async function run() {
     assert(crypto.verify(null, text, key, Buffer.from(base58.decode(signed.signature))));
   }
   report.push({ check: 'cluster-switch-and-message-signatures', verified: true });
-  const connection = new w.Connection('https://api.devnet.solana.com', 'confirmed');
+  if (!messageOnly) {
+  const connection = new w.Connection(process.env.OATH_SOLANA_ANKR_KEY ? `https://rpc.ankr.com/solana_devnet/${process.env.OATH_SOLANA_ANKR_KEY}` : 'https://api.devnet.solana.com', 'confirmed');
   async function transaction(versioned) {
     const { blockhash } = await connection.getLatestBlockhash();
     const instruction = w.SystemProgram.transfer({ fromPubkey: owner, toPubkey: recipient, lamports: 1000 });
@@ -79,12 +81,18 @@ async function run() {
   const sent = await request('solana_signAndSendTransaction', { transaction: tx });
   assert.equal((await connection.getBalance(recipient)) - before, 1000);
   report.push({ check: 'sign-send-confirm-through-relay', network: 'devnet', signature: sent.signature, receivedAtomic: '1000', verified: true });
+  }
   stage = 'disconnect'; const deleted = new Promise(resolve => peer.once('session_delete', resolve));
   await wallet.disconnect({ topic: session.topic, reason: { code: 6000, message: 'Test complete' } }); await deleted;
   assert.equal(wallet.session.getAll().length, 0); assert.equal(peer.session.getAll().length, 0);
   report.push({ check: 'disconnect', verified: true });
   fs.mkdirSync('output', { recursive: true });
-  fs.writeFileSync('output/walletconnect-solana-relay.json', JSON.stringify({ testedAt: new Date().toISOString(), layer: 'isolated JS relay peers with production Swift protocol/signing/RPC; no native iOS session/UI', checks: report }, null, 2) + '\n');
-  clearTimeout(timer); process.stdout.write('PASS Solana live relay: six methods, devnet/testnet switching, independent signature checks, confirmed devnet transfer and disconnect. Native iOS UI not exercised.\n'); process.exit(0);
+  const output = messageOnly ? 'output/walletconnect-solana-relay-messages.json' : 'output/walletconnect-solana-relay.json';
+  fs.writeFileSync(output, JSON.stringify({ testedAt: new Date().toISOString(), layer: 'isolated JS relay peers with production Swift protocol/signing; no native iOS session/UI', transactionChecksRun: !messageOnly, checks: report }, null, 2) + '\n');
+  clearTimeout(timer);
+  process.stdout.write(messageOnly
+    ? 'PASS Solana live relay: connection, account discovery, canonical/historical cluster message signatures and disconnect. No transactions or native iOS UI exercised.\n'
+    : 'PASS Solana live relay: six methods, canonical/historical cluster switching, independent signature checks, confirmed devnet transfer and disconnect. Native iOS UI not exercised.\n');
+  process.exit(0);
 }
 run().catch(() => { clearTimeout(timer); process.stdout.write('FAIL Solana relay at ' + stage + '; native iOS UI not exercised.\n'); process.exit(1); });

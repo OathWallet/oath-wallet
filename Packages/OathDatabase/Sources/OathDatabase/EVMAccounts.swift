@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import OathBitcoin
 
 /// Public derivation metadata. Recovery material stays in the existing vault.
 public struct HDAccountDerivation: Codable, Equatable, Sendable {
@@ -50,16 +51,37 @@ public struct HDAccountDerivation: Codable, Equatable, Sendable {
 public typealias EVMAccountDerivation = HDAccountDerivation
 
 public enum HDAccountFamily: String, CaseIterable, Codable, Sendable {
-    case evm, solana
+    case evm, solana, bitcoin, litecoin, dogecoin, bitcoincash
+
+    public var isUTXO: Bool { UTXONetwork(rawValue: rawValue) != nil }
+
+    public func utxoReceivePath(account: Int) -> String? {
+        guard let index = UInt32(exactly: account), index < 0x8000_0000 else { return nil }
+        return UTXONetwork(rawValue: rawValue)?.firstReceivePath(account: index)
+    }
+
+    /// The scanner and signer both derive their branches from this hardened index.
+    public func utxoAccountIndex(in path: String) -> Int? {
+        let parts = path.split(separator: "/")
+        guard parts.count == 6, parts[3].last == "'", let index = Int(parts[3].dropLast()),
+              utxoReceivePath(account: index) == path else { return nil }
+        return index
+    }
+
     public func contains(_ network: NetworkRecord) -> Bool {
-        self == .solana ? network.id == "solana" : network.family == "evm"
+        self == .evm ? network.family == "evm" : network.id == rawValue
     }
     public func originalKey(walletID: String) -> String { "homeOriginalAccount:" + rawValue + ":" + walletID }
     public func selectionKey(walletID: String) -> String {
-        (self == .evm ? "homeEVMAccount:" : "homeSolanaAccount:") + walletID
+        switch self {
+        case .evm: "homeEVMAccount:" + walletID
+        case .solana: "homeSolanaAccount:" + walletID
+        default: "homeAccount:" + rawValue + ":" + walletID
+        }
     }
-    public func canonicalPath(_ input: String) throws -> String {
+    public func canonicalPath(_ input: String, forNewAccount: Bool = true) throws -> String {
         let path = try HDAccountDerivation.canonicalPath(input)
+        if forNewAccount, isUTXO, utxoAccountIndex(in: path) == nil { throw HDAccountDerivation.ValidationError.invalidPath }
         if self == .solana, !path.split(separator: "/").dropFirst().allSatisfy({ $0.last == "'" }) {
             throw HDAccountDerivation.ValidationError.invalidPath
         }
@@ -70,6 +92,12 @@ public enum HDAccountFamily: String, CaseIterable, Codable, Sendable {
     }
     public func nextDefaultPath(existing: Set<String>) throws -> String {
         if self == .evm { return try HDAccountDerivation.nextDefaultPath(existing: existing) }
+        if isUTXO {
+            for index in 0..<1_024 {
+                if let path = utxoReceivePath(account: index), !existing.contains(path) { return path }
+            }
+            throw HDAccountDerivation.ValidationError.accountLimit
+        }
         let usedIndices = Set(existing.compactMap(SolanaDerivation.accountIndex(in:)))
         for index in 0..<1_024 where !usedIndices.contains(index) {
             let path = try SolanaDerivation.phantom.path(accountIndex: index)
@@ -243,11 +271,8 @@ extension OathDatabase {
         try await storageWrite { db in
             guard let wallet = try WalletRecord.fetchOne(db, key: walletID), wallet.deletedAt == nil else { throw StoreError.missingRecord }
             if let selection {
-                guard try selection.family.canonicalPath(selection.path) == selection.path,
-                      try Bool.fetchOne(db, sql: """
-                        SELECT EXISTS(SELECT 1 FROM walletAccounts a JOIN networks n ON n.id=a.networkID
-                        WHERE a.walletID=? AND a.derivationPath=? AND ((?='solana' AND n.id='solana') OR (?='evm' AND n.family='evm')))
-                        """, arguments: [walletID, selection.path, selection.family.rawValue, selection.family.rawValue]) == true else { throw StoreError.missingRecord }
+                guard try selection.family.canonicalPath(selection.path, forNewAccount: false) == selection.path,
+                      try Self.accountGroups(db, walletID: walletID, family: selection.family).contains(where: { $0.path == selection.path }) else { throw StoreError.missingRecord }
             }
             // One selection across all families, changed in the same transaction.
             for family in HDAccountFamily.allCases {
@@ -301,7 +326,7 @@ extension OathDatabase {
 
     public func observeHDAccounts(family: HDAccountFamily) -> AsyncThrowingStream<[String: [EVMAccountGroup]], Error> {
         stream { db in
-            let networks = Set(try String.fetchAll(db, sql: "SELECT id FROM networks WHERE (?='solana' AND id='solana') OR (?='evm' AND family='evm')", arguments: [family.rawValue, family.rawValue]))
+            let networks = Set(try NetworkRecord.fetchAll(db).filter { family.contains($0) }.map(\.id))
             let accounts = try AccountRecord.fetchAll(db, sql: """
                 SELECT a.* FROM walletAccounts a JOIN wallets w ON w.id=a.walletID
                 WHERE w.deletedAt IS NULL ORDER BY a.accountIndex,a.id

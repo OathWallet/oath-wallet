@@ -1,6 +1,68 @@
 import Foundation
 import OathDiagnostics
 
+/// Generated from LI.FI tool coverage and Oath's enabled Uniswap deployments.
+/// Provider discovery belongs to the release tooling. Opening Home requires no quote or network read.
+struct OathSwapChainCapability: Codable, Sendable {
+    let chain: OathImportChain
+    let liFiSwap, uniswapSwap: Bool
+    let bridgeTo: [OathImportChain]
+
+    static let destinations: [OathImportChain: Set<OathImportChain>] = {
+        OathDiagnostics.attempt("read_swap_chain_capabilities") {
+            guard let url = Bundle.main.url(forResource: "SwapWalletNetworks", withExtension: "json") else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            let rows = try JSONDecoder().decode([Self].self, from: Data(contentsOf: url))
+            var result: [OathImportChain: Set<OathImportChain>] = [:]
+            for row in rows where row.chain.isEnabled {
+                var peers = Set(row.bridgeTo.filter(\.isEnabled))
+                if row.liFiSwap || row.uniswapSwap { peers.insert(row.chain) }
+                result[row.chain] = peers
+            }
+            return result
+        } ?? [:]
+    }()
+}
+
+enum OathSwapWalletScope: Equatable, Sendable {
+    case unrestricted
+    case imported(Set<OathImportChain>)
+
+    func includes(_ chain: OathImportChain) -> Bool {
+        guard case .imported(let owned) = self else { return true }
+        return owned.contains(chain)
+    }
+
+    func permits(from source: OathImportChain, to destination: OathImportChain) -> Bool {
+        guard case .imported(let owned) = self else { return true }
+        guard owned.contains(source), owned.contains(destination) else { return false }
+        let routes = OathSwapChainCapability.destinations
+        if routes[source]?.contains(destination) == true { return true }
+        guard source != destination, owned.count > 2 else { return false }
+        // Advanced routes may require a signature on an intermediate network.
+        var visited: Set<OathImportChain> = [source]
+        var remaining = [source]
+        while let current = remaining.popLast() {
+            for next in routes[current] ?? [] where owned.contains(next) && visited.insert(next).inserted {
+                if next == destination { return true }
+                remaining.append(next)
+            }
+        }
+        return false
+    }
+
+    func canPay(on source: OathImportChain) -> Bool {
+        guard case .imported(let owned) = self else { return true }
+        return owned.contains(source) && OathSwapChainCapability.destinations[source]?.isDisjoint(with: owned) == false
+    }
+
+    var showsSwap: Bool {
+        guard case .imported(let owned) = self else { return true }
+        return owned.contains(where: canPay)
+    }
+}
+
 /// Picker filters are display preferences, independent of the trading pair and Home filters.
 enum OathSwapPickerPreference {
     static let wallet = "wallet"
@@ -71,34 +133,38 @@ struct OathSwapOptions: Sendable {
         return .init(network: network, token: token, walletReference: reference, walletDiscovered: fromWallet)
     }
 
-    func destination(for source: OathSwapAsset, walletNetworks: Set<String>) -> OathSwapAsset? {
-        if let local = suggested[source.network.id]?.first(where: { $0.id != source.id }) { return local }
-        if !source.isNative { return native(source.network) }
-        let others = networks.filter { $0.id != source.network.id }
+    func destination(for source: OathSwapAsset, walletNetworks: Set<String>, scope: OathSwapWalletScope = .unrestricted) -> OathSwapAsset? {
+        if scope.permits(from: source.network.chain, to: source.network.chain) {
+            if let local = suggested[source.network.id]?.first(where: { $0.id != source.id }) { return local }
+            if !source.isNative { return native(source.network) }
+        }
+        let others = networks.filter { $0.id != source.network.id && scope.permits(from: source.network.chain, to: $0.chain) }
         let supported = others.filter { walletNetworks.contains($0.chain.id) }
         let pool = supported.isEmpty ? others : supported
         guard let network = pool.first(where: { $0.chain == .ethereum }) ?? pool.first else { return nil }
         return suggested[network.id]?.first ?? native(network)
     }
 
-    func apply(to draft: inout OathSwapDraft, saved: OathSwapPair?, walletNetworks: Set<String>) {
+    func apply(to draft: inout OathSwapDraft, saved: OathSwapPair?, walletNetworks: Set<String>, scope: OathSwapWalletScope = .unrestricted) {
         let oldSource = draft.source, oldDestination = draft.destination
-        let owned = networks.filter { walletNetworks.contains($0.chain.id) }
-        let pool = owned.isEmpty ? networks : owned
+        let sources = networks.filter { scope.canPay(on: $0.chain) }
+        let owned = sources.filter { walletNetworks.contains($0.chain.id) }
+        let pool = owned.isEmpty ? sources : owned
         let initial = pool.first { $0.chain == .ethereum } ?? pool.first
         draft.source = (oldSource?.token ?? saved?.pay).flatMap {
             resolve($0, fromWallet: oldSource == nil ? saved?.payFromWallet : oldSource?.walletDiscovered)
-        } ?? initial.map(native)
+        }.flatMap { scope.canPay(on: $0.network.chain) ? $0 : nil } ?? initial.map(native)
         if oldDestination == nil, let saved { draft.automaticReceive = saved.automaticReceive }
         let restored = (oldDestination?.token ?? saved?.receive).flatMap {
             resolve($0, fromWallet: oldDestination == nil ? saved?.receiveFromWallet : oldDestination?.walletDiscovered)
         }
         if let source = draft.source {
-            let preferred = destination(for: source, walletNetworks: walletNetworks)
+            let preferred = destination(for: source, walletNetworks: walletNetworks, scope: scope)
             if draft.automaticReceive, draft.input.isEmpty, restored?.network.id != source.network.id,
                let preferred, preferred.network.id == source.network.id {
                 draft.destination = preferred
-            } else if let restored, restored.id != source.id, !draft.automaticReceive || restored.token.verificationStatus != "flagged" {
+            } else if let restored, restored.id != source.id, scope.permits(from: source.network.chain, to: restored.network.chain),
+                      !draft.automaticReceive || restored.token.verificationStatus != "flagged" {
                 draft.destination = restored
             } else {
                 draft.destination = preferred

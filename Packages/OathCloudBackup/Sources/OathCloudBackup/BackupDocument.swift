@@ -100,6 +100,9 @@ public struct BackupWallet: Codable, Sendable, Equatable {
 /// Fixed, bounded parameters are checked BEFORE deriving a key on restore.
 public enum BackupDocument {
     public static let fileExtension = "oathbackup"
+    // Bound decoded collections as well as the encrypted document size. A single
+    // EVM derivation is represented by one account record per enabled network.
+    public static let maximumAccountRecords = 4_096
     public static let maximumBytes = 1_048_576
     private static let iterations: UInt32 = 600_000
 
@@ -314,7 +317,7 @@ public enum BackupDocument {
                   !wallet.language.isEmpty else { throw CloudBackupError.invalidDocument }
         }
         guard wallet.name.count <= 100,
-              wallet.createdAt.timeIntervalSince1970.isFinite, wallet.accounts.count <= 1_024,
+              wallet.createdAt.timeIntervalSince1970.isFinite, wallet.accounts.count <= maximumAccountRecords,
               wallet.accounts.allSatisfy({ !$0.network.isEmpty && !$0.derivationPath.isEmpty && $0.index >= 0 }) else {
             throw CloudBackupError.invalidDocument
         }

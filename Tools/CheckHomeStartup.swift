@@ -44,10 +44,6 @@ import OathDatabase
             check(session.homePortfolio.walletID == wallet, "Presentation belongs to the selected wallet")
             check(session.homePortfolio.rows.contains { $0.holding.assetID == asset.assetID && $0.holding.amountAtomic == "1000000000000000000" }, "Saved balance is ready without any network response")
             check(session.portfolio?.assetFilter.hidesZeroBalances == true, "Saved wallet filter is retained")
-            check(session.homeHistory?.items.count == 51, "Local index preload stays bounded to a page and lookahead")
-            let history = OathChainActivityModel(seed: session.homeHistory)
-            check(history.items.count == 50 && history.hasMore && !history.loading, "History first frame is populated before its observer starts")
-            check(history.items.first?.id == "public-fixture-64", "History keeps newest-first order")
         }
 
         // Cold launch, with SQL reopened and the same encrypted vault storage.
@@ -92,7 +88,7 @@ import OathDatabase
         check(unsecured.homePortfolio.walletID == other, "Wallet creation prepares the selected wallet")
         let otherAccounts = Set((unsecured.portfolio?.accounts ?? []).map(\.id))
         check(!otherAccounts.isEmpty && unsecured.homePortfolio.rows.allSatisfy { otherAccounts.contains($0.holding.accountID) }, "No previous wallet assets bleed into the new wallet")
-        check(unsecured.homeHistory?.walletID == other && unsecured.homeHistory?.items.isEmpty == true, "An actually empty new wallet does not inherit old history")
+        check(unsecured.homeHistory == nil, "Opening a wallet does not wait for History or inherit another wallet’s page")
         try await unsecured.selectWallet(UUID(uuidString: wallet)!)
         assertReady(unsecured)
         let beforeBackground = unsecured.homePortfolio.rows

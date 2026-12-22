@@ -43,7 +43,7 @@ def main():
             'settings': {'base': {'CODE_SIGNING_ALLOWED': 'NO', 'SWIFT_VERSION': '6.0', 'GENERATE_INFOPLIST_FILE': 'YES'}},
             'targets': {
                 'HistoryScrollProbe': {'type':'application', 'platform':'iOS',
-                    'sources': [str(work/'Probe.swift'), str(ROOT/'OathAtmosphere/Shared/OathRefinedListRow.swift'), str(ROOT/'OathAtmosphere/Localization/OathStringKey.swift')],
+                    'sources': [str(work/'Probe.swift'), str(ROOT/'OathAtmosphere/Shared/OathRefinedListRow.swift'), str(ROOT/'OathAtmosphere/Shared/OathLoadingPlaceholder.swift'), str(ROOT/'OathAtmosphere/Localization/OathStringKey.swift')],
                     'settings': {'base': {'PRODUCT_BUNDLE_IDENTIFIER':'org.oathwallet.history-scroll-probe', 'INFOPLIST_KEY_UILaunchScreen_Generation':'YES'}}},
                 'ScrollUITests': {'type':'bundle.ui-testing', 'platform':'iOS', 'sources':[str(ROOT/'Tools/HistoryScrollRegression/ScrollUITests.swift')],
                     'dependencies':[{'target':'HistoryScrollProbe'}], 'settings': {'base':{'PRODUCT_BUNDLE_IDENTIFIER':'org.oathwallet.history-scroll-probe.tests'}}}},

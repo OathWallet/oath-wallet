@@ -1,29 +1,29 @@
-# Oath Wallet 5.1.3
+# Oath Wallet 5.1.4
 
 A native multichain wallet for iPhone and iPad.
 
-**Version 5.1.3 · Build 113** — [source release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.3-build113) for iPhone and iPad, iOS/iPadOS 17 or later. [Get Oath on the App Store](https://apps.apple.com/app/id6780187283).
+**Version 5.1.4 · Build 114** — [source release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114) for iPhone and iPad, iOS/iPadOS 17 or later. [Get Oath on the App Store](https://apps.apple.com/app/id6780187283).
 
 [Is Oath right for me?](https://oathwallet.org/about#wallet-fit) · [Dated wallet compatibility results](https://oathwallet.org/compatibility)
 
 [Published security review and remaining scope](https://github.com/OathWallet/oath-wallet-security-review) · [Current release metadata](https://oathwallet.org/release-status.json)
 
-[Release notes and verification](releases/5.1.3.md) · [Website](https://oathwallet.org) ·
+[Release notes and verification](releases/5.1.4.md) · [Website](https://oathwallet.org) ·
 [Security model](Documentation/SecurityModel.md) · [Reporting policy](SECURITY.md) · [Build configuration](Documentation/PublicBuild.md) ·
 [MIT license](LICENSE)
 
-## What's new in 5.1.3 (113)
+## What's new in 5.1.4 (114)
 
-- Swap supported assets and find cross-network routes from the new Swap tab, with LI.FI and Uniswap quotes, account-aware token selection and separate receive-network choices.
-- Review the exact payout minimum, approval limits and network fees before authorization. Max accounts for the source asset, gas, rent and outstanding route steps.
-- Follow swap progress and settlement in Oath. Related approvals, source transactions and verified payouts appear together while retaining their own fees and status.
-- Refresh balances with the wallet-colored refresh band, improved loading behavior and scoped updates after sends and swaps.
-- Open the matching Receive screen from Home's address-copy confirmation, preserving the address format and selected account.
-- Use refined amount entry, balance visibility and transaction details, with translations for the new controls.
+- Discover used HD accounts and add Bitcoin-family accounts alongside existing EVM and Solana account management.
+- Use wallet-aware swap and bridge selection, clearer quote and fee estimates, automatic recovery from temporary quote failures, and a first-use agreement before checkout.
+- Open account-scoped activity and prepared transaction receipts with less repeated loading. Bridge receipts distinguish source confirmation from destination delivery.
+- Follow sends from their recorded broadcast time, with a more compact result sheet and clearer fee-adjustment messages.
+- Benefit from improved Bitcoin discovery, Solana balance reads, bridge-payout matching, and supported EVM history and token metadata recovery.
+- Keep wallet refresh, balance-period selection, and settings responsive as portfolio data changes, with localized labels for the new controls.
 
-The import, pending-transaction count, sidebar and account features from [5.1.2](releases/5.1.2.md) remain available. Swap availability depends on the network, asset pair, account and provider route; a quote is not a completed transfer.
+See [5.1.3](releases/5.1.3.md) for the original Swap release. Route availability depends on the network, asset pair, account and provider; a quote is not a completed transfer.
 
-See the [release record](releases/5.1.3.md) for completed validation and scope.
+See the [release record](releases/5.1.4.md) for completed validation and scope.
 
 ## Public source boundaries
 

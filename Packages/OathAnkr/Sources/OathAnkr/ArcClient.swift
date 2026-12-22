@@ -63,8 +63,10 @@ public struct ArcClient: Sendable {
         try await permits.acquire()
         do {
             var failure: AnkrError = .transport
+            var limited: (rows: [SolanaJSON], raw: Data, count: Int)?
             for endpoint in endpoints {
                 do {
+                    try Task.checkCancellation()
                     var request = URLRequest(url:endpoint); request.httpMethod = "POST"
                     request.setValue("application/json",forHTTPHeaderField:"Content-Type"); request.httpBody = try JSONEncoder().encode(body)
                     let (json,raw) = try await DiagnosticHTTP.$optionalEVMTokenLabels.withValue(true) {
@@ -78,11 +80,24 @@ public struct ArcClient: Sendable {
                         ordered[Int(id)] = row
                     }
                     guard try ArcIdentity.amount(Self.result(ordered[0]!)) == String(ArcIdentity.chainID) else { throw AnkrError.wrongChain }
-                    await permits.release(); return (ordered.dropFirst().map { $0! },raw)
+                    // HTTP 200 can contain per-call quota errors, even with a
+                    // valid chain ID. Retry this exact pinned batch on the next
+                    // mainnet RPC. Keep the best partial response if all fail.
+                    let replies = ordered.dropFirst().map { $0! }
+                    let throttled = replies.filter { $0["error"]["code"].text == "429" }.count
+                    if throttled > 0 {
+                        if throttled < (limited?.count ?? Int.max) { limited = (replies, raw, throttled) }
+                        throw AnkrError.rpc(429)
+                    }
+                    await permits.release(); return (replies,raw)
                 } catch { OathDiagnostics.record(error);
                     if Task.isCancelled || error is CancellationError { throw CancellationError() }
                     failure = (error as? AnkrError) ?? .invalidResponse
                 }
+            }
+            if let limited {
+                await permits.release()
+                return (limited.rows, limited.raw)
             }
             throw failure
         } catch { OathDiagnostics.record(error); await permits.release(); throw error }

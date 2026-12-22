@@ -33,7 +33,7 @@ extension OathDatabase {
 
     /// Compare-and-reserve all inputs in the same writer transaction. Two send
     /// tasks racing for an output cannot both acquire it, even after restart.
-    public func queueSend(_ id: String, outputs: [Outpoint] = [], networkNonce: UInt64? = nil) async throws -> SendRecord {
+    public func queueSend(_ id: String, outputs: [Outpoint] = [], networkNonce: UInt64? = nil, restrictToAccount: Bool = false) async throws -> SendRecord {
         guard Set(outputs).count == outputs.count, outputs.count <= 1000 else { throw StoreError.invalidValue("outputs") }
         return try await storageWrite { db in
             guard var send = try SendRecord.fetchOne(db, key: id) else { throw StoreError.missingRecord }
@@ -58,7 +58,7 @@ extension OathDatabase {
                 sql: "SELECT EXISTS(SELECT 1 FROM bitcoinWallets w JOIN walletAccounts a ON a.id=w.accountID WHERE a.walletID=? AND a.networkID=?)",
                 arguments: [send.walletID, send.networkID]) == true)
             if trackedBitcoin {
-                let available = Set(try Self.bitcoinSpendableOutputs(walletID: send.walletID, now: .now, network: UTXONetwork(rawValue: send.networkID)!, db: db)
+                let available = Set(try Self.bitcoinSpendableOutputs(walletID: send.walletID, now: .now, network: UTXONetwork(rawValue: send.networkID)!, accountID: restrictToAccount ? send.accountID : nil, db: db)
                     .map { Outpoint(hash: $0.output.transactionHash, index: $0.output.outputIndex) })
                 guard Set(outputs).isSubset(of: available) else { throw StoreError.reservationConflict }
             }
@@ -70,7 +70,7 @@ extension OathDatabase {
                         WHERE (o.accountID=? OR (?=1 AND a.walletID=?)) AND o.networkID=utxos.networkID
                         AND o.transactionHash=utxos.transactionHash AND o.outputIndex=utxos.outputIndex
                     )
-                    """, arguments: [send.id, send.networkID, output.hash, output.index, send.accountID, trackedBitcoin, send.walletID])
+                    """, arguments: [send.id, send.networkID, output.hash, output.index, send.accountID, trackedBitcoin && !restrictToAccount, send.walletID])
                 guard db.changesCount == 1 else { throw StoreError.reservationConflict }
             }
             send.state = "queued"; send.updatedAt = Date.now.timeIntervalSince1970
@@ -116,6 +116,9 @@ extension OathDatabase {
                 guard ["failed","replaced"].contains(tx.state) || minedBitcoinConflict else { throw StoreError.invalidTransition }
             }
             send.state = next; send.failureCode = failureCode; send.updatedAt = Date.now.timeIntervalSince1970
+            if next == "broadcast", send.broadcastStartedAt == nil {
+                send.broadcastStartedAt = send.updatedAt
+            }
             try send.update(db)
             // Every chain using the shared send journal gets a durable refresh
             // intent before submission can escape the process. No network work

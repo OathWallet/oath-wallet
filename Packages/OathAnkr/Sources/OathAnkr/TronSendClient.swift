@@ -34,7 +34,7 @@ public actor TronSendClient {
             guard value.fields != nil else { throw TronSendError.malformed }
             if !value["Error"].isNull || !value["error"].isNull || value["result"] == .bool(false) || value["result"]["result"] == .bool(false) {
                 let raw=value["code"].string ?? value["result"]["code"].string ?? "UNKNOWN"
-                let safe=["SIGERROR","CONTRACT_VALIDATE_ERROR","CONTRACT_EXE_ERROR","BANDWITH_ERROR","DUP_TRANSACTION_ERROR","TAPOS_ERROR","TOO_BIG_TRANSACTION_ERROR","TRANSACTION_EXPIRATION_ERROR","SERVER_BUSY","OTHER_ERROR"].contains(raw) ? raw:"UNKNOWN"
+                let safe = Self.safeCode(raw)
                 // Provider messages can contain payloads, addresses and signed
                 // transactions. Record only the original allowlisted code.
                 throw TronSendError.rpc(safe)
@@ -647,6 +647,12 @@ extension TronSendClient {
 
     /// A solidified destination receipt, including native, TRC-10 and TRC-20 credits.
     public func confirmedSwapPayout(hash: String, recipient: String, reference: String, amount: String) async throws -> Bool {
+        let credit = try await confirmedSwapCredit(hash: hash, recipient: recipient, reference: reference, amount: amount)
+        return SwapPayoutEvidence.isExactCredit(credit, amount: amount)
+    }
+
+    public func confirmedSwapCredit(hash: String, recipient: String, reference: String, amount: String, decimals: Int? = nil,
+                                    completedDelivery: Bool = false) async throws -> String? {
         guard TronIdentity.hash(hash) else { throw TronSendError.malformed }
         for (index, base) in endpoints.enumerated() {
             do {
@@ -658,7 +664,9 @@ extension TronSendClient {
                 // Absence at solidified height is normal while confirmation is pending.
                 if transaction.fields?.isEmpty == true || receipt.fields?.isEmpty == true { continue }
                 let decoded = try TronDecoding.transaction(hash: hash, body: transaction, receipt: receipt)
-                if try SwapPayoutEvidence.tron(decoded, hash: hash, recipient: recipient, reference: reference, amount: amount) { return true }
+                if let credit = try SwapPayoutEvidence.tronCredit(decoded, hash: hash, recipient: recipient, reference: reference, amount: amount, decimals: decimals) { return credit }
+                if completedDelivery, let actual = try SwapPayoutEvidence.directTronCredit(decoded, body: transaction,
+                    recipient: recipient, reference: reference, minimum: amount) { return actual }
                 // Some nodes omit internal transfers. Try the next chain-verified node.
             } catch {
                 if Task.isCancelled || error is CancellationError { throw CancellationError() }
@@ -666,7 +674,7 @@ extension TronSendClient {
                 if index == endpoints.count - 1 || !Self.retryable(error) { throw error }
             }
         }
-        return false
+        return nil
     }
 
     private func swapState(hash: String, submission: TronSignedSwap?) async throws -> TronSendReceipt.Outcome {

@@ -64,48 +64,36 @@ actor OathBitcoinSendService {
         try await Self.fees.rate(for: network)
     }
 
-    func prepareSender(walletID: String, sender: String, vault: OathWalletVault) async throws -> SendSenderSnapshot {
+    func prepareSender(walletID: String, accountID: String, sender: String, vault: OathWalletVault) async throws -> SendSenderSnapshot {
         let db = try await vault.database()
-        let accounts = try await db.accounts(walletID: walletID).filter { $0.networkID == network.rawValue }
-        guard !accounts.isEmpty else { throw BitcoinSendError.invalidInput }
-        try await prepareAccounts(accounts, vault: vault, forceRefresh: false)
+        guard let account = try await db.account(accountID), account.walletID == walletID,
+              account.networkID == network.rawValue, account.address == sender else { throw BitcoinSendError.invalidInput }
+        try await OathBitcoinSync.shared.prepareForSend(accountID: accountID, vault: vault, forceRefresh: false)
         return try await db.bitcoinSenderSnapshot(walletID: walletID, sender: sender, network: network)
     }
 
-    private func prepareAccounts(_ accounts: [AccountRecord], vault: OathWalletVault, forceRefresh: Bool) async throws {
-        try await withThrowingTaskGroup(of: Void.self) { group in
-            for account in accounts {
-                group.addTask { try await OathBitcoinSync.shared.prepareForSend(accountID: account.id, vault: vault, forceRefresh: forceRefresh) }
-            }
-            // next() observes the first failure, unlike waitForAll() which waits
-            // for every account before throwing. Child waits are cancellable.
-            while try await group.next() != nil {}
-        }
-    }
-
-    func quote(walletID: String, recipient: String, amount: Int64, options: BitcoinSendOptions = .init(), vault: OathWalletVault, forceRefresh: Bool = false,
+    func quote(walletID: String, accountID: String, recipient: String, amount: Int64, options: BitcoinSendOptions = .init(), vault: OathWalletVault, forceRefresh: Bool = false,
                senderPreparation: (@Sendable () async throws -> Void)? = nil) async throws -> OathBitcoinQuote {
         try await OathDiagnostics.$chain.withValue(network.rawValue) {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
-                try await quoteWithDiagnostics(walletID: walletID, recipient: recipient, amount: amount, options: options, vault: vault, forceRefresh: forceRefresh, senderPreparation: senderPreparation)
+                try await quoteWithDiagnostics(walletID: walletID, accountID: accountID, recipient: recipient, amount: amount, options: options, vault: vault, forceRefresh: forceRefresh, senderPreparation: senderPreparation)
             }
         }
     }
-    private func quoteWithDiagnostics(walletID: String, recipient: String, amount: Int64, options: BitcoinSendOptions = .init(), vault: OathWalletVault, forceRefresh: Bool, senderPreparation: (@Sendable () async throws -> Void)?) async throws -> OathBitcoinQuote {
+    private func quoteWithDiagnostics(walletID: String, accountID: String, recipient: String, amount: Int64, options: BitcoinSendOptions = .init(), vault: OathWalletVault, forceRefresh: Bool, senderPreparation: (@Sendable () async throws -> Void)?) async throws -> OathBitcoinQuote {
         do {
             try options.validate(chain: network)
             let db = try await vault.database()
-            let accounts = try await db.accounts(walletID: walletID).filter { $0.networkID == network.rawValue }
-            guard let first = accounts.first else { throw BitcoinSendError.invalidInput }
+            guard let account = try await db.account(accountID), account.walletID == walletID, account.networkID == network.rawValue else { throw BitcoinSendError.invalidInput }
             let rate = try await SendPreparationJoin.run(prepare: {
                 if !forceRefresh, let senderPreparation { try await senderPreparation() }
                 // Recheck the database scan window and local invalidations even
                 // when the flow already has a prepared balance. Fresh scans reuse.
-                try await self.prepareAccounts(accounts, vault: vault, forceRefresh: forceRefresh)
+                try await OathBitcoinSync.shared.prepareForSend(accountID: accountID, vault: vault, forceRefresh: forceRefresh)
             }, fee: { try await self.feeRate() })
             try Task.checkCancellation()
-            let outputs = try await db.bitcoinSpendableOutputs(walletID: walletID, network: network)
-            return try await makeQuote(walletID: walletID, accountID: first.id, recipient: recipient, amount: amount,
+            let outputs = try await db.bitcoinSpendableOutputs(walletID: walletID, network: network, accountID: accountID)
+            return try await makeQuote(walletID: walletID, accountID: accountID, recipient: recipient, amount: amount,
                                        options: options, outputs: outputs, rate: rate, db: db)
         } catch {
             Task { await OathSendDiagnostics.shared.record(network: network.rawValue, stage: "quote", error: error) }
@@ -175,7 +163,7 @@ actor OathBitcoinSendService {
                                         idempotencyKey: id, recipient: quote.plan.recipient, amountAtomic: String(quote.plan.recipientAmount),
                                         state: "draft", createdAt: now, updatedAt: now))
             try await db.saveBitcoinSendPlan(sendID: id, plan: quote.plan)
-            _ = try await db.queueSend(id, outputs: quote.plan.coins.map { .init(hash: $0.txid, index: $0.vout) })
+            _ = try await db.queueSend(id, outputs: quote.plan.coins.map { .init(hash: $0.txid, index: $0.vout) }, restrictToAccount: true)
         }, validate: {})
     }
 

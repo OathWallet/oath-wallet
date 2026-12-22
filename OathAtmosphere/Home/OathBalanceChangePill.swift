@@ -8,12 +8,11 @@ import OathBalanceChart
 struct OathBalanceChangePill: View {
     let session: OathWalletSession
     let visible: Bool
+    let period: BalanceHistoryPeriod
+    let showPeriods: () -> Void
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.colorScheme) private var colorScheme
     @State private var day = BalanceDaySummary.interval(containing: Date())
-    @State private var period: BalanceHistoryPeriod = .all
-    @State private var showingPeriods = false
-    @State private var selectionRevision = 0
     @State private var history: BalanceChartHistory?
     @State private var loadedScope: PeriodContext?
     @State private var selectedPoint: BalanceChartSelection?
@@ -30,7 +29,6 @@ struct OathBalanceChangePill: View {
     private struct PeriodContext: Hashable {
         let context: Context
         let period: BalanceHistoryPeriod
-        let revision: Int
     }
     private var context: Context? {
         guard let portfolio = session.portfolio else { return nil }
@@ -40,7 +38,7 @@ struct OathBalanceChangePill: View {
     private var visitContext: Context? { visible ? context : nil }
     private var periodContext: PeriodContext? {
         guard session.isUnlocked, !session.changingWallet, !session.resetting, let context else { return nil }
-        return PeriodContext(context: context, period: period, revision: selectionRevision)
+        return PeriodContext(context: context, period: period)
     }
     private var matchingHistory: BalanceChartHistory? {
         guard let scope = periodContext, loadedScope == scope, let history,
@@ -106,19 +104,14 @@ struct OathBalanceChangePill: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            OathButton { showingPeriods = true } label: { content }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(strings.text(.balanceChangePeriodTitle))
-                .accessibilityValue(accessibilityValue)
-                .accessibilityIdentifier("home.balanceChange")
-                .sheet(isPresented: $showingPeriods) {
-                    OathBalancePeriodPicker(selected: period) { selected in
-                        period = selected
-                        selectionRevision += 1
-                        showingPeriods = false
-                    }
-                }
+            OathButton(action: showPeriods) {
+                content
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(strings.text(.balanceChangePeriodTitle))
+                    .accessibilityValue(accessibilityValue)
+                    .accessibilityIdentifier("home.balanceChange")
+            }
+            .buttonStyle(.plain)
             BalanceChartView(series: series, concealed: session.balancesHidden, interactive: visible,
                 accessibilityLabel: strings.text(.balanceChangePeriodTitle),
                 accessibilityValue: chartAccessibilityValue,
@@ -144,6 +137,7 @@ struct OathBalanceChangePill: View {
             await session.refreshBalanceDay()
         }
         .onChange(of: context) { _, _ in selectedPoint = nil; liveUpdatedAt = Date() }
+        .onChange(of: period) { selectedPoint = nil }
         .onChange(of: session.portfolio?.totalFiat) { _, _ in liveUpdatedAt = Date() }
         .task(id: visible ? periodContext : nil) {
             guard visible, let scope = periodContext else { return }
@@ -233,32 +227,54 @@ struct OathBalanceChangePill: View {
     }
 }
 
-private struct OathBalancePeriodPicker: View {
+struct OathBalancePeriodPicker: View {
     let selected: BalanceHistoryPeriod
     let onChoose: (BalanceHistoryPeriod) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.oathLocalizer) private var strings
 
+    @State private var rowsHeight: CGFloat?
+    @State private var sheetHeight: CGFloat?
+
     var body: some View {
-        OathContentSizedSheet(contentID: "balance.periods", navigation: .init(
-            strings: strings, title: .balanceChangePeriodTitle, backIdentifier: "balance.periods.back",
-            onBack: nil, onClose: { dismiss() }, preservesNativeButtonBackground: true
-        ), opaqueBackground: true) {
+        NavigationStack {
             VStack(spacing: 0) {
-                ForEach(BalanceHistoryPeriod.allCases, id: \.self) { period in
-                    OathButton(feedback: .selection) { onChoose(period) } label: {
-                        OathSettingsRow(title: strings.text(period.titleKey), accessory: .selection(period == selected))
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(BalanceHistoryPeriod.allCases, id: \.self) { period in
+                            OathButton(feedback: .selection) { onChoose(period) } label: {
+                                OathSettingsRow(title: strings.text(period.titleKey), accessory: .selection(period == selected))
+                            }
+                            .buttonStyle(OathSettingsRowButtonStyle())
+                            .accessibilityAddTraits(period == selected ? .isSelected : [])
+                            .accessibilityIdentifier("balance.period.\(period.rawValue)")
+                        }
                     }
-                    .buttonStyle(OathSettingsRowButtonStyle())
-                    .accessibilityAddTraits(period == selected ? .isSelected : [])
-                    .accessibilityIdentifier("balance.period.\(period.rawValue)")
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: 700)
+                    .frame(maxWidth: .infinity)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            .background {
+                // The anchor adds the native toolbar inset. SwiftUI owns the sole detent.
+                OathNavigationSheetDetentAnchor(contentHeight: rowsHeight, reduceMotion: true,
+                                               onMeasuredHeight: { sheetHeight = $0 })
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
+            .navigationTitle(strings.text(.balanceChangePeriodTitle))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    OathCloseButton { dismiss() }.accessibilityIdentifier("options.close")
                 }
             }
-            .padding(.vertical, 12)
-            .frame(maxWidth: 700, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .top)
-            .fixedSize(horizontal: false, vertical: true)
+            .background(Color(uiColor: OathSurfaceColors.groupedCanvas))
         }
+        .presentationDetents([sheetHeight.map { .height($0) } ?? .large])
+        .presentationBackground(Color(uiColor: OathSurfaceColors.groupedCanvas))
         .presentationDragIndicator(.visible)
     }
 }

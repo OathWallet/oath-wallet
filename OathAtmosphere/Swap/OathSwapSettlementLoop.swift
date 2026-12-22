@@ -7,6 +7,7 @@ enum OathSwapSettlementLoop {
         active: @escaping @MainActor @Sendable () -> Bool,
         page: @escaping @MainActor @Sendable (String?) async throws -> [Row],
         refresh: @escaping @MainActor @Sendable (Row) async -> Void,
+        waitForWork: @escaping @Sendable () async throws -> Void,
         pause: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .seconds(12)) }
     ) async throws where Row.ID == String {
         while !Task.isCancelled, active() {
@@ -29,7 +30,8 @@ enum OathSwapSettlementLoop {
                 }
                 after = rows.last?.id
             } while active() && !Task.isCancelled
-            try await pause()
+            if after == nil { try await waitForWork() }
+            else { try await pause() }
         }
     }
 }

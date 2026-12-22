@@ -364,6 +364,72 @@ struct OathSwapReview: Identifiable, Sendable {
     }
 }
 
+/// Values for one displayed quote. Keep the token amount even when a price or
+/// exchange rate is missing, or the units exceed Decimal's display range.
+struct OathSwapQuoteValues {
+    let receiveUnits: String
+    let payFiat, receiveFiat, outputPerInput, fiatPerInput, valueChange: Decimal?
+
+    init?(route: OathLiFiRoutes.Route, receiveAtomic: String?, payPrice: Decimal?, receivePrice: Decimal?,
+          currency: String, exchangeRate: Decimal?) {
+        guard let payUnits = OathSendAmount.units(route.fromAmount, decimals: route.fromToken.decimals),
+              let quotedUnits = OathSendAmount.units(route.toAmount, decimals: route.toToken.decimals),
+              let units = OathSendAmount.units(receiveAtomic ?? route.toAmount, decimals: route.toToken.decimals) else { return nil }
+        receiveUnits = units
+        let posix = Locale(identifier: "en_US_POSIX")
+        let pay = Decimal(string: payUnits, locale: posix)
+        let receive = Decimal(string: units, locale: posix)
+        let fx = currency == "USD" ? 1 : exchangeRate
+
+        func localValue(_ amount: Decimal?, price: Decimal?, token: OathLiFiRoutes.Token,
+                        quotedUSD: OathLiFiToken.Price?, quotedUnits: String) -> Decimal? {
+            guard let amount, amount > 0 else { return nil }
+            if let price, price > 0 { return Self.positive(amount * price) }
+            guard let fx, fx > 0 else { return nil }
+            if let usd = token.priceUSD?.value { return Self.positive(amount * usd * fx) }
+            guard let total = quotedUSD?.value, let quoted = Decimal(string: quotedUnits, locale: posix),
+                  quoted > 0 else { return nil }
+            // A prepared payout can replace the preview. Scale the quoted
+            // valuation to the amount actually displayed.
+            let usd = amount == quoted ? total : (amount / quoted) * total
+            return Self.positive(usd * fx)
+        }
+
+        payFiat = localValue(pay, price: payPrice, token: route.fromToken, quotedUSD: route.fromAmountUSD, quotedUnits: payUnits)
+        receiveFiat = localValue(receive, price: receivePrice, token: route.toToken, quotedUSD: route.toAmountUSD, quotedUnits: quotedUnits)
+        outputPerInput = Self.ratio(receive, pay)
+        fiatPerInput = Self.ratio(receiveFiat, pay)
+        valueChange = Self.ratio(receiveFiat, payFiat).map { $0 - 1 }
+    }
+
+    private static func positive(_ value: Decimal) -> Decimal? {
+        !value.isNaN && value > 0 ? value : nil
+    }
+
+    private static func ratio(_ numerator: Decimal?, _ denominator: Decimal?) -> Decimal? {
+        guard let numerator, let denominator, denominator > 0, numerator > 0 else { return nil }
+        return positive(numerator / denominator)
+    }
+
+    func rateText(locale: Locale) -> String? {
+        outputPerInput.map {
+            $0.formatted(.number.locale(locale).precision(.significantDigits(1...7)).rounded(rule: .towardZero))
+        }
+    }
+
+    func estimatedFiat(locale: Locale, money: (Decimal) -> String) -> String? {
+        guard let receiveFiat else { return nil }
+        // The wallet's currency formatter already displays a bound below one cent.
+        let estimate = (receiveFiat < 0.01 ? "" : "≈") + money(receiveFiat)
+        guard var change = valueChange else { return estimate }
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &change, 4, .plain)
+        let style = Decimal.FormatStyle.Percent(locale: locale).precision(.fractionLength(2))
+        let percent = rounded.formatted(rounded > 0 ? style.sign(strategy: .always()) : style)
+        return "\(estimate) (\(percent))"
+    }
+}
+
 /// Display strings only. Checkout always receives the original atomic quote.
 struct OathSwapReviewAmount: Equatable {
     enum Role { case pay, estimatedReceive, minimumPayout }
@@ -413,6 +479,13 @@ enum OathSwapRouteIssue: Error, Hashable {
     case minimumAmountUSD(String)
     case unsupportedProviderNetwork(network: String, provider: String)
     case unsupportedBridge(provider: String)
+
+    var retriesAutomatically: Bool {
+        switch self {
+        case .unavailable, .offline, .timedOut, .rateLimited, .priceChanged: true
+        default: false
+        }
+    }
 
     var isUnsupportedProvider: Bool {
         switch self {
@@ -552,7 +625,12 @@ struct OathLiFiRoutes: Decodable, Sendable {
             }
         }
     }
-    struct Token: Decodable, Sendable { let chainId: UInt64; let address: String; let decimals: Int }
+    struct Token: Decodable, Sendable {
+        let chainId: UInt64
+        let address: String
+        let decimals: Int
+        var priceUSD: OathLiFiToken.Price? = nil
+    }
     struct Route: Decodable, Sendable {
         let fromChainId, toChainId: UInt64
         let fromToken, toToken: Token
@@ -561,6 +639,8 @@ struct OathLiFiRoutes: Decodable, Sendable {
         let steps: [Step]
         var fromAddress: String? = nil
         var toAddress: String? = nil
+        var fromAmountUSD: OathLiFiToken.Price? = nil
+        var toAmountUSD: OathLiFiToken.Price? = nil
         var comparablePayout: String { String(toAmount.drop(while: { $0 == "0" })) }
 
         var canPrepare: Bool {

@@ -178,6 +178,48 @@ public struct AnkrClient: Sendable {
         }
         return page
     }
+    /// A single address query covers the enabled Advanced API chains. An incoming
+    /// token transfer can be the only evidence of an account used by a relayer.
+    public func hasIndexedActivity(address: String, chains: [AnkrChain], requestScope: AnkrRequestScope? = nil) async throws -> Bool {
+        guard !chains.isEmpty, chains.allSatisfy(\.supportsAdvancedAPI) else { throw AnkrError.wrongChain }
+        let aliases = Set(chains.map(\.rawValue)), owner = address.lowercased()
+        var params: [String: Any] = ["blockchain": aliases.sorted(), "address": address, "pageSize": 1]
+        let txRequest = try makeRequest("ankr_getTransactionsByAddress", address: address, params: params)
+        let tx: AnkrPage<AnkrTransactionResult> = try await permittedCall(txRequest, scope: requestScope)
+        if let row = tx.value.transactions.first {
+            guard aliases.contains(row.blockchain), AnkrQuantity.hash(row.hash),
+                  row.from.lowercased() == owner || row.to?.lowercased() == owner else { throw AnkrError.invalidResponse }
+            return true
+        }
+        guard tx.value.nextPageToken?.isEmpty != false else { throw AnkrError.incompleteInventory }
+        params["address"] = [address]
+        let request = try makeRequest("ankr_getTokenTransfers", address: address, params: params)
+        let page: AnkrPage<AnkrTransferResult> = try await permittedCall(request, scope: requestScope)
+        if let row = page.value.transfers.first {
+            guard aliases.contains(row.blockchain), AnkrQuantity.hash(row.transactionHash),
+                  row.fromAddress.lowercased() == owner || row.toAddress.lowercased() == owner else { throw AnkrError.invalidResponse }
+            return true
+        }
+        guard page.value.nextPageToken?.isEmpty != false else { throw AnkrError.incompleteInventory }
+        // Internal native transfers can fund an otherwise passive account without
+        // an external transaction or token log indexed against the owner.
+        var balances: [String: Any] = ["blockchain": aliases.sorted(), "walletAddress": address,
+                                       "onlyWhitelisted": true, "nativeFirst": true, "pageSize": 100]
+        var cursors = Set<String>()
+        repeat {
+            let balanceRequest = try makeRequest("ankr_getAccountBalance", address: address, params: balances)
+            let page: AnkrPage<AnkrBalanceResult> = try await permittedCall(balanceRequest, scope: requestScope)
+            for asset in page.value.assets {
+                guard aliases.contains(asset.blockchain), asset.holderAddress.lowercased() == owner else { throw AnkrError.wrongAccount }
+                if try AnkrQuantity.decimal(asset.balanceRawInteger) != "0" { return true }
+            }
+            guard let next = page.value.nextPageToken, !next.isEmpty else { break }
+            guard cursors.insert(next).inserted else { throw AnkrError.paginationLoop }
+            balances["pageToken"] = next
+        } while true
+        return false
+    }
+
     private func historyParams(_ chain: AnkrChain, _ address: String, _ cursor: String?, _ from: Int?, _ to: Int?,
                                _ pageSize: Int, transfers: Bool) -> [String: Any] {
         var p: [String: Any] = ["blockchain": [chain.rawValue], "address": transfers ? [address] : address,

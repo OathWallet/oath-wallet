@@ -28,6 +28,23 @@ final class TokenDiscoveryTests: XCTestCase, @unchecked Sendable {
     private let seed = Data(#"[{"id":"tether","name":"Tether","symbol":"usdt","platforms":{"ethereum":"0xdac17f958d2ee523a2206206994597c13d831ec7","tron":"TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t","solana":"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB","near-protocol":"usdt.tether-token.near","the-open-network":"EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs","aptos":"0x357b0b74bc833e95a115ad22604854d6b0fca151cecd94111770e5d6ffc9dc2b","avalanche":"0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7"}},{"id":"usd-coin","name":"USD Coin","symbol":"usdc","platforms":{"ethereum":"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"}}]"#.utf8)
     private let all = Set(TokenDiscoveryNetworks.platforms.keys)
 
+    func testOfflinePortfolioListingsAreNetworkSpecificAndExcludeAmbiguousContracts() async throws {
+        let listed = "0x1111111111111111111111111111111111111111"
+        let ambiguous = "0x2222222222222222222222222222222222222222"
+        let other = "0x3333333333333333333333333333333333333333"
+        let data = try JSONSerialization.data(withJSONObject: [
+            ["id":"listed","name":"Alpha","symbol":"abc","platforms":["hyperevm":listed,"ethereum":other]],
+            ["id":"first","name":"Beta","symbol":"abc","platforms":["hyperevm":ambiguous]],
+            ["id":"second","name":"Gamma","symbol":"abc","platforms":["hyperevm":ambiguous]]
+        ])
+        let feed = DiscoveryTransport(Data(), status: 429)
+        let catalog = TokenDiscoveryCatalog(transport: feed, seed: data)
+        let entries = await catalog.localListings(on: "hyperevm")
+        XCTAssertEqual(entries.mapValues(\.coinID), [listed: "listed"])
+        let calls = await feed.calls
+        XCTAssertEqual(calls, 0)
+    }
+
     func testNullListingStringsDoNotBlockValidDirectoryUpdates() async throws {
         let address = "0x0000000000000000000000000000000000000001"
         let valid: [String: Any] = ["id": "fixture", "name": "Fixture", "symbol": "fxt",

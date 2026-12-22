@@ -9,6 +9,7 @@ public struct SendSubmissionState: Equatable, Sendable {
     public let failureCode: String?
     public let replacementHash: String?
     public let awaitingConfirmation: Bool
+    public let submittedAt: Date?
     public enum Outcome: String, Sendable {
         case checking, submitted, confirmed, failed, cancelled, replaced, expired, awaitingConfirmation
     }
@@ -31,9 +32,10 @@ public struct SendSubmissionState: Equatable, Sendable {
     public func presentationOutcome(broadcastAcknowledged: Bool) -> Outcome {
         outcome == .checking && broadcastAcknowledged ? .submitted : outcome
     }
-    public init(state: String, accepted: Bool, failureCode: String? = nil, replacementHash: String? = nil, awaitingConfirmation: Bool = false) {
+    public init(state: String, accepted: Bool, failureCode: String? = nil, replacementHash: String? = nil, awaitingConfirmation: Bool = false, submittedAt: Date? = nil) {
         self.state = state; self.accepted = accepted; self.failureCode = failureCode
         self.replacementHash = replacementHash; self.awaitingConfirmation = awaitingConfirmation
+        self.submittedAt = submittedAt
     }
 }
 
@@ -50,7 +52,7 @@ extension OathDatabase {
 
     private static func submission(_ db: Database, walletID: String, networkID: String, hash: String) throws -> SendSubmissionState? {
         guard let row = try Row.fetchOne(db, sql: """
-            SELECT s.id,s.state,s.failureCode,t.state AS receiptState,t.blockHeight,t.blockHash,e.replacementHash
+            SELECT s.id,s.state,s.failureCode,s.broadcastStartedAt,t.state AS receiptState,t.blockHeight,t.blockHash,e.replacementHash
             FROM sends s JOIN wallets w ON w.id=s.walletID
             LEFT JOIN transactions t ON t.id=s.transactionID AND t.networkID=s.networkID
             LEFT JOIN transactionEvidence e ON e.transactionID=s.transactionID AND e.accountID=s.accountID
@@ -70,20 +72,19 @@ extension OathDatabase {
             && blockHash.map(AnkrQuantity.hash) == true
             && ["confirmed", "failed"].contains(receiptState ?? "")
         let state = included ? receiptState! : journalState
-        func snapshot(_ accepted: Bool) -> SendSubmissionState {
-            .init(state: state, accepted: accepted, failureCode: failure, replacementHash: replacement,
-                  awaitingConfirmation: receiptState == "reorged")
-        }
-        if state == "confirmed" { return snapshot(true) }
-        guard ["signed", "broadcast"].contains(state) else { return snapshot(false) }
-        // All identifiers are compile-time constants, never user input. Include
-        // both Arc's legacy journal and the shared EVM journal during upgrades.
-        for table in ["bitcoinSendPlans", "evmSendPlans", "arcSendPlans", "aptosSendPlans", "tonSendPlans", "solanaSendPlans", "tronSendPlans", "nearSendPlans", "polkadotSendPlans", "thorchainSendPlans", "xrplSendPlans", "stellarSendPlans"] {
-            if try Double.fetchOne(db, sql: "SELECT submittedAt FROM \(table) WHERE sendID=?", arguments: [id]) != nil {
-                return snapshot(true)
+        let dispatched: Double? = row["broadcastStartedAt"]
+        let pending = ["signed", "broadcast"].contains(state)
+        var acknowledged: Double?
+        // Older sends can have a recorded acknowledgement without a dispatch timestamp.
+        if pending || dispatched == nil {
+            for table in ["bitcoinSendPlans", "evmSendPlans", "arcSendPlans", "aptosSendPlans", "tonSendPlans", "solanaSendPlans", "tronSendPlans", "nearSendPlans", "polkadotSendPlans", "thorchainSendPlans", "xrplSendPlans", "stellarSendPlans"] {
+                acknowledged = try Double.fetchOne(db, sql: "SELECT submittedAt FROM \(table) WHERE sendID=?", arguments: [id])
+                if acknowledged != nil { break }
             }
         }
-        return snapshot(false)
+        return .init(state: state, accepted: state == "confirmed" || (pending && acknowledged != nil),
+                     failureCode: failure, replacementHash: replacement, awaitingConfirmation: receiptState == "reorged",
+                     submittedAt: (dispatched ?? acknowledged).map(Date.init(timeIntervalSince1970:)))
     }
 
     /// Call only after the broadcaster validates acknowledgement of these exact bytes.

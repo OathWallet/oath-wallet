@@ -19,7 +19,7 @@ import OathAnkr
 
     func prepare(model: OathSendModel, session: OathWalletSession, forceRefresh: Bool = false) {
         guard !busy, submission == nil, session.isUnlocked,
-              model.supportsBitcoinSend, let atomic = model.reviewAtomic, let amount = Int64(atomic),
+              model.supportsBitcoinSend, let accountID = model.holding?.accountID, let atomic = model.reviewAtomic, let amount = Int64(atomic),
               let chain = model.chain, let network = UTXONetwork(rawValue: chain.rawValue) else { return }
         cancel(); failureMessage = nil; busy = true; needsRefresh = false; needsAmountChange = false; needsMessageChange = false; quote = nil
         let token = generation, wallet = model.walletID, recipient = model.address
@@ -28,7 +28,7 @@ import OathAnkr
         work = Task(priority: .userInitiated) {
             do {
                 let service = try OathBitcoinSendService.service(for: network)
-                let quote = try await service.quote(walletID: wallet, recipient: recipient, amount: amount, options: options, vault: session.vault, forceRefresh: forceRefresh, senderPreparation: {
+                let quote = try await service.quote(walletID: wallet, accountID: accountID, recipient: recipient, amount: amount, options: options, vault: session.vault, forceRefresh: forceRefresh, senderPreparation: {
                     _ = try await model.preparedSender(session: session, retryFailure: true)
                 })
                 guard generation == token, !Task.isCancelled, session.isUnlocked, !session.resetting, !session.changingWallet, session.sendSessionGeneration == sessionGeneration else { return }

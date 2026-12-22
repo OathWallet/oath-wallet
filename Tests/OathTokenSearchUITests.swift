@@ -3,6 +3,103 @@ import XCTest
 /// Real user input, real network metadata, and the production database on a
 /// disposable simulator. Only the public BIP-39 test vector is imported.
 @MainActor final class OathTokenSearchUITests: XCTestCase {
+    func testReceiveKeepsLargeSheetAndPresentsNetworkAndShareSeparately() {
+        continueAfterFailure = false
+        let app = configuredApp()
+        app.launchArguments += ["-oath-home-scroll-fixture", "-oath-transfer-fixture"]
+        app.launch()
+        defer { app.terminate() }
+        XCTAssertTrue(app.buttons["home.receive"].waitForExistence(timeout: 20))
+        app.buttons["home.receive"].tap()
+        let filter = app.buttons["search.chain.filter"]
+        XCTAssertTrue(filter.waitForExistence(timeout: 8))
+        let pickerY = app.navigationBars.firstMatch.frame.minY
+        XCTAssertLessThan(pickerY, app.frame.height / 4)
+        filter.tap()
+        let closeNetworks = app.buttons["search.chain.close"]
+        XCTAssertTrue(closeNetworks.waitForExistence(timeout: 5))
+        app.buttons["search.chain.ethereum"].tap()
+        XCTAssertTrue(closeNetworks.waitForNonExistence(timeout: 5))
+        let asset = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'receive.asset.' AND identifier ENDSWITH 'ethereum:native'")).firstMatch
+        XCTAssertTrue(asset.waitForExistence(timeout: 10))
+        asset.tap()
+        let share = app.buttons["receive.share"]
+        XCTAssertTrue(share.waitForExistence(timeout: 8))
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true AND hittable == true"), object: share)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 10), .completed)
+        XCTAssertEqual(app.navigationBars.firstMatch.frame.minY, pickerY, accuracy: 5)
+        let qr = app.descendants(matching: .any)["receive.qr"].firstMatch
+        XCTAssertTrue(qr.waitForExistence(timeout: 5))
+        let address = app.staticTexts["receive.address"]
+        XCTAssertTrue(address.waitForExistence(timeout: 5))
+        let originalAddress = address.label
+        XCTAssertFalse(originalAddress.isEmpty)
+        let qrY = qr.frame.minY
+        share.tap()
+        let option = app.buttons["receive.shareQR"]
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(option.frame.minY, qrY + 80)
+        let closeShare = app.buttons["options.close"]
+        XCTAssertTrue(closeShare.waitForExistence(timeout: 5))
+        closeShare.tap()
+        XCTAssertTrue(option.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(qr.waitForExistence(timeout: 5))
+        XCTAssertTrue(address.label == originalAddress)
+        XCTAssertEqual(qr.frame.minY, qrY, accuracy: 5)
+        XCTAssertTrue(share.isHittable)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(filter.waitForExistence(timeout: 5))
+        XCTAssertTrue(asset.isHittable)
+        XCTAssertEqual(app.navigationBars.firstMatch.frame.minY, pickerY, accuracy: 5)
+    }
+
+    func testSendScannerAndOptionsDismissToPreviousStep() {
+        continueAfterFailure = false
+        let app = configuredApp()
+        app.launchArguments += ["-oath-home-scroll-fixture", "-oath-transfer-fixture"]
+        app.launch()
+        defer { app.terminate() }
+        let send = app.buttons["home.send"]
+        XCTAssertTrue(send.waitForExistence(timeout: 20))
+        send.tap()
+        let coin = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'send.asset.' AND identifier ENDSWITH 'bitcoin:native'")).firstMatch
+        XCTAssertTrue(coin.waitForExistence(timeout: 8))
+        let pickerY = app.navigationBars.firstMatch.frame.minY
+        XCTAssertLessThan(pickerY, app.frame.height / 4)
+        coin.tap()
+        let field = app.textFields["send.address"]
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        XCTAssertEqual(app.navigationBars.firstMatch.frame.minY, pickerY, accuracy: 5)
+        app.buttons["send.scan"].tap()
+        let closeCamera = app.buttons["send.scanner.close"]
+        XCTAssertTrue(closeCamera.waitForExistence(timeout: 8))
+        // The first camera prompt belongs to SpringBoard. Test navigation
+        // without granting camera access or requiring a physical camera.
+        let cameraPrompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        if cameraPrompt.waitForExistence(timeout: 2) {
+            cameraPrompt.buttons.matching(NSPredicate(format: "label IN %@", ["Don’t Allow", "Don't Allow"])).firstMatch.tap()
+        }
+        closeCamera.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        let recipient = "1BoatSLRHtKNngkdXEeobR76b53LETtpyT"
+        field.typeText(recipient + "\n")
+        let options = app.buttons["send.options"]
+        XCTAssertTrue(options.waitForExistence(timeout: 8))
+        let amountBar = app.navigationBars.firstMatch
+        let amountY = amountBar.frame.minY
+        XCTAssertEqual(amountY, pickerY, accuracy: 5)
+        options.tap()
+        let closeOptions = app.buttons["send.options.close"]
+        XCTAssertTrue(closeOptions.waitForExistence(timeout: 5))
+        closeOptions.tap()
+        XCTAssertTrue(options.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.navigationBars.firstMatch.frame.minY, amountY, accuracy: 5)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, recipient)
+    }
+
     /// Read-only inspection of the installed wallet; no fixture import, reset,
     /// token selection, transaction, or wallet mutation occurs in this check.
     func testSixChainSearchOnExistingDeviceWallet() {

@@ -191,7 +191,8 @@ actor OathLiFiCatalog {
                 suggested[network.id] = choices.map { .init(network: network, token: $0.token, walletReference: $0.walletReference) }
                 continue
             }
-            let presets = assets(starter?.tokens[String(network.id)] ?? [], on: network).filter { !$0.isNative }
+            let tokens = starter?.tokens[String(network.id)] ?? additionalTokens(network.id)
+            let presets = assets(tokens, on: network).filter { !$0.isNative && $0.token.verificationStatus != "flagged" }
             if let rows = tokenCache[network.id]?.value {
                 let refs = Set(presets.map(\.walletReference))
                 let known = Dictionary(uniqueKeysWithValues: rows.filter { refs.contains($0.walletReference) }
@@ -1273,6 +1274,26 @@ actor OathLiFiCatalog {
         requestID = nil; isComparing = false; comparisonPending = false
         generation = UUID(); key = nil; availableID = nil; value = .loading; updated = nil
         if !keepingDisplay { displayed = nil }
+    }
+
+    /// The editor owns this task. Edits and navigation cancel the wait along with the lookup.
+    func loadForEditor(_ review: OathSwapReview, networks: [OathSwapNetwork], catalog: OathLiFiCatalog,
+                       immediate: Bool, forceRefresh: Bool) async {
+        var delay = Duration.seconds(3)
+        var retrying = false
+        while !Task.isCancelled {
+            await OathDiagnostics.$operationID.withValue(UUID()) {
+                await load(review, networks: networks, catalog: catalog,
+                           immediate: immediate || retrying, forceRefresh: forceRefresh || retrying)
+            }
+            guard case .failed(let issue) = phase(for: review), issue.retriesAutomatically else { return }
+            let failedGeneration = generation
+            if issue == .rateLimited { delay = .seconds(30) }
+            do { try await Task.sleep(for: delay) } catch { return }
+            guard generation == failedGeneration, !isComparing else { return }
+            delay = min(delay * 2, .seconds(30))
+            retrying = true
+        }
     }
 
     func load(_ review: OathSwapReview, networks: [OathSwapNetwork], catalog: OathLiFiCatalog, immediate: Bool,

@@ -29,6 +29,23 @@ final class OathHomeScrollPerformanceTests: XCTestCase {
     @MainActor func testIdleScrolling() { measureHome(updating: false) }
     @MainActor func testUpdatingScrolling() { measureHome(updating: true) }
 
+    @MainActor func testBalanceUpdatesDuringSwipeKeepHomeRootStable() {
+        let app = launch(updating: true)
+        defer { app.terminate() }
+        swipe(app)
+        let report = app.staticTexts["fixture.scroll.sample"]
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value MATCHES %@", "[0-9.]+ [0-9.]+ [0-9]+ [0-9]+"), object: report)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 7), .completed)
+        let sample = report.value as? String ?? ""
+        let fields = sample.split(separator: " ").compactMap { Double($0) }
+        XCTAssertEqual(fields.count, 4)
+        XCTAssertGreaterThan(fields[2] + fields[3], 0, "Portfolio values must update during the swipe")
+        let rebuilds = Int(app.staticTexts["fixture.home.bodyChanges"].label) ?? -1
+        XCTAssertGreaterThanOrEqual(rebuilds, 0)
+        XCTAssertLessThanOrEqual(rebuilds, 2)
+        print("HOME_LIVE_SWIPE elapsed_s gap_ms_per_s drag_updates coast_updates \(sample) root_updates \(rebuilds)")
+    }
+
     /// The production gesture, refresh presentation, session coordinator and SQL
     /// observer run unchanged; only remote providers are replaced by local commits.
     @MainActor func testScrollingDuringPullRefresh() {

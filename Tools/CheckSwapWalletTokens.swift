@@ -44,33 +44,15 @@ private final class WalletTokenProvider: URLProtocol, @unchecked Sendable {
     override func stopLoading() {}
     override func startLoading() {
         let url = request.url!
-        if url.path == "/v1/chains" {
-            precondition(request.httpMethod == "GET")
-            let bundled = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2]))) as! [String: Any]
-            let bytes = try! JSONSerialization.data(withJSONObject: ["chains": bundled["chains"]!])
-            client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: 200,
-                httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: bytes)
-            client?.urlProtocolDidFinishLoading(self)
-            return
-        }
-        if url.path == "/quote" {
+        if url.path == "/v1/advanced/routes" {
             precondition(request.httpMethod == "POST")
-            client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: 404,
-                httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: Data(#"{"code":"NO_ROUTE"}"#.utf8))
-            client?.urlProtocolDidFinishLoading(self)
-            return
-        }
-        if url.path == "/v1/advanced/routes" || url.path == "/v1/quote" {
-            precondition(request.httpMethod == (url.path == "/v1/quote" ? "GET" : "POST"))
             let error: [String: Any] = ["code": 1011, "message": "Token 56-\(unknownContract) is invalid or in deny list."]
             client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: 400, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
             client?.urlProtocol(self, didLoad: try! JSONSerialization.data(withJSONObject: error))
             client?.urlProtocolDidFinishLoading(self)
             return
         }
-        precondition(request.httpMethod == "GET" && url.path == "/v1/token", "Unexpected fixture request: \(request.httpMethod ?? "none") \(url.path)")
+        precondition(request.httpMethod == "GET" && url.path == "/v1/token")
         let query = Dictionary(uniqueKeysWithValues: URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems!.map { ($0.name, $0.value!) })
         precondition(query["chain"] == "56" && query.count == 2)
         Self.calls.withLock { $0 += 1 }
@@ -289,7 +271,7 @@ extension CheckHomePortfolio {
         config.protocolClasses = [WalletTokenProvider.self]
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let provider = OathLiFiCatalog(session: .init(configuration: config), evm: evm, directory: directory, canonical: canonical)
+        let provider = OathLiFiCatalog(session: .init(configuration: config), evm: evm, directory: directory, starterURL: bundle, canonical: canonical)
         var reported: OathSwapAsset?
         for network in networks {
             let native = OathSwapAsset(network: network, token: network.nativeToken, walletReference: "native")
@@ -307,6 +289,8 @@ extension CheckHomePortfolio {
                 let balances = OathSwapPickerBalances(networks: [network], holdings: rows,
                     side: side, senderID: local.accountID) { _ in ["empty", local.accountID] }
                 let list = balances.assets(starter: [:], listings: [network.id: [:]], excluding: nil, query: "")
+                precondition(balances.assets(starter: [:], listings: [:], excluding: nil, query: "", networks: []).isEmpty)
+                precondition(balances.assets(starter: [:], listings: [:], excluding: nil, query: "", networks: [network.id]).map(\.id) == list.map(\.id))
                 guard network.chain.supportsTokens else { precondition(list.map(\.id) == [native.id]); continue }
                 let token = list.first { !$0.isNative }!
                 precondition(list.count == 2 && token.walletDiscovered == true && token.walletKey.reference == canonical(reference, network.chain))

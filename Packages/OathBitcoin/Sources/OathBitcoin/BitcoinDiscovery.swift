@@ -77,9 +77,10 @@ public struct BitcoinDiscovery: Sendable {
     /// A complete scan is the only result that may replace a wallet balance.
     /// Failure on ANY type/change branch cancels siblings and preserves the
     /// previous committed snapshot. No caller-selected Receive type is accepted.
-    public func scan(_ wallet: BitcoinWalletDescriptor, requiredThrough: [String: UInt32] = [:]) async throws -> BitcoinScan {
+    public func scan(_ wallet: BitcoinWalletDescriptor, requiredThrough: [String: UInt32] = [:],
+                     lastUsed: [String: UInt32] = [:]) async throws -> BitcoinScan {
         guard !wallet.branches.isEmpty, wallet.branches.allSatisfy({ $0.network == wallet.network }), Set(wallet.branches.map(\.id)).count == wallet.branches.count else { throw BitcoinError.invalidKey }
-        let addresses = try await scanBranches(wallet.branches, requiredThrough: requiredThrough)
+        let addresses = try await scanBranches(wallet.branches, requiredThrough: requiredThrough, lastUsed: lastUsed)
             .sorted { $0.address.id.localizedStandardCompare($1.address.id) == .orderedAscending }
         guard Set(addresses.map { $0.address.scriptHash }).count == addresses.count else { throw BitcoinError.invalidKey }
         var outpoints = Set<String>()
@@ -112,7 +113,8 @@ public struct BitcoinDiscovery: Sendable {
         var records: [BitcoinScannedAddress] = []
     }
 
-    private func scanBranches(_ branches: [BitcoinBranch], requiredThrough: [String: UInt32]) async throws -> [BitcoinScannedAddress] {
+    private func scanBranches(_ branches: [BitcoinBranch], requiredThrough: [String: UInt32],
+                              lastUsed: [String: UInt32]) async throws -> [BitcoinScannedAddress] {
         var progress = branches.map { _ in BranchProgress() }
         while progress.contains(where: { !$0.complete }) {
             try Task.checkCancellation()
@@ -127,7 +129,12 @@ public struct BitcoinDiscovery: Sendable {
                 if branch.isHD {
                     let required = requiredThrough[branch.id].map { UInt64($0) + 1 } ?? 0
                     guard required <= UInt64(maximumIndex) else { throw BitcoinError.discoveryLimit }
-                    let remaining = required > UInt64(state.cursor) ? required - UInt64(state.cursor) : 0
+                    // Fetch the trailing gap alongside known history. An issued
+                    // but unused address alone doesn't need another page. This
+                    // hint never changes the required range or the stopping rule.
+                    let hint = lastUsed[branch.id].map { UInt64($0) + 1 + UInt64(Self.gapLimit) } ?? 0
+                    let target = max(required, hint)
+                    let remaining = target > UInt64(state.cursor) ? target - UInt64(state.cursor) : 0
                     let rounded = ((remaining + UInt64(Self.gapLimit) - 1) / UInt64(Self.gapLimit)) * UInt64(Self.gapLimit)
                     let count = min(UInt64(5_000), max(UInt64(state.window), rounded))
                     // Keep complete gap-sized pages even at a custom scan cap.
@@ -169,7 +176,14 @@ public struct BitcoinDiscovery: Sendable {
                 }
                 // Increase the window only for branches that need more discovery.
                 // Empty wallets query only the initial gap window.
-                progress[index].window = min(5_000, max(100, progress[index].window * 2))
+                // A first BTC deposit usually needs just one more gap page.
+                // Keep the wider exponential search for densely used branches.
+                if branch.network == .bitcoin, progress[index].cursor == Self.gapLimit,
+                   progress[index].records.filter({ !$0.state.history.isEmpty }).count == 1 {
+                    progress[index].window = Self.gapLimit
+                } else {
+                    progress[index].window = min(5_000, max(100, progress[index].window * 2))
+                }
             }
         }
         return progress.flatMap(\.records)

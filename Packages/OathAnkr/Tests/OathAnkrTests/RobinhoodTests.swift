@@ -14,7 +14,10 @@ private actor RobinhoodTransport: AnkrTransport {
     let badIDs: Bool
     var blocks = 0
     let paginated: Bool
-    init(wrongChain: Bool = false, badDecimals: Bool = false, reorg: Bool = false, badIDs: Bool = false, paginated: Bool = false) {
+    enum IndexFault { case reverted, malformedRow, failedPage, unavailable, empty, oversized, failedBatch }
+    let fault: IndexFault?
+    init(fault: IndexFault? = nil, wrongChain: Bool = false, badDecimals: Bool = false, reorg: Bool = false, badIDs: Bool = false, paginated: Bool = false) {
+        self.fault = fault
         self.wrongChain = wrongChain; self.badDecimals = badDecimals; self.reorg = reorg; self.badIDs = badIDs; self.paginated = paginated
     }
     func send(_ request: URLRequest) async throws -> (Data, Int) {
@@ -27,18 +30,44 @@ private actor RobinhoodTransport: AnkrTransport {
                 "next_page_params": next]), 200)
         }
         let calls = try JSONSerialization.jsonObject(with: request.httpBody!) as! [[String:Any]]
+        if fault == .failedBatch, calls.count == 30, calls.first?["method"] as? String == "eth_call" {
+            return (Data(), 403)
+        }
+        if let lookup = calls.first(where: { $0["method"] as? String == "alchemy_getTokenBalances" }),
+           let count = (lookup["params"] as? [Any])?.count, fault == .unavailable || (fault == .failedPage && count > 2) {
+            return (Data(), 403)
+        }
         let rows: [[String:Any]] = calls.map { call in
             let method = call["method"] as! String, params = call["params"] as! [Any]
             let result: Any
             switch method {
             case "eth_chainId": result = wrongChain ? "0xb626" : "0x1237"
+            case "alchemy_getTokenBalances":
+                var balances = [["contractAddress": robinToken, "tokenBalance": "0x1"]]
+                if fault == .malformedRow { balances.append(["contractAddress": "bad"]) }
+                if fault == .reverted { balances.append(["contractAddress": robinOther]) }
+                if fault == .empty { balances = [] }
+                var value: [String:Any] = ["address": robinOwner, "tokenBalances": balances]
+                if fault == .failedPage { value["pageKey"] = "next" }
+                if fault == .oversized {
+                    let page = Int((params.last as? [String:String])?["pageKey"] ?? "0")!
+                    value["tokenBalances"] = (1...1000).map { ["contractAddress": String(format:"0x%040x", page * 1000 + $0)] }
+                    value["pageKey"] = String(page + 1)
+                }
+                result = value
             case "eth_getBlockByNumber":
                 blocks += 1
                 result = ["number":"0x64","hash":reorg && blocks > 1 ? "0x" + String(repeating:"b",count:64) : robinHash]
             case "eth_getBalance": result = "0x20000000000001"
             case "eth_call":
-                let data = (params[0] as! [String:Any])["data"] as! String
-                result = data == "0x313ce567" ? (badDecimals ? "0x12" : "0x6") : "0x2dc6c0"
+                let query = params[0] as! [String:String]
+                let data = query["data"]!, ref = query["to"]!
+                if fault == .reverted, data == "0x313ce567", ref == robinOther {
+                    return ["jsonrpc":"2.0","id":call["id"]!,"error":["code":-32000,"message":"reverted"]]
+                }
+                if data == "0x313ce567" { result = badDecimals ? "0x12" : "0x6" }
+                else if data.hasPrefix("0x70a08231"), RobinhoodCatalog.core.contains(ref), fault != .empty { result = "0x0" }
+                else { result = "0x2dc6c0" }
             default: result = NSNull()
             }
             return ["jsonrpc":"2.0","id":badIDs ? 99 : call["id"]!,"result":result]
@@ -72,6 +101,98 @@ private actor RobinhoodHistoryTransport: AnkrTransport {
 }
 
 final class RobinhoodTests: XCTestCase, @unchecked Sendable {
+    func testValidContractsSurviveBadMetadataMalformedRowAndPageFailure() async throws {
+        for fault in [RobinhoodTransport.IndexFault.reverted, .malformedRow, .failedPage] {
+            let transport = RobinhoodTransport(fault: fault)
+            let client = try RobinhoodClient(apiKey: "fixture", alchemyAPIKey: "fixture", transport: transport)
+            let inventory = try await client.inventory(owner: robinOwner)
+            XCTAssertFalse(inventory.complete)
+            XCTAssertEqual(inventory.holdings.first { $0.token.reference == robinToken }?.amount, "3000000", "\(fault)")
+            XCTAssertNil(inventory.holdings.first { $0.token.reference == robinOther }?.amount)
+        }
+    }
+    func testFailedTokenBatchCannotDiscardNativeOrOtherBatches() async throws {
+        let transport = RobinhoodTransport(fault: .failedBatch)
+        let client = try RobinhoodClient(apiKey: "fixture", alchemyAPIKey: "fixture", transport: transport)
+        let tracked = try (1...30).map {
+            try RobinhoodToken(reference: String(format: "0x%040x", $0), name: "Known", symbol: "K", decimals: 6)
+        }
+        let value = try await client.inventory(owner: robinOwner, tracked: tracked)
+        XCTAssertFalse(value.complete)
+        XCTAssertEqual(value.holdings.first { $0.token.reference == "native" }?.amount, "9007199254740993")
+        XCTAssertEqual(value.holdings.first { $0.token.reference == robinToken }?.amount, "3000000")
+        XCTAssertEqual(value.holdings.filter { $0.amount == nil }.count, 30)
+    }
+    func testColdFallbackUsesListedContractsWhenIndexDeniedOrOversized() async throws {
+        for fault in [RobinhoodTransport.IndexFault.unavailable, .oversized] {
+            let transport = RobinhoodTransport(fault: fault)
+            let client = try RobinhoodClient(apiKey: "fixture", alchemyAPIKey: "fixture", transport: transport)
+            let inventory = try await client.inventory(owner: robinOwner, fallbackCatalog: {
+                .init(ids: [robinToken: "listed"], stockContracts: [robinOther])
+            })
+            XCTAssertFalse(inventory.complete)
+            XCTAssertEqual(Set(inventory.holdings.map(\.token.reference)), ["native", robinToken, robinOther])
+            XCTAssertEqual(inventory.holdings.first { $0.token.reference == robinToken }?.amount, "3000000")
+            let requests = await transport.requests
+            XCTAssertLessThanOrEqual(requests.filter { $0.url?.host == "rpc.ankr.com" }.count, 5)
+        }
+    }
+    func testEmptyIndexStillChecksCanonicalAndTrackedContractsAtOneBlock() async throws {
+        let transport = RobinhoodTransport(fault: .empty)
+        let client = try RobinhoodClient(apiKey: "fixture", alchemyAPIKey: "fixture", transport: transport)
+        let tracked = try RobinhoodToken(reference: robinToken, name: "Manual", symbol: "FIX", decimals: 6)
+        let value = try await client.inventory(owner: robinOwner, tracked: [tracked])
+        XCTAssertTrue(value.complete)
+        XCTAssertEqual(Set(value.holdings.map(\.token.reference)), RobinhoodCatalog.core.union(["native", robinToken]))
+        for request in await transport.requests {
+            let body = try XCTUnwrap(request.httpBody)
+            let calls = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [[String:Any]])
+            XCTAssertLessThanOrEqual(calls.count, 30)
+            for call in calls where call["method"] as? String == "eth_call" {
+                XCTAssertEqual((call["params"] as? [Any])?.last as? String, "0x64")
+            }
+        }
+    }
+    func testRegistryUsesActiveMainnetDeploymentsOnlyAndPreservesLegacyCache() throws {
+        func asset(_ address: String, chain: Int = 4663, active: Bool = true) -> [String:Any] {
+            ["status": active ? "ASSET_STATUS_ACTIVE" : "ASSET_STATUS_INACTIVE",
+             "deployments": [["chainId": chain, "contractAddress": address]]]
+        }
+        let data = try JSONSerialization.data(withJSONObject: ["assets": [
+            asset(robinToken), asset(robinOther, chain: 46630), asset(robinOwner, active: false), asset("bad")
+        ]])
+        let verified = try RobinhoodMarkets.decodeStockContracts(data)
+        XCTAssertEqual(verified, [robinToken])
+        let catalog = RobinhoodCatalog(ids: [:], stockContracts: verified)
+        XCTAssertTrue(catalog.contains(robinToken))
+        XCTAssertNil(catalog.ids[robinToken])
+        XCTAssertFalse(catalog.contains(robinOther))
+        let cached = try JSONDecoder().decode(RobinhoodCatalog.self, from: Data(#"{"ids":{}}"#.utf8))
+        XCTAssertNil(cached.stockContracts)
+    }
+    func testLiveLargeAccountDiscoveryWithoutTrackedTokens() async throws {
+        let env = ProcessInfo.processInfo.environment
+        guard env["OATH_ROBINHOOD_LIVE"] == "1" else { throw XCTSkip("Opt-in Robinhood public account reads") }
+        let config = try XCTUnwrap(env["OATH_ANKR_CONFIG"])
+        let keys = try PropertyListDecoder().decode([String:String].self, from: Data(contentsOf: URL(fileURLWithPath: config)))
+        guard let key = keys["AlchemyAPIKey"], !key.isEmpty else { throw XCTSkip("Alchemy index not configured") }
+        let client = try RobinhoodClient(apiKey: XCTUnwrap(keys["AnkrAPIKey"]), alchemyAPIKey: key)
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "robinhood-public-accounts", withExtension: "json", subdirectory: "Fixtures"))
+        struct Sample: Decodable { let owner: String; let tokens: [RobinhoodToken] }
+        let sample = try XCTUnwrap(JSONDecoder().decode([Sample].self, from: Data(contentsOf: url)).first)
+        let markets = RobinhoodMarkets()
+        let catalog = try await RobinhoodCatalog(ids: markets.catalog().ids, stockContracts: markets.stockContracts())
+        // The expected contracts are assertions only. The production fallback
+        // must discover them independently, even beyond the index budget.
+        let value = try await client.inventory(owner: sample.owner, fallbackCatalog: { catalog })
+        let funded = Set(value.holdings.compactMap { holding -> String? in
+            guard let amount = holding.amount, amount != "0", holding.token.reference != "native" else { return nil }
+            return holding.token.reference
+        })
+        let expected = Set(sample.tokens.map(\.reference))
+        XCTAssertTrue(expected.isSubset(of: funded))
+        print("Robinhood cold inventory block=\(value.block) funded=\(funded.count) expectedMatches=\(funded.intersection(expected).count) complete=\(value.complete)")
+    }
     func testRPCOnlyReportsPartialInventoryAndPreservesExactUnits() async throws {
         let transport = RobinhoodTransport(), client = try RobinhoodClient(apiKey:"fixture",transport:transport)
         let inventory = try await client.inventory(owner:robinOwner)
@@ -214,7 +335,8 @@ final class RobinhoodTests: XCTestCase, @unchecked Sendable {
         let samples = ProcessInfo.processInfo.environment["OATH_ROBINHOOD_SAMPLES"] ?? Bundle.module.url(forResource:"robinhood-public-accounts",withExtension:"json",subdirectory:"Fixtures")!.path
         struct Sample: Decodable { let owner:String; let tokens:[RobinhoodToken] }
         let values = try JSONDecoder().decode([Sample].self,from:Data(contentsOf:URL(fileURLWithPath:samples)))
-        let client = try RobinhoodClient(apiKey:XCTUnwrap(secrets["AnkrAPIKey"]),blockscoutKey:secrets["BlockscoutAPIKey"])
+        // This is the explicit-contract path. The other live tests start from no tracked tokens.
+        let client = try RobinhoodClient(apiKey:XCTUnwrap(secrets["AnkrAPIKey"]))
         let markets = RobinhoodMarkets(), catalog = try await markets.catalog()
         XCTAssertFalse(catalog.ids.isEmpty)
         let native = try await markets.nativePrice(); XCTAssertFalse(native.usd.isEmpty)
@@ -222,7 +344,7 @@ final class RobinhoodTests: XCTestCase, @unchecked Sendable {
             let value = try await client.inventory(owner:sample.owner,tracked:sample.tokens)
             XCTAssertEqual(value.owner,sample.owner); XCTAssertTrue(value.block > 0)
             XCTAssertTrue(Set(sample.tokens.map(\.reference)).isSubset(of:Set(value.holdings.map { $0.token.reference })))
-            if secrets["BlockscoutAPIKey"] != nil { XCTAssertTrue(value.complete) }
+            XCTAssertFalse(value.complete)
             XCTAssertTrue(value.holdings.allSatisfy{$0.amount != nil})
             XCTAssertTrue(value.holdings.contains{$0.token.reference != "native" && $0.amount != "0"})
         }
@@ -235,15 +357,15 @@ final class RobinhoodTests: XCTestCase, @unchecked Sendable {
         guard environment["OATH_ROBINHOOD_LIVE"] == "1" else { throw XCTSkip("Opt-in indexed Robinhood history") }
         let config = try XCTUnwrap(environment["OATH_ANKR_CONFIG"])
         let values = try PropertyListSerialization.propertyList(from:Data(contentsOf:URL(fileURLWithPath:config)),format:nil) as! [String:String]
-        guard let indexKey = values["BlockscoutAPIKey"], !indexKey.isEmpty else {
-            throw XCTSkip("Blockscout key required; ANKR Advanced API does not index Robinhood")
+        guard values["BlockscoutAPIKey"]?.isEmpty == false || values["AlchemyAPIKey"]?.isEmpty == false else {
+            throw XCTSkip("No Robinhood address index configured")
         }
-        let client = try RobinhoodClient(apiKey:XCTUnwrap(values["AnkrAPIKey"]),blockscoutKey:indexKey)
+        let client = try RobinhoodClient(apiKey:XCTUnwrap(values["AnkrAPIKey"]),blockscoutKey:values["BlockscoutAPIKey"],alchemyAPIKey:values["AlchemyAPIKey"])
         let owners = ["0x8366a39cc670b4001a1121b8f6a443a643e40951","0xec9aa0a6c2372131a0502aba6188269ab52cacb5"]
         let through = Date().timeIntervalSince1970
         var total = 0
         for owner in owners {
-            for stream in RobinhoodHistoryStream.allCases {
+            for stream in client.historyStreams {
                 let first = try await client.history(owner:owner,stream:stream,through:through)
                 total += first.events.count
                 if let cursor = first.next {

@@ -92,6 +92,7 @@
 		316F6335845B893BB3EEFE76 /* OathStellarSendModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E65DE665C1E2AEE9722C91B /* OathStellarSendModel.swift */; };
 		31E0246B743C948F9D9982E4 /* OathDiagnostics in Frameworks */ = {isa = PBXBuildFile; productRef = 896282BEEEA13E971D0436B6 /* OathDiagnostics */; };
 		321D6871AC3FAF72FD9CA957 /* OathWalletRefreshScroll.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83157E0230D8559204D4BE5 /* OathWalletRefreshScroll.swift */; };
+		329E7F8ACC21EC155C241983 /* OathSwapAgreementStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCF185A2CEA2DA1603C662A9 /* OathSwapAgreementStore.swift */; };
 		32B7B80E3AA548EA51D3E65F /* OathTextInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4BCA42D3AC3A1BDA42DB432 /* OathTextInput.swift */; };
 		334C6E19B53F7356871372E8 /* OathDataEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674FE79304ED2583BA8B00B6 /* OathDataEnvironment.swift */; };
 		33950C3881AD075A4CF31813 /* OathWalletEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CFC118E2EC070356EEA6A33 /* OathWalletEngineTests.swift */; };
@@ -288,6 +289,7 @@
 		98A8C1006A40977395197AB8 /* OathOptionsSheetUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D9A069AD963A78A152EA41B /* OathOptionsSheetUITests.swift */; };
 		98EF1034EE9115B09AD4142A /* OathStartup-ruby-light.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E286E3E7DAF059635799CB12 /* OathStartup-ruby-light.jpg */; };
 		98F03FA84EDA8456BD62EF67 /* OathBalanceConcealment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1835A106DA688D38A40DD128 /* OathBalanceConcealment.swift */; };
+		9999D816FF1C4B4EF9555167 /* OathSwapAgreementGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA4647F8AD489555A89B6B8 /* OathSwapAgreementGate.swift */; };
 		999DECCAEC9166F58632B132 /* OathColorway.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59D06B2E4E35C0EE6EE315F6 /* OathColorway.swift */; };
 		9A15E6EA2693A755F58900D4 /* OathMnemonicTextInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 713E09358AEEF09D866295F0 /* OathMnemonicTextInput.swift */; };
 		9A475F73F264129BE6063756 /* OathBitcoinMultisig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70638A4A5261952DC0942D42 /* OathBitcoinMultisig.swift */; };
@@ -370,6 +372,7 @@
 		C0A7E3A79AA7087042BF87DF /* OathLocalizationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47B65D5332FF8A6FD825372A /* OathLocalizationUITests.swift */; };
 		C0AA2807A90848B083D28209 /* OathAdditionalMultisigFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF8998988B9C5D1164506363 /* OathAdditionalMultisigFlow.swift */; };
 		C0AEA324AD0D79C37EC03D31 /* OathSilk.metal in Sources */ = {isa = PBXBuildFile; fileRef = 734B4D007589B0002DF973F9 /* OathSilk.metal */; };
+		C0D581F63FB07D85A3C25F83 /* SwapWalletNetworks.json in Resources */ = {isa = PBXBuildFile; fileRef = 8814F4B9CF7F8CCD6F34583E /* SwapWalletNetworks.json */; };
 		C0E499B4CBA460B3828CB64F /* OathWalletConnectNearViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36FF45BAEEE916DEC9065B8B /* OathWalletConnectNearViews.swift */; };
 		C150628302DEDD418A53C220 /* OathPermissionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC07B615214A4A330EA88E5 /* OathPermissionService.swift */; };
 		C20E9DCA7A95336471C1EBA2 /* OathWalletLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA6C8218887FD64C925D96DD /* OathWalletLink.swift */; };
@@ -767,6 +770,7 @@
 		861520AC39EDDF7E573DB407 /* OathStackedSheetPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathStackedSheetPresenter.swift; sourceTree = "<group>"; };
 		8647DA307BF7339C3E82D677 /* OathSolanaSigning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathSolanaSigning.swift; sourceTree = "<group>"; };
 		8760D1F730CD4539D19F6D21 /* OathWalletConnectSolanaViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathWalletConnectSolanaViews.swift; sourceTree = "<group>"; };
+		8814F4B9CF7F8CCD6F34583E /* SwapWalletNetworks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = SwapWalletNetworks.json; sourceTree = "<group>"; };
 		884E066D4D31D321F351445C /* OathSettingsStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathSettingsStyle.swift; sourceTree = "<group>"; };
 		88E8FE5ABF66E7F6FDC16622 /* OathAtmosphere.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OathAtmosphere.entitlements; sourceTree = "<group>"; };
 		891EF7942E07C44281A4DDD8 /* OathBrowserPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathBrowserPolicy.swift; sourceTree = "<group>"; };
@@ -807,6 +811,7 @@
 		98790B4F84CB27B2DF1D3031 /* OathNativeSwapConfirmation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathNativeSwapConfirmation.swift; sourceTree = "<group>"; };
 		996D3D5D025D49F26DB7A3E8 /* OathWalletConnectNetworkViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathWalletConnectNetworkViews.swift; sourceTree = "<group>"; };
 		9A865F9498D4DE3C30052DC0 /* OathSendAccountHelp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathSendAccountHelp.swift; sourceTree = "<group>"; };
+		9AA4647F8AD489555A89B6B8 /* OathSwapAgreementGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathSwapAgreementGate.swift; sourceTree = "<group>"; };
 		9ABA88A0689B73F15045ED70 /* OathPrivateKeyExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathPrivateKeyExport.swift; sourceTree = "<group>"; };
 		9B8907AACD2F99751914C043 /* OathBrowserScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathBrowserScreen.swift; sourceTree = "<group>"; };
 		9BB7CC27848DEFFF7C7483FB /* OathHomeHeaderSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathHomeHeaderSurface.swift; sourceTree = "<group>"; };
@@ -989,6 +994,7 @@
 		FB307BD65E915820330960C9 /* OathStartup-amethyst-dark.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "OathStartup-amethyst-dark.jpg"; sourceTree = "<group>"; };
 		FB3A9F4DB9C2BD2304A09DA0 /* OathStartup-champagne-light.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "OathStartup-champagne-light.jpg"; sourceTree = "<group>"; };
 		FBBF81C9506F8A5B80B5840B /* OathExploreAssetDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathExploreAssetDetail.swift; sourceTree = "<group>"; };
+		FCF185A2CEA2DA1603C662A9 /* OathSwapAgreementStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathSwapAgreementStore.swift; sourceTree = "<group>"; };
 		FE9AAD4A62D9F8A6ECB10801 /* OathBalanceChangePill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathBalanceChangePill.swift; sourceTree = "<group>"; };
 		FED3DE33425669A73B55FD91 /* OathScanAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathScanAddress.swift; sourceTree = "<group>"; };
 		FED41AD9665A6030377DB40E /* OathLockInterruptionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OathLockInterruptionTests.swift; sourceTree = "<group>"; };
@@ -1373,6 +1379,7 @@
 				AA6580D8C7DA5CE93F2CBCD0 /* Localizable.xcstrings */,
 				402CAF461698219CA9BBDF96 /* OathGlassNormals.png */,
 				E7EE4B7D5361B1331B9FFD5F /* ReceiveAssets.json */,
+				8814F4B9CF7F8CCD6F34583E /* SwapWalletNetworks.json */,
 				436B37C0670DD9DAD244CF89 /* ThirdPartyNotices.txt */,
 				C22EEE6EA8C6A634F16219A9 /* UniswapDeployments.json */,
 				1529270B1B1AE3B1D6F2C88E /* BIP39 */,
@@ -1451,6 +1458,8 @@
 				C14E078A47B1986E3CF960B3 /* OathSwapActivityModel.swift */,
 				8BF4F281DA1A7F15267B7600 /* OathSwapActivitySheet.swift */,
 				DDDE87D45D3FB68C50202FA9 /* OathSwapActivityView.swift */,
+				9AA4647F8AD489555A89B6B8 /* OathSwapAgreementGate.swift */,
+				FCF185A2CEA2DA1603C662A9 /* OathSwapAgreementStore.swift */,
 				CC703E4955892B6EB3AD43D7 /* OathSwapAssetPicker.swift */,
 				28478F95B0130FA59E2F085E /* OathSwapCatalogStorage.swift */,
 				5143C416975B8E9D21D17A7A /* OathSwapCheckout.swift */,
@@ -1997,6 +2006,7 @@
 				98EF1034EE9115B09AD4142A /* OathStartup-ruby-light.jpg in Resources */,
 				6F6A5B2A6DCA5B68C703A1CB /* PrivacyInfo.xcprivacy in Resources */,
 				7C1451A63E8CEAD9711D4AC5 /* ReceiveAssets.json in Resources */,
+				C0D581F63FB07D85A3C25F83 /* SwapWalletNetworks.json in Resources */,
 				EA84A187627BF374B0E1045C /* ThirdPartyNotices.txt in Resources */,
 				BC7850B929FC876FBC4DAED9 /* UniswapDeployments.json in Resources */,
 				1F56B8BC346E73E3911412CF /* bip39_chinese_simplified.txt in Resources */,
@@ -2341,6 +2351,8 @@
 				EEBF8C9BB2AFE0D3F11CD8CE /* OathSwapActivityModel.swift in Sources */,
 				B909927C717988EABC818A4C /* OathSwapActivitySheet.swift in Sources */,
 				C675A19DF78ABCFD49DFC8BE /* OathSwapActivityView.swift in Sources */,
+				9999D816FF1C4B4EF9555167 /* OathSwapAgreementGate.swift in Sources */,
+				329E7F8ACC21EC155C241983 /* OathSwapAgreementStore.swift in Sources */,
 				FB9671388C72D86C4E41B573 /* OathSwapAssetPicker.swift in Sources */,
 				47673976BB5CCE4D5DC0EDA6 /* OathSwapCatalogStorage.swift in Sources */,
 				8114D063693E3F1DE8EA1ED3 /* OathSwapCheckout.swift in Sources */,
@@ -2502,7 +2514,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 113;
+				CURRENT_PROJECT_VERSION = 114;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -2523,7 +2535,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 5.1.3;
+				MARKETING_VERSION = 5.1.4;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -2655,7 +2667,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 113;
+				CURRENT_PROJECT_VERSION = 114;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
@@ -2670,7 +2682,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 5.1.3;
+				MARKETING_VERSION = 5.1.4;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

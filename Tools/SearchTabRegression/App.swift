@@ -1,50 +1,60 @@
 import SwiftUI
 
 // Isolated native-search reproduction: no vault, network, telemetry, or real
-// wallet data. Uses the app's production search modifiers and navigation chrome.
+// wallet data. Uses the app's tab behavior and navigation chrome.
 @main struct SearchFixtureApp: App {
     var body: some Scene { WindowGroup { Fixture() } }
 }
 
 private struct Fixture: View {
     @State private var tab = OathHomeTab.wallet
-    @State private var context = OathHomeTab.wallet
+    private enum Route: Hashable { case asset(Int), history }
     @State private var assetQuery = ""
     @State private var historyQuery = ""
     @State private var searchPresented = false
-    @State private var assetPath: [Int] = []
-    private var query: Binding<String> { context == .history ? $historyQuery : $assetQuery }
-    private var prompt: String { context == .history ? "Search transactions" : "Search assets or contract address" }
+    @State private var walletPath: [Route] = []
 
     var body: some View {
-        tabs.modifier(OathSearchTabActivation())
+        tabs.modifier(OathHomeTabBehavior(browserSelected: false))
         .onChange(of: tab) { _, value in
-            if value != .search { searchPresented = false; context = value }
+            if value != .search { searchPresented = false }
         }
     }
 
     private var tabs: some View {
         TabView(selection: $tab) {
             Tab(value: .wallet) {
-                NavigationStack(path: $assetPath) {
-                    content(title: "Wallet", query: "").background(OathSearchTabTransition())
+                NavigationStack(path: $walletPath) {
+                    content(title: "Wallet", query: "")
+                        .background(OathSearchTabTransition())
+                        .toolbar {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                Button("History", systemImage: "clock.arrow.circlepath") { walletPath = [.history] }
+                                    .accessibilityIdentifier("home.history")
+                            }
+                        }
+                        .navigationDestination(for: Route.self) { route in
+                            switch route {
+                            case .history:
+                                content(title: "History", query: historyQuery)
+                                    .searchable(text: $historyQuery, placement: .navigationBarDrawer(displayMode: .always),
+                                                prompt: "Search transactions")
+                                    .toolbar(.hidden, for: .tabBar)
+                            case .asset(let index):
+                                Text("Details \(index)")
+                                    .toolbar(.hidden, for: .tabBar)
+                                    .oathNativeLocalization()
+                            }
+                        }
                 }
             } label: { Image(systemName: "wallet.bifold") }
             .accessibilityLabel("Wallet")
-            Tab(value: .history) {
-                NavigationStack { content(title: "History", query: "") }
-            } label: { Image(systemName: "clock.arrow.circlepath") }
-            .accessibilityLabel("History")
             Tab(value: .search, role: .search) {
-                searchNavigation.modifier(OathHomeSearchField(query: query, isPresented: $searchPresented, prompt: prompt))
+                NavigationStack { content(title: "Assets", query: assetQuery, selectingAsset: true) }
+                    .searchable(text: $assetQuery, isPresented: $searchPresented, prompt: "Search assets or contract address")
             } label: { Image(systemName: "magnifyingglass") }
             .accessibilityLabel("Search")
         }
-    }
-
-    private var searchNavigation: some View {
-        NavigationStack { content(title: context == .history ? "History" : "Assets", query: query.wrappedValue,
-                                  selectingAsset: context == .wallet) }
     }
 
     private func content(title: String, query: String, selectingAsset: Bool = false) -> some View {
@@ -55,11 +65,11 @@ private struct Fixture: View {
                         Button {
                             searchPresented = false
                             assetQuery = ""
-                            assetPath = [index]
+                            walletPath = [.asset(index)]
                             tab = .wallet
                         } label: { Text("Token \(index)").frame(maxWidth: .infinity, minHeight: 60) }
                     } else {
-                        NavigationLink(value: index) { Text("Token \(index)").frame(maxWidth: .infinity, minHeight: 60) }
+                        NavigationLink(value: Route.asset(index)) { Text("Token \(index)").frame(maxWidth: .infinity, minHeight: 60) }
                     }
                 }
             }
@@ -67,11 +77,6 @@ private struct Fixture: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .oathNativeLocalization()
-        .navigationDestination(for: Int.self) { index in
-            Text("Details \(index)")
-                .toolbar(.hidden, for: .tabBar)
-                .oathNativeLocalization()
-        }
     }
 }
 

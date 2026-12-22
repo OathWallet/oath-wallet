@@ -178,6 +178,39 @@ import XCTest
         XCTAssertEqual(after.first?.outputTransactionID, example.destination.tx)
     }
 
+    func testConfirmedEthereumBridgeRecoversWithExactBNBTokenCredit() async throws {
+        let source = Leg(hash: "0xa2d15891bad4a8160745b744406268ddfcff3b10d54315973951f78cf451ba2a",
+            chain: 1, amount: "12745077213926121", address: "0x0000000000000000000000000000000000000000", symbol: "ETH", decimals: 18)
+        let destination = Leg(hash: "0xacdec4be38ed04af3ea3aba2c928c5d136deb7a55b553fa5ad5b55960aea44f8",
+            chain: 56, amount: "20936345858970948108", address: "0x55d398326f99059ff775485246999027b3197955", symbol: "USDT", decimals: 18)
+        let example = Transfer(name: "ETH to BNB USDT", tool: "layerswap", source: source, destination: destination)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let path = folder.appendingPathComponent("ledger")
+        let (db, _) = try await fixture(example, at: path)
+        let reported = BridgePayout(asset: destination.assetRecord, recipient: destination.owner,
+            hash: destination.hash, amount: "20936345858970950000")
+        let pending = try await db.transactionDetails(accountID: source.account, transactionID: source.tx)
+        XCTAssertEqual(pending?.state, "confirmed")
+        XCTAssertEqual(pending?.swap?.routeOutcome, "pending")
+        let absent = try await db.indexedBridgeCredit(reported, sourceAccountID: source.account)
+        XCTAssertNil(absent)
+
+        try await receive(destination, in: db)
+        let indexed = try await db.indexedBridgeCredit(reported, sourceAccountID: source.account)
+        let verified = try XCTUnwrap(indexed)
+        XCTAssertEqual(verified.amount, destination.amount)
+        try await db.settleNativeSwap(id: example.order, outcome: "complete", payout: NativeSwapPayout(verified))
+        try db.pool.close()
+        let reopened = try await OathDatabase.open(at: path)
+        for leg in [source, destination] {
+            let details = try await reopened.transactionDetails(accountID: leg.account, transactionID: leg.tx)
+            XCTAssertEqual(details?.state, "confirmed")
+            XCTAssertEqual(details?.swap?.routeOutcome, "complete")
+            XCTAssertEqual(details?.swap?.receivedAtomic, destination.amount)
+        }
+    }
+
     func testOnlyProvenBitcoinReplacementBelongsToBridge() async throws {
         let example = try examples().last!
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

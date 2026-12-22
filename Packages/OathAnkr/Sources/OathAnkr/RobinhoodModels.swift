@@ -85,10 +85,22 @@ public struct RobinhoodHistoryPage: Sendable {
     public let raw: Data
 }
 public struct RobinhoodCatalog: Codable, Sendable {
+    // https://docs.robinhood.com/chain/contracts/ — mainnet WETH and USDG.
+    static let core: Set<String> = ["0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+                                    "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]
     public let ids: [String: String]
-    public init(ids: [String: String]) { self.ids = ids }
+    // Older CoinGecko-only cache entries have no registry. Never assign a
+    // CoinGecko price ID based on a stock ticker or a different chain.
+    public let stockContracts: Set<String>?
+    public init(ids: [String: String], stockContracts: Set<String>? = nil) {
+        self.ids = ids
+        self.stockContracts = stockContracts
+    }
     public static let empty = Self(ids: [:])
-    public func contains(_ reference: String) -> Bool { reference == "native" || ids[reference.lowercased()] != nil }
+    public func contains(_ reference: String) -> Bool {
+        let ref = reference.lowercased()
+        return ref == "native" || Self.core.contains(ref) || ids[ref] != nil || stockContracts?.contains(ref) == true
+    }
 }
 public struct RobinhoodPrice: Codable, Sendable {
     public let reference: String

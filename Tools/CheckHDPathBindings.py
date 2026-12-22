@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory(prefix="oath-hd-path-bindings-") as temporary:
     editor = (root / "OathAtmosphere/Home/OathHDPathEditor.swift").read_text()
     # The UIKit editor below this boundary is compiled by the generic iOS build.
     # Test its exact binding implementation, including SwiftUI transaction handling.
-    adapter, _ = editor.split("/// Shared EVM/Solana editor.", 1)
+    adapter, _ = editor.split("/// Shared HD account editor.", 1)
     (sources / "OathHDPathBindings.swift").write_text(adapter)
     shutil.copyfile(root / "Tools/CheckHDPathBindings.swift", sources / "CheckHDPathBindings.swift")
     (work / "Package.swift").write_text('''// swift-tools-version: 6.1

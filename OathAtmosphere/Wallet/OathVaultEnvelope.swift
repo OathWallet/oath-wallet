@@ -59,6 +59,7 @@ struct OathWalletSecret: Codable, Sendable {
     var restoration: OathWalletRestorationMetadata? = nil
     /// Account additions are journaled with the seed before their public SQL rows.
     var additionalEVMAccounts: [EVMAccountDerivation]? = nil
+    var additionalUTXOAccounts: [HDAccountDerivation]? = nil
     var additionalSolanaAccounts: [HDAccountDerivation]? = nil
     /// Authenticated removals are replayed into public storage after interruption.
     var removedHDAccounts: [HomeAccountSelection]? = nil
@@ -88,8 +89,14 @@ struct OathWalletSecret: Codable, Sendable {
         }
     }
 
+    var requiresUTXOAccountFormat: Bool {
+        additionalUTXOAccounts != nil || restoration?.accounts.contains(where: {
+            $0.index > 0 && HDAccountFamily(rawValue: $0.network)?.isUTXO == true
+        }) == true || removedHDAccounts?.contains(where: { $0.family.isUTXO }) == true
+    }
+
     var hasValidMaterial: Bool {
-        if additionalEVMAccounts != nil || additionalSolanaAccounts != nil || removedHDAccounts != nil,
+        if requiresUTXOAccountFormat || additionalEVMAccounts != nil || additionalSolanaAccounts != nil || removedHDAccounts != nil,
            isLocalMnemonic || isMultisig || privateKey != nil || (try? derivationAccounts()) == nil { return false }
         if let electrum {
             return electrum.isValid && ElectrumMnemonic.kind(mnemonic) == electrum.kind && language == "electrum"
@@ -319,7 +326,7 @@ struct OathVaultEnvelope: Codable, Sendable {
     }
 
     static func seal(_ secret: OathWalletSecret, key: SymmetricKey, salt: Data, iterations: UInt32) throws -> Self {
-        if secret.removedHDAccounts != nil || secret.additionalEVMAccounts != nil || secret.additionalSolanaAccounts != nil || secret.restoration?.accounts.contains(where: { $0.solanaPathOnly == true }) == true || secret.isLocalMnemonic || secret.isMultisig || secret.legacy != nil || secret.restoration?.legacyPassphrase == true || secret.passphrase != nil || secret.privateKey?.requiresBitcoinV2 == true || secret.privateKey?.requiresDogecoinV2 == true || secret.privateKey?.requiresLitecoinV2 == true || secret.privateKey?.requiresBitcoinCashV2 == true {
+        if secret.requiresUTXOAccountFormat || secret.removedHDAccounts != nil || secret.additionalEVMAccounts != nil || secret.additionalSolanaAccounts != nil || secret.restoration?.accounts.contains(where: { $0.solanaPathOnly == true }) == true || secret.isLocalMnemonic || secret.isMultisig || secret.legacy != nil || secret.restoration?.legacyPassphrase == true || secret.passphrase != nil || secret.privateKey?.requiresBitcoinV2 == true || secret.privateKey?.requiresDogecoinV2 == true || secret.privateKey?.requiresLitecoinV2 == true || secret.privateKey?.requiresBitcoinCashV2 == true {
             return try seal(OathVaultContents(wallets: [secret]), rootID: secret.id,
                             key: key, salt: salt, iterations: iterations)
         }
@@ -341,13 +348,13 @@ struct OathVaultEnvelope: Codable, Sendable {
         // before supplying a missing marker that the new format requires.
         try contents.validate(rootID: rootID)
         if contents.lifecycleVersion == nil,
-           contents.requiresLegacyFormat || contents.wallets.contains(where: { $0.isLocalMnemonic || $0.isMultisig || $0.removedHDAccounts != nil || $0.additionalEVMAccounts != nil || $0.additionalSolanaAccounts != nil || $0.restoration?.accounts.contains(where: { $0.solanaPathOnly == true }) == true }) {
+           contents.requiresLegacyFormat || contents.wallets.contains(where: { $0.requiresUTXOAccountFormat || $0.isLocalMnemonic || $0.isMultisig || $0.removedHDAccounts != nil || $0.additionalEVMAccounts != nil || $0.additionalSolanaAccounts != nil || $0.restoration?.accounts.contains(where: { $0.solanaPathOnly == true }) == true }) {
             contents.lifecycleVersion = 1
         }
         let ids = contents.wallets.map(\.id)
         // Old binaries must reject passphrase vaults rather than silently
         // ignoring an unknown field and deriving the wrong wallet on recovery.
-        let version = contents.wallets.contains(where: { $0.removedHDAccounts != nil }) ? 30 : contents.wallets.contains(where: { $0.additionalSolanaAccounts != nil || $0.restoration?.accounts.contains(where: { $0.solanaPathOnly == true }) == true }) ? 29 : contents.wallets.contains(where: { $0.additionalEVMAccounts != nil }) ? 28 : contents.wallets.contains(where: { $0.electrum != nil && $0.isDerivedWallet }) ? 27 : contents.wallets.contains(where: { $0.electrum != nil }) ? 26 : contents.wallets.contains(where: { $0.aezeed != nil }) ? 25 : contents.wallets.contains(where: { $0.evmMultisig != nil }) ? 24 : contents.wallets.contains(where: { $0.bitcoinMultisig?.chainID == "dogecoin" }) ? 23 : contents.wallets.contains(where: { $0.bitcoinMultisig?.chainID == "bitcoincash" }) ? 22 : contents.wallets.contains(where: { $0.bitcoinMultisig?.chainID == "litecoin" }) ? 21 : contents.wallets.contains(where: { $0.tonMultisig != nil }) ? 20 : contents.wallets.contains(where: { $0.thorchainMultisig != nil }) ? 19 : contents.wallets.contains(where: { $0.nearMultisig != nil }) ? 18 : contents.wallets.contains(where: { $0.suiMultisig != nil }) ? 17 : contents.wallets.contains(where: { $0.aptosMultisig != nil }) ? 16 : contents.wallets.contains(where: { $0.stellarMultisig != nil }) ? 15 : contents.wallets.contains(where: { $0.xrplMultisig != nil }) ? 14 : contents.wallets.contains(where: { $0.solanaMultisig != nil }) ? 13 : contents.wallets.contains(where: { $0.tronMultisig != nil }) ? 12 : contents.wallets.contains(where: { $0.bitcoinMultisig != nil }) ? 11 : contents.requiresLegacyFormat ? 10 : contents.lifecycleVersion == 1 ? 9 : contents.wallets.contains { $0.privateKey?.requiresBitcoinCashV2 == true } ? 8 :
+        let version = contents.wallets.contains(where: \.requiresUTXOAccountFormat) ? 31 : contents.wallets.contains(where: { $0.removedHDAccounts != nil }) ? 30 : contents.wallets.contains(where: { $0.additionalSolanaAccounts != nil || $0.restoration?.accounts.contains(where: { $0.solanaPathOnly == true }) == true }) ? 29 : contents.wallets.contains(where: { $0.additionalEVMAccounts != nil }) ? 28 : contents.wallets.contains(where: { $0.electrum != nil && $0.isDerivedWallet }) ? 27 : contents.wallets.contains(where: { $0.electrum != nil }) ? 26 : contents.wallets.contains(where: { $0.aezeed != nil }) ? 25 : contents.wallets.contains(where: { $0.evmMultisig != nil }) ? 24 : contents.wallets.contains(where: { $0.bitcoinMultisig?.chainID == "dogecoin" }) ? 23 : contents.wallets.contains(where: { $0.bitcoinMultisig?.chainID == "bitcoincash" }) ? 22 : contents.wallets.contains(where: { $0.bitcoinMultisig?.chainID == "litecoin" }) ? 21 : contents.wallets.contains(where: { $0.tonMultisig != nil }) ? 20 : contents.wallets.contains(where: { $0.thorchainMultisig != nil }) ? 19 : contents.wallets.contains(where: { $0.nearMultisig != nil }) ? 18 : contents.wallets.contains(where: { $0.suiMultisig != nil }) ? 17 : contents.wallets.contains(where: { $0.aptosMultisig != nil }) ? 16 : contents.wallets.contains(where: { $0.stellarMultisig != nil }) ? 15 : contents.wallets.contains(where: { $0.xrplMultisig != nil }) ? 14 : contents.wallets.contains(where: { $0.solanaMultisig != nil }) ? 13 : contents.wallets.contains(where: { $0.tronMultisig != nil }) ? 12 : contents.wallets.contains(where: { $0.bitcoinMultisig != nil }) ? 11 : contents.requiresLegacyFormat ? 10 : contents.lifecycleVersion == 1 ? 9 : contents.wallets.contains { $0.privateKey?.requiresBitcoinCashV2 == true } ? 8 :
             contents.wallets.contains { $0.privateKey?.requiresLitecoinV2 == true } ? 7 :
             contents.wallets.contains { $0.privateKey?.requiresDogecoinV2 == true } ? 6 :
             contents.wallets.contains { $0.privateKey?.requiresBitcoinV2 == true } ? 5 :
@@ -451,6 +458,11 @@ struct OathVaultEnvelope: Codable, Sendable {
             contents.lifecycleVersion = 1
         }
         guard version >= 9 ? contents.lifecycleVersion == 1 : contents.lifecycleVersion == nil else { throw OathDiagnostics.failure(OathWalletError.corruptVault, reason: "payload_lifecycle_mismatch") }
+        // Earlier backups already carried explicit restoration paths and indices.
+        // Only the new account journal requires v31 when opening an existing vault.
+        guard version >= 31 || contents.wallets.allSatisfy({
+            $0.additionalUTXOAccounts == nil && $0.removedHDAccounts?.contains(where: { $0.family.isUTXO }) != true
+        }) else { throw OathDiagnostics.failure(OathWalletError.corruptVault, reason: "format_utxo_accounts") }
         guard version >= 30 || contents.wallets.allSatisfy({ $0.removedHDAccounts == nil }) else { throw OathDiagnostics.failure(OathWalletError.corruptVault, reason: "format_account_removals") }
         guard version >= 29 || contents.wallets.allSatisfy({ $0.additionalSolanaAccounts == nil && $0.restoration?.accounts.contains(where: { $0.solanaPathOnly == true }) != true }) else { throw OathDiagnostics.failure(OathWalletError.corruptVault, reason: "format_solana_accounts") }
         guard version >= 28 || contents.wallets.allSatisfy({ $0.additionalEVMAccounts == nil }) else { throw OathDiagnostics.failure(OathWalletError.corruptVault, reason: "format_evm_accounts") }
@@ -482,7 +494,7 @@ struct OathVaultEnvelope: Codable, Sendable {
     }
 
     private func validate() throws {
-        guard (1...30).contains(version) else {
+        guard (1...31).contains(version) else {
             throw OathDiagnostics.failure(OathWalletError.corruptVault, reason: "unsupported_envelope_version")
         }
         guard salt.count == 32 else {
@@ -523,7 +535,7 @@ struct OathVaultEnvelope: Codable, Sendable {
 
     private static func authenticationData(_ id: UUID, walletIDs: [UUID]? = nil, version: Int = 2) -> Data {
         if let walletIDs {
-            let format = version >= 30 ? "org.oathwallet.vault.v30:" : version >= 29 ? "org.oathwallet.vault.v29:" : version >= 28 ? "org.oathwallet.vault.v28:" : version >= 27 ? "org.oathwallet.vault.v27:" : version >= 26 ? "org.oathwallet.vault.v26:" : version >= 25 ? "org.oathwallet.vault.v25:" : version >= 11 ? "org.oathwallet.vault.v11:" : version >= 10 ? "org.oathwallet.vault.v10:" : version >= 9 ? "org.oathwallet.vault.v9:" : version >= 8 ? "org.oathwallet.vault.v8:" : version >= 7 ? "org.oathwallet.vault.v7:" : version >= 6 ? "org.oathwallet.vault.v6:" : version >= 5 ? "org.oathwallet.vault.v5:" : (version >= 4 ? "org.oathwallet.vault.v4:" : "org.oathwallet.vault.v2:")
+            let format = version >= 31 ? "org.oathwallet.vault.v31:" : version >= 30 ? "org.oathwallet.vault.v30:" : version >= 29 ? "org.oathwallet.vault.v29:" : version >= 28 ? "org.oathwallet.vault.v28:" : version >= 27 ? "org.oathwallet.vault.v27:" : version >= 26 ? "org.oathwallet.vault.v26:" : version >= 25 ? "org.oathwallet.vault.v25:" : version >= 11 ? "org.oathwallet.vault.v11:" : version >= 10 ? "org.oathwallet.vault.v10:" : version >= 9 ? "org.oathwallet.vault.v9:" : version >= 8 ? "org.oathwallet.vault.v8:" : version >= 7 ? "org.oathwallet.vault.v7:" : version >= 6 ? "org.oathwallet.vault.v6:" : version >= 5 ? "org.oathwallet.vault.v5:" : (version >= 4 ? "org.oathwallet.vault.v4:" : "org.oathwallet.vault.v2:")
             return Data((format + id.uuidString + ":" +
                          walletIDs.map(\.uuidString).joined(separator: ":")).utf8)
         }

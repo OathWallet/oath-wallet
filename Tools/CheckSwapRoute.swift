@@ -155,6 +155,10 @@ import OathAnkr
     }
 
     static func main() async throws {
+        if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--write-wallet-networks" {
+            try await CheckSwapChainMatrix.writeWalletNetworks(to: URL(fileURLWithPath: CommandLine.arguments[2]))
+            return
+        }
         if CommandLine.arguments.count == 3, ["--chain-matrix", "--review-latency"].contains(CommandLine.arguments[1]) {
             try await CheckSwapChainMatrix.live(output: CommandLine.arguments[2], measureLatency: CommandLine.arguments[1] == "--review-latency")
             return
@@ -166,6 +170,7 @@ import OathAnkr
             try await CheckSwapQuoteRecovery.live(file: CommandLine.arguments[2], origin: origin)
             return
         }
+        try await CheckSwapChainMatrix.checkPrivateKeyNetworks()
         try CheckSwapConsent.check()
         try await CheckSwapQuoteRecovery.run()
         try await CheckSwapChainMatrix.host()

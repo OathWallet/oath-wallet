@@ -18,6 +18,7 @@ struct OathSwapAssetPicker: View {
     @Environment(\.oathLocalizer) private var strings
     @AppStorage private var savedNetwork: String
     private let initialNetworkID: UInt64?
+    private let availableIDs: Set<UInt64>
     @State private var query = ""
     @State private var retry = 0
     @State private var failed = false
@@ -48,7 +49,9 @@ struct OathSwapAssetPicker: View {
         self.exchangeRate = exchangeRate
         self.catalog = catalog
         self.select = select
-        let hasWalletRows = balances.walletOrder.contains { $0 != excluded?.walletKey }
+        let availableIDs = Set(networks.map(\.id))
+        self.availableIDs = availableIDs
+        let hasWalletRows = balances.walletOrder.contains { availableIDs.contains($0.networkID) && $0 != excluded?.walletKey }
         initialNetworkID = hasWalletRows ? nil : initial.id
         _savedNetwork = AppStorage(wrappedValue: "", OathSwapPickerPreference.key(for: side))
         var starter: [Key: OathSwapAsset] = [:]
@@ -86,7 +89,7 @@ struct OathSwapAssetPicker: View {
         OathAssetAmountFormat(locale: strings.language.locale, selectedCurrencyCode: currency)
     }
     private var request: Load {
-        let keys = networkID == nil ? balances.walletOrder.filter { $0.reference != "native" && $0 != excluded?.walletKey } : []
+        let keys = networkID == nil ? balances.walletOrder.filter { availableIDs.contains($0.networkID) && $0.reference != "native" && $0 != excluded?.walletKey } : []
         return Load(network: networkID, searchesCatalog: searchesCatalog,
                     walletTokens: Set(keys), retry: retry)
     }
@@ -146,7 +149,7 @@ struct OathSwapAssetPicker: View {
                     listings: walletListings, details: walletDetails, excluding: filter.excluded, query: filter.query, catalog: catalog)
             } else {
                 rows = try await search.assets(balances: balances, starter: starter, listings: walletListings,
-                    details: walletDetails, excluding: filter.excluded, query: filter.query)
+                    details: walletDetails, excluding: filter.excluded, query: filter.query, networks: availableIDs)
             }
             guard !Task.isCancelled, self.filter == filter else { return }
             results = rows
@@ -265,11 +268,12 @@ struct OathSwapAssetPicker: View {
         if let holding {
             details = .init(OathHomeAssetPresentation(holding: holding, format: format))
         } else {
-            // A catalog entry supplies identity and market price. Only a wallet observation supplies a balance.
+            // Match Home's display fallback without creating a wallet holding.
+            let zeroBalance = format.nativeSummary(nil, ticker: asset.symbol)
             details = .init(name: asset.token.name, symbol: asset.symbol, isNative: asset.isNative,
                 logo: asset.token.displayLogo, identity: .init(networkID: asset.network.chain.id,
                 reference: asset.walletReference, decimals: asset.token.decimals),
-                nativeSummary: "— " + asset.symbol, nativeFull: "— " + asset.symbol, fiat: "—",
+                nativeSummary: zeroBalance, nativeFull: zeroBalance, fiat: format.money(.zero),
                 unitPrice: asset.unitPrice(currency: currency, exchangeRate: exchangeRate).map { format.money($0) })
         }
         let isSelected = asset.id == selected?.id

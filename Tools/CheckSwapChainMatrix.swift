@@ -16,6 +16,110 @@ enum CheckSwapChainMatrix {
             return (id, chain)
         })
     }
+
+    /// Refresh with python3 Tools/CheckSwapRoute.py --write-wallet-networks OathApp/Resources/SwapWalletNetworks.json
+    static func writeWalletNetworks(to file: URL) async throws {
+        struct Tools: Decodable {
+            struct Edge: Decodable { let fromChainId, toChainId: UInt64 }
+            struct Bridge: Decodable { let supportedChains: [Edge] }
+            struct Exchange: Decodable { let supportedChains: [UInt64] }
+            let bridges: [Bridge]
+            let exchanges: [Exchange]
+        }
+        let gateway = LiFiGateway()
+        func fetch<T: Decodable>(_ path: String) async throws -> T {
+            var request = URLRequest(url: URL(string: LiFiGateway.origin.absoluteString + "/v1/" + path)!)
+            try gateway.authorize(&request)
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+            return try JSONDecoder().decode(T.self, from: data)
+        }
+        let chains: OathLiFiChains = try await fetch("chains?chainTypes=EVM,SVM,UTXO,MVM,TVM,STL")
+        let tools: Tools = try await fetch("tools")
+        let signableIDs = Set(EVMSendNetwork.allCases.filter { !$0.isTestnet }.map(\.chainID))
+        let evm = try registry().filter { signableIDs.contains($0.key) }
+        let networks = chains.supported(evm: evm)
+        guard !chains.chains.hasMalformedRows, !networks.isEmpty, !tools.bridges.isEmpty, !tools.exchanges.isEmpty,
+              OathUniswapDeployments.manifest != nil else { throw URLError(.cannotParseResponse) }
+        let byID = Dictionary(uniqueKeysWithValues: networks.map { ($0.id, $0.chain) })
+        let exchanges = Set(tools.exchanges.flatMap(\.supportedChains))
+        let edges = Dictionary(grouping: tools.bridges.flatMap(\.supportedChains), by: \.fromChainId)
+        let uniswap = OathUniswapDeployments.networks(evm: evm)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let lines = try OathImportChain.allCases.sorted { $0.id < $1.id }.map { chain in
+            let network = networks.first { $0.chain == chain }
+            let destinations = network.map { edges[$0.id, default: []].compactMap { byID[$0.toChainId] } } ?? []
+            let swaps = chain.supportsTokens && (network.map { exchanges.contains($0.id) } == true || destinations.contains(chain))
+            let uniswapSwap = uniswap.contains { network in
+                network.chain == chain && OathUniswapDeployments.tokens(chain: network.id).contains { $0.usable && !network.isNative($0.address) }
+            }
+            let row = OathSwapChainCapability(chain: chain, liFiSwap: swaps, uniswapSwap: uniswapSwap,
+                bridgeTo: Set(destinations).subtracting([chain]).sorted { $0.id < $1.id })
+            return "  " + String(decoding: try encoder.encode(row), as: UTF8.self)
+        }
+        try ("[\n" + lines.joined(separator: ",\n") + "\n]\n").write(to: file, atomically: true, encoding: .utf8)
+    }
+
+    static func checkPrivateKeyNetworks() async throws {
+        let evm = try registry()
+        let catalog = OathLiFiCatalog(session: .shared, origin: OathSwapService.api, evm: evm,
+            starterURL: resource("LiFiSwapDefaults.json"), additionalNetworks: OathUniswapDeployments.networks(evm: evm),
+            additionalTokens: { OathUniswapDeployments.tokens(chain: $0) },
+            canonical: { value, chain in chain.isEVM ? value.lowercased() : value })
+        let networks = await catalog.cachedNetworks()
+        let options = await catalog.options(for: networks)
+        let rows = try JSONDecoder().decode([OathSwapChainCapability].self, from: Data(contentsOf: resource("SwapWalletNetworks.json")))
+        precondition(rows.count == OathImportChain.allCases.count && Set(rows.map(\.chain)) == Set(OathImportChain.allCases))
+        let enabled = Set(OathImportChain.enabledCases)
+        let excluded: Set<OathImportChain> = [.aptos, .bitcoin, .bitcoincash, .chiliz, .dogecoin, .fantom, .iotex,
+            .litecoin, .near, .polkadot, .story, .thorchain, .ton, .xrpl]
+        let local = enabled.subtracting(excluded)
+        precondition(Set(rows.filter { $0.liFiSwap || $0.uniswapSwap }.map(\.chain)) == local)
+        precondition(Set(rows.filter(\.uniswapSwap).map(\.chain)) == Set(OathUniswapDeployments.networks(evm: evm).map(\.chain)))
+        for row in rows {
+            let scope = OathSwapWalletScope.imported([row.chain])
+            precondition(scope.showsSwap == local.contains(row.chain))
+            var draft = OathSwapDraft()
+            options.apply(to: &draft, saved: nil, walletNetworks: [row.chain.id], scope: scope)
+            if scope.showsSwap {
+                precondition(draft.source?.network.chain == row.chain && draft.destination?.network.chain == row.chain &&
+                    draft.source?.id != draft.destination?.id, "No usable offline pair on " + row.chain.id)
+            } else { precondition(draft.source == nil && draft.destination == nil) }
+            for other in enabled where other != row.chain {
+                let pair = OathSwapWalletScope.imported([row.chain, other])
+                precondition(pair.permits(from: row.chain, to: other) == row.bridgeTo.contains(other))
+                precondition(!scope.permits(from: row.chain, to: other))
+            }
+        }
+        for choice in OathPrivateKeyChoice.all {
+            let scope = OathSwapWalletScope.imported(Set(choice.networks))
+            precondition(scope.showsSwap == !local.isDisjoint(with: choice.networks))
+        }
+        precondition(!OathSwapWalletScope.imported([]).showsSwap)
+        precondition(!OathSwapWalletScope.imported([.bitcoin, .litecoin]).showsSwap)
+        precondition(OathSwapWalletScope.imported([.bitcoin, .ethereum]).permits(from: .bitcoin, to: .ethereum))
+        precondition(!OathSwapWalletScope.imported([.bitcoin, .taiko]).canPay(on: .bitcoin))
+        precondition(OathSwapWalletScope.imported([.elysium, .arbitrum, .telos]).permits(from: .elysium, to: .telos))
+        precondition(!OathSwapWalletScope.imported([.elysium, .telos]).permits(from: .elysium, to: .telos))
+        precondition(OathSwapWalletScope.unrestricted.showsSwap)
+
+        // A persisted or in-memory mnemonic pair must not leak into an imported-key wallet.
+        let bitcoin = networks.first { $0.chain == .bitcoin }!, eth = networks.first { $0.chain == .ethereum }!
+        var draft = OathSwapDraft()
+        draft.source = native(eth); draft.destination = native(bitcoin); draft.automaticReceive = false
+        let saved = OathSwapPair(draft)
+        draft.input = "1"
+        options.apply(to: &draft, saved: saved, walletNetworks: ["ethereum"], scope: .imported([.ethereum]))
+        precondition(draft.source?.network.chain == .ethereum && draft.destination?.network.chain == .ethereum && draft.input.isEmpty)
+        draft = OathSwapDraft()
+        options.apply(to: &draft, saved: saved, walletNetworks: ["solana"], scope: .imported([.solana]))
+        precondition(draft.source?.network.chain == .solana && draft.destination?.network.chain == .solana)
+        draft = OathSwapDraft()
+        options.apply(to: &draft, saved: saved, walletNetworks: ["ethereum", "bitcoin"])
+        precondition(draft.source?.network.chain == .ethereum && draft.destination?.network.chain == .bitcoin)
+        print("Private-key availability, direction, saved pairs and offline defaults passed for all \(enabled.count) enabled networks.")
+    }
     static func owner(_ family: String) -> String {
         switch family {
         case "SVM": "FVen3X669xLzsi6N2V91DoiyzHzg1uAgqiT8jZ9nS96Z"

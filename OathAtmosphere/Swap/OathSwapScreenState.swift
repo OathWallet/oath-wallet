@@ -41,7 +41,7 @@ final class OathSwapScreenState {
     }
 
     func prepareCatalog(for identity: Identity, walletNetworks: Set<String>, catalog: OathLiFiCatalog,
-                        saved: OathSwapPair?) async {
+                        saved: OathSwapPair?, scope: OathSwapWalletScope = .unrestricted) async {
         guard self.identity == identity, draft.source == nil else { return }
         let choices: OathSwapOptions
         if let options { choices = options }
@@ -51,7 +51,7 @@ final class OathSwapScreenState {
             choices = await catalog.options(for: networks)
         }
         guard !Task.isCancelled, self.identity == identity, draft.source == nil else { return }
-        choices.apply(to: &draft, saved: saved, walletNetworks: walletNetworks)
+        choices.apply(to: &draft, saved: saved, walletNetworks: walletNetworks, scope: scope)
         options = choices
     }
 

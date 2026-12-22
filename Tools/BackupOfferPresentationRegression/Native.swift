@@ -29,8 +29,9 @@ struct Fixture: View {
                             .offset(x: model.angle)
                         Text("Background updates: \(model.ticks)")
                     }
-                    // PRODUCTION_BACKUP_APPEARANCE
+                    .id(home.profile?.id)
                 }
+                // PRODUCTION_BACKUP_APPEARANCE
             } else { Color.clear }
         }
         .onChange(of: home.nextSecurityNotice, initial: true) { _, _ in home.presentNextSecurityNotice() }
@@ -78,9 +79,11 @@ struct Fixture: View {
         XCTAssertEqual(model.home.session.vault.db.calls, 1)
         model.home.sheet = nil
         try await wait { model.dismissed == 2 && model.home.session.vault.db.calls == 2 }
-        model.home.currentWallet?.pendingBackupOffer = nil
         model.home.session.vault.db.finish(second)
         try await wait { model.appeared == 2 }
+        XCTAssertEqual(model.home.backupStatus?.walletID, second)
+        XCTAssertEqual(model.home.backupStatus?.cloud, .unconfirmed)
+        model.home.currentWallet?.pendingBackupOffer = nil
         let whilePresented = model.ticks
         try await wait { model.ticks > whilePresented + 5 }
         model.home.sheet = nil

@@ -5,6 +5,12 @@ import OathSidebar
 import OathDatabase
 import OathAnkr
 
+enum OathHomeRoute: Hashable {
+    case asset(OathAssetRoute)
+    case history
+    case receipt(NativeSwapOrder)
+}
+
 struct OathHomeScreen: View {
     private static let multisigCheck = OathTokenRPCConfiguration.bundled().makePublicMultisigCheck()
     // A legacy cold launch can render the Home layout before SQL metadata has
@@ -26,7 +32,7 @@ struct OathHomeScreen: View {
 
     private var sidebarRemovalActive: Bool { sidebarRemoval.action != nil || sidebarRemoval.notice != nil }
     // A committed offer waits here if another sheet takes priority before presentation.
-    @State private var claimedBackupOffers: [UUID: WalletBackupOffer] = [:]
+    @State private var claimedBackupOffers: [UUID: WalletBackupOfferClaim] = [:]
     @State private var claimingBackupOffers: Set<UUID> = []
     @State private var homeHasAppeared = false
     // A nil binding can precede UIKit's dismissal completion. Keep the modal
@@ -40,15 +46,25 @@ struct OathHomeScreen: View {
         return claimingBackupOffers.contains(id) || claimedBackupOffers[id] != nil || currentWallet?.pendingBackupOffer != nil ? id : nil
     }
 
-    private var visibleBackupOffer: WalletBackupOffer? {
-        guard let backupStatus, backupStatus.walletID == profile?.id else { return nil }
-        return backupStatus.cloud.visibleOffer(for: claimedBackupOffers[backupStatus.walletID] ?? currentWallet?.pendingBackupOffer)
+    private var hasBackupCandidate: Bool {
+        guard let id = profile?.id else { return false }
+        let pending = claimedBackupOffers[id]?.offer ?? currentWallet?.pendingBackupOffer
+        // The SQL claim checks the receipt atomically. A late or interrupted
+        // observation must not prevent Home from requesting that check.
+        guard let backupStatus, backupStatus.walletID == id else { return pending != nil }
+        return backupStatus.cloud.visibleOffer(for: pending) != nil
+    }
+
+    private enum SecurityNoticeRequest: Equatable {
+        case claimBackup(UUID)
+        case present(WalletSecurityNoticeQueue.Notice)
     }
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.colorScheme) private var colorScheme
     @State private var sidebar = OathWalletSidebarModel()
     @State private var sidebarBalances = OathWalletListBalances()
     @State private var sheet: Sheet?
+    @State private var balancePeriod: BalanceHistoryPeriod = .all
     @State private var multisigFindings: [PublicMultisigEvidence] = []
     @State private var multisigFindingsWalletID: UUID?
     @State private var securityNotices = WalletSecurityNoticeQueue()
@@ -58,7 +74,7 @@ struct OathHomeScreen: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.oathSwapCatalog) private var swapCatalog
     @Environment(\.scenePhase) private var scenePhase
-    @State private var assetPath: [OathAssetRoute] = []
+    @State private var walletPath: [OathHomeRoute] = []
     @State private var addressCopyTask: Task<Void, Never>?
     @State private var copiedAsset: OathHomeCopiedAsset?
     @State private var showsAppSettings = false
@@ -96,9 +112,18 @@ struct OathHomeScreen: View {
     private var currentWallet: WalletRecord? {
         session.wallets.first(where: { $0.id == profile?.id.uuidString })
     }
+    private var swapScope: OathSwapWalletScope {
+        guard let profile else { return .imported([]) }
+        let wallet = currentWallet ?? session.portfolioContext.flatMap { $0.wallet.id == profile.id.uuidString ? $0.wallet : nil }
+        guard let wallet else { return .imported([]) }
+        guard wallet.kind == "privateKey" else { return .unrestricted }
+        return .imported(Set(profile.addresses.map(\.chain)))
+    }
+    private var showsSwapTab: Bool { swapScope.showsSwap }
     @State private var walletActionFailed = false
 
     private enum Sheet: Identifiable {
+        case balancePeriods(BalanceHistoryPeriod)
         case wallets, send, receive, receiveCopiedAsset(OathHomeCopiedAsset), assetFilters, tronMultisigSetup(String), xrplMultisigSetup(String), stellarMultisigSetup(String)
         case wallet(SettingsDestination)
         case backup(UUID, WalletBackupOffer)
@@ -107,6 +132,7 @@ struct OathHomeScreen: View {
         case priceUntracked
         var id: String {
             switch self {
+            case .balancePeriods: "balancePeriods"
             case .wallets: "wallets"
             case .wallet(let destination): "walletSettings-" + destination.id
             case .send: "send"
@@ -126,14 +152,20 @@ struct OathHomeScreen: View {
 
     private typealias SettingsDestination = OathWalletSettingsScreen.Destination
 
-    private var historyVisible: Bool { selectedTab == .history }
+    private var settlementWalletID: String? {
+        guard shouldPreparePortfolio, !session.usesSyntheticPortfolio, let id = profile?.id.uuidString,
+              session.portfolioContext?.wallet.id == id else { return nil }
+        return id
+    }
+
+    private var historyVisible: Bool { selectedTab == .wallet && walletPath.first == .history }
     private var assetFilterCurrency: String { portfolioPresentation.currency }
     private var shouldPreparePortfolio: Bool {
         scenePhase == .active && session.isUnlocked && !session.changingWallet && !session.resetting
     }
     private var balanceHistoryVisible: Bool {
         shouldPreparePortfolio && !session.changingWallet && !session.resetting &&
-        selectedTab == .wallet && assetPath.isEmpty && !showsAppSettings && !sidebarRemovalActive &&
+        selectedTab == .wallet && walletPath.isEmpty && !showsAppSettings && !sidebarRemovalActive &&
         sheet == nil && !sidebar.isVisible && !showsScanner && !OathWalletConnectService.shared.presentationOpen &&
         profile?.id.uuidString == portfolioPresentation.walletID
     }
@@ -176,53 +208,73 @@ struct OathHomeScreen: View {
         guard shouldPreparePortfolio, !session.usesSyntheticPortfolio, let profile else { return "" }
         return profile.id.uuidString + stablecoinAccounts.map { "|\($0.network):\($0.address)" }.joined()
     }
-    private var nextSecurityNotice: WalletSecurityNoticeQueue.Notice? {
+    private var nextSecurityNotice: SecurityNoticeRequest? {
         let state = profile.flatMap { session.stablecoinSecurityStates[$0.id] }
         // Presentation depends only on the current foreground screen. Portfolio
         // formatting, history, discovery and security checks run independently.
         let available = homeHasAppeared && shouldPreparePortfolio && lockCoverHidden &&
-            selectedTab == .wallet && assetPath.isEmpty && !showsAppSettings && !sidebarRemovalActive &&
+            session.displayedProfile?.id == profile?.id &&
+            selectedTab == .wallet && walletPath.isEmpty && !showsAppSettings && !sidebarRemovalActive &&
             sheet == nil && presentedSheetID == nil && !sidebar.isVisible && !showsScanner &&
             !OathWalletConnectService.shared.presentationOpen &&
             !searchPresented && scannedRecipient == nil &&
             session.pendingCustomizationID == nil && !OathWalletConnectService.shared.needsPresentation &&
             OathWalletLinkInbox.shared.pending == nil
-        return securityNotices.next(walletID: profile?.id, homeAvailable: available,
+        guard let next = securityNotices.next(walletID: profile?.id, homeAvailable: available,
             multisigPending: hasPendingMultisigNotice,
             stablecoinPending: state.map { !$0.acknowledged && !$0.restricted.isEmpty } == true,
-            backupPending: visibleBackupOffer != nil &&
+            backupPending: hasBackupCandidate &&
                 !session.presentsOnboarding &&
                 !walletActionFailed && scanError == nil && OathVaultImportInbox.shared.pending == nil &&
-                OathVaultImportInbox.shared.active == nil)
+                OathVaultImportInbox.shared.active == nil) else { return nil }
+        // Claim completion must change the observed request even if the
+        // wallet observation still reports the same pending offer.
+        if next.kind == .backup, claimedBackupOffers[next.walletID] == nil {
+            return .claimBackup(next.walletID)
+        }
+        return .present(next)
     }
-    private func presentNextSecurityNotice() {
-        // Re-evaluate current wallet/navigation state instead of presenting a
-        // candidate captured before a wallet switch or another modal opened.
-        guard let next = nextSecurityNotice else { return }
-        switch next.kind {
-        case .backup:
-            if let offer = claimedBackupOffers[next.walletID] {
-                guard securityNotices.begin(next) else { return }
-                sheet = .backup(next.walletID, offer)
-                claimedBackupOffers.removeValue(forKey: next.walletID)
-            } else {
-                // Do not start a second SQL claim when observation/rendering
-                // changes while the first one is suspended.
-                guard claimingBackupOffers.insert(next.walletID).inserted else { return }
-                Task {
-                    let offer = await OathDiagnostics.$operationID.withValue(UUID()) {
-                        await OathDiagnostics.attemptOptional("claim_backup_offer") {
-                            let db = try await session.vault.database()
-                            return try await db.claimBackupOffer(walletID: next.walletID.uuidString)
-                        }
+
+    private func claimBackupOffer(_ id: UUID) async {
+        defer { claimingBackupOffers.remove(id) }
+        await OathDiagnostics.$operationID.withValue(UUID()) {
+            for attempt in 0...1 {
+                do {
+                    let db = try await session.vault.database()
+                    if let claim = try await db.claimBackupOfferWithStatus(walletID: id.uuidString) {
+                        // Publish only the result. The current Home evaluates
+                        // the active wallet and modal slot before presenting.
+                        claimedBackupOffers[id] = claim
                     }
-                    if let offer { claimedBackupOffers[next.walletID] = offer }
-                    claimingBackupOffers.remove(next.walletID)
-                    // The SQL write is the only asynchronous prerequisite. A
-                    // second native appearance may never occur on visible Home.
-                    if offer != nil { presentNextSecurityNotice() }
+                    return
+                } catch is CancellationError { return }
+                catch {
+                    OathDiagnostics.record(error, component: "wallet", operation: "claim_backup_offer")
+                    // A failed write leaves the observed request unchanged.
+                    // Recheck eligibility once, only after a real failure.
+                    guard attempt == 0 else { return }
+                    do { try await Task.sleep(for: .milliseconds(300)) }
+                    catch { return }
+                    guard nextSecurityNotice == .claimBackup(id) else { return }
                 }
             }
+        }
+    }
+
+    private func presentNextSecurityNotice() {
+        guard let request = nextSecurityNotice else { return }
+        if case .claimBackup(let id) = request {
+            guard claimingBackupOffers.insert(id).inserted else { return }
+            Task { await claimBackupOffer(id) }
+            return
+        }
+        guard case .present(let next) = request else { return }
+        switch next.kind {
+        case .backup:
+            guard let claim = claimedBackupOffers[next.walletID], securityNotices.begin(next) else { return }
+            if backupStatus?.walletID != next.walletID { backupStatus = (next.walletID, claim.cloud) }
+            sheet = .backup(next.walletID, claim.offer)
+            claimedBackupOffers.removeValue(forKey: next.walletID)
         case .multisig:
             guard securityNotices.begin(next) else { return }
             sheet = .multisig(next.walletID, multisigFindings)
@@ -236,7 +288,7 @@ struct OathHomeScreen: View {
         if shouldPreparePortfolio, !historyVisible, let walletID = profile?.id.uuidString {
             let currency = assetFilterCurrency
             let locale = strings.language.locale.identifier
-            Color.clear.task(id: "\(accountScopeIdentity):\(currency):\(locale)") {
+            Color.clear.task(id: "\(accountScopeIdentity):\(currency):\(locale)", priority: .utility) {
                 await session.observeHomeHistory(walletID: walletID, currency: currency, localeIdentifier: locale)
             }
         }
@@ -253,10 +305,14 @@ struct OathHomeScreen: View {
             // database snapshots directly to the row presentation model.
             OathHomePortfolioUpdates(session: session, query: query, active: shouldPreparePortfolio)
                 .background { savedHistoryUpdates }
-                .background { OathSwapScreenWarmup(session: session, active: shouldPreparePortfolio) }
+                .background {
+                    if showsSwapTab {
+                        OathSwapScreenWarmup(session: session, active: shouldPreparePortfolio && selectedTab != .swap, scope: swapScope)
+                    }
+                }
         }
         .environment(\.oathScanSession, session)
-        .task(id: sidebarBalances.scope(session: session).joined(separator: "|") + assetFilterCurrency + String(sidebar.isVisible)) {
+        .task(id: sidebar.isVisible ? sidebarBalances.scope(session: session).joined(separator: "|") + assetFilterCurrency : nil) {
             guard sidebar.isVisible else { return }
             await sidebarBalances.observe(session: session)
         }
@@ -278,9 +334,13 @@ struct OathHomeScreen: View {
         let _ = OathHomeScrollFixture.recordHomeBody()
         #endif
         observedSidebar
-        .task(id: backupStatusWalletID) {
-            let id = backupStatusWalletID
-            backupStatus = nil
+        // Track the presenter itself. The Wallet tab lives in a separate
+        // hosting controller and can be replaced while setup is on screen.
+        .onAppear { homeHasAppeared = true }
+        .onDisappear { homeHasAppeared = false }
+        .task(id: backupStatusWalletID) { [id = backupStatusWalletID] in
+            guard !Task.isCancelled else { return }
+            if backupStatus?.walletID != id { backupStatus = nil }
             guard let id else { return }
             await OathDiagnostics.$operationID.withValue(UUID()) {
                 do {
@@ -291,7 +351,8 @@ struct OathHomeScreen: View {
                     }
                 } catch is CancellationError { }
                 catch {
-                    if !Task.isCancelled, backupStatusWalletID == id { backupStatus = nil }
+                    // Preserve the receipt from the claim if observation fails.
+                    guard !Task.isCancelled else { return }
                     OathDiagnostics.record(error, component: "wallet", operation: "observe_backup_offer_status")
                 }
             }
@@ -308,9 +369,8 @@ struct OathHomeScreen: View {
         }
         // A separate asynchronous read of public metadata. Neither initial
         // rendering, wallet import, unlock nor navigation awaits this task.
-        .task(id: scenePhase == .active && session.isUnlocked && session.portfolio != nil ? session.displayedProfile?.id : nil) {
-            guard scenePhase == .active, session.isUnlocked, session.portfolio != nil,
-                  let walletID = session.displayedProfile?.id.uuidString, !session.usesSyntheticPortfolio else { return }
+        .task(id: settlementWalletID) {
+            guard let walletID = settlementWalletID else { return }
             async let routes: Void = OathSwapRouteExecution.observe(walletID: walletID, session: session, catalog: swapCatalog)
             async let receipts: Void = OathSwapSettlement.observe(walletID: walletID, session: session, catalog: swapCatalog)
             _ = await (routes, receipts)
@@ -355,30 +415,48 @@ struct OathHomeScreen: View {
                 searchPresented = false
             }
         }
+        .onChange(of: showsSwapTab) { _, available in
+            if !available, selectedTab == .swap { selectedTab = .wallet }
+        }
         .task(id: session.isUnlocked) { await prepareDiscoveryCatalog() }
         // Preserve the presenting hierarchy while the native lock covers it.
         .onChange(of: session.changingWallet) { _, changing in
             if changing, case .backup = sheet { sheet = nil }
+            if changing, case .balancePeriods = sheet { sheet = nil }
+        }
+        .onChange(of: accountScopeIdentity) {
+            balancePeriod = .all
+            if case .balancePeriods = sheet { sheet = nil }
         }
         .onChange(of: session.selectedHomeAccount?.identity) { _, _ in
-            assetPath.removeAll()
+            walletPath.removeAll()
             query = ""; historyQuery = ""; historyFilters = .init(); tokenSearch.reset()
         }
         .onChange(of: profile?.id) { previous, id in
             sidebar.walletChanged(to: id?.uuidString, previousWalletIsInTrash:
                 session.recentlyDeletedWallets.contains { $0.id == previous?.uuidString })
+            // Add Wallet can start from another tab. Return to the new wallet
+            // behind its editor without redirecting ordinary wallet switches.
+            if session.pendingCustomizationID != nil, currentWallet?.pendingBackupOffer != nil {
+                selectedTab = .wallet
+            }
             searchPresented = false
-            if case .backup = sheet { sheet = nil }
+            if case .backup(let walletID, _) = sheet, walletID != id { sheet = nil }
             multisigFindings = []
             if sheet?.id == "multisig" { sheet = nil }
             if sheet?.id == "stablecoin" { sheet = nil }
-            assetPath.removeAll()
+            walletPath.removeAll()
             query = ""; searchScope = .all; historyQuery = ""; historyFilters = .init(); tokenSearch.reset()
             if sheet?.id == "assetFilters" { sheet = nil }
         }
         .sheet(item: $sheet, onDismiss: finishSheetDismissal) { selection in
             Group {
                 switch selection {
+                case .balancePeriods(let selected):
+                    OathBalancePeriodPicker(selected: selected) { period in
+                        balancePeriod = period
+                        sheet = nil
+                    }
                 case .backup(let id, let offer):
                     OathWalletBackupOfferSheet(walletID: id.uuidString, offer: offer,
                         cloudStatus: backupStatus?.walletID == id ? backupStatus?.cloud : nil, session: session)
@@ -443,6 +521,7 @@ struct OathHomeScreen: View {
                 sidebar.invalidate()
                 sidebarRemoval.cancel()
                 if case .backup = sheet { sheet = nil }
+                if case .balancePeriods = sheet { sheet = nil }
                 multisigFindings = []
                 if sheet?.id == "multisig" { sheet = nil }
                 if sheet?.id == "stablecoin" { sheet = nil }
@@ -543,7 +622,6 @@ struct OathHomeScreen: View {
             OathWalletLinkInbox.shared.didDismiss()
         }
         resumeCustomization()
-        presentNextSecurityNotice()
     }
 
     private var tabs: some View {
@@ -612,16 +690,12 @@ struct OathHomeScreen: View {
                     .environment(\.symbolVariants, .none)
             }
             .accessibilityLabel(strings.text(.walletTab))
-            Tab(value: .swap) { swapNavigation } label: {
-                tabLabel(.historySwap, symbol: "arrow.left.arrow.right")
+            if showsSwapTab {
+                Tab(value: .swap) { swapNavigation } label: {
+                    tabLabel(.historySwap, symbol: "arrow.left.arrow.right")
+                }
+                .accessibilityLabel(strings.text(.historySwap))
             }
-            .accessibilityLabel(strings.text(.historySwap))
-            Tab(value: .history) { historyNavigation } label: {
-                tabLabel(.historyTab, symbol: "clock.arrow.circlepath")
-                    .environment(\.symbolVariants, .none)
-            }
-            .badge(pendingHistoryCount)
-            .accessibilityLabel(strings.text(.historyTab))
             if let browser {
                 Tab(value: .browser) { browserNavigation(browser) } label: {
                     tabLabel(.browserTitle, symbol: "safari")
@@ -636,10 +710,7 @@ struct OathHomeScreen: View {
         }
         .modifier(OathSwapActivityHost(session: session,
             available: lockCoverHidden && sheet == nil && presentedSheetID == nil && !showsAppSettings && !showsScanner && !sidebar.isVisible && !OathWalletConnectService.shared.presentationOpen,
-            openHistory: { order in
-                receiptPath = order.map { [$0] } ?? []
-                selectedTab = .history
-            }, openSwap: { selectedTab = .swap }))
+            openHistory: openHistory, openSwap: showsSwapTab ? { selectedTab = .swap } : nil))
         .modifier(OathHomeTabBehavior(browserSelected: selectedTab == .browser))
     }
 
@@ -648,14 +719,11 @@ struct OathHomeScreen: View {
             OathDeferredView { walletNavigation }.tabItem {
                 Label(strings.text(.walletTab), systemImage: OathTabBarStyle.walletSymbol)
             }.tag(OathHomeTab.wallet)
-            OathDeferredView { swapNavigation }.tabItem {
-                Label(strings.text(.historySwap), systemImage: "arrow.left.arrow.right")
-            }.tag(OathHomeTab.swap)
-            OathDeferredView { historyNavigation }.tabItem {
-                Label(strings.text(.historyTab), systemImage: "clock.arrow.circlepath")
-                    .environment(\.symbolVariants, .none)
-            }.tag(OathHomeTab.history)
-            .badge(pendingHistoryCount)
+            if showsSwapTab {
+                OathDeferredView { swapNavigation }.tabItem {
+                    Label(strings.text(.historySwap), systemImage: "arrow.left.arrow.right")
+                }.tag(OathHomeTab.swap)
+            }
             if let browser {
                 OathDeferredView { browserNavigation(browser) }.tabItem {
                     Label(strings.text(.browserTitle), systemImage: "safari")
@@ -668,8 +736,7 @@ struct OathHomeScreen: View {
         }
         .modifier(OathSwapActivityHost(session: session,
             available: lockCoverHidden && sheet == nil && presentedSheetID == nil && !showsAppSettings && !showsScanner && !sidebar.isVisible && !OathWalletConnectService.shared.presentationOpen,
-            openHistory: { order in receiptPath = order.map { [$0] } ?? []; selectedTab = .history },
-            openSwap: { selectedTab = .swap }))
+            openHistory: openHistory, openSwap: showsSwapTab ? { selectedTab = .swap } : nil))
     }
 
     @ViewBuilder private func tabLabel(_ title: OathStringKey, symbol: String) -> some View {
@@ -681,28 +748,14 @@ struct OathHomeScreen: View {
     }
 
     private var walletNavigation: some View {
-        NavigationStack(path: $assetPath) {
+        NavigationStack(path: $walletPath) {
             homeContent
                 .background(OathSearchTabTransition())
-                .background {
-                    // Track native Home readiness once, independently of the
-                    // offer/claim and any animation inside the page.
-                    Color.clear.frame(width: 0, height: 0)
-                        .oathAfterAppearance(waitForContentAnimations: false) {
-                            homeHasAppeared = true
-                            presentNextSecurityNotice()
-                        }
-                        .onDisappear { homeHasAppeared = false }
-                }
-                // Asset details hide the tab bar. Restore it as part of the
-                // pop transition, before Home's viewport sizes its header.
-                .toolbar(.visible, for: .tabBar)
                 .toolbar { homeToolbar }
                 .oathNativeAppBar()
-                .navigationDestination(for: OathAssetRoute.self) { route in
-                    OathAssetDetailScreen(route: route, session: session).oathLanguage(strings.language)
-                }
+                .navigationDestination(for: OathHomeRoute.self, destination: walletDestination)
         }
+        .toolbar(walletPath.isEmpty ? .visible : .hidden, for: .tabBar)
         .walletRefreshNavigation()
         .tint(nil)
         .overlay(alignment: .top) {
@@ -717,26 +770,32 @@ struct OathHomeScreen: View {
     }
 
     private var swapNavigation: some View {
-        OathSwapScreen(active: selectedTab == .swap && shouldPreparePortfolio, balancesHidden: balancesHidden, session: session)
+        OathSwapScreen(active: selectedTab == .swap && shouldPreparePortfolio, balancesHidden: balancesHidden, session: session, scope: swapScope)
         .id(accountScopeIdentity)
     }
 
-    private var historyNavigation: some View {
-        NavigationStack(path: $receiptPath) {
+    private func openHistory(_ order: NativeSwapOrder?) {
+        guard let walletID = profile?.id.uuidString, session.isUnlocked, !session.changingWallet, !session.resetting else { return }
+        if let order, order.walletID != walletID { return }
+        // A receipt opened from swap activity should pop to History, then Home.
+        walletPath = order.map { [.history, .receipt($0)] } ?? [.history]
+        selectedTab = .wallet
+    }
+
+    @ViewBuilder private func walletDestination(_ route: OathHomeRoute) -> some View {
+        switch route {
+        case .asset(let asset):
+            OathAssetDetailScreen(route: asset, session: session).oathLanguage(strings.language)
+        case .history:
             walletHistory(query: historyQuery, visible: historyVisible)
-                .navigationDestination(for: NativeSwapOrder.self) { order in
-                    if order.walletID == profile?.id.uuidString {
-                        OathSubmittedTransactionDetail(order: order, session: session)
-                    }
-                }
+                .id(accountScopeIdentity)
                 .searchable(text: $historyQuery, placement: .navigationBarDrawer(displayMode: .always),
                             prompt: Text(strings.text(.searchTransactions)))
-                .toolbar(.visible, for: .tabBar)
+        case .receipt(let order):
+            if order.walletID == profile?.id.uuidString {
+                OathSubmittedTransactionDetail(order: order, session: session)
+            }
         }
-        // Discard pushed receipts when the wallet or account changes.
-        .id(accountScopeIdentity)
-        .onChange(of: accountScopeIdentity) { receiptPath = [] }
-        .tint(nil)
     }
 
     private var searchNavigation: some View {
@@ -769,7 +828,6 @@ struct OathHomeScreen: View {
         if let walletID = profile?.id.uuidString {
             OathHomeHistoryContent(walletID: walletID, session: session, query: query, isVisible: visible,
                                    filters: $historyFilters)
-                .id(walletID)
         }
     }
 
@@ -782,7 +840,7 @@ struct OathHomeScreen: View {
                 OathWalletRefreshScroll(identifier: "home.scroll", colorHex: currentWallet?.colorHex,
                     timing: .fixed(.seconds(2)),
                     isEnabled: session.isUnlocked && !session.changingWallet && selectedTab == .wallet
-                        && assetPath.isEmpty,
+                        && walletPath.isEmpty,
                     refreshIdentity: profile?.id.uuidString, action: {
                     #if DEBUG && targetEnvironment(simulator)
                     if session.usesSyntheticPortfolio {
@@ -879,7 +937,7 @@ struct OathHomeScreen: View {
 
     private var sidebarContainer: some View {
         SidebarContainer(isPresented: Binding(get: { sidebar.isPresented }, set: { sidebar.setPresented($0) }),
-            isEnabled: sidebarEnabled, allowsOpeningSwipe: !session.changingWallet && assetPath.isEmpty && !historyVisible,
+            isEnabled: sidebarEnabled, allowsOpeningSwipe: !session.changingWallet && walletPath.isEmpty,
             closeLabel: strings.text(.close), onWillOpen: sidebarWillOpen, onFeedback: { feedback in
                 guard sidebarEnabled else { return }
                 switch feedback {
@@ -962,7 +1020,8 @@ struct OathHomeScreen: View {
         OathHomeToolbar(walletName: session.walletName(currentWallet, strings: strings),
             balance: { String(totalBalance.characters) }, balanceAvailable: session.hasObservedHomeBalance,
             concealed: balancesHidden, scrollState: toolbarBalance,
-            actionsEnabled: profile != nil && session.isUnlocked && !session.changingWallet && !session.resetting) {
+            actionsEnabled: profile != nil && session.isUnlocked && !session.changingWallet && !session.resetting,
+            pendingHistoryCount: pendingHistoryCount, onHistory: { openHistory(nil) }) {
             guard profile != nil, session.isUnlocked, !session.changingWallet, !session.resetting else { return }
             scannedRecipient = nil
             showsScanner = true
@@ -992,7 +1051,9 @@ struct OathHomeScreen: View {
                 proxy.frame(in: .named("home.summary.content")).maxY
             } action: { toolbarBalance.measureBalanceBottom($0) }
         } detail: {
-            OathBalanceChangePill(session: session, visible: balanceHistoryVisible)
+            OathBalanceChangePill(session: session, visible: balanceHistoryVisible, period: balancePeriod) {
+                sheet = .balancePeriods(balancePeriod)
+            }
         } send: {
             sendAction
         } receive: {
@@ -1086,7 +1147,7 @@ struct OathHomeScreen: View {
                     balancesHidden: balancesHidden, permittedNetworks: request.networks, onSelected: { holding, snapshot in
                         searchPresented = false
                         query = ""
-                        assetPath = [OathAssetRoute(walletID: snapshot.wallet.id, holding: holding)]
+                        walletPath = [.asset(OathAssetRoute(walletID: snapshot.wallet.id, holding: holding))]
                         silentAssetTabSelection = selectedTab != .wallet
                         selectedTab = .wallet
                     }, retry: { tokenSearchAttempt += 1 })
@@ -1152,11 +1213,11 @@ struct OathHomeScreen: View {
                 // return to normal browsing, never the search controller.
                 searchPresented = false
                 query = ""
-                assetPath = [route]
+                walletPath = [.asset(route)]
                 silentAssetTabSelection = selectedTab != .wallet
                 selectedTab = .wallet
             } else {
-                assetPath.append(route)
+                walletPath.append(.asset(route))
             }
         } label: {
             OathAssetTreeRow(entry: entry) {

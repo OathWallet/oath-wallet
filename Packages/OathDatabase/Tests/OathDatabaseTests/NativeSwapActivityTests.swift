@@ -1,8 +1,89 @@
 import Foundation
+import GRDB
 import XCTest
 @testable import OathDatabase
 
 extension NativeSwapHistoryTests {
+    func testRecentHiddenTransfersCannotPushABridgeOffTheFirstPage() async throws {
+        let example = try XCTUnwrap(examples().first)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (db, route) = try await fixture(example, at: folder.appendingPathComponent("ledger"))
+        let leg = example.source
+        try await db.pool.write { sql in
+            // Zero incoming transfers are hidden by the same safety rules as full History.
+            for i in 1...12 {
+                let id = "zero-\(i)", time = Double(100 + i)
+                try TransactionRecord(id: id, networkID: leg.network, hash: id, state: "confirmed", timestamp: time, updatedAt: time).insert(sql)
+                try ActivityRecord(id: id, walletID: "w", accountID: leg.account, networkID: leg.network, transactionID: id,
+                    assetID: leg.network + ":native", direction: "incoming", amountAtomic: "0", counterparty: "fixture", timestamp: time).insert(sql)
+            }
+        }
+        let page = try await db.chainHistory(walletID: "w", currency: "USD", limit: 2, homeScope: true)
+        XCTAssertEqual(page.map(\.id), ["exchange:" + route.uuidString])
+    }
+
+    func testHomeHistoryPageWithAnExistingBridgeAndLargeLedger() async throws {
+        guard ProcessInfo.processInfo.environment["OATH_HOME_BENCHMARK"] == "1" else {
+            throw XCTSkip("Opt-in host benchmark")
+        }
+        let example = try XCTUnwrap(examples().first)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (db, route) = try await fixture(example, at: folder.appendingPathComponent("ledger"))
+        let leg = example.source
+        try await db.pool.write { sql in
+            for i in 1...5000 {
+                let id = "earlier-\(i)", time = 99 - Double(i) / 100
+                try TransactionRecord(id: id, networkID: leg.network, hash: id, state: "confirmed", timestamp: time, updatedAt: time).insert(sql)
+                try ActivityRecord(id: id, walletID: "w", accountID: leg.account, networkID: leg.network, transactionID: id,
+                    assetID: leg.network + ":native", direction: "incoming", amountAtomic: "1", counterparty: "fixture", timestamp: time).insert(sql)
+            }
+        }
+        var times: [Double] = []
+        for _ in 0..<7 {
+            let start = Date()
+            let page = try await db.chainHistory(walletID: "w", currency: "USD", limit: 51, homeScope: true)
+            times.append(Date().timeIntervalSince(start) * 1000)
+            XCTAssertEqual(page.count, 51)
+            XCTAssertEqual(page.first?.id, "exchange:" + route.uuidString)
+        }
+        print("HOME_BENCHMARK bridge_history rows=5000 median_ms=\(times.sorted()[3])")
+        for limit in [6, 51] {
+            var samples: [Double] = []
+            for _ in 0..<5 {
+                let start = Date()
+                var observation = db.observeChainHistory(walletID: "w", networkID: leg.network, accountID: leg.account,
+                    assetID: leg.network + ":native", currency: "USD", limit: limit).makeAsyncIterator()
+                let page = try await observation.next()
+                samples.append(Date().timeIntervalSince(start) * 1000)
+                XCTAssertEqual(page?.count, limit)
+            }
+            print("ASSET_HISTORY first_observation limit=\(limit) median_ms=\(samples.sorted()[2])")
+        }
+    }
+
+    func testSettlementWaitWakesWhenAnActiveRouteHandsOffItsSignedOrders() async throws {
+        let example = try XCTUnwrap(examples().first)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (db, route) = try await fixture(example, at: folder.appendingPathComponent("ledger"))
+        let initial = try await db.pendingNativeSwapOrders(walletID: "w")
+        XCTAssertTrue(initial.isEmpty)
+        let awakened = expectation(description: "Signed orders handed to settlement")
+        let waiter = Task {
+            try await db.waitForPendingNativeSwap(walletID: "w")
+            if !Task.isCancelled { awakened.fulfill() }
+        }
+        defer { waiter.cancel() }
+        try await db.setNativeSwapRouteState(id: route.uuidString, walletID: "w", state: "paused")
+        await fulfillment(of: [awakened], timeout: 5)
+        waiter.cancel()
+        try await waiter.value
+        let pending = try await db.pendingNativeSwapOrders(walletID: "w")
+        XCTAssertTrue(pending.contains { $0.id == example.order })
+    }
+
     func testActivityRetainsUnresolvedRoutesBeyondRecentHistory() async throws {
         let example = try XCTUnwrap(examples().first)
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

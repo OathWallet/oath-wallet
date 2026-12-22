@@ -9,6 +9,7 @@ struct OathChainActivityScreen: View {
     var networkName: String? = nil
     var accountID: String? = nil
     var assetID: String? = nil
+    let assetScope: OathHomeHistorySnapshot.Asset?
     let session: OathWalletSession
     var query = ""
     var isVisible = true
@@ -26,24 +27,27 @@ struct OathChainActivityScreen: View {
     @State private var headerHeight: CGFloat = 0
 
     init(walletID: String, networkID: String? = nil, networkName: String? = nil,
-         accountID: String? = nil, assetID: String? = nil, session: OathWalletSession,
+         accountID: String? = nil, assetID: String? = nil, assetScope: OathHomeHistorySnapshot.Asset? = nil,
+         initialPage: OathHomeHistorySnapshot? = nil, session: OathWalletSession,
          query: String = "", isVisible: Bool = true,
          filterSelection: Binding<OathHistoryFilterSelection>? = nil) {
         self.walletID = walletID; self.networkID = networkID; self.networkName = networkName
-        self.accountID = accountID; self.assetID = assetID; self.session = session
+        self.accountID = accountID; self.assetID = assetID; self.assetScope = assetScope; self.session = session
         self.query = query; self.isVisible = isVisible; self.filterSelection = filterSelection
-        let seed = session.homeHistory
-        let canSeed = networkID == nil && accountID == nil && assetID == nil && query.isEmpty
+        let seed = isVisible ? initialPage ?? session.historyPage(for: assetScope, walletID: walletID, currency: session.portfolioContext?.currency ?? "USD") : nil
+        let canSeed = networkID == assetScope?.networkID && accountID == assetScope?.accountID && assetID == assetScope?.assetID
+            && seed?.asset == assetScope && query.isEmpty
             && (filterSelection?.wrappedValue.activeCount ?? 0) == 0
-            && seed?.walletID == walletID && seed?.currency == session.portfolio?.currency
+            && seed?.walletID == walletID && seed?.currency == session.portfolioContext?.currency
+            && seed?.accountPath == session.selectedHomeAccount?.identity
         _model = State(initialValue: OathChainActivityModel(seed: canSeed ? seed : nil))
     }
 
     private var filters: Binding<OathHistoryFilterSelection> { filterSelection ?? $localFilters }
 
-    private var currency: String { session.portfolio?.currency ?? "USD" }
+    private var currency: String { session.portfolioContext?.currency ?? "USD" }
     private var active: Bool {
-        isVisible && scenePhase == .active && session.isUnlocked && session.portfolio?.wallet.id == walletID
+        isVisible && scenePhase == .active && session.isUnlocked && session.portfolioContext?.wallet.id == walletID
     }
     private var historyIsIncomplete: Bool {
         let accounts = Set((session.portfolio?.accounts ?? []).filter {
@@ -57,6 +61,7 @@ struct OathChainActivityScreen: View {
     private var searchText: String { networkID == nil ? query : chainQuery }
     private var databaseQuery: String {
         let text = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return "" }
         let statuses: [(OathStringKey, String)] = [(.assetReceived, "incoming"), (.assetSent, "outgoing"),
             (.assetCanceled, "canceled"), (.assetFailed, "failed"), (.assetReplaced, "replaced"),
             (.assetPending, "pending"), (.assetConfirmed, "confirmed")]
@@ -72,10 +77,11 @@ struct OathChainActivityScreen: View {
     }
 
     private var activityContent: some View {
+        let search = databaseQuery
         let orders = networkID == nil && assetID == nil && accountID == nil && filters.wrappedValue.activeCount == 0
             ? unindexedOrders.filter { order in
-                order.walletID == walletID && (databaseQuery.isEmpty || [order.pay, order.receive, order.network, order.hash].contains {
-                    $0.localizedCaseInsensitiveContains(databaseQuery)
+                order.walletID == walletID && (search.isEmpty || [order.pay, order.receive, order.network, order.hash].contains {
+                    $0.localizedCaseInsensitiveContains(search)
                 })
             } : []
         return GeometryReader { viewport in
@@ -94,7 +100,7 @@ struct OathChainActivityScreen: View {
                     .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 ForEach(orders) { order in
-                    NavigationLink(value: order) {
+                    NavigationLink(value: OathHomeRoute.receipt(order)) {
                         VStack(alignment: .leading, spacing: 4) {
                             let kind: OathStringKey = order.stage == "swap" ? (order.source == order.destination ? .historySwap : .historyBridge) : .wcReviewApproval
                             Text(verbatim: strings.text(kind) + " · " + (order.stage == "swap" ? order.pay + " → " + order.receive : order.pay))
@@ -109,13 +115,15 @@ struct OathChainActivityScreen: View {
                 OathActivityRows(items: model.items, currency: model.displayCurrency,
                     balancesHidden: session.balancesHidden, identifier: "chain.transaction") { selected = $0 }
                     .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                if model.items.isEmpty && orders.isEmpty {
+                if model.items.isEmpty && orders.isEmpty && !model.hasCurrentPage && !model.failed {
+                    OathActivityPlaceholders(count: 5, showsDate: true)
+                        .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                } else if model.items.isEmpty && orders.isEmpty {
                     emptyContent
                         .frame(minHeight: max(0, viewport.size.height - (networkName != nil || filters.wrappedValue.activeCount > 0 ? headerHeight : 0)))
                         .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                } else if model.loading || model.hasMore || model.failed {
+                } else if model.hasMore || model.failed {
                     pagingContent
-                        .padding(.vertical, 20)
                         .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
             }
@@ -155,23 +163,23 @@ struct OathChainActivityScreen: View {
         .navigationDestination(isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } })) {
             if let selected {
                 let current = model.items.first { $0.id == selected.id } ?? selected
-                OathTransactionDetailScreen(entry: current.entry, holding: current.holding,
-                    networkName: OathImportChain(rawValue: current.entry.networkID)?.name ?? current.entry.networkID,
-                    currency: model.displayCurrency, balancesHidden: session.balancesHidden)
+                OathTransactionDetailScreen(item: current, currency: current.receipt?.currency ?? model.displayCurrency, balancesHidden: session.balancesHidden,
+                    loadDatabase: session.vault.database)
             }
         }
-        .task(id: OathHistoryObservationID(scope: "\(walletID):\(networkID ?? "all"):\(accountID ?? "all"):\(assetID ?? "all"):\(currency):\(active):\(model.limit):\(model.attempt):\(databaseQuery):\(strings.language.locale.identifier)", filter: filters.wrappedValue.resolved())) {
+        .task(id: OathHistoryObservationID(scope: "\(session.selectedHomeAccount?.identity ?? "all"):\(walletID):\(networkID ?? "all"):\(accountID ?? "all"):\(assetID ?? "all"):\(assetScope?.address ?? ""):\(currency):\(active):\(model.limit):\(model.attempt):\(databaseQuery):\(strings.language.locale.identifier)", filter: filters.wrappedValue.resolved())) {
             guard active else { return }
             await OathDiagnostics.$chain.withValue(networkID) {
                 await OathDiagnostics.$operationID.withValue(UUID()) {
                     await model.observe(walletID: walletID, networkID: networkID, accountID: accountID, assetID: assetID, currency: currency,
                                         query: databaseQuery, filter: filters.wrappedValue.resolved(), localeIdentifier: strings.language.locale.identifier,
-                                        seed: session.homeHistory, database: session.vault.database, remember: session.rememberHomeHistory)
+                                        seed: session.historyPage(for: assetScope, walletID: walletID, currency: currency),
+                                        accountPath: session.selectedHomeAccount?.identity, assetScope: assetScope, database: session.vault.database, remember: session.rememberHomeHistory)
                 }
             }
         }
-        .task(id: active ? walletID : nil) {
-            guard active else { return }
+        .task(id: active && model.hasCurrentPage ? walletID : nil) {
+            guard active, model.hasCurrentPage, !session.usesSyntheticPortfolio else { return }
             await OathSwapHistoryEnrichment.shared.observe(walletID: walletID)
         }
         .task(id: active && networkID == nil && assetID == nil && accountID == nil ? walletID : nil) {
@@ -209,7 +217,7 @@ struct OathChainActivityScreen: View {
     }
 
     @ViewBuilder private var emptyContent: some View {
-        if model.failed || (model.loading && !model.hasCurrentPage) {
+        if model.failed {
             pagingContent
         } else if filters.wrappedValue.activeCount > 0 {
             OathEmptyState(title: strings.text(.historyNoResults), systemImage: "line.3.horizontal.decrease.circle",
@@ -227,9 +235,7 @@ struct OathChainActivityScreen: View {
     }
 
     @ViewBuilder private var pagingContent: some View {
-        if model.loading {
-            ProgressView().frame(maxWidth: .infinity).padding()
-        } else if model.failed {
+        if model.failed {
             OathButton(strings.text(.tryAgain)) { model.loadMoreOrRetry() }
                 .oathFont(.body, weight: .medium)
                 .frame(maxWidth: .infinity, minHeight: 44)
@@ -238,11 +244,10 @@ struct OathChainActivityScreen: View {
             // List creates this footer as the user approaches the loaded end.
             // Loading replaces it until the next page arrives; the model also
             // guards duplicate requests. Failures require an explicit retry.
-            ProgressView()
-                .frame(maxWidth: .infinity).padding()
+            OathActivityPlaceholders(count: 1, showsDate: false)
                 .accessibilityIdentifier("chain.activity.loadingMore")
-                .task(id: active) {
-                    guard active, !model.failed, model.hasMore else { return }
+                .task(id: active && !model.loading) {
+                    guard active, !model.loading, !model.failed, model.hasMore else { return }
                     model.loadMoreOrRetry()
                 }
         }
@@ -289,18 +294,13 @@ struct OathActivityRows: View {
     var body: some View {
         // No enclosing stack: full history exposes each stable transaction as
         // a native List row. The compact asset preview supplies its own stack.
-        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+        ForEach(items.indices.lazy.map { (offset: $0, element: items[$0]) }, id: \.element.id) { index, item in
             let entry = item.entry
             let startsDay = index == 0 || !Calendar.current.isDate(Date(timeIntervalSince1970: entry.timestamp),
                 inSameDayAs: Date(timeIntervalSince1970: items[index - 1].entry.timestamp))
             VStack(spacing: 0) {
                 if startsDay && entry.timestamp > 0 {
-                    Text(Date(timeIntervalSince1970: entry.timestamp).formatted(
-                        .dateTime.day().month(.abbreviated).year().locale(strings.language.locale)))
-                        .oathFont(.caption).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 20).padding(.top, index == 0 ? 0 : 20).padding(.bottom, 8)
-                        .accessibilityAddTraits(.isHeader)
+                    OathActivityDayHeader(date: Date(timeIntervalSince1970: entry.timestamp), first: index == 0)
                 }
                 OathButton { onSelect(item) } label: {
                     if item.outputHolding != nil, item.receivedAtomic != nil {
@@ -327,6 +327,45 @@ struct OathActivityRows: View {
             }
             .frame(maxWidth: 700).frame(maxWidth: .infinity)
         }
+    }
+}
+
+struct OathActivityPlaceholders: View {
+    let count: Int
+    let showsDate: Bool
+    @Environment(\.oathLocalizer) private var strings
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if showsDate { OathActivityDayHeader(date: .now, first: true) }
+            ForEach(0..<count, id: \.self) { index in
+                OathRefinedListRow(title: strings.text(index.isMultiple(of: 2) ? .assetReceived : .assetSent),
+                    subtitle: Date.now.formatted(.dateTime.hour().minute().locale(strings.language.locale)),
+                    value: "$123.45", detail: "0.012345 ETH", showsSeparator: index > 0 || !showsDate) { size in
+                        RoundedRectangle(cornerRadius: size * 0.24)
+                            .fill(.quaternary).frame(width: size, height: size)
+                            .overlay(alignment: .bottomTrailing) {
+                                Circle().fill(.tertiary).frame(width: size * 0.46, height: size * 0.46)
+                            }
+                    }
+            }
+        }
+        .frame(maxWidth: 700).frame(maxWidth: .infinity)
+        .oathLoadingPlaceholder()
+    }
+}
+
+private struct OathActivityDayHeader: View {
+    let date: Date
+    let first: Bool
+    @Environment(\.oathLocalizer) private var strings
+
+    var body: some View {
+        Text(date.formatted(.dateTime.day().month(.abbreviated).year().locale(strings.language.locale)))
+            .oathFont(.caption).foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20).padding(.top, first ? 0 : 20).padding(.bottom, 8)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

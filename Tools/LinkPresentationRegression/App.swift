@@ -95,6 +95,8 @@ struct Root: View {
  @MainActor func isBottomSheet(_ controller: UIViewController?, in window: UIWindow) -> Bool {
   guard let browser = controller as? SFSafariViewController, let sheet = browser.sheetPresentationController,
         browser.modalPresentationStyle == .pageSheet, sheet.selectedDetentIdentifier == .large,
+        sheet.detents.map(\.identifier) == [.large], sheet.largestUndimmedDetentIdentifier == .large,
+        !browser.isModalInPresentation,
         sheet.prefersGrabberVisible, let view = browser.viewIfLoaded else { return false }
   let frame = view.convert(view.bounds, to: window)
   let fraction = frame.height / window.bounds.height

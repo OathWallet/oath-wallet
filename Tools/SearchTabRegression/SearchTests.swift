@@ -48,10 +48,15 @@ import XCTest
         let app = XCUIApplication()
         app.launch()
         defer { app.terminate() }
-        for context in ["Wallet", "History", "Wallet"] {
+        for _ in 0..<2 {
             let tabs = app.tabBars
-            tabs.buttons[context].tap()
-            XCTAssertFalse(app.searchFields.firstMatch.isHittable, "No top search on the browsing tabs")
+            tabs.buttons["Wallet"].tap()
+            XCTAssertFalse(tabs.buttons["History"].exists)
+            app.navigationBars.buttons["home.history"].tap()
+            XCTAssertTrue(app.searchFields["Search transactions"].waitForExistence(timeout: 5))
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(app.navigationBars["Wallet"].waitForExistence(timeout: 5))
+            XCTAssertFalse(app.searchFields.firstMatch.isHittable, "Transaction search stays in History")
             tabs.buttons["Search"].tap()
             let field = app.searchFields.firstMatch
             XCTAssertTrue(field.waitForExistence(timeout: 5))
@@ -59,7 +64,7 @@ import XCTest
                 ? app.keyboards.firstMatch.frame.minY : app.frame.maxY
             XCTAssertGreaterThan(field.frame.midY, app.frame.height * 0.4)
             XCTAssertLessThan(lowerBound - field.frame.maxY, 160, "Search stays immediately above keyboard/tab area")
-            XCTAssertEqual(field.placeholderValue, context == "History" ? "Search transactions" : "Search assets or contract address")
+            XCTAssertEqual(field.placeholderValue, "Search assets or contract address")
             field.tap()
             field.typeText("Token 9")
             XCTAssertTrue(app.buttons["Token 99"].waitForExistence(timeout: 5))

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version in the public v<version> tag (for example 5.1.3)'
+        description: 'Version in the public v<version> tag (for example 5.1.4)'
         required: true
         type: string
       build:
@@ -11,7 +11,7 @@ on:
         required: true
         type: string
       source_tag:
-        description: 'Optional build tag, e.g. v5.1.3-build113; otherwise v<version>'
+        description: 'Optional build tag, e.g. v5.1.4-build114; otherwise v<version>'
         required: false
         type: string
       verify_only:

@@ -1551,6 +1551,14 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
             try await db.setOriginalHomeAccount(walletID: id, family: .solana, path: originalPath)
             try checkAuthentication(token)
         }
+        if let restored = secret.restoration, let additions = secret.additionalUTXOAccounts {
+            for network in Set(additions.flatMap(\.networks)) {
+                guard let family = HDAccountFamily(rawValue: network), family.isUTXO else { throw OathWalletError.corruptVault }
+                let original = restored.accounts.filter { $0.network == network }.min { $0.index < $1.index }
+                try await db.setOriginalHomeAccount(walletID: id, family: family, path: original?.derivationPath)
+                try checkAuthentication(token)
+            }
+        }
         // Add only the newly supported public account on authenticated unlock.
         // Imported private keys and explicitly scoped backups retain their scope.
         if !secret.isLocalMnemonic, !secret.isMultisig, secret.privateKey == nil, secret.restoration == nil,
@@ -1569,7 +1577,7 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         }
         // Rebuild account additions from authenticated metadata after a crash
         // between the encrypted commit and the public database transaction.
-        let additions = (secret.additionalEVMAccounts ?? []) + (secret.additionalSolanaAccounts ?? [])
+        let additions = (secret.additionalEVMAccounts ?? []) + (secret.additionalSolanaAccounts ?? []) + (secret.additionalUTXOAccounts ?? [])
         if !additions.isEmpty || secret.removedHDAccounts != nil,
            let wallet = try await db.wallet(id), wallet.deletedAt == nil {
             let active = try secret.derivationAccounts().filter { account in
@@ -1936,16 +1944,66 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         return !source.isLocalMnemonic && !source.isMultisig && source.privateKey == nil
     }
 
+    func hdDiscoveryGeneration(walletID: String) throws -> UUID {
+        guard canAddHDAccounts(walletID: walletID) else { throw OathWalletError.locked }
+        return authenticationGeneration
+    }
+
+    func newDiscoveredHDPaths(_ paths: [String], walletID: String, family: HDAccountFamily, generation: UUID) throws -> [String] {
+        try checkAuthentication(generation)
+        guard canAddHDAccounts(walletID: walletID),
+              let source = contents?.activeWallets.first(where: { $0.id.uuidString == walletID }) else { throw OathWalletError.locked }
+        var seen = Set(try source.derivationAccounts().filter { family.owns(network: $0.network) }.map(\.derivationPath))
+        var aliases: [String: String] = [:]
+        if family == .solana {
+            // A legacy record owns both receive conventions. Restore its original
+            // record even when the alternate path is the only one with history.
+            for record in try source.derivationAccounts(includingRemoved: true) where record.network == "solana" && record.solanaPathOnly != true {
+                let index = SolanaDerivation.accountIndex(in: record.derivationPath) ?? record.index
+                for convention in SolanaDerivation.allCases { aliases[try convention.path(accountIndex: index)] = record.derivationPath }
+            }
+        }
+        return paths.compactMap { path in
+            let canonical = aliases[path] ?? path
+            return seen.insert(canonical).inserted ? canonical : nil
+        }
+    }
+
+    func hdDiscoveryAddresses(walletID: String, generation: UUID, chain: OathImportChain, paths: [String]) async throws -> [String] {
+        try checkAuthentication(generation)
+        guard canAddHDAccounts(walletID: walletID),
+              let source = contents?.activeWallets.first(where: { $0.id.uuidString == walletID }) else { throw OathWalletError.locked }
+        let worker = Task.detached(priority: .userInitiated) {
+            try OathWalletEngine.discoveryAddresses(secret: source, chain: chain, paths: paths)
+        }
+        let addresses = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+        try checkAuthentication(generation)
+        return addresses
+    }
+
+    func hdDiscoveryDescriptor(walletID: String, generation: UUID, network: UTXONetwork, account: UInt32) async throws -> BitcoinWalletDescriptor {
+        try checkAuthentication(generation)
+        guard canAddHDAccounts(walletID: walletID),
+              let source = contents?.activeWallets.first(where: { $0.id.uuidString == walletID }) else { throw OathWalletError.locked }
+        let worker = Task.detached(priority: .userInitiated) {
+            try OathWalletEngine.bitcoinDescriptor(for: source, account: account, network: network)
+        }
+        let descriptor = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+        try checkAuthentication(generation)
+        return descriptor
+    }
+
     func addEVMAccounts(walletID: String, paths: [String]) async throws -> OathWalletProfile {
         try await addHDAccounts(walletID: walletID, family: .evm, paths: paths)
     }
 
-    func addHDAccounts(walletID: String, family: HDAccountFamily, paths input: [String]) async throws -> OathWalletProfile {
+    func addHDAccounts(walletID: String, family: HDAccountFamily, paths input: [String], discoveryGeneration: UUID? = nil) async throws -> OathWalletProfile {
+        if let discoveryGeneration { try checkAuthentication(discoveryGeneration) }
         try Task.checkCancellation()
         guard canAddHDAccounts(walletID: walletID), let contents, let envelope,
               var source = contents.activeWallets.first(where: { $0.id.uuidString == walletID }) else { throw OathWalletError.locked }
         guard walletMutation == nil else { throw OathWalletError.unavailable }
-        let paths = try family.paths(in: input.joined(separator: "\n"))
+        let paths = try discoveryGeneration == nil ? family.paths(in: input.joined(separator: "\n")) : input.map { try family.canonicalPath($0) }
         let mutation = UUID(), token = authenticationGeneration
         walletMutation = mutation
         defer { if walletMutation == mutation { walletMutation = nil } }
@@ -1957,7 +2015,7 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         let previousRemovals = source.removedHDAccounts
         source.removedHDAccounts?.removeAll { restoring.contains($0) }
         func belongs(_ network: String) -> Bool {
-            family == .solana ? network == "solana" : OathImportChain(rawValue: network)?.isEVM == true
+            family.owns(network: network)
         }
         let occupied = Set(existing.filter { belongs($0.network) }.map(\.derivationPath))
             .union(stored.filter { belongs($0.networkID) }.map(\.derivationPath))
@@ -1976,17 +2034,22 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
         let newPaths = paths.filter { !occupied.contains($0) }
         // Retrying an interrupted public commit repairs it without making a duplicate.
         if newPaths.isEmpty && source.removedHDAccounts == previousRemovals { return try await activateWallet(source, rootID: envelope.id, token: token) }
-        let networks = family == .solana ? ["solana"] : OathImportChain.enabledCases.filter(\.isEVM).map(\.id).sorted()
+        let networks = family == .evm ? OathImportChain.enabledCases.filter(\.isEVM).map(\.id).sorted() : [family.rawValue]
         var next = max(existing.filter { belongs($0.network) }.map(\.index).max() ?? -1,
             stored.filter { belongs($0.networkID) }.map(\.accountIndex).max() ?? -1) + 1
-        var additions = (family == .evm ? source.additionalEVMAccounts : source.additionalSolanaAccounts) ?? []
-        guard next + newPaths.count <= 2_147_483_648, additions.count + newPaths.count <= 32,
-              existing.count + newPaths.count * networks.count <= 1_024 else { throw EVMAccountDerivation.ValidationError.accountLimit }
+        var additions = (family.isUTXO ? source.additionalUTXOAccounts : family == .evm ? source.additionalEVMAccounts : source.additionalSolanaAccounts) ?? []
+        guard family.isUTXO || next + newPaths.count <= 2_147_483_648,
+              existing.count + newPaths.count * networks.count <= BackupDocument.maximumAccountRecords else { throw EVMAccountDerivation.ValidationError.accountLimit }
         for path in newPaths {
-            additions.append(.init(index: next, path: path, networks: networks))
+            let index = family.utxoAccountIndex(in: path) ?? next
+            guard !stored.contains(where: { belongs($0.networkID) && $0.accountIndex == index }) else {
+                throw HDAccountDerivation.ValidationError.duplicatePath
+            }
+            additions.append(.init(index: index, path: path, networks: networks))
             next += 1
         }
-        if family == .evm { source.additionalEVMAccounts = additions }
+        if family.isUTXO { source.additionalUTXOAccounts = additions }
+        else if family == .evm { source.additionalEVMAccounts = additions }
         else { source.additionalSolanaAccounts = additions }
         _ = try source.derivationAccounts()
         let candidate = source

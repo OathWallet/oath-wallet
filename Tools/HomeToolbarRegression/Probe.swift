@@ -83,7 +83,8 @@ struct ProbeHome: View {
             .scrollEdgeEffectStyle(.soft, for: .top)
             .toolbar {
                 OathHomeToolbar(walletName: walletName, balance: { "$1,234.56" }, balanceAvailable: true,
-                    concealed: concealed, scrollState: toolbarBalance, actionsEnabled: true, onScan: {})
+                    concealed: concealed, scrollState: toolbarBalance, actionsEnabled: true,
+                    pendingHistoryCount: 3, onHistory: {}, onScan: {})
             }
             .safeAreaInset(edge: .bottom) {
                 VStack {

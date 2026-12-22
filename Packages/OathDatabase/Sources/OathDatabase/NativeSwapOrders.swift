@@ -60,11 +60,22 @@ public struct NativeSwapOrder: FetchableRecord, Decodable, Identifiable, Hashabl
     public let chainUpdatedAt: TimeInterval?
     public let progress: String?
 
+    /// The same transaction can include an exchange, its pay asset and an incidental fee.
+    public func preferredHistoryItem(in items: [ChainHistoryItem]) -> ChainHistoryItem? {
+        items.first { $0.entry.direction == "swap" || $0.entry.direction.hasPrefix("bridge") }
+            ?? items.first { $0.holding.reference == payReference } ?? items.first
+    }
+
     /// Older releases stored a provider's delivery status without the executed payout.
     public var verifiedOutcome: String {
         if stage == "swap", payout == nil, ["complete", "partial", "refunded"].contains(outcome) { return "pending" }
         return outcome
     }
+}
+
+public struct NativeSwapHistoryReceipt: Equatable, Sendable {
+    public let order: NativeSwapOrder
+    public let indexed: ChainHistoryItem?
 }
 
 /// A wallet-wide activity snapshot. A route and its approval/swap journals are
@@ -190,6 +201,13 @@ extension OathDatabase {
 
     public func observeNativeSwapActivity(walletID: String) -> AsyncThrowingStream<NativeSwapActivitySnapshot, Error> {
         stream(observing: Self.receiptTables + ["nativeSwapRoutes"]) { db in
+            let hasActivity = try db.cachedStatement(sql: """
+                SELECT EXISTS(SELECT 1 FROM nativeSwapRoutes WHERE walletID=?) OR
+                       EXISTS(SELECT 1 FROM nativeSwapOrders WHERE walletID=?)
+                """)
+            guard try Bool.fetchOne(hasActivity, arguments: [walletID, walletID]) == true else {
+                return NativeSwapActivitySnapshot(routes: [], orders: [])
+            }
             // Keep every unresolved operation, plus a bounded recent history.
             // Home asset/account filters do not restrict execution progress.
             let routes = try NativeSwapRouteRecord.fetchAll(db,
@@ -232,12 +250,34 @@ extension OathDatabase {
     /// Page all unresolved signed orders, including legacy "complete" rows without
     /// payout evidence. Active routes have their own execution worker; paused routes
     /// still need settlement reads. Do not limit recovery to the newest 50 receipts.
+    private static let unresolvedOrder = "(o.outcome='pending' OR (o.stage='swap' AND o.payout IS NULL AND o.outcome IN ('complete','partial','refunded')))"
+    private static let needsSettlement = """
+        \(unresolvedOrder)
+        AND (o.routeID IS NULL OR NOT EXISTS(SELECT 1 FROM nativeSwapRoutes r WHERE r.id=o.routeID AND r.state='active'))
+        """
+
+    public func waitForPendingNativeSwap(walletID: String) async throws {
+        let work = stream { db in
+            // Dynamic observation is intentional: until a candidate exists, only a change to
+            // the order journal can wake us. Balance, price and unrelated chain writes cannot.
+            let candidate = try db.cachedStatement(sql: """
+                SELECT EXISTS(SELECT 1 FROM nativeSwapOrders o WHERE o.walletID=? AND \(Self.unresolvedOrder))
+                """)
+            guard try Bool.fetchOne(candidate, arguments: [walletID]) == true else { return false }
+            let statement = try db.cachedStatement(sql: """
+                SELECT EXISTS(SELECT 1 FROM signedNativeSwapOrders o WHERE o.walletID=? AND \(Self.needsSettlement))
+                """)
+            return try Bool.fetchOne(statement, arguments: [walletID]) == true
+        }
+        // The initial observation also covers signatures committed between the empty page and subscription.
+        for try await pending in work where pending { return }
+    }
+
     public func pendingNativeSwapOrders(walletID: String, afterID: String? = nil) async throws -> [NativeSwapOrder] {
         try await pool.read { db in
             try NativeSwapOrder.fetchAll(db, sql: """
                 SELECT o.* FROM \(Self.receiptRows) o WHERE o.walletID=? AND (? IS NULL OR o.id>?)
-                  AND (o.outcome='pending' OR (o.stage='swap' AND o.payout IS NULL AND o.outcome IN ('complete','partial','refunded')))
-                  AND (o.routeID IS NULL OR NOT EXISTS(SELECT 1 FROM nativeSwapRoutes r WHERE r.id=o.routeID AND r.state='active'))
+                  AND \(Self.needsSettlement)
                 ORDER BY o.id LIMIT 32
                 """, arguments: [walletID, afterID, afterID])
         }
@@ -285,18 +325,25 @@ extension OathDatabase {
     /// Resolve a signed journal link to the same indexed transaction used by normal History.
     /// An unsigned review or a signature awaiting indexing never becomes invented activity.
     public func observeNativeSwapTransaction(walletID: String, id: String, currency: String) -> AsyncThrowingStream<ChainHistoryItem?, Error> {
-        stream(observing: Self.receiptTables + Self.historyObservationTables) { db in
-            guard let order = try NativeSwapOrder.fetchOne(db, sql: Self.receiptByID, arguments: [walletID, id]),
-                  let transactionID = order.transactionID else { return nil }
-            let items = try Self.readChainHistory(db, walletID: walletID, networkID: order.network,
-                accountID: order.accountID, assetID: nil, currency: currency, before: nil, limit: 100,
-                search: "", filter: .init(), localeIdentifier: "en_US_POSIX", transactionID: transactionID)
-            // Preserve verified swap/bridge projections and prefer the selected pay asset
-            // over incidental fees or router activity when no combined projection exists.
-            return items.first { $0.entry.direction == "swap" || $0.entry.direction.hasPrefix("bridge") }
-                ?? items.first { $0.holding.reference == order.payReference }
-                ?? items.first
+        stream(observing: Self.receiptTables + Self.historyObservationTables + Self.receiptEvidenceTables) { db in
+            try Self.nativeSwapHistoryReceipt(db, walletID: walletID, id: id, currency: currency)?.indexed
         }
+    }
+
+    public func observeNativeSwapHistoryReceipt(walletID: String, id: String, currency: String) -> AsyncThrowingStream<NativeSwapHistoryReceipt?, Error> {
+        stream(observing: Self.receiptTables + Self.historyObservationTables + Self.receiptEvidenceTables) { db in
+            try Self.nativeSwapHistoryReceipt(db, walletID: walletID, id: id, currency: currency)
+        }
+    }
+
+    private static func nativeSwapHistoryReceipt(_ db: Database, walletID: String, id: String, currency: String) throws -> NativeSwapHistoryReceipt? {
+        guard let order = try NativeSwapOrder.fetchOne(db, sql: receiptByID, arguments: [walletID, id]) else { return nil }
+        guard let transactionID = order.transactionID else { return .init(order: order, indexed: nil) }
+        let items = try readChainHistory(db, walletID: walletID, networkID: order.network,
+            accountID: order.accountID, assetID: nil, currency: currency, before: nil, limit: 100,
+            search: "", filter: .init(), localeIdentifier: "en_US_POSIX", transactionID: transactionID)
+        let selected = order.preferredHistoryItem(in: items)
+        return .init(order: order, indexed: selected.map { preparingReceipt(db, item: $0, currency: currency) })
     }
 
     /// A confirmed same-chain exchange can be fully indexed before the route provider knows its hash.

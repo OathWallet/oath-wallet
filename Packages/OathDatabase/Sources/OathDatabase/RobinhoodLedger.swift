@@ -2,6 +2,7 @@ import Foundation
 import CryptoKit
 import GRDB
 import OathAnkr
+import OathDiagnostics
 
 public struct RobinhoodSyncTicket: Sendable {
     public let account: AccountRecord
@@ -49,30 +50,45 @@ extension OathDatabase {
     }
     public func knownRobinhoodTokens(accountID: String) async throws -> [RobinhoodToken] {
         try await pool.read { db in
+            // A verified transfer may be indexed before the first holdings
+            // refresh succeeds. Only use it as a candidate for this account.
             let records = try AssetRecord.fetchAll(db, sql: """
-                SELECT a.* FROM assets a WHERE a.networkID='robinhood' AND a.reference<>'native' AND
-                (EXISTS(SELECT 1 FROM robinhoodHoldings h WHERE h.accountID=? AND h.assetID=a.id)
-                OR EXISTS(SELECT 1 FROM trackedAssets t WHERE t.accountID=? AND t.assetID=a.id))
-                """, arguments: [accountID,accountID])
+                SELECT a.* FROM assets a WHERE a.networkID='robinhood' AND a.reference<>'native' AND a.id IN (
+                    SELECT assetID FROM robinhoodHoldings WHERE accountID=?
+                    UNION SELECT assetID FROM trackedAssets WHERE accountID=?
+                    UNION SELECT assetID FROM activity WHERE accountID=? AND networkID='robinhood'
+                )
+                """, arguments: [accountID,accountID,accountID])
             return try records.map { try RobinhoodToken(reference: $0.reference, name: $0.name, symbol: $0.symbol, decimals: $0.decimals, logo: $0.logo) }
         }
     }
-    public func commitRobinhoodInventory(_ value: RobinhoodInventory, ticket: RobinhoodSyncTicket, catalog: RobinhoodCatalog) async throws {
+    @discardableResult
+    public func commitRobinhoodInventory(_ value: RobinhoodInventory, ticket: RobinhoodSyncTicket, catalog: RobinhoodCatalog) async throws -> Bool {
         guard value.owner.lowercased() == ticket.account.address.lowercased(), value.block >= 0,
               value.holdings.contains(where: { $0.token.reference == "native" && $0.amount != nil }),
               Set(value.holdings.map { $0.token.reference }).count == value.holdings.count else { throw StoreError.conflictingIdentity }
-        try await storageWrite { db in
+        return try await storageWrite { db in
             try Self.validateRobinhood(ticket, db: db)
             let previous = try Int64.fetchOne(db, sql: "SELECT checkpoint FROM robinhoodSync WHERE accountID=?", arguments: [ticket.account.id])
             guard previous.map({ $0 <= value.block }) ?? true else { throw StoreError.staleSync }
             let now = value.observedAt.timeIntervalSince1970
+            var complete = value.complete
             for holding in value.holdings {
                 // A single reverting contract cannot clear its last known balance.
                 guard let amount = holding.amount else { continue }
                 try Validation.amount(amount)
                 let token = holding.token
-                let asset = try Self.ankrAsset(networkID: "robinhood", reference: token.reference,
-                    name: token.name, symbol: token.symbol, decimals: token.decimals, logo: token.logo, db: db)
+                let asset: AssetRecord
+                do {
+                    asset = try Self.ankrAsset(networkID: "robinhood", reference: token.reference,
+                        name: token.name, symbol: token.symbol, decimals: token.decimals, logo: token.logo, db: db)
+                } catch StoreError.conflictingIdentity where token.reference != "native" {
+                    // Another account or a concurrent history page can have
+                    // registered different precision. Never reinterpret its units.
+                    OathDiagnostics.record(StoreError.conflictingIdentity, component: "robinhood", operation: "asset_precision")
+                    complete = false
+                    continue
+                }
                 let oldVerified = (try Int.fetchOne(db, sql: "SELECT verified FROM robinhoodHoldings WHERE accountID=? AND reference=?", arguments: [ticket.account.id,token.reference])) == 1
                 let verified = catalog.contains(token.reference) || (catalog.ids.isEmpty && oldVerified)
                 try db.execute(sql: """
@@ -84,7 +100,8 @@ extension OathDatabase {
             }
             // Missing index access is not a successful empty inventory. Keep
             // cached holdings and record partial coverage separately from units.
-            try db.execute(sql: "UPDATE robinhoodSync SET inventory=?,observedAt=?,checkpoint=?,complete=?,failure=? WHERE accountID=?", arguments: [value.raw,now,value.block,value.complete,value.complete ? nil : "incompleteInventory",ticket.account.id])
+            try db.execute(sql: "UPDATE robinhoodSync SET inventory=?,observedAt=?,checkpoint=?,complete=?,failure=? WHERE accountID=?", arguments: [value.raw,now,value.block,complete,complete ? nil : "incompleteInventory",ticket.account.id])
+            return complete
         }
     }
     public func robinhoodHistoryWork(_ ticket: RobinhoodSyncTicket) async throws -> [RobinhoodHistoryCursor] {

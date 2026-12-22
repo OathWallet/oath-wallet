@@ -19,7 +19,7 @@ enum SeiIndex {
         return query
     }
     static func token(_ row: SolanaJSON) throws -> SolanaJSON? {
-        guard let type = row["tokenType"].string else { throw AnkrError.invalidResponse }
+        guard let type = (row["tokenType"].string ?? row["type"].string)?.lowercased() else { throw AnkrError.invalidResponse }
         guard type == "erc20" else {
             guard ["erc721", "erc1155", "erc404"].contains(type) else { throw AnkrError.invalidResponse }
             return nil
@@ -77,6 +77,23 @@ enum SeiIndex {
         return success
     }
     static func normalize(_ json: SolanaJSON, resource: String) throws -> SolanaJSON {
+        // Seistream's grouped response ignores limit/offset. Read the complete
+        // ERC-20 group once, not the duplicate items list or either NFT group.
+        if resource == "tokens", !json["erc20"].isNull {
+            let group = json["erc20"]
+            guard let rows = group["tokens"].array, rows.count <= 10_000,
+                  group["count"].integer == UInt64(rows.count) else { throw AnkrError.incompleteInventory }
+            let items: [SolanaJSON] = try rows.map { row in
+                let source = row["token"].isNull ? row : row["token"]
+                guard let metadata = try token(source),
+                      let reference = metadata["address_hash"].string else { throw AnkrError.invalidResponse }
+                for address in [row["address"], row["hash"], row["token_address"], source["hash"]] where !address.isNull {
+                    guard address.string?.lowercased() == reference else { throw AnkrError.invalidResponse }
+                }
+                return .object(["token": metadata])
+            }
+            return .object(["items": .array(items), "next_page_params": .null])
+        }
         guard let rows = json["items"].array, rows.count <= 50,
               case .bool(let more) = json["pagination"]["hasMore"] else { throw AnkrError.invalidResponse }
         let next: SolanaJSON

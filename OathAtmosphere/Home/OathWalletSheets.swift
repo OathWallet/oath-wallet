@@ -1364,7 +1364,7 @@ struct OathWalletSettingsScreen: View {
             settingsButton(.appIcon, icon: "app", value: settings.appIcon.map { strings.text($0.titleKey) }) { path.append(.appIcon) }
                 .accessibilityIdentifier("settings.appIcon")
             OathSettingsSectionRule()
-            Text(strings.text(.tabBar))
+            Text(strings.text(.historyTab))
                 .oathFont(.subheadline, weight: .semibold)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1606,14 +1606,13 @@ private struct OathWalletNameSettings: View {
 private extension OathImportChain {
     var hdAccountFamily: HDAccountFamily? {
         if isEVM { return .evm }
-        if self == .solana { return .solana }
-        return nil
+        return HDAccountFamily(rawValue: id)
     }
 }
 
 extension HDAccountFamily {
-    var accountsTitleKey: OathStringKey { self == .evm ? .evmAccounts : .solanaAccounts }
-    var accountNumberKey: OathStringKey { self == .evm ? .evmAccountNumber : .solanaAccountNumber }
+    var accountsTitleKey: OathStringKey { self == .evm ? .evmAccounts : self == .solana ? .solanaAccounts : .walletAccounts }
+    var networkName: String { OathImportChain(rawValue: rawValue)?.name ?? "EVM" }
 }
 
 private struct OathHDAccountsPage: View {
@@ -1633,6 +1632,9 @@ private struct OathHDAccountsPage: View {
     @State private var notice: OathStringKey?
     @State private var work: Task<Void, Never>?
     @State private var busy = false
+    @State private var discovering = false
+    @State private var discoveryStatus: OathStringKey?
+    @State private var discoveredCount = 0
 
     // Expected live form validation; invalid drafts disable import without logging user input.
     private var parsed: [String]? { try? HDAccountPathDraft.paths(drafts, family: family) }
@@ -1680,6 +1682,21 @@ private struct OathHDAccountsPage: View {
                 .buttonStyle(OathSettingsRowButtonStyle()).disabled(!enabled)
                 .accessibilityIdentifier("\(family.rawValue)Accounts.custom")
                 OathSettingsFooter { Text(strings.text(.evmBackupPaths)) }
+                OathButton {
+                    if discovering { work?.cancel() } else { discover() }
+                } label: {
+                    OathSettingsRow(title: strings.text(discovering ? .cancel : .hdDiscover),
+                        icon: "magnifyingglass", accessory: .none, subtitle: strings.text(.hdDiscoverHelp),
+                        subtitleLineLimit: nil, isWorking: discovering)
+                }
+                .buttonStyle(OathSettingsRowButtonStyle()).disabled(!enabled && !discovering)
+                .accessibilityIdentifier("\(family.rawValue)Accounts.discover")
+                if let discoveryStatus {
+                    OathSettingsFooter {
+                        Text(strings.text(discoveryStatus))
+                        LabeledContent(strings.text(.tokenAdded), value: strings.number(discoveredCount))
+                    }
+                }
                 if custom {
                     OathSettingsSectionRule()
                     OathSettingsFooter { Text(strings.text(.evmPathsHelp)) }
@@ -1720,7 +1737,7 @@ private struct OathHDAccountsPage: View {
                         .accessibilityLabel(strings.text(.done))
                 }
             }
-            if custom || busy {
+            if !discovering && (custom || busy) {
                 OathToolbarAction(title: .importAction, isEnabled: enabled && !newPaths.isEmpty,
                     isWorking: busy, identifier: "\(family.rawValue)Accounts.import") { save(newPaths) }
             }
@@ -1753,6 +1770,48 @@ private struct OathHDAccountsPage: View {
         drafts.append(HDAccountPathDraft(family: family, excluding: used))
     }
 
+    private func discover() {
+        guard enabled else { return }
+        focusedPath = nil
+        busy = true
+        discovering = true
+        notice = nil
+        discoveredCount = 0
+        discoveryStatus = .tokenSearching
+        work = Task { @MainActor in
+            defer { discovering = false; busy = false; work = nil }
+            await OathDiagnostics.$operationID.withValue(UUID()) {
+                var history: OathHDHistoryLookup?
+                do {
+                    let generation = try await session.vault.hdDiscoveryGeneration(walletID: walletID)
+                    let lookup = try OathHDHistoryLookup(family: family, vault: session.vault, walletID: walletID,
+                                                        generation: generation, configuration: .bundled())
+                    history = lookup
+                    let complete = try await HDAccountDiscovery.search(family: family, lookup: lookup.lookup) { page in
+                        try await importDiscovered(page.paths, generation: generation)
+                    }
+                    try Task.checkCancellation()
+                    discoveryStatus = complete ? .hdDiscoveryComplete : .hdDiscoveryPartial
+                } catch is CancellationError {
+                    discoveryStatus = .hdDiscoveryStopped
+                } catch let error as EVMAccountDerivation.ValidationError {
+                    // diagnostics: hd-account-form-validation; wallet capacity is shown to the user.
+                    discoveryStatus = .hdDiscoveryStopped
+                    notice = error == .accountLimit ? .evmAccountLimit : .evmInvalidPaths
+                } catch {
+                    OathDiagnostics.record(error, component: "hd_accounts", operation: "discover_accounts")
+                    discoveryStatus = .hdDiscoveryPartial
+                }
+                await history?.pool?.close()
+            }
+        }
+    }
+
+    @MainActor private func importDiscovered(_ paths: [String], generation: UUID) async throws {
+        let added = try await session.importDiscoveredHDAccounts(paths, walletID: walletID, family: family, generation: generation)
+        discoveredCount += added
+    }
+
     private func save(_ values: [String]) {
         guard enabled, !values.isEmpty else { return }
         focusedPath = nil; busy = true; notice = nil
@@ -1776,7 +1835,9 @@ private struct OathHDAccountsPage: View {
 
 extension EVMAccountGroup {
     func displayName(family: HDAccountFamily, strings: OathLocalizer) -> String {
-        name ?? strings.format(family.accountNumberKey, strings.number(index + 1))
+        if let name { return name }
+        if family.isUTXO { return family.networkName + " · " + strings.text(.walletAccount) + " " + strings.number(index + 1) }
+        return strings.format(family == .evm ? .evmAccountNumber : .solanaAccountNumber, strings.number(index + 1))
     }
 }
 
@@ -1868,7 +1929,7 @@ struct OathHDAccountDetails: View {
                             .padding(.top, 12)
                         OathSettingsSectionRule()
                         detail(strings.text(.walletTab), value: session.walletName(destination.wallet, strings: strings))
-                        detail(strings.text(.tokenNetwork), value: destination.selection.family == .solana ? "Solana" : "EVM")
+                        detail(strings.text(.tokenNetwork), value: destination.selection.family.networkName)
                         detail(strings.text(.contactAddress), value: account.address, copyField: .address)
                         detail(strings.text(.privateKeyPath), value: account.path, copyField: .path)
                         OathSettingsSectionRule()

@@ -36,6 +36,25 @@ final class SwapPayoutEvidenceTests: XCTestCase {
         XCTAssertFalse(try SwapPayoutEvidence.tron(failed, hash: hash, recipient: owner, reference: "native", amount: "33639177"))
     }
 
+    func testCompletedTronDirectPayoutCanExceedTheReportedAmount() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "tron-direct-usdt", withExtension: "json", subdirectory: "Fixtures/SwapPayout"))
+        let fixture = try JSONDecoder().decode(TronJSON.self, from: Data(contentsOf: url))
+        let body = fixture["transaction"], info = fixture["receipt"]
+        let hash = try XCTUnwrap(body["txID"].string)
+        let owner = "TAB3SQEx67tFzXGpXd5L1Vgd2TdHGT6TyA"
+        let tx = try TronDecoding.transaction(hash: hash, body: body, receipt: info)
+        func credit(_ minimum: String, to address: String = owner, evidence: TronJSON = body) throws -> String? {
+            try SwapPayoutEvidence.directTronCredit(tx, body: evidence, recipient: address, reference: TronIdentity.usdt, minimum: minimum)
+        }
+        XCTAssertEqual(try credit("1998029544"), "1998102791")
+        XCTAssertNil(try credit("1998102792"))
+        XCTAssertNil(try credit("0"))
+        XCTAssertNil(try credit("1998029544", to: tx.payer))
+        XCTAssertNil(try credit("1998029544", evidence: replacing(body, "raw_data", .object([:]))))
+        XCTAssertNil(try SwapPayoutEvidence.tronCredit(tx, hash: hash, recipient: owner, reference: TronIdentity.usdt, amount: "1998029544"))
+        XCTAssertEqual(try SwapPayoutEvidence.netCredit(credits: ["20936345858970948115"], debits: ["7"], amount: "20936345858970950000"), "20936345858970948108")
+    }
+
     func testTronInternalNativeSplitCreditsRejectFailedCallsAndNetDebits() throws {
         let fixture = try live(), original = fixture["transaction"]
         let hash = try XCTUnwrap(original["txID"].string), owner = try XCTUnwrap(fixture["expected"]["recipient"].string)
@@ -61,8 +80,23 @@ final class SwapPayoutEvidenceTests: XCTestCase {
             XCTAssertTrue(try SwapPayoutEvidence.matches(credits: [amount, "7"], debits: ["7"], amount: amount))
             XCTAssertFalse(try SwapPayoutEvidence.matches(credits: [amount], debits: ["1"], amount: amount))
         }
+        XCTAssertTrue(try SwapPayoutEvidence.matches(credits: ["5"], debits: [], amount: "005"))
         XCTAssertFalse(try SwapPayoutEvidence.matches(credits: ["0"], debits: [], amount: "0"))
         XCTAssertThrowsError(try SwapPayoutEvidence.matches(credits: ["1.5"], debits: [], amount: "1"))
+    }
+
+    func testReportedAmountMustBeAnExactOrRoundedRepresentationOfTheCredit() {
+        XCTAssertTrue(SwapPayoutEvidence.matchesReportedAmount("99999999999999995", actual: "99999999999999995"))
+        XCTAssertTrue(SwapPayoutEvidence.matchesReportedAmount("100000000000000000", actual: "99999999999999995"))
+        XCTAssertTrue(SwapPayoutEvidence.matchesReportedAmount("20936345858970948000", actual: "20936345858970948108"))
+        XCTAssertFalse(SwapPayoutEvidence.matchesReportedAmount("20936345858970948107", actual: "20936345858970948108"))
+        XCTAssertFalse(SwapPayoutEvidence.matchesReportedAmount("20936345858971000000", actual: "20936345858970948108"))
+        XCTAssertTrue(SwapPayoutEvidence.matchesReportedAmount("1623998685294755900", actual: "1623998685294755833", decimals: 18))
+        XCTAssertFalse(SwapPayoutEvidence.matchesReportedAmount("1623998685294756001", actual: "1623998685294755833", decimals: 18))
+        XCTAssertFalse(SwapPayoutEvidence.matchesReportedAmount("1623998685294755700", actual: "1623998685294755833", decimals: 18))
+        XCTAssertFalse(SwapPayoutEvidence.matchesReportedAmount("100", actual: "99"))
+        XCTAssertFalse(SwapPayoutEvidence.matchesReportedAmount("0", actual: "0"))
+        XCTAssertFalse(SwapPayoutEvidence.matchesReportedAmount("-1", actual: "-1"))
     }
 
     func testSolanaFinalizedChangesKeepMintDecimalsAndCaseSensitiveSignature() throws {

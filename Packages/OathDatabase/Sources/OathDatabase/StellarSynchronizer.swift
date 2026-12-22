@@ -55,7 +55,7 @@ public actor StellarSynchronizer {
                 try await database.commitStellarInventory(value,ticket:ticket,catalog:initialCatalog)
                 let catalog = await freshCatalog
                 try Task.checkCancellation()
-                try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID, enrichment: { asset in
+                try await database.applyRefreshCatalog(account: ticket.account, runID: ticket.runID, useLocalListings: catalog.ids.isEmpty, enrichment: { asset in
                     catalog.tokens[asset.reference].flatMap { $0.decimals == asset.decimals ? .init(name: $0.name, symbol: $0.symbol, logo: $0.logo) : nil }
                 }) { catalog.contains($0.reference) }
                 try await Self.save(value.prices,database:database)

@@ -31,14 +31,7 @@ actor OathMarketEnvironment {
     var chartFailed = false
     var loading = true
     var quoteLoading = true
-    var history: [ChainHistoryItem] = []
-    var historyFailed = false
-    var loadingHistory = false
-    private(set) var hasMoreHistory = false
-    let historyLimit = 5
     private var requestID = UUID()
-    private var historyRequestID = UUID()
-    private var historyScope: String?
 
     func open(asset: MarketAsset, walletID: String, accountID: String) async {
         let request = UUID(); requestID = request
@@ -148,28 +141,7 @@ actor OathMarketEnvironment {
             }
             if !Task.isCancelled { chartFailed = true } }
     }
-    func observeHistory(walletID: String, accountID: String, assetID: String, currency: String) async {
-        let request = UUID()
-        historyRequestID = request
-        let scope = "\(walletID):\(accountID):\(assetID)"
-        if historyScope != scope {
-            history = []; hasMoreHistory = false; historyFailed = false; historyScope = scope
-        }
-        loadingHistory = true
-        defer { if historyRequestID == request { loadingHistory = false } }
-        do {
-            let db = try await OathDataEnvironment.shared.database()
-            async let _: Void = OathSwapHistoryEnrichment.shared.observe(walletID: walletID)
-            let limit = historyLimit
-            // One lookahead row determines whether this asset needs View All.
-            for try await page in db.observeChainHistory(walletID: walletID, accountID: accountID, assetID: assetID, currency: currency, limit: limit + 1) {
-                guard !Task.isCancelled, historyRequestID == request else { return }
-                history = Array(page.prefix(limit))
-                hasMoreHistory = page.count > limit
-                historyFailed = false; loadingHistory = false
-            }
-        } catch { OathDiagnostics.record(error); if !Task.isCancelled, historyRequestID == request { historyFailed = true } }
-    }
+
 }
 
 struct OathAssetRoute: Hashable {
@@ -181,6 +153,7 @@ struct OathAssetRoute: Hashable {
 
 @MainActor @Observable final class OathChainActivityModel {
     private(set) var items: [ChainHistoryItem] = []
+    private(set) var assetPage: OathHomeHistorySnapshot?
     private(set) var displayCurrency = "USD"
     private(set) var loading = true
     private(set) var hasCurrentPage = false
@@ -197,10 +170,18 @@ struct OathAssetRoute: Hashable {
     init(seed: OathHomeHistorySnapshot? = nil, firstPageTimeout: Duration = OathHomeHistorySnapshot.readTimeout) {
         self.firstPageTimeout = firstPageTimeout
         guard let seed else { return }
+        assetPage = seed.asset == nil ? nil : seed
         accept(seed.items, currency: seed.currency, limit: limit)
-        contentScope = "\(seed.walletID):all:all:all"
-        scope = "\(seed.walletID):all:all:all:\(seed.currency)::\(seed.localeIdentifier)"
+        hasCurrentPage = !seed.isPreview
+        let initialContent = Self.contentID(seed.accountPath, seed.walletID, seed.asset?.networkID, seed.asset?.accountID, seed.asset?.assetID, seed.asset?.address)
+        contentScope = initialContent
+        scope = "\(initialContent):\(seed.currency)::\(seed.localeIdentifier)"
         filterScope = .init()
+    }
+
+    private static func contentID(_ path: String?, _ wallet: String, _ network: String?, _ account: String?,
+                                  _ asset: String?, _ address: String?) -> String {
+        "\(path ?? "all"):\(wallet):\(network ?? "all"):\(account ?? "all"):\(asset ?? "all"):\(address ?? "")"
     }
 
     private func accept(_ page: [ChainHistoryItem], currency: String, limit: Int) {
@@ -226,17 +207,19 @@ struct OathAssetRoute: Hashable {
 
     func observe(walletID: String, networkID: String?, accountID: String?, assetID: String?,
                  currency: String, query: String, filter: HistoryFilter, localeIdentifier: String,
-                 seed: OathHomeHistorySnapshot? = nil,
+                 seed: OathHomeHistorySnapshot? = nil, accountPath: String? = nil,
+                 assetScope: OathHomeHistorySnapshot.Asset? = nil,
                  database: () async throws -> OathDatabase,
                  remember: (OathHomeHistorySnapshot) -> Void = { _ in }) async {
         guard !Task.isCancelled else { return }
         let request = UUID()
         requestID = request
-        let nextContentScope = "\(walletID):\(networkID ?? "all"):\(accountID ?? "all"):\(assetID ?? "all")"
+        let nextContentScope = Self.contentID(accountPath, walletID, networkID, accountID, assetID, assetScope?.address)
         let nextScope = "\(nextContentScope):\(currency):\(query):\(localeIdentifier)"
         // Retain rows during filter and paging requests within one wallet and asset scope.
         if contentScope != nextContentScope {
             items = []
+            assetPage = nil
             contentScope = nextContentScope
         }
         if scope != nextScope || filterScope != filter {
@@ -248,13 +231,17 @@ struct OathAssetRoute: Hashable {
         }
         let visibleLimit = limit
         let wholeWallet = networkID == nil && accountID == nil && assetID == nil && query.isEmpty && filter == .init()
-        if wholeWallet, let seed, seed.walletID == walletID, seed.currency == currency {
+        let matchesAsset = assetScope.map { $0.networkID == networkID && $0.accountID == accountID && $0.assetID == assetID } == true
+        let cacheable = wholeWallet || (matchesAsset && query.isEmpty && filter == .init())
+        if cacheable, let seed, (!seed.isPreview || !hasCurrentPage), seed.asset == assetScope, seed.walletID == walletID, seed.currency == currency, seed.accountPath == accountPath {
             let firstPage = seed.items.prefix(OathHomeHistorySnapshot.pageSize)
             // Keep a paged list in place on re-entry. If the front of the list
             // changed off-tab, use the saved first page until SQL replaces the full window.
             if visibleLimit == OathHomeHistorySnapshot.pageSize || !items.starts(with: firstPage)
                 || (seed.items.count <= OathHomeHistorySnapshot.pageSize && items.count != seed.items.count) {
                 accept(seed.items, currency: currency, limit: OathHomeHistorySnapshot.pageSize)
+                hasCurrentPage = !seed.isPreview
+                assetPage = seed.asset == nil ? nil : seed
             }
         }
         failed = false
@@ -278,13 +265,15 @@ struct OathAssetRoute: Hashable {
                 guard !Task.isCancelled, requestID == request else { return }
                 for try await page in db.observeChainHistory(walletID: walletID, networkID: networkID,
                     accountID: accountID, assetID: assetID, currency: currency, limit: visibleLimit + 1,
-                    search: query, filter: filter, localeIdentifier: localeIdentifier) {
+                    search: query, filter: filter, localeIdentifier: localeIdentifier, homeScope: accountID == nil, prepareReceipts: true) {
                     guard !Task.isCancelled, requestID == request else { return }
                     deadline.cancel()
                     accept(page, currency: currency, limit: visibleLimit)
-                    if wholeWallet {
-                        remember(.init(walletID: walletID, currency: currency, localeIdentifier: localeIdentifier,
-                                       items: Array(page.prefix(OathHomeHistorySnapshot.pageSize + 1))))
+                    if cacheable {
+                        let saved = OathHomeHistorySnapshot(walletID: walletID, currency: currency, localeIdentifier: localeIdentifier,
+                            items: Array(page.prefix(OathHomeHistorySnapshot.pageSize + 1)), accountPath: accountPath, asset: assetScope)
+                        if assetScope != nil { assetPage = saved }
+                        remember(saved)
                     }
                 }
             } catch {

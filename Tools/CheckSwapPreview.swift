@@ -81,6 +81,46 @@ import OathAnkr
         print("Passed payout review precision, minimum rounding, tiny and large amounts, localized digits and fees.")
     }
 
+    static func checkQuoteValues() throws {
+        let data = Data(#"""
+        {"fromChainId":56,"toChainId":56,"fromToken":{"chainId":56,"address":"native","decimals":18},
+        "toToken":{"chainId":56,"address":"usdt","decimals":7},"fromAmount":"2000000000000000000",
+        "toAmount":"11045223981","toAmountMin":"11000000000","steps":[],"fromAmountUSD":"1107.33","toAmountUSD":"1104.54"}
+        """#.utf8)
+        let route = try JSONDecoder().decode(OathLiFiRoutes.Route.self, from: data)
+        let us = Locale(identifier: "en_US")
+        func values(currency: String = "USD", fx: Decimal? = nil, prepared: String? = nil) -> OathSwapQuoteValues {
+            OathSwapQuoteValues(route: route, receiveAtomic: prepared, payPrice: nil, receivePrice: nil,
+                                currency: currency, exchangeRate: fx)!
+        }
+        let usd = values()
+        precondition(usd.receiveUnits == "1104.5223981" && usd.rateText(locale: us) == "552.2611")
+        precondition(usd.fiatPerInput == Decimal(string: "552.27"))
+        let estimate = usd.estimatedFiat(locale: us) { $0.formatted(.currency(code: "USD").locale(us)) }
+        precondition(estimate == "≈$1,104.54 (-0.25%)", estimate ?? "missing valuation")
+        let eur = values(currency: "EUR", fx: Decimal(string: "0.8"))
+        precondition(eur.receiveFiat == Decimal(string: "883.632") && eur.valueChange == usd.valueChange)
+        precondition(eur.rateText(locale: .init(identifier: "de_DE")) == "552,2611")
+        let offline = values(currency: "EUR")
+        precondition(offline.receiveFiat == nil && offline.valueChange == nil && offline.outputPerInput == usd.outputPerInput)
+        let prepared = values(prepared: "22090447962")
+        precondition(prepared.receiveFiat == usd.receiveFiat! * 2 && prepared.outputPerInput == usd.outputPerInput! * 2)
+        precondition(prepared.estimatedFiat(locale: us, money: { _ in "local" })?.contains("(+99.50%)") == true)
+        var unpriced = route
+        unpriced.fromAmountUSD = nil
+        unpriced.toAmountUSD = nil
+        let onePrice = OathSwapQuoteValues(route: unpriced, receiveAtomic: "1", payPrice: nil, receivePrice: 2,
+                                           currency: "EUR", exchangeRate: nil)!
+        precondition(onePrice.valueChange == nil && onePrice.rateText(locale: us) == "0.00000005")
+        precondition(onePrice.estimatedFiat(locale: us, money: { _ in "< €0.01" }) == "< €0.01")
+        let tokenPrices = try JSONDecoder().decode(OathLiFiRoutes.Route.self, from: Data(
+            String(decoding: data, as: UTF8.self).replacingOccurrences(of: #""address":"usdt""#, with: #""address":"usdt","priceUSD":"1""#).utf8))
+        let local = OathSwapQuoteValues(route: tokenPrices, receiveAtomic: "40000000", payPrice: 4, receivePrice: nil,
+                                       currency: "EUR", exchangeRate: 2)!
+        precondition(local.receiveFiat == 8 && local.fiatPerInput == 4 && local.payFiat == 8)
+        precondition(local.estimatedFiat(locale: us, money: { _ in "local" }) == "≈local (0.00%)")
+    }
+
     static func checkNativeConfirmation(source: OathSwapAsset, destination: OathSwapAsset) throws {
         let owner = "0x" + String(repeating: "4", count: 40)
         let recipient = "0x" + String(repeating: "5", count: 40)
@@ -469,6 +509,7 @@ import OathAnkr
         try await checkCeloAllowance()
         try await checkReadCancellation()
         checkPayoutAmounts()
+        try checkQuoteValues()
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [ProviderFixture.self]
         let catalog = makeCatalog(session: URLSession(configuration: config), evm: [1: .ethereum, 56: .bnb, 25: .cronos])

@@ -5,18 +5,23 @@ enum StellarSwapPayout {
     /// Read protocol events from finalized metadata, not optional diagnostic logs.
     /// v4 also emits these events for classic assets and native XLM.
     static func matches(_ value: StellarJSON, hash: String, recipient: String, reference: String, amount: String) throws -> Bool {
+        let credit = try Self.credit(value, hash: hash, recipient: recipient, reference: reference, amount: amount)
+        return SwapPayoutEvidence.isExactCredit(credit, amount: amount)
+    }
+
+    static func credit(_ value: StellarJSON, hash: String, recipient: String, reference: String, amount: String, decimals: Int? = nil) throws -> String? {
         guard value["status"].string == "SUCCESS", value["txHash"].string == hash,
               let ledger = value["ledger"].integer, ledger > 0,
               let timestamp = value["createdAt"].string.flatMap(TimeInterval.init), timestamp > 0,
               let encoded = value["resultMetaXdr"].string, let bytes = Data(base64Encoded: encoded),
-              bytes.count <= 2_000_000 else { return false }
+              bytes.count <= 2_000_000 else { return nil }
         let metadata = try XDRDecoder.decode(TransactionMetaXDR.self, data: bytes)
         guard try Data(XDREncoder.encode(metadata)) == bytes else { throw StellarSendError.malformed }
         let events: [ContractEventXDR]
         switch metadata {
         case .transactionMetaV4(let meta): events = meta.operations.flatMap(\.events)
         case .transactionMetaV3(let meta): events = meta.sorobanMeta?.events ?? []
-        default: return false // Older classic receipts use indexed history.
+        default: return nil // Older classic receipts use indexed history.
         }
         let owner = try StellarIdentity.address(recipient)
         let token = try StellarIdentity.reference(reference)
@@ -41,6 +46,6 @@ enum StellarSwapPayout {
                 if parsed.direction == "outgoing" { debits.append(parsed.amount) }
             }
         }
-        return try SwapPayoutEvidence.matches(credits: credits, debits: debits, amount: amount)
+        return try SwapPayoutEvidence.netCredit(credits: credits, debits: debits, amount: amount, decimals: decimals)
     }
 }

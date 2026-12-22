@@ -19,6 +19,36 @@ final class EVMHistoryBridgeTests: XCTestCase {
         }
         XCTAssertEqual(try classify("bsc",chain:56)?.amount,"100000000000000000000")
     }
+
+    func testLayerSwapReportsRoundedUSDTButReceiptKeepsExactCredit() async throws {
+        let evidence = try fixture("layerswap-bnb-usdt-credit")
+        let hash = "0xacdec4be38ed04af3ea3aba2c928c5d136deb7a55b553fa5ad5b55960aea44f8"
+        let usdt = "0x55d398326f99059ff775485246999027b3197955"
+        let reported = "20936345858970950000", actual = "20936345858970948108"
+        XCTAssertEqual(try evidence.payoutCredit(hash: hash, chainID: 56, reference: usdt, recipient: owner, amount: reported), .received(actual))
+        XCTAssertEqual(try evidence.payoutCredit(hash: hash, chainID: 1, reference: usdt, recipient: owner, amount: reported), .unmatched)
+        XCTAssertEqual(try evidence.payoutCredit(hash: hash, chainID: 56, reference: usdt, recipient: owner, amount: "20936345858970960000"), .unmatched)
+        XCTAssertEqual(try evidence.payoutCredit(hash: hash, chainID: 56, reference: usdt, recipient: usdt, amount: reported), .unmatched)
+        if ProcessInfo.processInfo.environment["OATH_LIVE_LAYERSWAP_RECEIPT"] == "1" {
+            let client = try EVMSendClient(network: .bnb, endpoints: [try XCTUnwrap(URL(string: "https://bsc-rpc.publicnode.com"))])
+            let credit = try await client.confirmedBridgeCredit(hash: hash, reference: usdt, recipient: owner, amount: reported)
+            XCTAssertEqual(credit?.amount, actual)
+            XCTAssertEqual(credit?.blockHash, evidence.receipt["blockHash"].string)
+        }
+    }
+    func testArcUSDCSystemLogProvesNativePayoutOnlyOnce() throws {
+        let evidence = try fixture("arc-native-payout")
+        let hash = try XCTUnwrap(evidence.transaction["hash"].string)
+        let recipient = "0x153dff2dbd14eef590f8e79356000f220ce12ac7"
+        let amount = "58967239000000000000"
+        let sender = try XCTUnwrap(evidence.transaction["from"].string)
+        XCTAssertEqual(try evidence.uniswapPayout(hash: hash, chainID: 5042, sender: sender, recipient: recipient, reference: "native"), amount)
+        XCTAssertEqual(try evidence.payoutCredit(hash: hash, chainID: 5042, reference: "native", recipient: recipient, amount: amount), .received(amount))
+        XCTAssertEqual(try evidence.payoutCredit(hash: hash, chainID: 5042, reference: "native", recipient: recipient, amount: "58967239"), .needsTrace)
+        XCTAssertEqual(try evidence.payoutCredit(hash: hash, chainID: 5042, reference: "native", recipient: owner, amount: amount), .needsTrace)
+        XCTAssertEqual(try evidence.payoutCredit(hash: hash, chainID: 1, reference: "native", recipient: recipient, amount: amount), .unmatched)
+    }
+
     func testAcrossMatchesProtocolIdentityNotDifferentSourceAssetOrQuote() throws {
         let source = try XCTUnwrap(classify("optimism-source",chain:56))
         let destination = try XCTUnwrap(classify("optimism",chain:10))

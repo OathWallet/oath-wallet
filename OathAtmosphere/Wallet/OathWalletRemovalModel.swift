@@ -43,7 +43,7 @@ struct OathWalletRemovalAction: Equatable, Sendable {
         let token = generation
         work = Task { [weak self, session] in
             await OathDiagnostics.$operationID.withValue(UUID()) {
-                await OathDiagnostics.$chain.withValue(target.selection.family == .solana ? "solana" : nil) {
+                await OathDiagnostics.$chain.withValue(target.selection.family == .evm ? nil : target.selection.family.rawValue) {
                     var digits = digits
                     defer { if digits != nil { _ = digits!.withUnsafeMutableBytes { $0.initializeMemory(as: UInt8.self, repeating: 0) } } }
                     do {

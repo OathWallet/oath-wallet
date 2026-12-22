@@ -25,6 +25,10 @@ public struct BridgePayout: Sendable {
     /// A provider can quote a different representation of that same native coin.
     public func ledgerUnits(isEVM: Bool) throws -> BridgePayout {
         let decimals = isEVM && asset.reference == "native" ? 18 : asset.decimals
+        return try scaled(to: decimals)
+    }
+
+    public func scaled(to decimals: Int) throws -> BridgePayout {
         return BridgePayout(asset: AssetRecord(id: asset.id, networkID: asset.networkID, reference: asset.reference,
             name: asset.name, symbol: asset.symbol, decimals: decimals), recipient: recipient, hash: hash,
             amount: try HistoryAtomicScale.amount(amount, from: asset.decimals, to: decimals), blockHash: blockHash)
@@ -159,17 +163,28 @@ extension OathDatabase {
     }
 
     public func hasIndexedBridgePayout(_ payout: BridgePayout, sourceAccountID: String) async throws -> Bool {
+        try await indexedBridgeCredit(payout, sourceAccountID: sourceAccountID)?.amount == payout.amount
+    }
+
+    public func indexedBridgeCredit(_ payout: BridgePayout, sourceAccountID: String) async throws -> BridgePayout? {
         try await pool.read { db in
-            try Bool.fetchOne(db, sql: """
-                SELECT EXISTS(SELECT 1 FROM transactions t JOIN visibleActivity a ON a.transactionID=t.id
+            guard let row = try Row.fetchOne(db, sql: """
+                SELECT oath_history_net(a.amountAtomic,a.direction) AS received, t.blockHash
+                    FROM transactions t JOIN visibleActivity a ON a.transactionID=t.id
                     JOIN walletAccounts dst ON dst.id=a.accountID JOIN assets token ON token.id=a.assetID
+                    JOIN networks n ON n.id=t.networkID AND n.id=dst.networkID AND n.id=token.networkID
                     LEFT JOIN transactionEvidence e ON e.transactionID=t.id AND e.accountID=dst.id
                     WHERE t.networkID=? AND t.hash=? AND COALESCE(e.outcome,t.state)='confirmed'
-                      AND dst.walletID=(SELECT walletID FROM walletAccounts WHERE id=?) AND dst.address=?
+                      AND dst.walletID=(SELECT walletID FROM walletAccounts WHERE id=?)
+                      AND (dst.address=? OR (n.family='evm' AND lower(dst.address)=lower(?)))
                       AND a.direction IN ('incoming','outgoing') AND token.reference=? AND token.decimals=?
-                    GROUP BY t.id,dst.id,token.id HAVING oath_history_net(a.amountAtomic,a.direction)=?)
+                    GROUP BY t.id,dst.id,token.id
                 """, arguments: [payout.asset.networkID,payout.hash,sourceAccountID,payout.recipient,
-                                 payout.asset.reference,payout.asset.decimals,payout.amount]) == true
+                                 payout.recipient,payout.asset.reference,payout.asset.decimals]),
+                  let actual: String = row["received"], SwapPayoutEvidence.matchesReportedAmount(payout.amount, actual: actual, decimals: payout.asset.decimals)
+            else { return nil }
+            return BridgePayout(asset: payout.asset, recipient: payout.recipient, hash: payout.hash,
+                               amount: actual, blockHash: row["blockHash"])
         }
     }
 

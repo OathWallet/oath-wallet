@@ -49,7 +49,77 @@ public struct TransactionDetails: Equatable, Sendable {
     public var relatedTransactions: [ChainHistoryItem] = []
 }
 
+/// Immutable first-frame data carried by an indexed history row. Swap projections
+/// inside the snapshot are plain rows. Route members carry only their own receipt.
+public final class HistoryReceiptSnapshot: Sendable, Equatable {
+    public let details: TransactionDetails
+    public let currency: String
+
+    init(_ details: TransactionDetails, currency: String) {
+        self.details = details
+        self.currency = currency
+    }
+
+    public static func == (lhs: HistoryReceiptSnapshot, rhs: HistoryReceiptSnapshot) -> Bool {
+        lhs === rhs || (lhs.currency == rhs.currency && lhs.details == rhs.details)
+    }
+}
+
 extension OathDatabase {
+    static let receiptEvidenceTables = [
+        "bitcoinTransactions", "bitcoinWallets", "bitcoinHistory", "bitcoinAddresses", "bitcoinSendPlans",
+        "ankrSync", "arcSync", "robinhoodSync", "hyperevmSync", "indexedEVMSync", "nearTransactions", "tronTransactions"
+    ]
+
+    /// Batch visibility and movement lookups per account, keeping the original page order.
+    static func preparingReceipts(_ db: Database, page: [ChainHistoryItem], currency: String) throws -> [ChainHistoryItem] {
+        var entriesByAccount: [String: [String: [HistoryEntry]]] = [:]
+        for (accountID, items) in Dictionary(grouping: page, by: { $0.entry.accountID }) {
+            let ids = Array(Set(items.map { $0.entry.transactionID }))
+            var byTransaction: [String: [HistoryEntry]] = [:]
+            for start in stride(from: 0, to: ids.count, by: 200) {
+                let entries = try receiptEntries(db, accountID: accountID, ids: ids[start..<min(start + 200, ids.count)])
+                for entry in entries { byTransaction[entry.transactionID, default: []].append(entry) }
+            }
+            entriesByAccount[accountID] = byTransaction
+        }
+        return page.map { item in
+            preparingReceipt(db, item: item, currency: currency, entries: entriesByAccount[item.entry.accountID]?[item.entry.transactionID] ?? [])
+        }
+    }
+
+    private static func receiptEntries(_ db: Database, accountID: String, ids: ArraySlice<String>,
+                                       includeHidden: Bool = false) throws -> [HistoryEntry] {
+        let source = includeHidden ? "activity" : "visibleActivity"
+        let marks = Array(repeating: "?", count: ids.count).joined(separator: ",")
+        return try HistoryEntry.fetchAll(db.cachedStatement(sql: """
+            SELECT a.id,a.accountID,a.networkID,a.transactionID,a.assetID,a.direction,a.amountAtomic,
+                   a.counterparty,a.sortTimestamp AS timestamp,COALESCE(e.outcome,t.state) AS state,t.hash
+            FROM \(source) a JOIN transactions t ON t.id=a.transactionID
+            LEFT JOIN transactionEvidence e ON e.accountID=a.accountID AND e.transactionID=t.id
+            WHERE a.accountID=? AND a.transactionID IN (\(marks)) ORDER BY a.transactionID,a.id
+            """), arguments: StatementArguments([accountID] + ids))
+    }
+
+    // The list already resolved route membership in this read transaction. Reuse
+    // that projection instead of searching the entire wallet again for each row.
+    static func preparingReceipt(_ db: Database, item: ChainHistoryItem, currency: String, entries: [HistoryEntry]? = nil,
+                                 routeMember: Bool = false) -> ChainHistoryItem {
+        var prepared = item
+        do {
+            let entry = item.entry
+            let isRoute = !routeMember && (entry.direction == "swap" || entry.direction.hasPrefix("bridge"))
+            if let details = try transactionDetails(db, accountID: entry.accountID, transactionID: entry.transactionID,
+                currency: currency, assetID: entry.assetID, includeSwap: false, projectedSwap: isRoute ? item : nil, indexedEntries: entries) {
+                prepared.receipt = HistoryReceiptSnapshot(details, currency: currency)
+            }
+        } catch {
+            // A damaged historical record must not suppress its entire page.
+            OathDiagnostics.record(error, component: "history", operation: "prepare_receipt", context: ["chain": item.entry.networkID])
+        }
+        return prepared
+    }
+
     public func transactionDetails(accountID: String, transactionID: String, currency: String = "USD", assetID: String? = nil, includeSwap: Bool = true) async throws -> TransactionDetails? {
         try await pool.read { db in
             try Self.transactionDetails(db, accountID: accountID, transactionID: transactionID, currency: currency, assetID: assetID, includeSwap: includeSwap)
@@ -63,10 +133,10 @@ extension OathDatabase {
     }
 
     static func transactionDetails(_ db: Database, accountID: String, transactionID: String, currency: String, assetID: String? = nil,
-                                   publicOwner: String? = nil, includeHiddenActivity: Bool = false, includeSwap: Bool = true) throws -> TransactionDetails? {
-        let activitySource = includeHiddenActivity ? "activity" : "visibleActivity"
-        guard try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM \(activitySource) WHERE accountID=? AND transactionID=?)", arguments: [accountID, transactionID]) == true,
-              var tx = try TransactionRecord.fetchOne(db, key: transactionID) else { return nil }
+                                   publicOwner: String? = nil, includeHiddenActivity: Bool = false, includeSwap: Bool = true,
+                                   projectedSwap: ChainHistoryItem? = nil, indexedEntries: [HistoryEntry]? = nil) throws -> TransactionDetails? {
+        let movements = try indexedEntries ?? receiptEntries(db, accountID: accountID, ids: [transactionID], includeHidden: includeHiddenActivity)
+        guard let state = movements.first?.state, var tx = try TransactionRecord.fetchOne(db, key: transactionID) else { return nil }
         var asset = try AssetRecord.fetchOne(db, sql: "SELECT * FROM assets WHERE networkID=? AND reference='native'", arguments: [tx.networkID])
         if tx.networkID == "celo",
            let raw = try Data.fetchOne(db, sql: "SELECT detail FROM indexedEVMEvents WHERE accountID=? AND id=?", arguments: [accountID, tx.hash + ":external"]) {
@@ -90,30 +160,23 @@ extension OathDatabase {
         let fiat = try asset.flatMap { asset in
             try tx.feeAtomic.flatMap { try? AtomicAmount($0) }.flatMap { try value($0, asset) }
         }
-        let outcome = try String.fetchOne(db, sql: "SELECT outcome FROM transactionEvidence WHERE accountID=? AND transactionID=?",
-                                         arguments: [accountID, transactionID])
-        let transfers = try TransferRecord.fetchAll(db, sql: """
-            SELECT tr.* FROM transfers tr WHERE tr.transactionID=? AND EXISTS(
-                SELECT 1 FROM \(activitySource) a WHERE a.transactionID=tr.transactionID
-                    AND a.assetID=tr.assetID AND a.accountID=?) ORDER BY tr.eventIndex
-            """, arguments: [transactionID, accountID])
-        let parties = try transactionParties(db, accountID: accountID, transaction: tx, transfers: transfers, publicOwner: publicOwner, includeHiddenActivity: includeHiddenActivity)
-        let entries = try HistoryEntry.fetchAll(db, sql: """
-            SELECT a.id,a.accountID,a.networkID,a.transactionID,a.assetID,a.direction,
-                   a.amountAtomic,a.counterparty,a.sortTimestamp AS timestamp,? AS state,? AS hash
-            FROM \(activitySource) a WHERE a.accountID=? AND a.transactionID=?
-            """, arguments: [outcome ?? tx.state, tx.hash, accountID, transactionID])
-            .map { try Self.projectSelfTransferFee($0, db: db) }
-        let wallet = try String.fetchOne(db, sql: "SELECT walletID FROM walletAccounts WHERE id=?", arguments: [accountID]) ?? ""
+        let assetIDs = Set(movements.map(\.assetID))
+        let transfers = try TransferRecord.fetchAll(db.cachedStatement(sql: """
+            SELECT * FROM transfers WHERE transactionID=? ORDER BY eventIndex
+            """), arguments: [transactionID]).filter { assetIDs.contains($0.assetID) }
+        let parties = try transactionParties(db, accountID: accountID, transaction: tx, transfers: transfers,
+                                            movements: movements, publicOwner: publicOwner)
+        let entries = try movements.map { try projectSelfTransferFee($0, db: db) }
+        let wallet = includeSwap || projectedSwap != nil
+            ? try String.fetchOne(db, sql: "SELECT walletID FROM walletAccounts WHERE id=?", arguments: [accountID]) ?? "" : ""
         var routes = HistoryFilter()
         routes.directions = [.swap]
         let swap = includeSwap ? try readChainHistory(db, walletID: wallet, networkID: tx.networkID, accountID: accountID,
             assetID: assetID, currency: currency, before: nil, limit: 1, search: "", filter: routes,
-            localeIdentifier: "en_US_POSIX", transactionID: transactionID).first : nil
+            localeIdentifier: "en_US_POSIX", transactionID: transactionID).first : projectedSwap
         let related = try swap.map {
             try relatedSwapTransactions(db, swap: $0, walletID: wallet, accountID: accountID, transactionID: transactionID, currency: currency)
         } ?? []
-        let state = outcome ?? tx.state
         let sameChainSwap = swap?.entry.direction == "swap" && swap?.entry.accountID == accountID ? swap?.entry : nil
         let total = try receiptTotal(db, transaction: tx, state: state, entries: entries, transfers: transfers,
                                      feeAsset: asset, parties: parties, executedSwap: sameChainSwap, value: value)
@@ -128,7 +191,7 @@ extension OathDatabase {
                   AND e.outcome IN ('replaced','canceled') ORDER BY original.hash
                 """, arguments: [accountID, tx.hash]) : [],
             feeFiatValue: fiat, totalAmount: total,
-            confirmations: try transactionConfirmations(db, accountID: accountID, transaction: tx, state: outcome ?? tx.state),
+            confirmations: try transactionConfirmations(db, accountID: accountID, transaction: tx, state: state),
             inputs: parties.inputs, outputs: parties.outputs, swap: swap, historyEntries: entries, relatedTransactions: related)
     }
 
@@ -137,22 +200,25 @@ extension OathDatabase {
         guard swap.id.hasPrefix("exchange:") else { return [] }
         // The root receipt already shows its source transaction. Selecting a child
         // opens the normal receipt without projecting the route a second time.
-        let rows = try Row.fetchAll(db, sql: """
+        let group = String(swap.id.dropFirst("exchange:".count))
+        let ctes = Schema.nativeSwapHistoryCTEs(walletScoped: true, groupScoped: true)
+        let rows = try Row.fetchAll(db, sql: ctes + """
+
             SELECT a.id,a.accountID,a.networkID,a.transactionID,a.assetID,a.direction,a.amountAtomic,a.counterparty,
                    a.sortTimestamp AS timestamp,COALESCE(e.outcome,t.state) AS state,t.hash,m.role
-            FROM nativeSwapHistoryMembers m JOIN visibleActivity a
+            FROM members m JOIN visibleActivity a
                 ON a.accountID=m.accountID AND a.transactionID=m.transactionID AND a.assetID=m.assetID
             JOIN transactions t ON t.id=m.transactionID
             LEFT JOIN transactionEvidence e ON e.accountID=m.accountID AND e.transactionID=m.transactionID
-            WHERE m.walletID=? AND 'exchange:'||m.groupID=? AND NOT (m.accountID=? AND m.transactionID=?)
+            WHERE NOT (m.accountID=? AND m.transactionID=?)
             ORDER BY t.timestamp,m.transactionID,(m.assetID=?) DESC,(m.role='payout') DESC,a.id
-            """, arguments: [walletID, swap.id, accountID, transactionID, swap.holding.assetID])
+            """, arguments: [walletID, group, accountID, transactionID, swap.holding.assetID])
         var seen = Set<String>(), result: [ChainHistoryItem] = []
         for row in rows {
             let entry = try Self.projectSelfTransferFee(HistoryEntry(row: row), db: db)
             guard seen.insert(entry.accountID + ":" + entry.transactionID).inserted,
                   let holding = try historyHolding(db, accountID: entry.accountID, assetID: entry.assetID, currency: currency) else { continue }
-            result.append(ChainHistoryItem(entry: entry, holding: holding))
+            result.append(preparingReceipt(db, item: ChainHistoryItem(entry: entry, holding: holding), currency: currency, routeMember: true))
         }
         return result
     }
@@ -228,7 +294,7 @@ extension OathDatabase {
     /// sender/recipient record. Preserve every known address without choosing a
     /// random Bitcoin input or using an HD account's representative address.
     private static func transactionParties(_ db: Database, accountID: String, transaction tx: TransactionRecord,
-                                          transfers: [TransferRecord], publicOwner: String? = nil, includeHiddenActivity: Bool = false) throws -> ReceiptParties {
+                                          transfers: [TransferRecord], movements: [HistoryEntry], publicOwner: String? = nil) throws -> ReceiptParties {
         var from = Set(transfers.map(\.fromAddress).filter { !$0.isEmpty })
         var to = Set(transfers.map(\.toAddress).filter { !$0.isEmpty })
         if let network = UTXONetwork(rawValue: tx.networkID) {
@@ -330,8 +396,7 @@ extension OathDatabase {
             // A zero net balance change is not evidence of a self-transfer.
             else if direction == "self", peer == owner { from.insert(owner); to.insert(owner) }
         }
-        let activitySource = includeHiddenActivity ? "activity" : "visibleActivity"
-        for row in try ActivityRecord.fetchAll(db, sql: "SELECT * FROM \(activitySource) WHERE accountID=? AND transactionID=?", arguments: [accountID, tx.id]) {
+        for row in movements {
             if tx.networkID == "solana" {
                 // Solana derivations share an account record. Match the owner
                 // attached to this activity, never its representative address.

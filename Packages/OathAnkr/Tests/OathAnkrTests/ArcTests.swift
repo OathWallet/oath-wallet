@@ -15,6 +15,8 @@ private actor ArcTransport: AnkrTransport {
     let badLabels: Bool, badDecimals: Bool, malformedDecimals: Bool
     let wrongChain:Bool, badIDs:Bool, badToken:Bool, badMirror:Bool, failPrimary:Bool, reorg:Bool
     var requests:[URLRequest] = []; var reads = 0
+    private var throttleToken = false
+    func throttlePrimaryToken() { throttleToken = true }
     init(wrongChain:Bool = false,badIDs:Bool = false,badToken:Bool = false,badMirror:Bool = false,failPrimary:Bool = false,reorg:Bool = false, badLabels: Bool = false, badDecimals: Bool = false, malformedDecimals: Bool = false) {
         self.malformedDecimals = malformedDecimals
         self.badLabels = badLabels; self.badDecimals = badDecimals
@@ -34,6 +36,9 @@ private actor ArcTransport: AnkrTransport {
             case "eth_getBalance": value = "0x20000000000001"
             case "eth_call":
                 let input = params[0] as! [String:Any], data = input["data"] as! String, ref = input["to"] as! String
+                if throttleToken && request.url?.host == "arc-mainnet.g.alchemy.com" && ref == arcToken && data.hasPrefix("0x70a08231") {
+                    return ["jsonrpc":"2.0","id":call["id"]!,"error":["code":429,"message":"rate limited"]]
+                }
                 if ref == arcToken && ((badLabels && ["0x06fdde03", "0x95d89b41"].contains(data)) || (badDecimals && data == "0x313ce567")) {
                     return ["jsonrpc": "2.0", "id": call["id"]!, "error": ["code": 3, "message": "execution reverted"]]
                 }
@@ -122,7 +127,8 @@ final class ArcTests: XCTestCase, @unchecked Sendable {
         }
         try await Task.sleep(for: .milliseconds(100))
         let events = await sink.events
-        XCTAssertEqual(events.count, 2, "Required decimals and invalid sender remain; optional labels do not report")
+        XCTAssertEqual(events.map(\.operation).sorted(), ["arc_history_validation", "provider_response"],
+                       "Only the required decimals and invalid sender should report")
         let event = try XCTUnwrap(events.first { $0.operation == "provider_response" })
         XCTAssertEqual(event.context["stage"], "token_decimals")
         XCTAssertEqual(event.context["method"], "eth_call")
@@ -190,6 +196,21 @@ final class ArcTests: XCTestCase, @unchecked Sendable {
         let inventory = try await ArcClient(transport:ArcTransport(badToken:true)).inventory(owner:arcOwner,references:[arcToken],tracked:[token])
         XCTAssertFalse(inventory.complete); XCTAssertNil(inventory.holdings.last?.amount)
         XCTAssertEqual(inventory.holdings.first?.amount,"9007199254740993")
+    }
+    func testRateLimitedTokenInsideSuccessfulBatchRetriesAtPinnedBlock() async throws {
+        let feed = ArcTransport()
+        await feed.throttlePrimaryToken()
+        let client = try ArcClient(alchemyAPIKey: "fixture", transport: feed)
+        let result = try await client.inventory(owner: arcOwner, references: [arcToken])
+        XCTAssertTrue(result.complete)
+        XCTAssertEqual(result.holdings.first { $0.token.reference == arcToken }?.amount, "123456789")
+        let requests = await feed.requests
+        let secondary = try XCTUnwrap(requests.first { $0.url?.host == "rpc.blockdaemon.mainnet.arc.io" })
+        let batch = try JSONDecoder().decode(SolanaJSON.self, from: XCTUnwrap(secondary.httpBody))
+        let primary = try requests.filter { $0.url?.host == "arc-mainnet.g.alchemy.com" }.map {
+            try JSONDecoder().decode(SolanaJSON.self, from: XCTUnwrap($0.httpBody))
+        }
+        XCTAssertTrue(primary.contains(batch))
     }
     func testFallbackStaysOnMainnetAndRejectsTestnet() async throws {
         let transport = ArcTransport(failPrimary:true)

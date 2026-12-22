@@ -7,6 +7,7 @@ public struct BitcoinAccountState: Sendable, Equatable {
     public let descriptor: BitcoinWalletDescriptor
     public let preferredType: BitcoinAddressType
     public let requiredThrough: [String: UInt32]
+    public let lastUsed: [String: UInt32]
     public let lastSuccess: Date?
     public let failure: String?
     public let tipHeight: Int64?
@@ -79,12 +80,21 @@ extension OathDatabase {
             let descriptor = try JSONDecoder().decode(BitcoinWalletDescriptor.self, from: row["descriptor"])
             guard let type = BitcoinAddressType(rawValue: row["preferredType"]) else { throw StoreError.conflictingIdentity }
             var required: [String: UInt32] = [:]
-            for item in try Row.fetchAll(db, sql: "SELECT branchID,MAX(addressIndex) AS addressIndex FROM bitcoinAddresses WHERE accountID=? AND (used=1 OR issued=1) GROUP BY branchID", arguments: [accountID]) {
+            var lastUsed: [String: UInt32] = [:]
+            for item in try Row.fetchAll(db, sql: """
+                SELECT branchID, MAX(addressIndex) AS addressIndex,
+                       MAX(CASE WHEN used=1 THEN addressIndex END) AS lastUsed
+                FROM bitcoinAddresses WHERE accountID=? AND (used=1 OR issued=1) GROUP BY branchID
+                """, arguments: [accountID]) {
                 let stored: Int64 = item["addressIndex"]
                 guard let index = UInt32(exactly: stored) else { throw StoreError.invalidValue("address index") }
                 required[item["branchID"]] = index
+                if let used: Int64 = item["lastUsed"] {
+                    guard let last = UInt32(exactly: used) else { throw StoreError.invalidValue("address index") }
+                    lastUsed[item["branchID"]] = last
+                }
             }
-            return .init(descriptor: descriptor, preferredType: type, requiredThrough: required,
+            return .init(descriptor: descriptor, preferredType: type, requiredThrough: required, lastUsed: lastUsed,
                          lastSuccess: (row["lastSuccess"] as Double?).map(Date.init(timeIntervalSince1970:)), failure: row["failure"],
                          tipHeight: row["tipHeight"], confirmed: row["confirmed"], unconfirmed: row["unconfirmed"])
         }
@@ -260,31 +270,22 @@ extension OathDatabase {
         }
     }
 
-    /// Unified, wallet-wide coin pool, including confirmed and zero-confirmation
-    /// incoming/change outputs, regardless of the Receive type or network. A send
-    /// must have fresh verified discovery before reserving these outputs. Existing global
-    /// outpoint reservations prevent two wallets from spending the same coin.
-    /// Read the whole sender snapshot from one committed database version. The
-    /// scan's original timestamp and reservation-aware spendable set are retained.
+    /// Take the selected sender's balances, reservations and scan timestamp
+    /// from the same committed snapshot across all of its receive/change branches.
     public func bitcoinSenderSnapshot(walletID: String, sender: String, network: UTXONetwork, now: Date = .now) async throws -> SendSenderSnapshot {
         try await pool.read { db in
-            let accounts = try Self.accounts(db, walletID: walletID).filter { $0.networkID == network.rawValue }
-            guard accounts.contains(where: { $0.address == sender }) else { throw StoreError.conflictingIdentity }
-            let rows = try Row.fetchAll(db, sql: """
-                SELECT w.* FROM walletAccounts a JOIN bitcoinWallets w ON w.accountID=a.id
-                WHERE a.walletID=? AND a.networkID=?
-                """, arguments: [walletID, network.rawValue])
-            guard rows.count == accounts.count else { throw StoreError.staleSync }
-            var gross: Int64 = 0, spendable: Int64 = 0, observed = now
-            for row in rows {
-                guard let success: Double = row["lastSuccess"], (0...30).contains(now.timeIntervalSince1970 - success),
-                      (row["failure"] as String?) == nil, (row["scanID"] as String?) == nil else { throw StoreError.staleSync }
-                let confirmed: Int64 = row["confirmed"], unconfirmed: Int64 = row["unconfirmed"]
-                let total = confirmed.addingReportingOverflow(unconfirmed)
-                guard !total.overflow, total.partialValue >= 0, gross <= Int64.max - total.partialValue else { throw StoreError.conflictingIdentity }
-                gross += total.partialValue; observed = min(observed, Date(timeIntervalSince1970: success))
-            }
-            for item in try Self.bitcoinSpendableOutputs(walletID: walletID, now: now, network: network, db: db) {
+            guard let accountID = try String.fetchOne(db, sql: """
+                SELECT id FROM walletAccounts WHERE walletID=? AND networkID=? AND address=?
+                """, arguments: [walletID, network.rawValue, sender]) else { throw StoreError.conflictingIdentity }
+            guard let row = try Row.fetchOne(db, sql: "SELECT * FROM bitcoinWallets WHERE accountID=?", arguments: [accountID]),
+                  let success: Double = row["lastSuccess"], (0...30).contains(now.timeIntervalSince1970 - success),
+                  (row["failure"] as String?) == nil, (row["scanID"] as String?) == nil else { throw StoreError.staleSync }
+            let confirmed: Int64 = row["confirmed"], unconfirmed: Int64 = row["unconfirmed"]
+            let total = confirmed.addingReportingOverflow(unconfirmed)
+            guard !total.overflow, total.partialValue >= 0 else { throw StoreError.conflictingIdentity }
+            let gross = total.partialValue, observed = Date(timeIntervalSince1970: success)
+            var spendable: Int64 = 0
+            for item in try Self.bitcoinSpendableOutputs(walletID: walletID, now: now, network: network, accountID: accountID, db: db) {
                 guard item.output.value >= 0, spendable <= Int64.max - item.output.value else { throw StoreError.conflictingIdentity }
                 spendable += item.output.value
             }
@@ -293,9 +294,9 @@ extension OathDatabase {
         }
     }
 
-    public func bitcoinSpendableOutputs(walletID: String, now: Date = .now, network: UTXONetwork = .bitcoin) async throws -> [BitcoinSpendableOutput] {
+    public func bitcoinSpendableOutputs(walletID: String, now: Date = .now, network: UTXONetwork = .bitcoin, accountID: String? = nil) async throws -> [BitcoinSpendableOutput] {
         try await pool.read { db in
-            try Self.bitcoinSpendableOutputs(walletID: walletID, now: now, network: network, db: db)
+            try Self.bitcoinSpendableOutputs(walletID: walletID, now: now, network: network, accountID: accountID, db: db)
         }
     }
 

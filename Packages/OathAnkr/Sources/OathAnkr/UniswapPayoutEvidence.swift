@@ -20,6 +20,7 @@ extension EVMHistoryEvidence {
               let logs = r["logs"].array, logs.count <= 2048 else { return nil }
         if let raw = tx["chainId"].string, try AnkrQuantity.decimal(raw) != String(chainID) { return nil }
         var credits = "0", debits = "0", wrapping = "0", seen: [String: SolanaJSON] = [:]
+        let transferEmitter = Self.payoutTransferEmitter(reference: reference, chainID: chainID)
         let wrapped = wrapped?.lowercased()
         let isWrap = kind == "wrap" && target == wrapped && reference.lowercased() == wrapped && sender == owner && tx["input"].string == "0xd0e30db0"
         let isUnwrap = try kind == "unwrap" && target == wrapped && reference == "native" && sender == owner &&
@@ -33,7 +34,7 @@ extension EVMHistoryEvidence {
             seen[index] = log
             let address = log["address"].string?.lowercased(), topics = log["topics"].array?.compactMap(\.string) ?? []
             guard let raw = log["data"].string, raw.count == 66 else { continue }
-            if address == reference.lowercased(), topics.count == 3, topics[0] == EVMHistorySwap.transferTopic {
+            if let transferEmitter, address == transferEmitter, topics.count == 3, topics[0] == EVMHistorySwap.transferTopic {
                 let amount = try AnkrQuantity.decimal(raw)
                 if Self.uniswapTopicAddress(topics[1]) == owner { debits = try EVMSendAmount.add(debits, amount) }
                 if Self.uniswapTopicAddress(topics[2]) == owner { credits = try EVMSendAmount.add(credits, amount) }
@@ -51,7 +52,7 @@ extension EVMHistoryEvidence {
             if isWrap, !EVMSendAmount.less(credits, debits), try EVMSendAmount.subtract(credits, debits) == expected, expected != "0" { return expected }
             return nil
         }
-        if reference == "native" {
+        if reference == "native", transferEmitter == nil || credits == "0" {
             guard let movement = try trace?.movements(transaction: tx, receipt: r, owner: owner, chainID: chainID) else { return nil }
             credits = movement.credits; debits = movement.debits
         }

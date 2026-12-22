@@ -111,16 +111,11 @@ struct RefreshScreen: View {
 
     @ViewBuilder private var header: some View {
         if ring {
-            OathWalletSummaryLayout(viewportHeight: 850, bottomSafeAreaInset: 34) {
+            OathWalletSummaryLayout {
                 VStack(spacing: 12) {
-                    if name == "asset" {
-                        Circle().fill(.orange).frame(width: 56, height: 56)
-                            .background(TouchAnchor(identifier: "probe.balance.anchor"))
-                    } else {
-                        Text("Total Balance").font(.subheadline)
-                            .background(TouchAnchor(identifier: "probe.balance.anchor"))
-                    }
-                    Text("$1,234.56").font(.system(size: name == "home" ? 58 : 44, weight: .semibold))
+                    Text("Total Balance").font(.system(.subheadline, weight: .bold))
+                        .background(TouchAnchor(identifier: "probe.balance.anchor"))
+                    Text("$1,234.56").font(.system(size: 58, weight: .semibold))
                     Text(name == "home" ? "$0.00 (0.00%)" : "1.234 BTC").font(.title3)
                 }
                 HStack(spacing: 12) {

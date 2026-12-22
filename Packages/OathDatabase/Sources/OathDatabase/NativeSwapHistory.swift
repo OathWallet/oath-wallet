@@ -35,6 +35,15 @@ extension Schema {
         for data in try Data.fetchAll(db, sql: "SELECT payout FROM nativeSwapOrders WHERE payout IS NOT NULL") {
             try OathDatabase.storeSwapPayoutAsset(JSONDecoder().decode(NativeSwapPayout.self, from: data), db: db)
         }
+        let ctes = nativeSwapHistoryCTEs(walletScoped: false)
+        try db.execute(sql: "CREATE VIEW nativeSwapHistoryGroups AS " + ctes + "SELECT * FROM groups")
+        try db.execute(sql: "CREATE VIEW nativeSwapHistoryMembers AS " + ctes + "SELECT * FROM members")
+        try db.execute(sql: "CREATE VIEW walletSwapHistoryActivity AS " + ctes + nativeSwapActivitySQL(over: "indexedSwapHistoryActivity"))
+    }
+
+    // The asset query needs the same membership as the grouped rows. Sharing
+    // these CTEs lets SQLite compute route membership once in that read.
+    static func nativeSwapHistoryCTEs(walletScoped: Bool, groupScoped: Bool = false) -> String {
         let actions = """
             WITH signed AS (
                 SELECT o.*,COALESCE(o.routeID,o.id) AS groupID,t.id AS txID,t.timestamp AS txTime,
@@ -52,7 +61,8 @@ extension Schema {
                 JOIN walletAccounts owner ON owner.id=o.accountID AND owner.walletID=o.walletID AND owner.networkID=o.network
                 LEFT JOIN transactionEvidence e ON e.accountID=o.accountID AND e.transactionID=t.id
                 LEFT JOIN networks payoutChain ON payoutChain.id=json_extract(CAST(o.payout AS TEXT),'$.network')
-                WHERE o.stage='swap'
+                WHERE o.stage='swap' \(walletScoped ? "AND o.walletID=?" : "")
+                \(groupScoped ? "AND COALESCE(o.routeID,o.id)=?" : "")
             ), inputs AS (
                 SELECT o.*,asset.id AS inputID,
                     oath_history_scale(o.signedAmount,json_extract(CAST(o.receiptDetails AS TEXT),'$.decimals'),asset.decimals) AS scaledSignedAmount,
@@ -148,11 +158,12 @@ extension Schema {
             """
         // Shared materialized CTEs prevent SQLite expanding the same route and
         // ledger joins once per member branch and once per visible activity row.
-        let ctes = "WITH actions AS MATERIALIZED (\(actions)), groups AS MATERIALIZED (\(groups)), members AS MATERIALIZED (\(members)) "
-        try db.execute(sql: "CREATE VIEW nativeSwapHistoryGroups AS " + ctes + "SELECT * FROM groups")
-        try db.execute(sql: "CREATE VIEW nativeSwapHistoryMembers AS " + ctes + "SELECT * FROM members")
-        try db.execute(sql: "CREATE VIEW walletSwapHistoryActivity AS " + ctes + """
-            SELECT a.* FROM indexedSwapHistoryActivity a WHERE NOT EXISTS (
+        return "WITH actions AS MATERIALIZED (\(actions)), groups AS MATERIALIZED (\(groups)), members AS MATERIALIZED (\(members)) "
+    }
+
+    static func nativeSwapActivitySQL(over ledger: String) -> String {
+        """
+            SELECT a.* FROM \(ledger) a WHERE NOT EXISTS (
                 SELECT 1 FROM members m WHERE m.walletID=a.walletID
                     AND ((m.accountID=a.accountID AND m.transactionID=a.transactionID AND m.assetID=a.assetID)
                       OR (m.accountID=a.outputAccountID AND m.transactionID=a.outputTransactionID AND m.assetID=a.outputAssetID)))
@@ -164,8 +175,8 @@ extension Schema {
                    CASE WHEN g.hasPayout=1 THEN g.finalAccountID END,CASE WHEN g.hasPayout=1 THEN g.finalTxID END,
                    CASE WHEN g.hasPayout=1 THEN g.finalNetwork END,g.bridge,
                    CASE WHEN g.hasPayout=1 THEN g.finalHash END,CASE WHEN g.hasPayout=1 THEN g.finalOwner END,g.historyOutcome
-            FROM groups g;
-            """)
+            FROM groups g
+            """
     }
 }
 

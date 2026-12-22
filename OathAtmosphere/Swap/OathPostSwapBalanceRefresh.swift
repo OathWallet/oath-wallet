@@ -1,5 +1,6 @@
 import Foundation
 import OathAnkr
+import OathBitcoin
 import OathDatabase
 import OathDiagnostics
 
@@ -59,7 +60,13 @@ actor OathPostSwapBalanceRefresh {
         case .utxo:
             // UTXO sends may combine several address types on the same wallet.
             let accounts = try await database.accounts(walletID: job.walletID).filter { $0.networkID == job.networkID }
-            for account in accounts { try await OathBitcoinSync.shared.refresh(accountID: account.id, vault: vault, includeHistory: false) }
+            _ = try await BitcoinConcurrent.map(accounts.map(\.id), limit: 2) { id in
+                try await OathDiagnostics.$chain.withValue(job.networkID) {
+                    try await OathDiagnostics.$operationID.withValue(UUID()) {
+                        try await OathBitcoinSync.shared.refresh(accountID: id, vault: vault, includeHistory: false)
+                    }
+                }
+            }
         case .solana:
             let selected = try await database.solanaSigningAccount(accountID: account.id)
             guard selected.address == job.owner else { return false } // Never write one receive address's balance over another.

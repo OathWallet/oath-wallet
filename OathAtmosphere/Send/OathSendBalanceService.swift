@@ -16,7 +16,7 @@ enum OathSendBalanceService {
                           let asset = try await db.asset(networkID: id.chain, reference: id.reference),
                           asset.id == id.asset, asset.decimals == id.decimals else { throw OathWalletError.unavailable }
                     if let network = UTXONetwork(rawValue: id.chain) {
-                        return try await OathBitcoinSendService.service(for: network).prepareSender(walletID: id.wallet, sender: id.sender, vault: vault)
+                        return try await OathBitcoinSendService.service(for: network).prepareSender(walletID: id.wallet, accountID: id.account, sender: id.sender, vault: vault)
                     }
                     let evmMultisig = try await vault.evmMultisigPolicy(walletID: id.wallet)
                     if let network = EVMSendNetwork(rawValue: id.chain), id.chain != "arc" || evmMultisig != nil {

@@ -115,6 +115,31 @@ public struct IndexedEVMClient: Sendable {
             return (ordered.map { $0! }, result.raw)
         } catch { OathDiagnostics.record(error); await permits.release(); throw error }
     }
+    /// Positive evidence during an address-index outage. Zero nonce and balance
+    /// cannot rule out an incoming or token-only transaction.
+    public func nativeAccountEvidence(owners: [String]) async throws -> Set<String> {
+        guard owners.allSatisfy(AnkrQuantity.address) else { throw AnkrError.invalidAddress }
+        let size = (chain.batchLimit - 1) / 2
+        var used = Set<String>()
+        for start in stride(from: 0, to: owners.count, by: size) {
+            let batch = owners[start..<min(start + size, owners.count)]
+            var calls: [(String, [SolanaJSON])] = [("eth_chainId", [])]
+            for owner in batch {
+                let params: [SolanaJSON] = [.string(owner), .string("latest")]
+                calls.append(("eth_getTransactionCount", params))
+                calls.append(("eth_getBalance", params))
+            }
+            let (rows, _) = try await rpc(calls)
+            guard try ArcIdentity.amount(Self.result(rows[0])) == String(chain.chainID) else { throw AnkrError.wrongChain }
+            for (i, owner) in batch.enumerated() {
+                let nonce = try ArcIdentity.amount(Self.result(rows[1 + i * 2]))
+                let balance = try ArcIdentity.amount(Self.result(rows[2 + i * 2]))
+                if nonce != "0" || balance != "0" { used.insert(owner.lowercased()) }
+            }
+        }
+        return used
+    }
+
     private static func result(_ row: SolanaJSON) throws -> SolanaJSON {
         if let code = row["error"]["code"].text.flatMap(Int.init) {
             let error = AnkrError.rpc(code)
@@ -382,7 +407,9 @@ public struct IndexedEVMClient: Sendable {
         repeat {
             var params = try Self.cursor(cursor); params["type"] = .string("ERC-20")
             let response = try await index(path: "addresses/" + owner + "/tokens", params: params)
-            guard let items = response.value["items"].array, items.count <= (chain == .zerog ? 10_000 : 50) else { throw AnkrError.invalidResponse }
+            // Sei's grouped inventory and 0G are bounded whole lists. The
+            // legacy paginated Sei format still enforces its own 50-row limit.
+            guard let items = response.value["items"].array, items.count <= (chain == .zerog || chain == .sei ? 10_000 : 50) else { throw AnkrError.invalidResponse }
             raw.append(response.raw)
             for item in items {
                 let value = item["token"]
@@ -625,6 +652,15 @@ public struct IndexedEVMClient: Sendable {
             // evidence needed to validate a wrapping event remains reportable.
             self == .missingRPCRecord
         }
+    }
+
+    /// The explorer counts all token standards and internal transactions in
+    /// one address lookup, without loading receipts or token metadata.
+    public func hasAccountHistoryCounters(owner: String) async throws -> Bool {
+        guard [.story, .filecoin, .chiliz, .celo, .unichain].contains(chain) else { throw AnkrError.wrongChain }
+        let owner = try IndexedEVMIdentity.address(owner)
+        let response = try await index(path: "addresses/" + owner + "/tabs-counters")
+        return try HDHistoryIndex.blockscoutEvidence(response.value)
     }
 
     public func history(owner: String, stream: IndexedEVMHistoryStream, cursor: String? = nil,

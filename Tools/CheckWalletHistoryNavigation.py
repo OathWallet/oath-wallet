@@ -13,13 +13,17 @@ def run(*args):
     return subprocess.run(args, check=True, text=True, capture_output=True, timeout=180).stdout.strip()
 
 def make_probe(home):
-    history = home[home.index('    private var historyNavigation: some View {'):home.index('    private var searchNavigation: some View {')]
+    route = home[home.index('enum OathHomeRoute:'):home.index('struct OathHomeScreen:')]
+    history = home[home.index('    private func openHistory('):home.index('    private var searchNavigation: some View {')]
     history += home[home.index('    @ViewBuilder private func walletHistory('):home.index('    private var homeContent: some View {')]
     wrapper = home[home.index('private struct OathHomeHistoryContent: View {'):home.index('struct OathHomeNetworkRow: View {')]
     activity = (ROOT/'OathAtmosphere/Assets/OathChainActivityScreen.swift').read_text()
     destination = activity[activity.index('        .navigationDestination(isPresented:'):activity.index('        .task(id: OathHistoryObservationID')]
     probe = (ROOT/'Tools/WalletHistoryNavigationRegression/Probe.swift').read_text()
-    return probe.replace('    // PRODUCTION_NAVIGATION', history).replace('        // PRODUCTION_DESTINATION', destination).replace('// PRODUCTION_HISTORY_CONTENT', wrapper)
+    return (probe.replace('// PRODUCTION_ROUTE', 'private ' + route)
+            .replace('    // PRODUCTION_NAVIGATION', history)
+            .replace('        // PRODUCTION_DESTINATION', destination)
+            .replace('// PRODUCTION_HISTORY_CONTENT', wrapper))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

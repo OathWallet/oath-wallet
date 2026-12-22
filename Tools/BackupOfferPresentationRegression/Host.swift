@@ -7,11 +7,14 @@ import Foundation
     var pending: [String: WalletBackupOffer] = [:]
     var continuations: [String: CheckedContinuation<Void, Never>] = [:]
     var fails = false
-    func claimBackupOffer(walletID: String) async throws -> WalletBackupOffer? {
+    var status: WalletCloudBackupStatus = .unconfirmed
+    func claimBackupOfferWithStatus(walletID: String) async throws -> WalletBackupOfferClaim? {
         calls += 1
         await withCheckedContinuation { continuations[walletID] = $0 }
         if fails { throw CocoaError(.fileWriteUnknown) }
-        return pending.removeValue(forKey: walletID)
+        guard let offer = pending[walletID], status.visibleOffer(for: offer) != nil else { return nil }
+        pending[walletID] = nil
+        return WalletBackupOfferClaim(offer: offer, cloud: status)
     }
     func finish(_ id: UUID) { continuations.removeValue(forKey: id.uuidString)?.resume() }
 }
@@ -22,6 +25,7 @@ import Foundation
 struct Restriction { var acknowledged = false; var restricted: [Int] = [] }
 @MainActor final class Session {
     let vault: Vault
+    var displayedProfile: Profile?
     var isUnlocked = true, changingWallet = false, resetting = false, presentsOnboarding = false
     var pendingCustomizationID: String?
     var stablecoinSecurityStates: [UUID: Restriction] = [:]
@@ -41,9 +45,7 @@ struct Restriction { var acknowledged = false; var restricted: [Int] = [] }
 }
 enum OathDiagnostics {
     @TaskLocal static var operationID: UUID?
-    @MainActor static func attemptOptional<T>(_ operation: String, _ action: () async throws -> T?) async -> T? {
-        do { return try await action() } catch { return nil }
-    }
+    static func record(_ error: Error, component: String, operation: String) {}
 }
 struct Profile { let id: UUID }
 struct Wallet { var pendingBackupOffer: WalletBackupOffer? }
@@ -55,13 +57,12 @@ enum Sheet: Equatable {
 }
 @MainActor final class Home {
     let session: Session
-    var profile: Profile?
+    var profile: Profile? { didSet { session.displayedProfile = profile } }
     var currentWallet: Wallet?
     var scenePhase = Phase.active
     var selectedTab = Tab.wallet
     var lockCoverHidden = true
-    var assetPath: [Int] = []
-    var showsHistory = false
+    var walletPath: [Int] = []
     var showsAppSettings = false
     var sidebarRemovalActive = false
     var sidebar = Sidebar()
@@ -78,6 +79,14 @@ enum Sheet: Equatable {
 
     // PRODUCTION_SCHEDULING
 
+    // Model SwiftUI's onChange comparison, including coalesced updates.
+    private var previous: SecurityNoticeRequest?
+    func render() {
+        guard previous != nextSecurityNotice else { return }
+        previous = nextSecurityNotice
+        presentNextSecurityNotice()
+    }
+
     init(offer: WalletBackupOffer = .cloudOrManual) {
         let db = Database()
         session = Session(db)
@@ -86,14 +95,13 @@ enum Sheet: Equatable {
     func select(_ id: UUID, offer: WalletBackupOffer) {
         profile = Profile(id: id)
         currentWallet = Wallet(pendingBackupOffer: offer)
-        backupStatus = (id, .unconfirmed)
+        backupStatus = nil
         session.vault.db.pending[id.uuidString] = offer
     }
     func dismiss() {
         sheet = nil
         presentedSheetID = nil
         securityNotices.didDismiss()
-        presentNextSecurityNotice()
     }
 }
 
@@ -102,27 +110,56 @@ enum Sheet: Equatable {
         for offer in [WalletBackupOffer.cloudOrManual, .cloudOnly, .manualOnly] {
             let home = Home(offer: offer)
             let id = home.profile!.id
-            home.presentNextSecurityNotice()
+            home.render()
             await drain()
             precondition(home.session.vault.db.calls == 0, "Do not consume before native Home appears")
             home.homeHasAppeared = true
-            home.presentNextSecurityNotice()
+            home.render()
             await drain()
             for _ in 0..<200 { home.presentNextSecurityNotice() }
             await drain()
-            precondition(home.session.vault.db.calls == 1, "Coalesce updates during the asynchronous claim")
+            precondition(home.session.vault.db.calls == 1, "Home should claim once even before the cloud observation emits")
             // Simulate the wallet observation arriving before claim completion.
             home.currentWallet?.pendingBackupOffer = nil
             precondition(home.backupStatusWalletID == id, "Keep local status observation alive during claim")
             home.session.vault.db.finish(id)
             await drain()
+            home.render()
             precondition(home.sheet == .backup(id, offer), "Claim completion must present without a second appearance")
+            precondition(home.backupStatus?.walletID == id && home.backupStatus?.cloud == .unconfirmed)
             precondition(home.shouldPreparePortfolio, "Opening backup must not suspend background wallet work")
             home.dismiss()
             for _ in 0..<200 { home.presentNextSecurityNotice() }
             await drain()
             precondition(home.sheet == nil && home.session.vault.db.calls == 1, "Dismissal must not repeat the offer")
         }
+
+        // In the opposite order the wallet still says pending when the
+        // write finishes. No other observation or appearance will fire.
+        let late = Home(offer: .cloudOnly)
+        late.homeHasAppeared = true
+        let lateID = late.profile!.id
+        late.session.vault.db.status = .uploading
+        late.backupStatus = (UUID(), .uploaded)
+        late.render()
+        await drain()
+        late.session.vault.db.finish(lateID)
+        await drain()
+        late.render()
+        precondition(late.sheet == .backup(lateID, .cloudOnly) && late.backupStatus?.cloud == .uploading)
+        late.currentWallet?.pendingBackupOffer = nil
+        late.dismiss()
+        precondition(late.sheet == nil)
+
+        let uploaded = Home(offer: .cloudOnly)
+        uploaded.homeHasAppeared = true
+        uploaded.session.vault.db.status = .uploaded
+        uploaded.render()
+        await drain()
+        uploaded.session.vault.db.finish(uploaded.profile!.id)
+        await drain()
+        uploaded.render()
+        precondition(uploaded.sheet == nil && uploaded.session.vault.db.calls == 1)
 
         let home = Home()
         home.homeHasAppeared = true
@@ -132,43 +169,50 @@ enum Sheet: Equatable {
         await drain()
         precondition(home.session.vault.db.calls == 0, "Wait for actual editor dismissal, not just a nil sheet binding")
         home.dismiss()
+        home.render()
         await drain()
         precondition(home.session.vault.db.calls == 1)
         home.session.changingWallet = true
         home.session.vault.db.finish(id)
         await drain()
+        home.render()
         precondition(home.sheet == nil && home.claimedBackupOffers[id] != nil, "Retain a claim if another flow wins")
         let other = UUID()
         home.select(other, offer: .cloudOnly)
         home.session.changingWallet = false
-        home.presentNextSecurityNotice()
+        home.render()
         await drain()
         home.session.vault.db.finish(other)
         await drain()
+        home.render()
         precondition(home.sheet == .backup(other, .cloudOnly), "Never present a claim for the previous wallet")
         home.currentWallet?.pendingBackupOffer = nil
         home.dismiss()
         home.profile = Profile(id: id)
         home.backupStatus = (id, .unconfirmed)
-        home.presentNextSecurityNotice()
+        home.render()
         precondition(home.sheet == .backup(id, .cloudOrManual), "Resume the deferred claim when its wallet returns")
 
         let failed = Home()
         failed.homeHasAppeared = true
         failed.session.vault.db.fails = true
-        failed.presentNextSecurityNotice()
+        failed.render()
         await drain()
         failed.session.vault.db.finish(failed.profile!.id)
         await drain()
-        precondition(failed.sheet == nil && failed.claimingBackupOffers.isEmpty)
+        precondition(failed.sheet == nil)
         failed.session.vault.db.fails = false
-        failed.presentNextSecurityNotice()
-        await drain()
+        let deadline = ContinuousClock.now + .seconds(2)
+        while failed.session.vault.db.calls < 2 && ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        precondition(failed.session.vault.db.calls == 2, "Retry without a second Home event")
         failed.session.vault.db.finish(failed.profile!.id)
         await drain()
+        failed.render()
         precondition(failed.sheet != nil, "A failed local write retains eligibility for retry")
 
-        for blocked in 0..<9 {
+        for blocked in 0..<10 {
             let home = Home()
             home.homeHasAppeared = true
             switch blocked {
@@ -179,7 +223,8 @@ enum Sheet: Equatable {
             case 4: home.session.pendingCustomizationID = "fixture"
             case 5: home.session.presentsOnboarding = true
             case 6: home.showsScanner = true
-            case 7: home.assetPath = [1]
+            case 7: home.walletPath = [1]
+            case 8: home.session.displayedProfile = Profile(id: UUID())
             default: home.session.resetting = true
             }
             home.presentNextSecurityNotice()
