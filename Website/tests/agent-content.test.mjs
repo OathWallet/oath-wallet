@@ -17,9 +17,9 @@ test('network review dates agree across HTML, Markdown, discovery and sitemap af
   assert.ok((await documentText(doc,env)).includes('Updated: '+doc.updated_at));
   assert.ok(sitemap.includes(`<loc>${doc.url}</loc><lastmod>${doc.updated_at}</lastmod>`),doc.url+' sitemap date');
  }
- for(const slug of ['bitcoin-cash','tron','polkadot','fantom'])assert.equal(documents.find(d=>d.url==='https://oathwallet.org/networks/'+slug).updated_at,'2026-12-02');
- assert.equal(documents.find(d=>d.url==='https://oathwallet.org/networks/solana').updated_at,'2026-11-30');
- assert.equal(documents.find(d=>d.url==='https://oathwallet.org/networks/bitcoin').updated_at,'2026-11-30');
+ for(const slug of ['bitcoin-cash','tron','polkadot','fantom'])assert.equal(documents.find(d=>d.url==='https://oathwallet.org/networks/'+slug).updated_at,'2026-12-22');
+ assert.equal(documents.find(d=>d.url==='https://oathwallet.org/networks/solana').updated_at,'2026-12-22');
+ assert.equal(documents.find(d=>d.url==='https://oathwallet.org/networks/bitcoin').updated_at,'2026-12-22');
 });
 test('HEAD reads public MCP discovery metadata without opening a stream',async()=>{
  const url='https://oathwallet.org/mcp';
@@ -91,7 +91,7 @@ test('private routes, redirects and cross-origin MCP protections remain intact',
 
 test('release status stays consistent across all hosts, generated files and MCP',async()=>{
  const distribution=JSON.parse(await readFile(new URL('../content/published-source-release.json',import.meta.url),'utf8'));
- assert.equal(currentStatus.version,'5.1.3');assert.equal(currentStatus.build,113);assert.equal(currentStatus.schema_version,2);assert.equal(currentStatus.guide_source.version,distribution.version);
+ assert.equal(currentStatus.version,'5.1.4');assert.equal(currentStatus.build,114);assert.equal(currentStatus.schema_version,2);assert.equal(currentStatus.guide_source.version,distribution.version);
  assert.equal(currentStatus.source_commit,distribution.source_commit);assert.equal(currentStatus.guide_source.source_commit,distribution.source_commit);assert.equal(currentStatus.distribution_status,'SOURCE_RELEASE_PUBLISHED');
  assert.equal(currentStatus.review.status,'in_progress');assert.equal(currentStatus.review.independent_certification,false);
  assert.match(currentStatus.review.coverage_url,/scope\/inventory\.json$/);

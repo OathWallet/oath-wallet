@@ -1,4 +1,4 @@
-Oath Wallet now supports swapping and bridging directly in the app. Version 5.1.3, build 113, adds a dedicated Swap tab where you can choose what to pay, what to receive and which networks to use, then review the transaction before authenticating.
+Oath Wallet now supports swapping and bridging directly in the app. In version 5.1.4, build 114, the Swap tab lets you choose what to pay, what to receive and which networks to use, then review the transaction before authenticating.
 
 A swap can be a straightforward exchange between two tokens on the same network. A cross-network route can involve an exchange, a bridge and a final exchange on the receiving network. Those extra steps affect the fees, the time involved and how you check that the transfer has finished.
 
@@ -73,4 +73,4 @@ Route and submission records are retained across reopening the app. History give
 5. Confirm and authenticate the terms you intend to authorize.
 6. Follow the route’s progress and open **History** to inspect its transactions and outcome.
 
-For the step-by-step instructions, see [Swap assets and follow a cross-network route](https://help.oathwallet.org/articles/swap-assets). The [5.1.3 release notes](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.3-build113) cover the rest of this update, and our guide to [where network fees go](https://articles.oathwallet.org/where-crypto-network-fees-actually-go) explains the costs behind an on-chain transaction.
+For the step-by-step instructions, see [Swap assets and follow a cross-network route](https://help.oathwallet.org/articles/swap-assets). The [5.1.4 release notes](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114) cover the rest of this update, and our guide to [where network fees go](https://articles.oathwallet.org/where-crypto-network-fees-actually-go) explains the costs behind an on-chain transaction.

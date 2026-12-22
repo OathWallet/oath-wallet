@@ -11,7 +11,7 @@ test('every current guide has usable steps, source references and captioned actu
  assert.equal(Object.keys(walkthroughs).length,130);
  for(const a of data.articles.filter(a=>coverage.some(c=>c.slug===a.slug))){
   assert.ok(a.steps.length>=4,a.slug);assert.ok(a.body.length>=2,a.slug);
-  assert.equal(a.app_version,'Oath 5.1.3 (113)');
+  assert.equal(a.app_version,'Oath 5.1.4 (114)');
   assert.equal(a.screenshot_version,'Historical app capture');
   assert.ok(coverage.find(c=>c.slug===a.slug)?.sources.length,a.slug);
   const items=walkthroughs[a.slug];assert.ok(items?.length,a.slug);
@@ -63,7 +63,7 @@ test('native Swap guidance is discoverable without claiming a new app capture',(
  for(const text of ['Wallet → Swap','minimum receive','LI.FI','Uniswap','source-chain confirmation','partial','refunded']){
   assert.ok(JSON.stringify(guide).includes(text),text);
  }
- assert.match(html,/Guide checked for Oath 5\.1\.3 \(113\)/);
+ assert.match(html,/Guide checked for Oath 5\.1\.4 \(114\)/);
  assert.doesNotMatch(html,/id="in-the-app"|class="walkthrough"/);
  assert.ok(guide.steps.length>=6);
 });

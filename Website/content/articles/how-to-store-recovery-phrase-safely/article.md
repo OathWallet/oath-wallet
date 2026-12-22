@@ -103,7 +103,7 @@ If you use this option, open **Settings → Backup** and follow the backup flow.
 
 Check the result **for every wallet**. Preparing, uploading, unavailable and failed states are not completed backups. A successful upload also does not prove that you retain the correct password. [Check backup completion](https://help.oathwallet.org/articles/backup-status)
 
-In Oath 5.1.3, Electrum and aezeed wallets are excluded from iCloud backup. Back Up All Wallets covers eligible active wallets and excludes Recently Deleted wallets. An all-wallet backup creates separate files that are restored individually. Preserve unsupported recovery material independently. [Restore an Oath iCloud backup](https://help.oathwallet.org/articles/restore-icloud)
+In Oath 5.1.4, Electrum and aezeed wallets are excluded from iCloud backup. Back Up All Wallets covers eligible active wallets and excludes Recently Deleted wallets. An all-wallet backup creates separate files that are restored individually. Preserve unsupported recovery material independently. [Restore an Oath iCloud backup](https://help.oathwallet.org/articles/restore-icloud)
 
 An encrypted backup can be an additional recovery route. It does not justify leaving the raw phrase in a screenshot, or keeping the only copy of the backup password inside the phone you might lose.
 

@@ -19,8 +19,8 @@ test('ten reviewed guides have visible unique answers, examples, sources and com
  assert.deepEqual(Object.keys(guidance.pages).filter(p=>guidance.pages[p].overview).sort(),[...paths,'/networks/tron','/networks/sui'].sort());
  assert.equal(new Set(paths.map(p=>guidance.pages[p].overview.answer)).size,10);
  for(const path of paths){
-  const page=guidance.pages[path];assert.equal(page.version,'5.1.3');assert.equal(page.build,113);
-  assert.equal(page.sourceCommit,'78d08dae6bfcd083ef79d582f9ff5ba7728e19e1');
+  const page=guidance.pages[path];assert.equal(page.version,'5.1.4');assert.equal(page.build,114);
+  assert.equal(page.sourceCommit,'9559732751426383e6caa11bfc43b1084108a212');
   const r=await get(path);assert.equal(r.status,200,path);assert.equal(r.headers.get('X-Robots-Tag'),null);
   const html=await r.text(),md=await(await get(path+'.md')).text();
   assert.equal((html.match(/<h1\b/g)||[]).length,1,path);
@@ -48,7 +48,7 @@ test('ten reviewed guides have visible unique answers, examples, sources and com
 test('page modification dates stay separate from the dates of reviewed guidance',async()=>{
  const xml=(await Promise.all(['/sitemaps/pages.xml',...Array.from({length:4},(_,i)=>'/sitemaps/tokens-000'+(i+1)+'.xml')].map(async p=>(await read(p)).toString()))).join('\n');
  for(const path of paths){const entries=[...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].filter(m=>m[1].includes(`<loc>${origin+path}</loc>`));assert.equal(entries.length,1,path);assert.ok(entries[0][1].includes(`<lastmod>${modified(path)}</lastmod>`),path);}
- assert.equal(priorityUpdated('/networks/tron'),'2026-12-02');assert.equal(priorityUpdated('/features/walletconnect'),'2026-11-30');assert.equal(priorityUpdated('/tokens/nonexistent'),undefined);
+ assert.equal(priorityUpdated('/networks/tron'),'2026-12-22');assert.equal(priorityUpdated('/features/walletconnect'),'2026-12-22');assert.equal(priorityUpdated('/tokens/nonexistent'),undefined);
  assert.doesNotMatch(xml,/<loc>https:\/\/oathwallet.org\/tokens\/treehouse\/ethereum<\/loc><lastmod>2026-11-09<\/lastmod>/);
 });
 test('screenshots preserve genuine capture identity and expose sample-data captions',async()=>{

@@ -28,7 +28,8 @@ const files=[
  'Packages/OathBitcoin/Sources/OathBitcoin/ElectrumMnemonic.swift',
  'Packages/OathBitcoin/Tests/OathBitcoinTests/ElectrumMnemonicTests.swift',
  'Packages/OathBitcoin/Tests/OathBitcoinTests/Fixtures/electrum-reference.json',
- 'LocalizationTests/OathWalletEngineTests.swift'
+ 'LocalizationTests/OathWalletEngineTests.swift',
+ 'Packages/OathBitcoin/Sources/OathBitcoin/UTXONetwork.swift'
 ];
 const sources=await Promise.all(files.map(async path=>({path,sha256:createHash('sha256').update(await readFile(join(release,path))).digest('hex')})));
 const read=p=>readFile(join(release,p),'utf8');
@@ -38,6 +39,15 @@ const fixtures=await read('LocalizationTests/OathWalletEngineTests.swift');
 const phrase=fixtures.match(/private let fixture = "([^"]+)"/)[1];
 const upstreamPhrase=fixtures.match(/let upstreamPhrase = "([^"]+)"/)[1];
 const registry=JSON.parse(await read('Packages/WalletCore/registry-4.8.4.json'));
+// The released engine delegates Bitcoin-family paths to the shared formatter.
+// Execute that unchanged method in isolation rather than expecting its former
+// literal to remain duplicated in the engine. The package tests cover keys.
+const utxo=await read('Packages/OathBitcoin/Sources/OathBitcoin/UTXONetwork.swift');
+const formatter=utxo.match(/    public func firstReceivePath\(account: UInt32\) -> String \{[\s\S]*?\n    \}/)?.[0];
+assert.ok(formatter,'Released Bitcoin-family path formatter is present');
+const formatterHarness='import Foundation\nenum ReleasedNetwork: String, CaseIterable {\ncase bitcoin, dogecoin, litecoin, bitcoincash\n'+formatter+'\n}\n'+
+ 'print(String(data: try JSONSerialization.data(withJSONObject: Dictionary(uniqueKeysWithValues: ReleasedNetwork.allCases.map { ($0.rawValue, $0.firstReceivePath(account: 0)) })), encoding: .utf8)!)\n';
+const sharedDefaults=JSON.parse(execFileSync('swift',['-'],{input:formatterHarness,encoding:'utf8',timeout:120000}));
 const require=createRequire(import.meta.url);
 const {HDWallet,CoinType,CoinTypeExt,PrivateKey}=await require(packageDir).initWasm();
 const base=HDWallet.createWithMnemonic(phrase,''), extended=HDWallet.createWithMnemonic(upstreamPhrase,'TREZOR');
@@ -46,7 +56,13 @@ function check(label,operation){operation();checks.push(label);}
 function address(wallet,coin,path){const key=wallet.getKey(coin,path);try{return CoinTypeExt.deriveAddress(coin,key);}finally{key.delete();}}
 const paths={ethereum:"m/44'/60'/0'/0/0",bitcoin:"m/84'/0'/0'/0/0",tron:"m/44'/195'/0'/0/0"};
 for(const [name,path] of Object.entries(paths)){
- check(name+': released default matches upstream registry',()=>{assert.ok(engine.includes('"'+path+'"'));assert.equal(registry.find(c=>c.id===name).derivation[0].path,path);});
+ check(name+': released default matches upstream registry',()=>{
+  if(name==='bitcoin'){
+   assert.ok(engine.includes('if let network = UTXONetwork(rawValue: id) { return network.firstReceivePath(account: 0) }'));
+   assert.equal(sharedDefaults.bitcoin,path);
+  }else assert.ok(engine.includes('"'+path+'"'));
+  assert.equal(registry.find(c=>c.id===name).derivation[0].path,path);
+ });
  check(name+': explicit path reproduces default address',()=>assert.equal(address(base,CoinType[name],path),base.getAddressForCoin(CoinType[name])));
  const expected={ethereum:'0x27Ef5cDBe01777D62438AfFeb695e33fC2335979',bitcoin:'bc1qumwjg8danv2vm29lp5swdux4r60ezptzz7ce85',tron:'THJrqfbBhoB1vX97da6S6nXWkafCxpyCNB'}[name];
  check(name+': published passphrase vector',()=>{assert.ok(fixtures.includes(expected));assert.equal(address(extended,CoinType[name],path),expected);});

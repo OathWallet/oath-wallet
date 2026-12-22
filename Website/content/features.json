@@ -1,9 +1,9 @@
 {
   "format": 1,
-  "version": "5.1.3",
-  "build": 113,
-  "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
-  "reviewed": "2026-11-30",
+  "version": "5.1.4",
+  "build": 114,
+  "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
+  "reviewed": "2026-12-22",
   "features": [
     {
       "slug": "revoke-token-approvals",
@@ -197,7 +197,7 @@
         }
       ],
       "scopeTitle": "Know what your backup covers.",
-      "scopeIntro": "Backup availability depends on the wallet type, app version and iCloud Drive access. This page describes Oath 5.1.3 (113).",
+      "scopeIntro": "Backup availability depends on the wallet type, app version and iCloud Drive access. This page describes Oath 5.1.4 (114).",
       "scope": [
         {
           "label": "Eligible active wallets",
@@ -288,15 +288,15 @@
         },
         {
           "path": "OathAtmosphere/Wallet/OathWalletVault.swift",
-          "sha256": "a4d01c45f6df1a1c113f447a8232fe6715ef7aa4ee5703da54f31c96d2c12a75"
+          "sha256": "dc2fc1da20e7ff107d3d791d6f278c21ec0c2ee5347ee9a32f909ab2006b7e32"
         },
         {
           "path": "OathAtmosphere/Wallet/OathVaultEnvelope.swift",
-          "sha256": "c100513bc9b44145ae511f1e98f8640831b179fa475b698c279cd9152eb1cc38"
+          "sha256": "0c1979aa065a07697c6c23b6cdec27d51f5189a50c262cd60e5ab604ecc77374"
         },
         {
           "path": "Packages/OathCloudBackup/Sources/OathCloudBackup/BackupDocument.swift",
-          "sha256": "81ca119c005ef509cb47408cd22103f9269b6dbc2f770456258987d02fbf914d"
+          "sha256": "00e15368742e201d7c6e0bb203453278e926c1b2a0ca20f7655f8f272e9cac2d"
         }
       ],
       "legacyIds": [
@@ -485,7 +485,7 @@
         "LI.FI",
         "Uniswap"
       ],
-      "source_url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Swap/OathSwapEditor.swift"
+      "source_url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Swap/OathSwapEditor.swift"
     },
     {
       "id": "own-entropy",
@@ -501,14 +501,14 @@
     {
       "id": "every-language",
       "name": "57 app localizations",
-      "summary": "Oath 5.1.3 offers 57 interface localization choices, including Arabic, English, Japanese, and Brazilian and European Portuguese. The release registry gives the name and code of every choice.",
+      "summary": "Oath 5.1.4 offers 57 interface localization choices, including Arabic, English, Japanese, and Brazilian and European Portuguese. The release registry gives the name and code of every choice.",
       "url": "https://help.oathwallet.org/articles/language",
       "lookupTerms": [
         "language",
         "languages",
         "localizations"
       ],
-      "source_url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/Design/Localization/languages.json"
+      "source_url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/Design/Localization/languages.json"
     },
     {
       "id": "open-source",
@@ -523,7 +523,7 @@
     {
       "id": "bitcoin-address-types",
       "name": "Bitcoin address options",
-      "summary": "Compatible Bitcoin wallets support Taproot, Native SegWit, nested SegWit and Legacy, depending on the imported material. Capabilities vary by network. Oath 5.1.3 does not support Silent Payments receiving or discovery; see the Silent Payments guide before relying on that feature.",
+      "summary": "Compatible Bitcoin wallets support Taproot, Native SegWit, nested SegWit and Legacy, depending on the imported material. Capabilities vary by network. Oath 5.1.4 does not support Silent Payments receiving or discovery; see the Silent Payments guide before relying on that feature.",
       "url": "https://help.oathwallet.org/articles/bitcoin-address-types",
       "lookupTerms": [
         "bitcoin address",

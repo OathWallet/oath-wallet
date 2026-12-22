@@ -2,7 +2,7 @@ THORChain is a decentralized exchange protocol that lets people swap native asse
 
 This guide explains what happens between those two networks, what RUNE does, and how to use Oath with a THORChain swap interface. It also explains an important practical distinction: Oath’s built-in Swap screen selects routes through its providers, while a compatible THORChain dApp sends a transaction request to Oath for your review. You should check the actual route before describing a swap as a THORChain swap.
 
-The Oath instructions below were checked against the published 5.1.3 documentation and source, and the official THORChain Swap interface, on December 3, 2026. Available assets, connection methods, fees and route details can change.
+The THORChain interface references were reviewed on December 3, 2026. The Oath instructions use the 5.1.4 (114) source checked on December 22, 2026. Available assets, connection methods, fees and route details can change.
 
 ## What is THORChain?
 

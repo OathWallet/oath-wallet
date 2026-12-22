@@ -98,17 +98,17 @@ A session and a signing request have separate reviews. Read the website, account
 - [Find network-specific connection guidance](https://oathwallet.org/networks)
 - [Find the fee asset for your network](https://oathwallet.org/networks/fees)
 
-Guidance reviewed for Oath 5.1.3 (113); updated 2026-11-30. [How we review guides](https://oathwallet.org/about#editorial).
+Guidance reviewed for Oath 5.1.4 (114); updated 2026-12-22. [How we review guides](https://oathwallet.org/about#editorial).
 
 
 ## Release and source details
 
-Feature scope reviewed for Oath 5.1.3 (113) on 2026-11-30. Screens are historical app captures; appearance can differ from this release.
+Feature scope reviewed for Oath 5.1.4 (114) on 2026-12-22. Screens are historical app captures; appearance can differ from this release.
 
-[Release notes and checks](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.3-build113)
+[Release notes and checks](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114)
 
-- [OathWalletConnectPolicy.swift](https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Scanner/OathWalletConnectPolicy.swift)
-- [OathWalletConnectConnections.swift](https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Scanner/OathWalletConnectConnections.swift)
+- [OathWalletConnectPolicy.swift](https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Scanner/OathWalletConnectPolicy.swift)
+- [OathWalletConnectConnections.swift](https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Scanner/OathWalletConnectConnections.swift)
 
 Source review and sample screens do not establish a completed live transaction or backup.
 

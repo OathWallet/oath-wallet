@@ -8,7 +8,7 @@ Match the recovery format, network and required passphrase to the original walle
 
 ## Guide source version
 
-Checked against [Oath 5.1.3 (113) source](https://github.com/OathWallet/oath-wallet/tree/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1). Older screenshots are illustrative.
+Checked against [Oath 5.1.4 (114) source](https://github.com/OathWallet/oath-wallet/tree/9559732751426383e6caa11bfc43b1084108a212). Older screenshots are illustrative.
 
 ## Recovery phrase
 
@@ -30,4 +30,4 @@ Restore an eligible .oathbackup file with the password that encrypted it. Keep i
 
 Compare a known receiving address on the original network. Allow balances and history to refresh. If it differs, stop and check the original format, account path and passphrase before deleting the source wallet or assuming funds are missing.
 
-Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.3-build113).
+Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114).

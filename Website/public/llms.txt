@@ -2,11 +2,11 @@
 
 > Official, source-attributed wallet documentation. Public content is available for search, user-requested reading and training; this does not guarantee indexing or citations.
 
-Current release: Oath Wallet 5.1.3, build 113.
-Release: https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.3-build113
+Current release: Oath Wallet 5.1.4, build 114.
+Release: https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114
 App Store availability: https://apps.apple.com/app/id6780187283
 Release metadata: https://oathwallet.org/release-status.json
-Guide source: 5.1.3 (113); https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.3-build113
+Guide source: 5.1.4 (114); https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114
 Published security review: https://github.com/OathWallet/oath-wallet-security-review
 Review scope: maintainer-commissioned, Codex-led security review. The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification or independently reproduced App Store binary match is established.
 Historical captures illustrate workflows; their dates do not establish current runtime coverage.
@@ -22,7 +22,44 @@ Historical captures illustrate workflows; their dates do not establish current r
 
 ## Selected documents
 
+- [Native coin prices and USD charts](https://oathwallet.org/prices.md): Current USD prices, real historical charts and network guidance for the native currencies of Oath supported chains.
+- [Bitcoin price (BTC/USD) and chart](https://oathwallet.org/prices/bitcoin.md): Explore Bitcoin USD prices, historical charts, conversion and supported native networks in Oath.
+- [Ethereum price (ETH/USD) and chart](https://oathwallet.org/prices/ethereum.md): Explore Ethereum USD prices, historical charts, conversion and supported native networks in Oath.
+- [Solana price (SOL/USD) and chart](https://oathwallet.org/prices/solana.md): Explore Solana USD prices, historical charts, conversion and supported native networks in Oath.
+- [Gram price (GRAM/USD) and chart](https://oathwallet.org/prices/gram.md): Explore Gram USD prices, historical charts, conversion and supported native networks in Oath.
+- [THORChain price (RUNE/USD) and chart](https://oathwallet.org/prices/thorchain.md): Explore THORChain USD prices, historical charts, conversion and supported native networks in Oath.
+- [BNB price (BNB/USD) and chart](https://oathwallet.org/prices/bnb.md): Explore BNB USD prices, historical charts, conversion and supported native networks in Oath.
+- [Polygon price (POL/USD) and chart](https://oathwallet.org/prices/polygon.md): Explore Polygon USD prices, historical charts, conversion and supported native networks in Oath.
+- [Avalanche price (AVAX/USD) and chart](https://oathwallet.org/prices/avalanche.md): Explore Avalanche USD prices, historical charts, conversion and supported native networks in Oath.
+- [TRON price (TRX/USD) and chart](https://oathwallet.org/prices/tron.md): Explore TRON USD prices, historical charts, conversion and supported native networks in Oath.
+- [XRP price (XRP/USD) and chart](https://oathwallet.org/prices/xrp.md): Explore XRP USD prices, historical charts, conversion and supported native networks in Oath.
+- [NEAR Protocol price (NEAR/USD) and chart](https://oathwallet.org/prices/near.md): Explore NEAR Protocol USD prices, historical charts, conversion and supported native networks in Oath.
+- [Sui price (SUI/USD) and chart](https://oathwallet.org/prices/sui.md): Explore Sui USD prices, historical charts, conversion and supported native networks in Oath.
+- [Aptos price (APT/USD) and chart](https://oathwallet.org/prices/aptos.md): Explore Aptos USD prices, historical charts, conversion and supported native networks in Oath.
+- [Polkadot price (DOT/USD) and chart](https://oathwallet.org/prices/polkadot.md): Explore Polkadot USD prices, historical charts, conversion and supported native networks in Oath.
+- [Stellar price (XLM/USD) and chart](https://oathwallet.org/prices/stellar.md): Explore Stellar USD prices, historical charts, conversion and supported native networks in Oath.
+- [Litecoin price (LTC/USD) and chart](https://oathwallet.org/prices/litecoin.md): Explore Litecoin USD prices, historical charts, conversion and supported native networks in Oath.
+- [Dogecoin price (DOGE/USD) and chart](https://oathwallet.org/prices/dogecoin.md): Explore Dogecoin USD prices, historical charts, conversion and supported native networks in Oath.
+- [Bitcoin Cash price (BCH/USD) and chart](https://oathwallet.org/prices/bitcoin-cash.md): Explore Bitcoin Cash USD prices, historical charts, conversion and supported native networks in Oath.
+- [USDC price (USDC/USD) and chart](https://oathwallet.org/prices/usdc.md): Explore USDC USD prices, historical charts, conversion and supported native networks in Oath.
+- [Fantom price (FTM/USD) and chart](https://oathwallet.org/prices/fantom.md): Explore Fantom USD prices, historical charts, conversion and supported native networks in Oath.
+- [Flare price (FLR/USD) and chart](https://oathwallet.org/prices/flare.md): Explore Flare USD prices, historical charts, conversion and supported native networks in Oath.
+- [xDAI price (xDAI/USD) and chart](https://oathwallet.org/prices/xdai.md): Explore xDAI USD prices, historical charts, conversion and supported native networks in Oath.
+- [Chiliz price (CHZ/USD) and chart](https://oathwallet.org/prices/chiliz.md): Explore Chiliz USD prices, historical charts, conversion and supported native networks in Oath.
+- [IoTeX price (IOTX/USD) and chart](https://oathwallet.org/prices/iotex.md): Explore IoTeX USD prices, historical charts, conversion and supported native networks in Oath.
+- [0G price (0G/USD) and chart](https://oathwallet.org/prices/0g.md): Explore 0G USD prices, historical charts, conversion and supported native networks in Oath.
+- [Sei price (SEI/USD) and chart](https://oathwallet.org/prices/sei.md): Explore Sei USD prices, historical charts, conversion and supported native networks in Oath.
+- [Filecoin price (FIL/USD) and chart](https://oathwallet.org/prices/filecoin.md): Explore Filecoin USD prices, historical charts, conversion and supported native networks in Oath.
+- [Celo price (CELO/USD) and chart](https://oathwallet.org/prices/celo.md): Explore Celo USD prices, historical charts, conversion and supported native networks in Oath.
+- [Monad price (MON/USD) and chart](https://oathwallet.org/prices/monad.md): Explore Monad USD prices, historical charts, conversion and supported native networks in Oath.
+- [Hyperliquid price (HYPE/USD) and chart](https://oathwallet.org/prices/hyperliquid.md): Explore Hyperliquid USD prices, historical charts, conversion and supported native networks in Oath.
+- [Somnia price (SOMI/USD) and chart](https://oathwallet.org/prices/somnia.md): Explore Somnia USD prices, historical charts, conversion and supported native networks in Oath.
+- [Data Network (Story) price (DATA/USD) and chart](https://oathwallet.org/prices/story.md): Explore Data Network (Story) USD prices, historical charts, conversion and supported native networks in Oath.
+- [Telos price (TLOS/USD) and chart](https://oathwallet.org/prices/telos.md): Explore Telos USD prices, historical charts, conversion and supported native networks in Oath.
+- [OKB price (OKB/USD) and chart](https://oathwallet.org/prices/okb.md): Explore OKB USD prices, historical charts, conversion and supported native networks in Oath.
+- [Plasma price (XPL/USD) and chart](https://oathwallet.org/prices/plasma.md): Explore Plasma USD prices, historical charts, conversion and supported native networks in Oath.
 - [Wallet Compatibility Lab: Import & Recovery Evidence | Oath](https://oathwallet.org/compatibility.md): Compare scoped Trust Wallet, MetaMask, Electrum, Rabby, Phantom and Sparrow account conventions with Oath. Inspect dated evidence, paths and recovery limits.
+- [Wallet Compatibility Results — Oath 5.1.4 (114) | Oath](https://oathwallet.org/compatibility/2026-12-22-build114.md): Dated compatibility evidence for Oath 5.1.4 (114), with exact source references, independent reference checks, Mac host execution and explicit limits.
 - [Wallet Compatibility Results — December 2, 2026 | Oath](https://oathwallet.org/compatibility/2026-12-02-build113.md): Dated Oath 5.1.3 evidence for Rabby keyring accounts, Phantom Solana paths and Sparrow single-signature policy, with reproduction tools and clear limits.
 - [Wallet Compatibility Results — Oath 5.1.3 (113) | Oath](https://oathwallet.org/compatibility/2026-11-30-build113.md): Versioned compatibility evidence for Oath 5.1.3 (113), with exact source references, host checks and their limits.
 - [Wallet Compatibility Results — Oath 5.1.2 (112) | Oath](https://oathwallet.org/compatibility/2026-11-26-build112.md): Dated compatibility evidence for Oath 5.1.2 (112), retained with its original source revision and test scope.

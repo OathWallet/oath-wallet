@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "build:search": "node scripts/build-search-content.mjs",
-    "predeploy": "npm run build:security && npm run build:brand && npm run build:artwork && npm run build:press && npm run build:bounty && npm run build:footer-networks && npm run build:networks && npm run build:help-chrome && npm run build:walkthroughs && npm run build:articles && npm run build:features && npm run build:decisions && npm run build:compatibility && npm run build:markets && npm run build:seo && npm run build:search && npm run build:site-chrome && npm run build:tokens && npm run build:agents && npm run build:images && npm run build:share-previews && npm run build:theme",
+    "predeploy": "node scripts/sync-release-labels.mjs && npm run build:security && npm run build:brand && npm run build:artwork && npm run build:press && npm run build:bounty && npm run build:footer-networks && npm run build:networks && npm run build:help-chrome && npm run build:walkthroughs && npm run build:articles && npm run build:features && npm run build:decisions && npm run build:compatibility && npm run build:markets && npm run build:seo && npm run build:search && npm run build:site-chrome && npm run build:tokens && npm run build:agents && npm run build:images && npm run build:share-previews && npm run build:theme",
     "build:seo": "node scripts/build-seo.mjs",
     "deploy": "wrangler deploy",
     "notify:search": "node scripts/submit-indexnow.mjs",

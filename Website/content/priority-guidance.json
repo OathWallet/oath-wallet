@@ -1,7 +1,7 @@
 {
-  "updated": "2026-11-30",
-  "version": "5.1.3",
-  "build": 113,
+  "updated": "2026-12-22",
+  "version": "5.1.4",
+  "build": 114,
   "pages": {
     "/networks/tron": {
       "title": "When a transfer needs a closer look",
@@ -53,10 +53,10 @@
           "url": "https://help.oathwallet.org/articles/find-missing-transfer"
         }
       ],
-      "updated": "2026-12-02",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "overview": {
         "title": "Receiving TRX or USDT on TRON?",
         "answer": "For native TRX, open Receive and choose TRON. For a USDT withdrawal, select USDT on TRON in Oath and confirm that the sending service uses TRON (TRC20). Compare the destination before submitting.",
@@ -102,10 +102,10 @@
       "description": "Receive native TRX or USDT on TRON in Oath for iPhone. Match the Binance TRC20 withdrawal network and check TRX fees before sending."
     },
     "/tokens/usdt/tron": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Questions before you transfer",
       "overview": {
         "title": "Receive USDT on TRON, step by step.",
@@ -185,16 +185,16 @@
           "label": "TRON: Energy and Bandwidth"
         },
         {
-          "label": "Oath 5.1.3: receiving flow",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "label": "Oath 5.1.4: receiving flow",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         },
         {
-          "label": "Oath 5.1.3: asset details and activity",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
+          "label": "Oath 5.1.4: asset details and activity",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
         },
         {
-          "label": "Oath 5.1.3: supported send flows",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift"
+          "label": "Oath 5.1.4: supported send flows",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Send/OathSendModel.swift"
         }
       ],
       "capture": "usdt-tron",
@@ -256,16 +256,16 @@
         "caption": "Existing app capture with sample data. Appearance can differ in newer releases; this image is not a completed transfer.",
         "sha256": "8e0ca56059a82ac4c010553a0fdcff1676a30be70180ae024ba62a3b864fece5"
       },
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
-      "updated": "2026-11-30"
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
+      "updated": "2026-12-22"
     },
     "/tokens/usdc/base": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Questions before you transfer",
       "overview": {
         "title": "Receive USDC on Base with the right network.",
@@ -345,16 +345,16 @@
           "label": "Base: execution and L1 security fees"
         },
         {
-          "label": "Oath 5.1.3: receiving flow",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "label": "Oath 5.1.4: receiving flow",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         },
         {
-          "label": "Oath 5.1.3: asset details and activity",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
+          "label": "Oath 5.1.4: asset details and activity",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
         },
         {
-          "label": "Oath 5.1.3: supported send flows",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift"
+          "label": "Oath 5.1.4: supported send flows",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Send/OathSendModel.swift"
         }
       ],
       "capture": "usdc-base",
@@ -372,10 +372,10 @@
       ]
     },
     "/networks/solana": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Questions before you transfer",
       "overview": {
         "title": "Receive SOL and Solana tokens in the intended account.",
@@ -451,16 +451,16 @@
           "label": "Solana: token accounts"
         },
         {
-          "label": "Oath 5.1.3: receiving flow",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "label": "Oath 5.1.4: receiving flow",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         },
         {
-          "label": "Oath 5.1.3: asset details and activity",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
+          "label": "Oath 5.1.4: asset details and activity",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
         },
         {
-          "label": "Oath 5.1.3: supported send flows",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift"
+          "label": "Oath 5.1.4: supported send flows",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Send/OathSendModel.swift"
         }
       ],
       "capture": "solana",
@@ -478,10 +478,10 @@
       ]
     },
     "/tokens/usdc/solana": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Questions before you transfer",
       "overview": {
         "title": "Receive USDC on Solana, with the mint checked.",
@@ -561,16 +561,16 @@
           "label": "Solana: token accounts and associated token accounts"
         },
         {
-          "label": "Oath 5.1.3: receiving flow",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "label": "Oath 5.1.4: receiving flow",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         },
         {
-          "label": "Oath 5.1.3: asset details and activity",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
+          "label": "Oath 5.1.4: asset details and activity",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
         },
         {
-          "label": "Oath 5.1.3: supported send flows",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift"
+          "label": "Oath 5.1.4: supported send flows",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Send/OathSendModel.swift"
         }
       ],
       "capture": "usdc-solana",
@@ -588,10 +588,10 @@
       ]
     },
     "/networks/ethereum": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Questions before you transfer",
       "overview": {
         "title": "One Ethereum account, distinct assets and fees.",
@@ -663,20 +663,20 @@
           "label": "Ethereum: gas and transaction fees"
         },
         {
-          "label": "Oath 5.1.3: WalletConnect service",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Scanner/OathWalletConnectService.swift"
+          "label": "Oath 5.1.4: WalletConnect service",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Scanner/OathWalletConnectService.swift"
         },
         {
-          "label": "Oath 5.1.3: receiving flow",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "label": "Oath 5.1.4: receiving flow",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         },
         {
-          "label": "Oath 5.1.3: asset details and activity",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
+          "label": "Oath 5.1.4: asset details and activity",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
         },
         {
-          "label": "Oath 5.1.3: supported send flows",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift"
+          "label": "Oath 5.1.4: supported send flows",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Send/OathSendModel.swift"
         }
       ],
       "capture": "ethereum",
@@ -694,10 +694,10 @@
       ]
     },
     "/tokens/usdc/ethereum": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Questions before you transfer",
       "overview": {
         "title": "Receive USDC on Ethereum, with ETH ready for fees.",
@@ -777,16 +777,16 @@
           "label": "Ethereum: gas and transaction fees"
         },
         {
-          "label": "Oath 5.1.3: receiving flow",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "label": "Oath 5.1.4: receiving flow",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         },
         {
-          "label": "Oath 5.1.3: asset details and activity",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
+          "label": "Oath 5.1.4: asset details and activity",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
         },
         {
-          "label": "Oath 5.1.3: supported send flows",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift"
+          "label": "Oath 5.1.4: supported send flows",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Send/OathSendModel.swift"
         }
       ],
       "capture": "usdc-ethereum",
@@ -804,10 +804,10 @@
       ]
     },
     "/networks/bitcoin": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Questions before you transfer",
       "overview": {
         "title": "Receive Bitcoin on iPhone with the account checked.",
@@ -883,20 +883,20 @@
           "label": "Bitcoin developer guide: payments and confirmations"
         },
         {
-          "label": "Oath 5.1.3: Bitcoin send review",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathBitcoinSendModel.swift"
+          "label": "Oath 5.1.4: Bitcoin send review",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Send/OathBitcoinSendModel.swift"
         },
         {
-          "label": "Oath 5.1.3: receiving flow",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "label": "Oath 5.1.4: receiving flow",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         },
         {
-          "label": "Oath 5.1.3: asset details and activity",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
+          "label": "Oath 5.1.4: asset details and activity",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
         },
         {
-          "label": "Oath 5.1.3: supported send flows",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift"
+          "label": "Oath 5.1.4: supported send flows",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Send/OathSendModel.swift"
         }
       ],
       "capture": "bitcoin",
@@ -914,10 +914,10 @@
       ]
     },
     "/tokens/usdt": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Questions before you transfer",
       "overview": {
         "title": "A USDT wallet starts with the right network.",
@@ -997,16 +997,16 @@
           "label": "TRON: Energy and Bandwidth"
         },
         {
-          "label": "Oath 5.1.3: receiving flow",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "label": "Oath 5.1.4: receiving flow",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         },
         {
-          "label": "Oath 5.1.3: asset details and activity",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
+          "label": "Oath 5.1.4: asset details and activity",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
         },
         {
-          "label": "Oath 5.1.3: supported send flows",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift"
+          "label": "Oath 5.1.4: supported send flows",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Send/OathSendModel.swift"
         }
       ],
       "capture": "receive-usdt-tron",
@@ -1024,10 +1024,10 @@
       ]
     },
     "/tokens/usdc": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Questions before you transfer",
       "overview": {
         "title": "Choose a USDC network before sharing an address.",
@@ -1119,16 +1119,16 @@
           "label": "Ethereum: gas and transaction fees"
         },
         {
-          "label": "Oath 5.1.3: receiving flow",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "label": "Oath 5.1.4: receiving flow",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         },
         {
-          "label": "Oath 5.1.3: asset details and activity",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
+          "label": "Oath 5.1.4: asset details and activity",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
         },
         {
-          "label": "Oath 5.1.3: supported send flows",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift"
+          "label": "Oath 5.1.4: supported send flows",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Send/OathSendModel.swift"
         }
       ],
       "capture": "receive-usdc-base",
@@ -1175,10 +1175,10 @@
           "label": "Check pending, confirmed or failed activity"
         }
       ],
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
-      "updated": "2026-11-30"
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
+      "updated": "2026-12-22"
     },
     "/features/icloud-wallet-backup": {
       "title": "Check recovery before you need it",
@@ -1210,10 +1210,10 @@
           "label": "Import a compatible Trust Wallet account"
         }
       ],
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
-      "updated": "2026-11-30"
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
+      "updated": "2026-12-22"
     },
     "/features/walletconnect": {
       "title": "When a dApp will not connect",
@@ -1245,16 +1245,16 @@
           "label": "Find the fee asset for your network"
         }
       ],
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
-      "updated": "2026-11-30"
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
+      "updated": "2026-12-22"
     },
     "/networks/bitcoin-cash": {
-      "updated": "2026-12-02",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Questions before you transfer",
       "overview": {
         "title": "Receive Bitcoin Cash with BCH selected on both sides.",
@@ -1338,20 +1338,20 @@
           "url": "https://github.com/bitcoincashorg/bitcoincash.org/blob/master/spec/cashaddr.md"
         },
         {
-          "label": "Oath 5.1.3: Bitcoin Cash address handling",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/Packages/OathBitcoin/Sources/OathBitcoin/CashAddress.swift"
+          "label": "Oath 5.1.4: Bitcoin Cash address handling",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/Packages/OathBitcoin/Sources/OathBitcoin/CashAddress.swift"
         },
         {
-          "label": "Oath 5.1.3: receiving flow",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "label": "Oath 5.1.4: receiving flow",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         },
         {
-          "label": "Oath 5.1.3: asset details and activity",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
+          "label": "Oath 5.1.4: asset details and activity",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Assets/OathAssetDetailScreen.swift"
         },
         {
-          "label": "Oath 5.1.3: supported send flows",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Send/OathSendModel.swift"
+          "label": "Oath 5.1.4: supported send flows",
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Send/OathSendModel.swift"
         }
       ],
       "capture": "bitcoin-cash",
@@ -1369,10 +1369,10 @@
       ]
     },
     "/networks/sui": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "description": "Find your Sui Mainnet receiving address in Oath on iPhone. Copy it or share your QR code, check the sender’s network and understand SUI gas fees.",
       "title": "Before the sender confirms",
       "overview": {
@@ -1411,8 +1411,8 @@
           "url": "https://www.docs.sui.io/onchain-finance/asset-custody/wallets/what-is-a-wallet"
         },
         {
-          "label": "Oath 5.1.3 release source",
-          "url": "https://github.com/OathWallet/oath-wallet/tree/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1"
+          "label": "Oath 5.1.4 release source",
+          "url": "https://github.com/OathWallet/oath-wallet/tree/9559732751426383e6caa11bfc43b1084108a212"
         }
       ],
       "images": [
@@ -1428,10 +1428,10 @@
       ]
     },
     "/tokens/texas-instruments-xstock": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Recognize TXNx in Oath",
       "questions": [
         {
@@ -1458,10 +1458,10 @@
       ]
     },
     "/tokens/texas-instruments-xstock/ethereum": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1",
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
       "title": "Recognize TXNx in Oath",
       "questions": [
         {
@@ -1488,9 +1488,9 @@
       ]
     },
     "/networks/fantom": {
-      "updated": "2026-12-02",
-      "version": "5.1.3",
-      "build": 113,
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
       "pageTitle": "How to Get FTM on Fantom Opera: Receive FTM in Oath",
       "description": "Receive native FTM on Fantom Opera in Oath. Match chain ID 250 before withdrawing, check who pays gas and see what to do when a service only offers Sonic.",
       "receive": {
@@ -1541,19 +1541,19 @@
         },
         {
           "label": "Oath’s released Receive screen",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         },
         {
           "label": "Trace a missing transfer",
           "url": "https://help.oathwallet.org/articles/find-missing-transfer"
         }
       ],
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1"
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212"
     },
     "/networks/aptos": {
-      "updated": "2026-11-30",
-      "version": "5.1.3",
-      "build": 113,
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
       "pageTitle": "Aptos Wallet on iPhone – Find Your Address and Receive APT",
       "description": "Find your Aptos address in Oath on iPhone, copy it or show its QR code, and receive native APT. Check the withdrawal network and look up the transfer on Aptos Mainnet.",
       "receive": {
@@ -1595,15 +1595,15 @@
         },
         {
           "label": "Oath’s released Receive screen",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/OathAtmosphere/Home/OathReceiveSheet.swift"
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Home/OathReceiveSheet.swift"
         }
       ],
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1"
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212"
     },
     "/networks/polkadot": {
-      "updated": "2026-12-02",
-      "version": "5.1.3",
-      "build": 113,
+      "updated": "2026-12-22",
+      "version": "5.1.4",
+      "build": 114,
       "pageTitle": "Polkadot Wallet for iPhone: Send DOT to a Polkadot.js Account",
       "description": "Use Oath on iPhone to receive DOT on Polkadot Asset Hub. Copy a Polkadot.js account address, review the DOT fee and check the transfer on the same chain.",
       "receive": {
@@ -1658,14 +1658,14 @@
         },
         {
           "label": "How the released Oath app checks a DOT transfer",
-          "url": "https://github.com/OathWallet/oath-wallet/blob/78d08dae6bfcd083ef79d582f9ff5ba7728e19e1/Packages/OathAnkr/Sources/OathAnkr/PolkadotSendClient.swift"
+          "url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/Packages/OathAnkr/Sources/OathAnkr/PolkadotSendClient.swift"
         },
         {
           "label": "Trace a missing transfer",
           "url": "https://help.oathwallet.org/articles/find-missing-transfer"
         }
       ],
-      "sourceCommit": "78d08dae6bfcd083ef79d582f9ff5ba7728e19e1"
+      "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212"
     }
   }
 }
