@@ -280,7 +280,7 @@ assert.ok(transferEntryHTML.includes('<input type="hidden" name="network" value=
 assert.ok(!transferEntryHTML.includes('href="/networks/choose-token-network?'));
 console.log(`Verified transfer preparation across ${Object.keys(tokens.networks).length} networks, exact token links, current copy and published tool assets.`);
 
-for(const path of ['/assets/home-preview/wallet-motion.js','/assets/home-preview/cobalt.webp','/Oath App Home.dc.html']){
+for(const path of ['/assets/home-preview/inter-balance.woff2','/Oath App Home.dc.html']){
  const response=await fetch('https://oathwallet.org'+encodeURI(path),{signal:AbortSignal.timeout(20000)});
  assert.equal(response.status,200,path);
  let expected=await readFile(new URL('../public'+path,import.meta.url));
@@ -296,7 +296,7 @@ for(const path of ['/assets/home-preview/wallet-motion.js','/assets/home-preview
  }
  assert.equal(createHash('sha256').update(actual).digest('hex'),createHash('sha256').update(expected).digest('hex'),path+' differs from the deployed commit');
 }
-console.log('Verified the published homepage artwork and bounded animation renderer.');
+console.log('Verified the published home preview and balance font.');
 
 // Check the shipped artwork integration and representative real image responses.
 const {default:artwork}=await import('../src/artwork-manifest.json',{with:{type:'json'}});

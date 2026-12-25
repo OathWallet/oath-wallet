@@ -34,7 +34,8 @@ test('phone preview points to working density candidates without changing its pr
   assert.ok((await readFile(new URL('.'+path,root))).length>0);
  }
  const home=await readFile(new URL('index.html',root),'utf8');
- assert.match(home,/<link rel="preload" as="image" href="\/assets\/home-preview\/cobalt.webp" fetchpriority="high">/);
+ assert.ok(home.includes('<link rel="preload" as="font" href="/assets/home-preview/inter-balance.woff2" type="font/woff2" crossorigin>'));
+ assert.doesNotMatch(home,/cobalt\.webp/);
  assert.match(home,/class="network-card"[^]*?srcset="\/assets\/networks\/responsive\//);
 });
 

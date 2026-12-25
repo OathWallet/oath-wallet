@@ -72,7 +72,5 @@ test('slow frames reduce the artwork buffer while keeping animation and layout a
   assert.equal(h.canvas.width,165);assert.equal(h.canvas.height,173);
   assert.ok(h.state.draws>10);assert.equal(h.state.pending,1);
   assert.ok(Math.abs(h.state.time-1.2)<1e-8);
-  const source=readFileSync(new URL('../public/Oath App Home.dc.html',import.meta.url),'utf8');
-  assert.match(source,/<canvas[^>]+width:100%;height:100%/);
   h.visible(false);assert.equal(h.state.pending,0);h.dispose();
 });
