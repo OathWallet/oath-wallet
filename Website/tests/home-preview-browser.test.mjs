@@ -31,6 +31,11 @@ test('home preview fits the bezel and keeps the app controls visible on resize',
       await page.goto(origin+'/');
       await page.locator('.ow-chart rect').last().waitFor();
       await page.evaluate(()=>document.fonts.ready);
+      // Node lacks the Cloudflare HTMLRewriter that adds the floating link in production.
+      await page.addStyleTag({url:'/newsletter.css'});
+      await page.addScriptTag({url:'/newsletter.js'});
+      const notes = page.locator('.on-launcher');
+      await notes.waitFor({state:'visible'});
       // Check the artwork in its own coordinates, independent of the enclosing scroll animation.
       for (const width of [1728,390,320]) {
         await page.setViewportSize({width,height:900});
@@ -57,6 +62,17 @@ test('home preview fits the bezel and keeps the app controls visible on resize',
           };
         });
         assert.deepEqual(layout,{overflow:false,clipped:false,font:true,balanceFits:true,ticks:65,tabs:873,controls:848,logos:5},theme+' '+width);
+      }
+      // At the top of a phone viewport the fixed link would cover an asset value.
+      for (const [width,height] of [[390,844],[320,740]]) {
+        await page.setViewportSize({width,height});
+        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+        await notes.waitFor({state:'hidden',timeout:3000});
+        await page.locator('[data-preview-stage]').evaluate(el=>
+          window.scrollBy({top:el.getBoundingClientRect().bottom-innerHeight+50,behavior:'instant'}));
+        await notes.waitFor({state:'visible',timeout:3000});
+        const device = await page.locator('[data-preview-device]').boundingBox();
+        assert.ok((await notes.boundingBox()).y > device.y+device.height);
       }
       await page.close();
     }

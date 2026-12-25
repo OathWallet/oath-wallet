@@ -195,6 +195,7 @@
 <style>html,body{margin:0;background:var(--oath-c-0a0a0b);color:var(--oath-c-f2f0ea);font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}a{color:var(--oath-c-f2f0ea);text-decoration:none}a:hover{color:var(--oath-c-ffffff)}button{font-family:inherit}::selection{background:var(--oath-c-f2f0ea);color:var(--oath-c-0a0a0b)}@keyframes oathMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:760px){
   [data-preview-stage]{perspective:none!important}
+  body:has([data-preview-stage].preview-at-launcher) .on-launcher:not(:focus-visible){visibility:hidden}
   [data-preview-device]{transform:none!important;transition:none!important}
 }
 </style>
@@ -216,7 +217,7 @@
       </div>
     </div>
 
-    <div data-preview-stage ref="{{ r.phone }}" style="position:relative;margin-top:clamp(48px,8vw,80px);padding-bottom:clamp(48px,8vw,80px);display:flex;justify-content:center;border-bottom:1px solid rgba(var(--oath-rgb-f2f0ea),.12);perspective:1600px">
+    <div data-preview-stage class="{{ phoneClass }}" ref="{{ r.phone }}" style="position:relative;margin-top:clamp(48px,8vw,80px);padding-bottom:clamp(48px,8vw,80px);display:flex;justify-content:center;border-bottom:1px solid rgba(var(--oath-rgb-f2f0ea),.12);perspective:1600px">
 
 
       <div data-preview-device style="flex:none;width:min(380px,76vw);align-self:flex-start;margin-top:10px;border-radius:clamp(44px,13vw,64px);padding:clamp(8px,2.4vw,11px);background:var(--oath-c-1b1b1e);box-shadow:inset 0 0 0 1px rgba(var(--oath-rgb-f2f0ea),.14),0 0 0 1px var(--oath-c-000000),0 28px 54px -24px rgba(0,0,0,.28);transform-origin:50% 0%;transform:{{ phoneT }};transition:{{ phoneTr }}">
@@ -440,6 +441,8 @@ class Component extends DCLogic {
       inO: m ? 1 : 0, inY: m ? 'translateY(0)' : 'translateY(24px)',
       hl1: m ? 'translateY(0)' : 'translateY(105%)', hl2: m ? 'translateY(0)' : 'translateY(105%)',
       chipL: m ? 'translateY(0)' : 'translateY(30px)', chipR: m ? 'translateY(0)' : 'translateY(30px)',
+      // The stage already includes at least 48px below the phone. Allow for the fixed Notes link and its inset.
+      phoneClass: pb && pb.top < vh && pb.bottom > vh - 24 ? 'preview-at-launcher' : '',
       phoneT: `translateY(${m ? 0 : 120}px) rotateX(${tilt}deg) scale(${0.92 + 0.08 * pp})`,
       phoneTr: m && this._phoneIn ? 'transform .15s linear' : (this._phoneIn = m, 'transform 1.4s cubic-bezier(.16,1,.3,1) .3s'),
       reviews: [
