@@ -35,8 +35,7 @@ extension OathDatabase {
                   account.networkID == "polkadot", try PolkadotIdentity.address(account.address) == plan.sender,
                   let asset = try AssetRecord.fetchOne(db,key:send.assetID), asset.networkID == "polkadot", asset.reference == plan.reference, asset.decimals == plan.decimals,
                   send.recipient == plan.recipient, send.amountAtomic == String(plan.amount) else { throw PolkadotSendError.changed }
-            let others = try SendRecord.fetchAll(db,sql:"SELECT * FROM sends WHERE networkID='polkadot' AND state IN ('queued','signed','broadcast')")
-            guard try !others.contains(where:{ try PolkadotIdentity.address($0.senderAddress) == plan.sender }) else { throw PolkadotSendError.busy }
+            try PendingSendChecks.polkadot(db, plan)
             try db.execute(sql:"INSERT INTO polkadotSendPlans(sendID,plan) VALUES(?,?)",arguments:[sendID,try JSONEncoder().encode(plan)])
             send.state = "queued"; send.updatedAt = Date.now.timeIntervalSince1970
             try send.update(db)

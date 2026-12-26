@@ -212,26 +212,11 @@ struct OathSwapAssetPicker: View {
         }
         .buttonBorderShape(.capsule)
         .controlSize(.regular)
-        return networkButtonStyle(button, selected: active)
-        .frame(minHeight: 44)
-        .accessibilityAddTraits(active ? .isSelected : [])
-        .accessibilityIdentifier("swap.networkFilter." + id)
-        .id(id)
-    }
-
-    @ViewBuilder private func networkButtonStyle<Content: View>(_ button: Content, selected: Bool) -> some View {
-        if #available(iOS 26, *) {
-            if selected {
-                button.buttonStyle(.glassProminent)
-                    .tint(OathOnboardingColors.blue).foregroundStyle(.white)
-            } else {
-                button.buttonStyle(.glass).foregroundStyle(.primary)
-            }
-        } else {
-            button.buttonStyle(.bordered)
-                .tint(selected ? OathOnboardingColors.blue : .secondary)
-                .foregroundStyle(selected ? OathOnboardingColors.blue : .primary)
-        }
+        return button.oathGlassChoice(selected: active)
+            .frame(minHeight: 44)
+            .accessibilityAddTraits(active ? .isSelected : [])
+            .accessibilityIdentifier("swap.networkFilter." + id)
+            .id(id)
     }
 
     @ViewBuilder private func assetList(_ assets: [OathSwapAsset], waiting: Bool) -> some View {

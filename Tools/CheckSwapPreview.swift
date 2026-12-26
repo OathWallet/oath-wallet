@@ -267,7 +267,8 @@ import OathAnkr
         let reasons: [(String, OathSwapRouteIssue)] = [
             ("INSUFFICIENT_LIQUIDITY", .liquidity), ("AMOUNT_TOO_LOW", .tooLow), ("AMOUNT_TOO_HIGH", .tooHigh),
             ("FEES_HIGHER_THAN_AMOUNT", .tooLow), ("DIFFERENT_RECIPIENT_NOT_SUPPORTED", .unsupportedRecipient),
-            ("TOOL_TIMEOUT", .timedOut), ("RATE_LIMIT_EXCEEDED", .rateLimited), ("PRICE_IMPACT_TOO_HIGH", .priceChanged),
+            ("TOOL_TIMEOUT", .timedOut), ("RATE_LIMIT_EXCEEDED", .rateLimited), ("PRICE_IMPACT_TOO_HIGH", .priceImpactTooHigh),
+            ("CANNOT_GUARANTEE_MIN_AMOUNT", .priceChanged),
             ("slippageMismatch", .priceChanged), ("providerMinimum", .minimumAmountUSD("100")),
             ("UNKNOWN_ERROR", .unavailable), ("NEW_PROVIDER_CODE", .unavailable), ("RPC_ERROR", .unavailable)
         ]
@@ -863,6 +864,23 @@ import OathAnkr
 
 final class ProviderFixture: URLProtocol {
     typealias Suite = CheckSwapPreview
+    static let baseAUSD = "0x00000000efe302beaa2b3e6e1b18d08d69a9012a"
+    static let baseUSDC = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+    static let owner = "0x" + String(repeating: "1", count: 40)
+    static var impactReasons: [String: Any] {
+        ["filteredOut": [["reason": "Price impact of 61.12558% (in 12.2443 USD, out 4.7599 USD) is higher than the max allowed 10%"]],
+         "failed": [["subpaths": ["hop": [["code": "NO_POSSIBLE_ROUTE"], ["code": "TOOL_SPECIFIC_ERROR"],
+                                           ["code": "INSUFFICIENT_LIQUIDITY"], ["code": "TOOL_NOT_ALLOWED"]]]]]]
+    }
+    static func baseStep(built: Bool) -> [String: Any] {
+        let action: [String: Any] = ["fromChainId": 8453, "toChainId": 8453, "fromAmount": "12281529",
+            "fromAddress": owner, "toAddress": owner, "fromToken": Suite.token(8453, baseAUSD, "AUSD", 6),
+            "toToken": Suite.token(8453, baseUSDC, "USDC", 6)]
+        var step: [String: Any] = ["tool": "alternate", "action": action,
+            "estimate": ["fromAmount": "12281529", "toAmount": "12200000", "toAmountMin": "12139000"]]
+        if built { step["transactionRequest"] = ["chainId": 8453, "from": owner, "to": Suite.router, "data": "0x12345678", "value": "0x0"] }
+        return step
+    }
     final class State: @unchecked Sendable {
         private let lock = NSLock()
         private var counts: [String: Int] = [:]
@@ -892,6 +910,7 @@ final class ProviderFixture: URLProtocol {
                                    Suite.chain(Suite.tron, "TVM"), Suite.chain(Suite.stellar, "STL"),
                                    ["id": "future"]]
             if scenario == "emptyChains" { chains = [] }
+            if scenario.hasPrefix("baseImpact") { chains = [Suite.chain(8453)] }
             if scenario == "supportOnlyBnb" { chains = [Suite.chain(56)] }
             if scenario == "supportPartial" { chains = [Suite.chain(56), ["id": "future"]] }
             if scenario == "malformedCatalog" { chains = [["id": "future"]] }
@@ -915,6 +934,16 @@ final class ProviderFixture: URLProtocol {
             if scenario == "malformedCatalog" { tokens = [["decimals": 17]] }
             if scenario == "catalogOutage" { status = 503 }
             response = ["tokens": [String(chain): tokens]]
+        case "/v1/quote":
+            precondition(Self.state.record("quote").hasPrefix("baseImpact"))
+            precondition(query["fromChain"] == "8453" && query["toChain"] == "8453")
+            precondition(query["fromToken"] == Self.baseAUSD && query["toToken"] == Self.baseUSDC)
+            precondition(query["fromAmount"] == "12281529" && query["slippage"] == "0.005" && query["maxPriceImpact"] == nil)
+            status = 404
+            response = ["code": 1002, "message": "No available quotes", "errors": Self.impactReasons]
+        case "/v1/advanced/stepTransaction":
+            precondition(Self.state.record("step") == "baseImpactAlternate")
+            response = Self.baseStep(built: true)
         case "/v1/advanced/routes":
             precondition(request.httpMethod == "POST" && query.isEmpty)
             var body = request.httpBody
@@ -931,6 +960,13 @@ final class ProviderFixture: URLProtocol {
             let secondSignature = options?["allowSwitchChain"] as? Bool == true
             precondition(options?["integrator"] as? String == "oath" && options?["gasless"] as? Bool == false)
             let mode = Self.state.record("routes")
+            if mode.hasPrefix("baseImpact") {
+                precondition(fields["fromAmount"] as? String == "12281529" && options?["maxPriceImpact"] == nil)
+                precondition(fields["fromTokenAddress"] as? String == Self.baseAUSD && fields["toTokenAddress"] as? String == Self.baseUSDC)
+                let routes = mode == "baseImpactAlternate" ? [["steps": [Self.baseStep(built: false)]]] : []
+                response = ["routes": routes, "unavailableRoutes": Self.impactReasons]
+                break
+            }
             if mode == "suiNoRoute" {
                 precondition((fields["fromChainId"] as? NSNumber)?.uint64Value == Suite.sui && fields["fromAmount"] as? String == "5000000000")
             } else {

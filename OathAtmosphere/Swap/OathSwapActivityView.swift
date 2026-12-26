@@ -131,7 +131,7 @@ private struct OathSwapActivityTiming: View {
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.scenePhase) private var scene
     var body: some View {
-        TimelineView(.periodic(from: .now, by: scene == .active && !item.status.isTerminal ? 1 : 3600)) { context in
+        TimelineView(.periodic(from: .now, by: scene == .active && !item.status.stopsClock ? 1 : 3600)) { context in
             let status = item.displayStatus(now: context.date)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(strings.text(status.title)).foregroundStyle(status.activityColor)
@@ -180,6 +180,7 @@ private struct OathSwapActivityBannerStyle: PrimitiveButtonStyle {
 /// Hosts transient activity banners and user-opened details above the TabView.
 struct OathSwapActivityHost: ViewModifier {
     let session: OathWalletSession
+    let swapSelected: Bool
     let available: Bool
     let openHistory: (NativeSwapOrder?) -> Void
     let openSwap: (() -> Void)?
@@ -188,9 +189,10 @@ struct OathSwapActivityHost: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @AccessibilityFocusState private var bannerFocused: Bool
+    @State private var activitySheet: OathSwapActivityModel.Sheet?
     @State private var historyAfterDismiss: NativeSwapOrder?
     @State private var wantsHistory = false
-    @State private var reviewAfterDismiss: String?
+    @State private var reviewAfterDismiss: (id: String, fresh: OathSwapReview?)?
     private var model: OathSwapActivityModel { session.swapActivity }
     private var walletID: String? { session.isUnlocked && !session.changingWallet && !session.resetting ? session.displayedProfile?.id.uuidString : nil }
     private var observing: String? { scene == .active ? walletID : nil }
@@ -201,7 +203,7 @@ struct OathSwapActivityHost: ViewModifier {
             .overlay(alignment: .top) {
                 if canShow, let banner = model.banner, let item = model.bannerItem {
                     Button {
-                        if item.status == .readyForReview || item.status == .quoteChanged,
+                        if model.isLocal(item.id), item.status == .readyForReview || item.status == .quoteChanged,
                            model.banner?.id == banner.id, model.recovery(for: item.id) != nil, let openSwap {
                             model.dismissBanner(banner.id)
                             model.requestReview(item.id)
@@ -226,6 +228,13 @@ struct OathSwapActivityHost: ViewModifier {
                 await model.observe(walletID: observing, session: session)
             }
             .onChange(of: walletID, initial: true) { _, id in model.setWallet(id) }
+            .onChange(of: swapSelected, initial: true) { _, _ in
+                activitySheet = nil
+                model.resetEditorPresentation()
+            }
+            // Present only a new tap while this host is mounted. Binding the
+            // session's previous selection directly could re-present it on entry.
+            .onChange(of: model.sheet?.id) { _, _ in activitySheet = model.sheet }
             .onChange(of: canShow, initial: true) { _, allowed in model.setAvailable(allowed) }
             .task(id: model.banner?.id) {
                 guard let id = model.banner?.id else { return }
@@ -237,16 +246,20 @@ struct OathSwapActivityHost: ViewModifier {
                 } catch is CancellationError { return } // Banner replacement/backgrounding cancels the timer.
                 catch { OathDiagnostics.record(error, component: "swap", operation: "activity_banner_timer") }
             }
-            .sheet(item: Binding(get: { model.sheet }, set: { model.sheet = $0 }), onDismiss: {
+            .sheet(item: $activitySheet, onDismiss: {
                 if wantsHistory { openHistory(historyAfterDismiss) }
                 wantsHistory = false; historyAfterDismiss = nil
-                if let id = reviewAfterDismiss, let openSwap { model.requestReview(id); openSwap() }
+                if let request = reviewAfterDismiss, let openSwap,
+                   model.requestReview(request.id, fresh: request.fresh) { openSwap() }
                 reviewAfterDismiss = nil
                 model.sheetClosed()
             }) { selection in
                 OathSwapActivitySheet(session: session, selectedID: selection.transferID, openHistory: { order in
                     historyAfterDismiss = order; wantsHistory = true; model.sheet = nil
-                }, review: openSwap == nil ? nil : { id in reviewAfterDismiss = id; model.sheet = nil })
+                }, review: openSwap == nil ? nil : { id, fresh in
+                    reviewAfterDismiss = (id, fresh)
+                    model.sheet = nil
+                })
                     .oathLanguage(strings.language)
             }
     }

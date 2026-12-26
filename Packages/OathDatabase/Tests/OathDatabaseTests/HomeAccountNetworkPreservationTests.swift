@@ -39,15 +39,14 @@ import GRDB
         // match the family as well as the path.
         let custom = "m/44'/501'/8'/0'"
         let chains = ["ethereum", "polygon", "solana", "bitcoincash", "bitcoin", "litecoin", "tron", "dogecoin", "sui"]
-        func originalPath(_ chain: String) -> String {
-            HDAccountFamily(rawValue: chain)?.utxoReceivePath(account: 0) ?? (chain == "solana" ? solana : evm)
-        }
-        func addedPath(_ chain: String) -> String {
-            HDAccountFamily(rawValue: chain)?.utxoReceivePath(account: 1) ?? custom
+        func path(_ chain: String, index: Int) -> String {
+            if let path = HDAccountFamily(rawValue: chain)?.utxoReceivePath(account: index) { return path }
+            if index == 1 { return custom }
+            return chain == "solana" ? solana : evm
         }
         let networks = chains.map { chain in
             NetworkRecord(id: chain, name: chain, family: ["ethereum", "polygon"].contains(chain) ? "evm" : "account",
-                          symbol: "TEST", decimals: 0, derivationPath: originalPath(chain), logo: "", sortOrder: 0)
+                          symbol: "TEST", decimals: 0, derivationPath: path(chain, index: 0), logo: "", sortOrder: 0)
         }
         try await db.seed(networks: networks, assets: chains.map {
             .init(id: $0, networkID: $0, reference: "native", name: $0, symbol: "TEST", decimals: 0)
@@ -55,11 +54,11 @@ import GRDB
         let wallet = WalletRecord(id: "w", name: "Fixture", kind: "hd", vaultReference: "fixture", createdAt: 1)
         let original = chains.map { chain in
             AccountRecord(id: chain + "0", walletID: "w", networkID: chain, address: "public-" + chain,
-                          derivationPath: originalPath(chain))
+                          derivationPath: path(chain, index: 0))
         }
-        let added = ["ethereum", "polygon", "solana", "bitcoin", "bitcoincash", "litecoin", "dogecoin"].map { chain in
+        let added = networks.filter { network in HDAccountFamily.allCases.contains { $0.contains(network) } }.map(\.id).map { chain in
             AccountRecord(id: chain + "1", walletID: "w", networkID: chain, address: "public-added-" + chain,
-                          derivationPath: addedPath(chain), accountIndex: 1)
+                          derivationPath: path(chain, index: 1), accountIndex: 1)
         }
         try await db.importWalletIfNeeded(wallet, accounts: original + added)
         try await db.savePrices(chains.map { .init(assetID: $0, currency: "USD", value: "1", observedAt: 1, source: "fixture") })

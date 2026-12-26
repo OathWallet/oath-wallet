@@ -8,9 +8,6 @@ enum OathInputMetrics {
     static let verticalInset: CGFloat = 6
     static let minimumContentHeight: CGFloat = 44
     static let actionInset: CGFloat = 6
-    static let actionHorizontalPadding: CGFloat = 14
-    static let actionBackgroundOpacity: CGFloat = 0.07
-    static let actionCornerRadius = cornerRadius - actionInset
 }
 
 private struct OathInputGroupKey: EnvironmentKey {
@@ -72,7 +69,7 @@ struct OathPasteInput<Content: View>: View {
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    // Joined Scan/Paste actions follow the interface direction. Inputs without
+    // Scan/Paste actions follow the interface direction. Inputs without
     // scanning retain their explicitly requested physical right placement.
     private var actionDirection: LayoutDirection { onScan == nil ? .leftToRight : layoutDirection }
 
@@ -112,22 +109,23 @@ struct OathPasteInput<Content: View>: View {
         return ZStack(alignment: .trailing) {
             if hasText {
                 actionButton(.clear, identifier: clearIdentifier, feedback: .clear, action: onClear)
-                    .clipShape(.rect(cornerRadius: OathInputMetrics.actionCornerRadius))
                     .transition(replacement)
             } else {
-                // Clip the pair once: only the two outer ends are rounded. The
-                // shared inner edges stay square in both LTR and RTL layouts.
-                HStack(spacing: 2) {
-                    if let onScan {
-                        actionButton(.scan, identifier: scanIdentifier, feedback: .scan, action: onScan)
-                    }
-                    actionButton(.paste, identifier: identifier, feedback: nil, action: onPaste)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { inputButtons }
+                    VStack(alignment: .trailing, spacing: 8) { inputButtons }
                 }
-                .clipShape(.rect(cornerRadius: OathInputMetrics.actionCornerRadius))
                 .transition(replacement)
             }
         }
         .animation(reduceMotion ? .easeOut(duration: 0.12) : .smooth(duration: 0.25), value: hasText)
+    }
+
+    @ViewBuilder private var inputButtons: some View {
+        if let onScan {
+            actionButton(.scan, identifier: scanIdentifier, feedback: .scan, action: onScan)
+        }
+        actionButton(.paste, identifier: identifier, feedback: nil, action: onPaste)
     }
 
     private func actionButton(_ title: OathStringKey, identifier: String,
@@ -135,15 +133,11 @@ struct OathPasteInput<Content: View>: View {
         OathButton(feedback: feedback, action: action) {
             Text(strings.text(title))
                 .oathFont(.subheadline, weight: .medium)
-                .foregroundStyle(Color(uiColor: onScan == nil ? .label : .secondaryLabel))
-                .fixedSize(horizontal: true, vertical: true)
-                .padding(.horizontal, OathInputMetrics.actionHorizontalPadding)
-                .padding(.vertical, 8)
-                .frame(minHeight: OathInputMetrics.minimumContentHeight)
-                .background(Color.primary.opacity(Double(OathInputMetrics.actionBackgroundOpacity)))
-                .contentShape(Rectangle())
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .buttonStyle(.plain)
+        .oathGlassButton()
+        .controlSize(.large)
+        .foregroundStyle(.primary)
         .accessibilityIdentifier(identifier)
     }
 }

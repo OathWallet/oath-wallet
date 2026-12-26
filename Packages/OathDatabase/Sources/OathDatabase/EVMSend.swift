@@ -72,23 +72,94 @@ extension OathDatabase {
         // job open until a receipt supplies the final observation boundary.
         return applied && send.state != "broadcast"
     }
-    /// Include all imports of the same sender, not just the selected wallet.
-    /// Unsigned authorization stays exclusive; signed commitments can queue.
-    public func evmSendReservations(network:EVMSendNetwork,sender:String) async throws -> [EVMSendReservation] {
-        let sender=try EVMSendIdentity.address(sender)
-        return try await pool.read { db in
-            let sends=try SendRecord.fetchAll(db,sql:"SELECT * FROM sends WHERE networkID=? AND lower(senderAddress)=? AND state IN ('queued','signed','broadcast') LIMIT 129",arguments:[network.rawValue,sender])
-            guard sends.count<=128 else { throw EVMSendError.busy }
-            return try sends.map { send in
-                guard send.state != "queued",send.signedPayload != nil,
-                      let raw=try Data.fetchOne(db,sql:"SELECT plan FROM evmSendPlans WHERE sendID=?",arguments:[send.id]),
-                      let id=send.transactionID,id.hasPrefix(network.rawValue+":") else { throw EVMSendError.busy }
-                let plan=try JSONDecoder().decode(EVMSendPlan.self,from:raw)
-                guard plan.network==network,plan.sender==sender else { throw EVMSendError.changed }
-                return try EVMSendReservation(plan:plan,hash:String(id.dropFirst(network.rawValue.count+1)))
-            }.sorted{$0.nonce<$1.nonce}
+    // Arc's native adapter and the EVM router share one nonce space. Use
+    // the same journal snapshot for quoting and for the exclusive writer check.
+    private struct Commitment {
+        let row: EVMSendReservation
+        let height: UInt64
+        let multisig: Bool
+    }
+
+    private static func commitments(_ db: Database, network: EVMSendNetwork, sender: String,
+                                    reserving: Bool) throws -> [Commitment]? {
+        let sends = try SendRecord.fetchAll(db, sql: """
+            SELECT * FROM sends WHERE networkID=? AND lower(senderAddress)=?
+              AND state IN ('queued','signed','broadcast') LIMIT 129
+            """, arguments: [network.rawValue, sender])
+        guard sends.count <= 128 else { throw EVMSendError.busy }
+        var result = [Commitment]()
+        for send in sends {
+            let raw = try Data.fetchOne(db, sql: "SELECT plan FROM evmSendPlans WHERE sendID=?", arguments: [send.id])
+            let evm: EVMSendPlan?
+            let arc: ArcSendPlan?
+            if let raw {
+                let plan = try JSONDecoder().decode(EVMSendPlan.self, from: raw)
+                guard plan.network == network, plan.sender == sender else { throw EVMSendError.changed }
+                evm = plan; arc = nil
+            } else if network == .arc,
+                      let bytes = try Data.fetchOne(db, sql: "SELECT plan FROM arcSendPlans WHERE sendID=?", arguments: [send.id]) {
+                let plan = try JSONDecoder().decode(ArcSendPlan.self, from: bytes)
+                guard plan.network == .mainnet, plan.sender == sender else { throw EVMSendError.changed }
+                arc = plan; evm = nil
+            } else { throw EVMSendError.busy }
+            if send.state == "queued" {
+                // Both adapters reject signatures on plans older than 90s.
+                // Never unlock an active authorization or discard signed bytes.
+                guard let created = evm?.createdAt ?? arc?.createdAt, created.timeIntervalSince1970 > 0,
+                      Date.now.timeIntervalSince(created) > 90, send.signedPayload == nil, send.transactionID == nil
+                else { return nil }
+                if reserving {
+                    try db.execute(sql: """
+                        UPDATE sends SET state='cancelled',updatedAt=? WHERE id=? AND state='queued'
+                        AND signedPayload IS NULL AND transactionID IS NULL
+                        """, arguments: [Date.now.timeIntervalSince1970, send.id])
+                    guard db.changesCount == 1 else { throw EVMSendError.changed }
+                }
+                continue
+            }
+            guard send.signedPayload != nil, let id = send.transactionID,
+                  id.hasPrefix(network.rawValue + ":") else { throw EVMSendError.busy }
+            let hash = String(id.dropFirst(network.rawValue.count + 1))
+            if let evm {
+                result.append(try Commitment(row: EVMSendReservation(plan: evm, hash: hash),
+                                             height: evm.blockHeight, multisig: evm.multisig != nil))
+            } else if let arc {
+                result.append(try Commitment(row: EVMSendReservation(arc: arc, hash: hash),
+                                             height: arc.blockHeight, multisig: false))
+            }
+        }
+        return result
+    }
+
+    public func evmSendReservations(network: EVMSendNetwork, sender: String) async throws -> [EVMSendReservation] {
+        let sender = try EVMSendIdentity.address(sender)
+        // A quote racing a signature may see the short unsigned window.
+        // Join that handoff without holding a database reader or waiting for mining.
+        for delay in [0, 50, 100, 200, 400] {
+            if delay > 0 { try await Task.sleep(for: .milliseconds(delay)) }
+            if let snapshot = try await pool.read({ db in
+                try Self.commitments(db, network: network, sender: sender, reserving: false)
+            }) {
+                return snapshot.map(\.row).sorted { $0.nonce < $1.nonce }
+            }
+        }
+        throw EVMSendError.busy
+    }
+
+    static func checkEVMPredecessors(_ db: Database, network: EVMSendNetwork, sender: String, nonce: UInt64,
+                                     height: UInt64, state: EVMSendPendingState?, multisig: Bool,
+                                     conflict: any Error = EVMSendError.busy) throws {
+        guard let previous = try commitments(db, network: network, sender: sender, reserving: true)
+        else { throw conflict }
+        for entry in previous {
+            guard !multisig, !entry.multisig, entry.row.lastNonce < nonce else { throw conflict }
+            guard entry.height <= height, let state else { throw EVMSendError.changed }
+            if entry.row.lastNonce >= state.confirmedNonce {
+                guard state.reservations.contains(entry.row) else { throw EVMSendError.changed }
+            }
         }
     }
+
     /// Atomically reserve the reviewed nonce. Never discard a predecessor's
     /// bytes or finality checks just to allow another independent payment.
     public func queueEVMSend(sendID:String,plan:EVMSendPlan) async throws {
@@ -105,25 +176,17 @@ extension OathDatabase {
                   try EVMSendIdentity.address(account.address)==plan.sender,
                   let asset=try AssetRecord.fetchOne(db,key:send.assetID),asset.networkID==plan.network.rawValue,asset.reference==plan.reference,asset.decimals==plan.decimals,
                   send.recipient==plan.recipient,send.amountAtomic==String(plan.amount) else { throw EVMSendError.changed }
-            let others=try SendRecord.fetchAll(db,sql:"SELECT * FROM sends WHERE networkID=? AND state IN ('queued','signed','broadcast')",arguments:[plan.network.rawValue])
-            for other in others where try EVMSendIdentity.address(other.senderAddress)==plan.sender {
-                guard plan.multisig == nil, other.state != "queued", other.signedPayload != nil,
-                      let raw=try Data.fetchOne(db,sql:"SELECT plan FROM evmSendPlans WHERE sendID=?",arguments:[other.id]) else { throw EVMSendError.busy }
-                let previous=try JSONDecoder().decode(EVMSendPlan.self,from:raw)
-                try previous.validate(checkAge:false)
-                // Self-sponsored EIP-7702 removal consumes two nonces.
-                let lastNonce=previous.nonce + (previous.removal?.kind == .delegation ? 1:0)
-                guard previous.multisig == nil, previous.network==plan.network,previous.sender==plan.sender,
-                      lastNonce<plan.nonce,previous.blockHeight<=plan.blockHeight else { throw EVMSendError.busy }
-                guard let state=plan.pendingState else { throw EVMSendError.changed }
-                if lastNonce>=state.confirmedNonce {
-                    guard let id=other.transactionID,id.hasPrefix(plan.network.rawValue+":") else { throw EVMSendError.changed }
-                    let commitment=try EVMSendReservation(plan:previous,hash:String(id.dropFirst(plan.network.rawValue.count+1)))
-                    // A new local send appeared after the quote, or its funds
-                    // were omitted. Requote instead of signing stale balances.
-                    guard state.reservations.contains(commitment) else { throw EVMSendError.changed }
-                }
+            if let spend = plan.swapSpend {
+                // A dapp call can never opt into the wallet swap reservation path.
+                guard sendID.hasPrefix("swap:"),
+                      let stage = try String.fetchOne(db, sql: """
+                        SELECT stage FROM nativeSwapOrders WHERE id=? AND walletID=? AND accountID=? AND network=?
+                        """, arguments: [sendID, send.walletID, send.accountID, send.networkID]),
+                      spend == .approval ? ["approve", "resetAllowance"].contains(stage) : stage == "swap"
+                else { throw EVMSendError.changed }
             }
+            try Self.checkEVMPredecessors(db, network: plan.network, sender: plan.sender, nonce: plan.nonce,
+                                          height: plan.blockHeight, state: plan.pendingState, multisig: plan.multisig != nil)
             try db.execute(sql:"INSERT INTO evmSendPlans(sendID,plan) VALUES(?,?)",arguments:[sendID,try JSONEncoder().encode(plan)])
             send.state="queued";send.updatedAt=Date.now.timeIntervalSince1970;try send.update(db)
         }

@@ -5,6 +5,10 @@ import OathDatabase
 import OathDiagnostics
 
 enum OathSwapFunding {
+    static func solanaClient() throws -> SolanaSendClient {
+        try OathTokenRPCConfiguration.bundled().makeSolanaSendClient()
+    }
+
     struct Maximum: Sendable {
         let order: OathSwapCheckout
         let quote: OathLiFiQuote
@@ -14,17 +18,24 @@ enum OathSwapFunding {
 
         func remainingSourceFees() async throws -> String {
             guard let route, route.steps.count > 1 else { return "0" }
-            return try await OathSwapRouteWorker.shared.remainingSourceFees(route, network: order.source.network, sender: order.quoteSender)
+            return try await OathSwapRouteWorker.shared.remainingSourceFees(route, network: order.source.network, sender: order.quoteSender,
+                                                                           solana: OathSwapFunding.solanaClient)
         }
     }
 
     static func prepare(_ order: OathSwapCheckout, quote: OathLiFiQuote, vault: OathWalletVault,
                                    catalog: OathLiFiCatalog, funds: OathSwapBudget, measuringMaximum: Bool = false,
                                    pinnedTool: String? = nil) async throws -> OathSwapSigner.Prepared {
-        try await OathSwapRouteChoice.preflight(quote, intent: order.intent, catalog: catalog, pinnedTool: pinnedTool) { candidate in
+        try await OathSwapRouteChoice.preflight(quote, intent: order.intent, catalog: catalog, pinnedTool: pinnedTool,
+                                                measuringMaximum: measuringMaximum) { candidate in
             let prepared = try await OathSwapSigner.prepare(order, quote: candidate, vault: vault,
                                                            measuringMaximum: measuringMaximum, funds: funds)
             if !measuringMaximum { try check(prepared, order: order, funds: funds) }
+            else if !funds.usesNativeBalance {
+                // Less token input cannot pay for missing gas. Let preflight try
+                // another unpinned quote with the same input and a lower native cost.
+                _ = try funds.capacity(fee: prepared.fundingFee, nativeExtra: candidate.extraSourceCosts(order.source).native, assetExtra: "0")
+            }
             return prepared
         }
     }
@@ -88,14 +99,22 @@ enum OathSwapFunding {
         }
         var last: Maximum?
         if source.network.family == "SVM", source.isNative {
-            let client = try OathTokenRPCConfiguration.bundled().makeSolanaSendClient()
+            let client = try solanaClient()
             let candidate = try await OathSolanaSwap.maximum(order.withAmount(ceiling).intent, catalog: catalog, client: client) { intent in
                 let next = try await step(intent.amount)
                 last = next
-                return (next.order.intent, next.quote, try await next.remainingSourceFees())
+                let pinned = (next.route?.steps.count ?? 0) > 1 ? next.quote.tool : nil
+                return (next.order.intent, next.quote, try await next.remainingSourceFees(), pinned)
             }
             guard let last, last.order.atomic == String(candidate.amount) else { throw OathSwapFailure.changed }
-            return last
+            // Max may have rebuilt the transaction during wallet preflight.
+            // Do not put the rejected bytes back into the editor's cache.
+            let route = (last.route?.steps.count ?? 0) > 1 ? last.route : candidate.quote.previewRoute()
+            let plan = try OathSwapSigner.preparedSolana(last.order, quote: candidate.quote,
+                                                         input: candidate.request, review: candidate.review)
+            try check(plan, order: last.order, funds: funds)
+            return Maximum(order: last.order, quote: candidate.quote, received: candidate.received, route: route,
+                           preparation: .init(checkout: last.order, plan: plan, received: candidate.received))
         }
         let amount = try await OathSwapMaximum.quoted(source: source, funds: funds, upTo: ceiling) { amount in
             let next = try await step(amount)
@@ -104,7 +123,7 @@ enum OathSwapFunding {
         } checkedFee: { amount, quote in
             guard let previous = last, previous.order.atomic == amount else { throw OathSwapFailure.changed }
             let leg = previous.order
-            let pinned = leg.destination.walletKey == order.destination.walletKey ? nil : quote.tool
+            let pinned = (previous.route?.steps.count ?? 0) > 1 ? quote.tool : nil
             let prepared = try await prepare(leg, quote: quote, vault: vault, catalog: catalog, funds: funds, measuringMaximum: true, pinnedTool: pinned)
             let reviewedRoute = (previous.route?.steps.count ?? 0) > 1 ? previous.route : prepared.quote.previewRoute()
             last = Maximum(order: leg, quote: prepared.quote, received: previous.received, route: reviewedRoute,
@@ -155,7 +174,7 @@ enum OathSwapFunding {
             }
             return .init(asset: total, native: total, usesNativeBalance: true)
         case "SVM":
-            snapshot = try await OathTokenRPCConfiguration.bundled().makeSolanaSendClient()
+            snapshot = try await solanaClient()
                 .prepareSender(sender: owner, reference: reference, decimals: decimals, allowUnfundedTokenOwner: true)
         case "STL":
             let client = try OathTokenRPCConfiguration.bundled().makeStellarSendClient()

@@ -493,14 +493,15 @@ extension TronSendClient {
 }
 
 extension TronSendClient {
-    public func walletConnectReview(_ request: WalletConnectTronRequest, reservingFeesFor later: [WalletConnectTronRequest] = []) async throws -> WalletConnectTronReview {
+    public func walletConnectReview(_ request: WalletConnectTronRequest, reservingFeesFor later: [WalletConnectTronRequest] = [],
+                                    measuringSwapMaximum: Bool = false) async throws -> WalletConnectTronReview {
         guard request.network == network, request.message == nil else { throw TronSendError.wrongNetwork }
         guard later.count <= 2, later.allSatisfy({ $0.network == network && $0.account == request.account && !$0.calldata.isEmpty }) else { throw TronSendError.changed }
         try request.validateTime()
         return try await OathDiagnostics.$chain.withValue("tron") {
             try await OathDiagnostics.$operationID.withValue(OathDiagnostics.operationID ?? UUID()) {
                 for (index, base) in endpoints.enumerated() {
-                    do { return try await walletConnectReview(request, base: base, later: later) }
+                    do { return try await walletConnectReview(request, base: base, later: later, measuringSwapMaximum: measuringSwapMaximum) }
                     catch {
                         if error is CancellationError || Task.isCancelled { throw CancellationError() }
                         OathDiagnostics.record(error, component: "tron_walletconnect", operation: "review", context: ["chain":"tron"])
@@ -517,7 +518,8 @@ extension TronSendClient {
         guard current.maximumFee == review.maximumFee, current.decimals == review.decimals,
               current.symbol == review.symbol else { throw TronSendError.changed }
     }
-    private func walletConnectReview(_ request: WalletConnectTronRequest, base: URL, later: [WalletConnectTronRequest]) async throws -> WalletConnectTronReview {
+    private func walletConnectReview(_ request: WalletConnectTronRequest, base: URL, later: [WalletConnectTronRequest],
+                                     measuringSwapMaximum: Bool) async throws -> WalletConnectTronReview {
         try await verifyNetwork(base)
         async let ownerValue = account(base, request.account)
         async let headValue = post(base, "wallet/getnowblock")
@@ -570,8 +572,8 @@ extension TronSendClient {
         }
         guard maximumFee <= TronSendPlan.maximumFee else { throw TronSendError.feeTooHigh }
         let balance = try Self.n(owner["balance"], zero: true)
-        guard request.nativeValue <= balance else { throw TronSendError.insufficientFunds }
-        guard maximumFee <= balance - request.nativeValue else { throw SendFeeFundingError.insufficientNativeBalance }
+        try TronSwapFeeShortfall.check(balance: balance, value: request.nativeValue, fee: maximumFee,
+            measuringMaximum: measuringSwapMaximum && later.isEmpty && request.action == .contract)
         let totalFee = try later.reduce(maximumFee) { try $0 + transactionCap($1) }
         var remaining = balance - request.nativeValue
         for call in later {

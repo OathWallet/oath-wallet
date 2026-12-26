@@ -25,7 +25,8 @@ struct OathWalletConnectPage: View {
                 OathEmptyStateScrollView {
                     OathEmptyState(title: strings.text(.scannerWCNoSessions), systemImage: "link",
                                   description: strings.text(.wcEmptyDetail)) {
-                        OathButton(strings.text(.wcAddConnection)) { openScanner() }.oathNeutralControl()
+                        OathButton(strings.text(.wcAddConnection)) { openScanner() }
+                            .buttonStyle(.borderless).oathNeutralControl()
                     }
                 }
             } else {

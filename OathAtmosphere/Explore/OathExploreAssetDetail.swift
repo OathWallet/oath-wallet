@@ -136,7 +136,8 @@ struct OathExploreAssetDetail: View {
                 VStack(spacing: 10) {
                     Image(systemName: "chart.xyaxis.line").foregroundStyle(.secondary).accessibilityHidden(true)
                     Text(strings.text(.exploreUnavailable)).oathFont(.subheadline).foregroundStyle(.secondary)
-                    Button(strings.text(.tryAgain)) { retry &+= 1 }.oathFont(.subheadline, weight: .semibold)
+                    Button(strings.text(.tryAgain)) { retry &+= 1 }
+                        .buttonStyle(.borderless).oathFont(.subheadline, weight: .semibold)
                 }.frame(maxWidth: .infinity, minHeight: 180)
             } else {
                 RoundedRectangle(cornerRadius: 14).fill(.secondary.opacity(0.12))

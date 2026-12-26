@@ -41,7 +41,9 @@ def main():
     identity = home[identity_start:end]
     start = home.index('        .onAppear { homeHasAppeared')
     appearance = home[start:home.index('        .task(id: backupStatusWalletID)', start)]
-    start = home.index('        .onChange(of: nextSecurityNotice')
+    start = home.find('        .background {\n            if let request = nextSecurityNotice')
+    if start == -1:  # Keep the pre-fix negative control available.
+        start = home.index('        .onChange(of: nextSecurityNotice')
     appearance += home[start:home.index('        .onChange(of: sheet?.id)', start)]
     fixture = (ROOT / 'Tools/HomeWalletResetRegression/Tests.swift').read_text()
     fixture = fixture.replace('// PRODUCTION_SCROLL_IDENTITY', identity)

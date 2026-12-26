@@ -96,6 +96,7 @@ struct OathBrowserScreen: View {
                         Label(strings.text(.browserPageUnavailable), systemImage: "globe")
                     } description: { Text(failure) } actions: {
                         Button(strings.text(.tryAgain)) { tab.failure = nil; tab.webView?.reload() }
+                            .buttonStyle(.borderless)
                     }.background(Color(uiColor: OathSurfaceColors.groupedCanvas))
                 }
             }.overlay(alignment: .top) {

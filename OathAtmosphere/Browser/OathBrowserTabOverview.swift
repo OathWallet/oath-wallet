@@ -130,7 +130,7 @@ struct OathBrowserTabOverview: View {
                 } label: {
                     Label(strings.text(.done), systemImage: "checkmark").labelStyle(.iconOnly)
                 }
-                .buttonStyle(.borderedProminent).buttonBorderShape(.circle)
+                .oathGlassButton(prominent: true).buttonBorderShape(.circle)
                 .tint(.accentColor)
                 .accessibilityIdentifier("browser.tabs.done")
             }
@@ -192,10 +192,8 @@ struct OathBrowserTabOverview: View {
         .overlay(alignment: .topTrailing) {
             Button { controller.close(tab) } label: {
                 Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(.primary)
-                    .frame(width: 24, height: 24).background(.regularMaterial, in: Circle())
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
             }
-            .buttonStyle(.plain).accessibilityLabel(strings.text(.browserCloseTab))
+            .oathGlassIconButton().accessibilityLabel(strings.text(.browserCloseTab))
             .accessibilityValue(Text(verbatim: tab.displayTitle)).accessibilityIdentifier("browser.tab.close")
         }
     }

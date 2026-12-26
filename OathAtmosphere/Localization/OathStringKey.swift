@@ -126,6 +126,7 @@ enum OathStringKey: String, CaseIterable, Sendable {
     case swapProviderBridgeUnsupported = "swap.provider_bridge_unsupported"
     case swapAmountTooLarge = "swap.amount_too_large"
     case swapLowLiquidity = "swap.low_liquidity"
+    case swapPriceImpactTooHigh = "swap.price_impact_too_high"
     case swapRateLimited = "swap.rate_limited"
     case swapAccountUnavailable = "swap.account_unavailable"
     case swapRecipientUnsupported = "swap.recipient_unsupported"

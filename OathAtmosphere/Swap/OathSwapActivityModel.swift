@@ -55,6 +55,9 @@ private actor OathSwapActivityBuilder {
     private(set) var retry: Retry?
     private(set) var reviewVisible = false
     private(set) var observationUnavailable = false
+    // A preparation can become a direct order or a route while its receipt is open.
+    // Keep that navigation destination valid until the user closes Activity.
+    private var replacements: [String: String] = [:]
     @ObservationIgnored private var notices = OathSwapActivityNotices()
     @ObservationIgnored private var pending: [String] = []
     @ObservationIgnored private var local: [String: OathSwapActivityItem] = [:]
@@ -62,15 +65,35 @@ private actor OathSwapActivityBuilder {
     @ObservationIgnored private var canPresent = false
     @ObservationIgnored private var checking: Set<String> = []
 
-    var visibleItems: [OathSwapActivityItem] {
-        items.filter { !$0.status.isTerminal || unread.contains($0.id) }
+    // Only the review that just handed off can replace the editor's primary
+    // action. A database snapshot (including a paused route) is history.
+    private var editorTransferID: String?
+    func followHandoff(_ id: String) { editorTransferID = id }
+    var editorTransfer: OathSwapActivityItem? {
+        guard let id = editorTransferID, let transfer = item(id),
+              transfer.walletID == walletID,
+              !transfer.status.isTerminal || unread.contains(id) else { return nil }
+        return transfer
+    }
+    func preparation(matching matches: (OathSwapReview) -> Bool) -> OathSwapActivityItem? {
+        items.first { item in
+            guard isLocal(item.id), [.preparing, .readyForReview, .quoteChanged].contains(item.status),
+                  let review = recovery[item.id]?.review else { return false }
+            return matches(review)
+        }
+    }
+    func resetEditorPresentation() {
+        editorTransferID = nil
+        sheet = nil
+        replacements.removeAll()
     }
     var bannerItem: OathSwapActivityItem? { banner.flatMap { notice in items.first { $0.id == notice.transferID } } }
 
     func setWallet(_ id: String?) {
         guard walletID != id else { return }
         walletID = id; items = []; local = [:]; recovery = [:]; pending = []
-        notices = .init(); unread = []; banner = nil; sheet = nil; retry = nil
+        notices = .init(); unread = []; banner = nil; retry = nil
+        resetEditorPresentation()
         preparedReviews.removeAll()
         reviewVisible = false; observationUnavailable = false
     }
@@ -113,8 +136,10 @@ private actor OathSwapActivityBuilder {
             $0.value.selection.first.created < $1.value.selection.first.created
         })?.key { removePreparation(oldest) }
     }
-    func removePreparation(_ id: String) {
+    func removePreparation(_ id: String, replacingWith transferID: String? = nil) {
         guard local.removeValue(forKey: id) != nil else { return }
+        if editorTransferID == id { editorTransferID = transferID }
+        if let transferID, sheet != nil { replacements[id] = transferID }
         items.removeAll { $0.id == id }
         recovery.removeValue(forKey: id)
         preparedReviews.removeValue(forKey: id)
@@ -125,7 +150,7 @@ private actor OathSwapActivityBuilder {
     func takePreparedReview(_ id: String?) -> PreparedReview? {
         guard let id else { return nil }
         let prepared = preparedReviews[id]
-        if prepared != nil || local[id]?.status == .readyForReview || local[id]?.status == .quoteChanged {
+        if prepared != nil || local[id]?.status == .readyForReview || local[id]?.status == .quoteChanged || local[id]?.status == .feeRequired {
             removePreparation(id)
         }
         return prepared
@@ -133,7 +158,10 @@ private actor OathSwapActivityBuilder {
 
     func recovery(for id: String) -> Recovery? { recovery[id] }
     func isLocal(_ id: String) -> Bool { local[id] != nil }
-    func item(_ id: String) -> OathSwapActivityItem? { items.first { $0.id == id } }
+    func item(_ id: String) -> OathSwapActivityItem? {
+        let current = replacements[id] ?? id
+        return items.first { $0.id == current }
+    }
 
     func openList() { banner = nil; sheet = .init(transferID: nil) }
     func openDetails(_ id: String) { banner = nil; sheet = .init(transferID: id) }
@@ -142,13 +170,36 @@ private actor OathSwapActivityBuilder {
         guard let banner, banner.id == id else { return }
         openDetails(banner.transferID)
     }
-    func acknowledge(_ id: String) { notices.acknowledge(id); unread = notices.unread }
-    func sheetClosed() { presentNext() }
-    func requestReview(_ id: String) {
-        guard let recovery = recovery[id] else { return }
-        retry = .init(review: recovery.review, activityID: id)
+    func acknowledge(_ id: String) {
+        notices.acknowledge(id)
+        unread = notices.unread
+        if editorTransferID == id, let item = item(id), !item.isRunning { editorTransferID = nil }
     }
-    func takeRetry() -> Retry? { defer { retry = nil }; return retry }
+    func sheetClosed() { sheet = nil; replacements.removeAll(); presentNext() }
+    @discardableResult
+    func requestReview(_ id: String, fresh: OathSwapReview? = nil) -> Bool {
+        guard let item = item(id), item.id == id, item.walletID == walletID else { return false }
+        if let fresh {
+            // Check again after dismissal. Never reuse a preparation or a
+            // signature from a stored route, even if the journal changed late.
+            guard item.routeID == id, !isLocal(id), item.status == .quoteChanged,
+                  item.orders.isEmpty, preparedReviews[id] == nil else { return false }
+            retry = .init(review: fresh, activityID: id)
+        } else {
+            guard isLocal(id), let recovery = recovery[id] else { return false }
+            retry = .init(review: recovery.review, activityID: id)
+        }
+        return true
+    }
+    func takeRetry() -> Retry? {
+        defer { retry = nil }
+        guard let retry, let current = item(retry.activityID), current.id == retry.activityID,
+              current.walletID == walletID else { return nil }
+        // Tab activation may be delayed. Drop the request if a signed
+        // transaction turned up between dismissing Activity and opening Swap.
+        guard isLocal(current.id) || (current.status == .quoteChanged && current.orders.isEmpty) else { return nil }
+        return retry
+    }
 
     func checkUncertain(_ id: String, session: OathWalletSession) {
         guard let item = local[id], item.status == .unavailable,
@@ -213,6 +264,18 @@ private actor OathSwapActivityBuilder {
         recovery = recovery.filter { retained.contains($0.key) }
     }
 
+    func applySnapshot(_ saved: [OathSwapActivityItem]) {
+        let savedIDs = Set(saved.map(\.id))
+        local = local.filter { !savedIDs.contains($0.key) }
+        let merged = (saved + local.values).sorted { $0.createdAt > $1.createdAt }
+        let announcements = notices.accept(merged)
+        if items != merged { items = merged }
+        trimRecovery()
+        unread = notices.unread
+        observationUnavailable = false
+        for id in announcements { enqueue(id, restart: true) }
+    }
+
     func observe(walletID: String, session: OathWalletSession) async {
         setWallet(walletID)
         let builder = OathSwapActivityBuilder()
@@ -223,15 +286,7 @@ private actor OathSwapActivityBuilder {
                     for try await snapshot in db.observeNativeSwapActivity(walletID: walletID) {
                         let saved = try await builder.build(snapshot)
                         guard !Task.isCancelled, self.walletID == walletID, session.isUnlocked else { return }
-                        let savedIDs = Set(saved.map(\.id))
-                        local = local.filter { !savedIDs.contains($0.key) }
-                        let merged = (saved + local.values).sorted { $0.createdAt > $1.createdAt }
-                        let announcements = notices.accept(merged)
-                        if items != merged { items = merged }
-                        trimRecovery()
-                        unread = notices.unread
-                        observationUnavailable = false
-                        for id in announcements { enqueue(id, restart: true) }
+                        applySnapshot(saved)
                         for item in local.values where item.status == .unavailable { checkUncertain(item.id, session: session) }
                     }
                 } catch is CancellationError { return }

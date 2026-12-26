@@ -272,7 +272,7 @@ extension OathDatabase {
         guard let wallet = try WalletRecord.fetchOne(db, key: walletID) else { throw StoreError.missingRecord }
         return try snapshot(db, wallet: wallet, currency: currency, includeAllAssets: includeAllAssets)
     }
-    private static func snapshot(_ db: Database, wallet: WalletRecord, currency: String, includeAllAssets: Bool) throws -> WalletSnapshot {
+    static func snapshot(_ db: Database, wallet: WalletRecord, currency: String, includeAllAssets: Bool) throws -> WalletSnapshot {
         let walletID = wallet.id
         let settings = try settings(db)
         let assetFilter = try portfolioFilter(db, walletID: walletID)

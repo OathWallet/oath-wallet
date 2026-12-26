@@ -164,7 +164,8 @@ struct OathSendRecipientPage: View {
         VStack(alignment: .leading, spacing: 16) {
             if model.contactsFailed {
                 OathEmptyState(title: strings.text(.contactsLoadFailed), systemImage: "exclamationmark.circle", isError: true) {
-                    OathButton(strings.text(.tryAgain)) { contactsRetry = UUID() }.oathNeutralControl()
+                    OathButton(strings.text(.tryAgain)) { contactsRetry = UUID() }
+                        .buttonStyle(.borderless).oathNeutralControl()
                 }
             } else if model.recipients.isEmpty {
                 emptyContacts

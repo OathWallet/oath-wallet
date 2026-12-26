@@ -11,9 +11,10 @@ public struct WalletConnectSolanaReview: Sendable, Equatable {
     public let delegations: [Delegation]
     public let inspectedAccounts: Int, totalWritableAccounts: Int
     public let newTokenAccountRent: UInt64
+    public let bridgeAccountRent: UInt64
     init(fee: UInt64, programs: [String], changes: [Change], slot: UInt64,
          delegations: [Delegation] = [], inspectedAccounts: Int, totalWritableAccounts: Int,
-         newTokenAccountRent: UInt64 = 0) {
+         newTokenAccountRent: UInt64 = 0, bridgeAccountRent: UInt64 = 0) {
         self.fee = fee
         self.programs = programs
         self.changes = changes
@@ -22,6 +23,7 @@ public struct WalletConnectSolanaReview: Sendable, Equatable {
         self.inspectedAccounts = inspectedAccounts
         self.totalWritableAccounts = totalWritableAccounts
         self.newTokenAccountRent = newTokenAccountRent
+        self.bridgeAccountRent = bridgeAccountRent
     }
 
     public var incomplete: Bool { inspectedAccounts < totalWritableAccounts }
@@ -31,7 +33,7 @@ public struct WalletConnectSolanaReview: Sendable, Equatable {
     public func matchesConsent(_ other: Self) -> Bool {
         fee == other.fee && programs == other.programs && changes == other.changes &&
         delegations == other.delegations && inspectedAccounts == other.inspectedAccounts &&
-        totalWritableAccounts == other.totalWritableAccounts && newTokenAccountRent == other.newTokenAccountRent
+        totalWritableAccounts == other.totalWritableAccounts && newTokenAccountRent == other.newTokenAccountRent && bridgeAccountRent == other.bridgeAccountRent
     }
 }
 
@@ -54,6 +56,26 @@ extension SolanaSendClient {
         guard !raw.isNull else { throw SolanaSendError.expired }
         guard let fee = try value(response, slot: slot).integer, fee > 0, fee <= 10_000_000 else { throw SolanaSendError.feeTooHigh }
         return fee
+    }
+
+    private func minimumRent(_ size: Int, slot: UInt64, rentForSize: inout [Int: UInt64]) async throws -> UInt64 {
+        if let rent = rentForSize[size] { return rent }
+        let response = try await rpc("getMinimumBalanceForRentExemption", [.number(String(size)), config(slot)])
+        guard let minimum = response.integer, minimum > 0 else { throw SolanaSendError.malformed }
+        rentForSize[size] = minimum
+        return minimum
+    }
+
+    /// An unfunded later leg cannot be simulated yet. Reserve the ledger and
+    /// escrow, and one possible intermediary token account for native input.
+    /// This ceiling never substitutes for verifying the accounts at execution.
+    public func deferredBridgeRent(_ bridge: SolanaSwapSpend.Bridge, nativeInput: Bool) async throws -> UInt64 {
+        guard network == .mainnet else { throw SolanaSendError.wrongNetwork }
+        var rents: [Int: UInt64] = [:]
+        let ledger = try await minimumRent(bridge.account.size, slot: 0, rentForSize: &rents)
+        let token = try await minimumRent(165, slot: 0, rentForSize: &rents)
+        guard ledger <= 100_000_000, token <= 100_000_000 else { throw SolanaSendError.feeTooHigh }
+        return ledger + token * (nativeInput ? 2 : 1)
     }
 
     private func walletConnectReview(_ tx: WalletConnectSolanaTransaction, owner: String, minimumSlot: UInt64,
@@ -102,17 +124,22 @@ extension SolanaSendClient {
             quotedFee = fee
             try swapSpend.check(balance: balance, fee: tx.feePayer == owner ? fee : 0, retainedRent: retainedRent)
         }
-        let simulation = try await rpc("simulateTransaction", [.string(tx.bytes.base64EncodedString()), .object([
+        var options: [String: SolanaJSON] = [
             "encoding": .string("base64"), "commitment": .string("confirmed"), "sigVerify": .bool(false),
             "replaceRecentBlockhash": .bool(false), "minContextSlot": .number(String(slot)),
-            "accounts": .object(["encoding": .string("base64"), "addresses": .array(addresses.map(SolanaJSON.string))])])])
+            "accounts": .object(["encoding": .string("base64"), "addresses": .array(addresses.map(SolanaJSON.string))])]
+        // A bridge can debit SOL through a nested System instruction. Inspect it locally
+        // even when the input is SPL. Never forward instructions or logs to diagnostics.
+        if let swapSpend, swapSpend.input > 0 || swapSpend.bridge != nil { options["innerInstructions"] = .bool(true) }
+        let simulation = try await rpc("simulateTransaction", [.string(tx.bytes.base64EncodedString()), .object(options)])
         // Each dependent response must report at least the requested slot.
         // Sending minContextSlot alone does not validate its response.
         let simulated = try value(simulation, slot: slot)
         guard let simulationSlot = simulation["context"]["slot"].integer else { throw SolanaSendError.malformed }
         guard case .object(let fields) = simulated, let error = fields["err"] else { throw SolanaSendError.malformed }
         if !error.isNull {
-            if let shortfall = swapSpend?.shortfall(error, logs: fields["logs"] ?? .null, transaction: tx,
+            if let shortfall = swapSpend?.shortfall(error, logs: fields["logs"] ?? .null,
+                                                     inner: fields["innerInstructions"] ?? .null, transaction: tx,
                                                      keys: keys, owner: owner, retainedRent: retainedRent) {
                 throw shortfall
             }
@@ -154,13 +181,12 @@ extension SolanaSendClient {
                 let end = after[i].isNull ? 0 : after[i]["lamports"].integer
                 guard let end else { throw SolanaSendError.malformed }; totals["native"] = (start, end)
             }
-            if measureAccountRent, accounts[i].isNull, postTokens[i] != nil, let size = Self.walletConnectAccountBytes(after[i])?.count {
-                if rentForSize[size] == nil {
-                    let response = try await rpc("getMinimumBalanceForRentExemption", [.number(String(size)), config(simulationSlot)])
-                    guard let minimum = response.integer else { throw SolanaSendError.malformed }
-                    rentForSize[size] = minimum
-                }
-                guard let rent = rentForSize[size], let lamports = after[i]["lamports"].integer else { throw SolanaSendError.malformed }
+            // Bridge escrow rent is verified separately below. This amount
+            // covers only newly created token accounts owned by the signer.
+            if measureAccountRent, accounts[i].isNull, postTokens[i]?.owner == owner,
+               let size = Self.walletConnectAccountBytes(after[i])?.count {
+                let rent = try await minimumRent(size, slot: simulationSlot, rentForSize: &rentForSize)
+                guard let lamports = after[i]["lamports"].integer else { throw SolanaSendError.malformed }
                 newTokenAccountRent = try add(min(rent, lamports), to: newTokenAccountRent)
             }
             if let pre = preTokens[i], pre.owner == owner {
@@ -177,6 +203,15 @@ extension SolanaSendClient {
             let account = try value(response, slot: simulationSlot)
             if let decimals = Self.walletConnectMintDecimals(account) { precisions[mint] = decimals }
         }
+        var bridgeAccountRent: UInt64 = 0
+        if let bridge = swapSpend?.bridge, measureAccountRent,
+           network == .mainnet, tx.feePayer == owner,
+           let pair = try Self.bridgeAccounts(bridge, owner: owner, addresses: addresses, before: accounts,
+                                             after: after, inner: simulated["innerInstructions"] ?? .null),
+           try await minimumRent(bridge.account.size, slot: simulationSlot, rentForSize: &rentForSize) == pair.state,
+           try await minimumRent(165, slot: simulationSlot, rentForSize: &rentForSize) == pair.escrow {
+            bridgeAccountRent = try add(pair.state, to: pair.escrow)
+        }
         var changes = [WalletConnectSolanaReview.Change]()
         for mint in totals.keys.sorted() {
             let value = totals[mint]!
@@ -185,7 +220,53 @@ extension SolanaSendClient {
         }
         return .init(fee: fee, programs: Array(Set(tx.instructions.map { keys[$0.program] })).sorted(), changes: changes,
                      slot: simulationSlot, delegations: delegations.map { $0.withDecimals(precisions[$0.mint]) },
-                     inspectedAccounts: allWritable.count, totalWritableAccounts: allWritable.count, newTokenAccountRent: newTokenAccountRent)
+                     inspectedAccounts: allWritable.count, totalWritableAccounts: allWritable.count,
+                     newTokenAccountRent: newTokenAccountRent, bridgeAccountRent: bridgeAccountRent)
+    }
+
+    // Mayan creates an order or ledger and its associated token account. Neither belongs
+    // to the signer. Only accept a single linked pair funded by this signer in the
+    // simulation. Temporary accounts closed within the transaction don't count.
+    private static func bridgeAccounts(_ bridge: SolanaSwapSpend.Bridge, owner: String, addresses: [String], before: [SolanaJSON],
+                                       after: [SolanaJSON], inner: SolanaJSON) throws -> (state: UInt64, escrow: UInt64)? {
+        let account = bridge.account
+        let token = SolanaIdentity.tokenProgram
+        var state: (address: String, rent: UInt64)?
+        var tokens: [String: UInt64] = [:]
+        for group in inner.array ?? [] {
+            var parent: String?
+            for instruction in group["instructions"].array ?? [] {
+                let program = instruction["programId"].string
+                let depth = instruction["stackHeight"].integer
+                if depth == 2 { parent = program }
+                let parsed = instruction["parsed"], info = parsed["info"]
+                guard depth == 3, program == SolanaSendCrypto.system, parsed["type"].string == "createAccount",
+                      info["source"].string == owner, let address = info["newAccount"].string,
+                      let i = addresses.firstIndex(of: address), before[i].isNull,
+                      let rent = info["lamports"].integer, rent == after[i]["lamports"].integer,
+                      let programOwner = info["owner"].string, programOwner == after[i]["owner"].string,
+                      let bytes = walletConnectAccountBytes(after[i]), info["space"].integer == UInt64(bytes.count)
+                else { continue }
+                if parent == account.program, programOwner == account.program, bytes.count == account.size {
+                    guard state == nil else { return nil }
+                    state = (address, rent)
+                } else if parent == SolanaSendCrypto.associated, programOwner == token, bytes.count == 165 {
+                    tokens[address] = rent
+                }
+            }
+        }
+        guard let state else { return nil }
+        var escrow: UInt64?
+        for (address, rent) in tokens {
+            guard let i = addresses.firstIndex(of: address),
+                  let escrowState = try walletConnectTokenState(after[i]), escrowState.owner == state.address,
+                  try SolanaSendCrypto.associatedAddress(owner: state.address, mint: escrowState.mint, program: token) == address
+            else { continue }
+            guard escrow == nil else { return nil }
+            escrow = rent
+        }
+        guard let escrow else { return nil }
+        return (state.rent, escrow)
     }
     static func walletConnectAccountBytes(_ json: SolanaJSON) -> Data? {
         guard let parts = json["data"].array, parts.count == 2, parts[1].string == "base64", let value = parts[0].string else { return nil }

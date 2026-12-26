@@ -25378,343 +25378,343 @@
         "am" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase ለዚህ ንብረት የ24 ሰዓት ግራፍ አያቀርብም።"
+            "value" : "ለዚህ ንብረት የ24 ሰዓት ግራፍ የለም።"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يتوفر مخطط 24 ساعة لهذا الأصل من Coinbase."
+            "value" : "لا يتوفر مخطط لآخر 24 ساعة لهذا الأصل."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "এই সম্পদের জন্য Coinbase-এর ২৪ ঘণ্টার চার্ট নেই।"
+            "value" : "এই সম্পদের জন্য গত ২৪ ঘণ্টার চার্ট নেই।"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro toto aktivum není na Coinbase dostupný graf za 24 hodin."
+            "value" : "Pro toto aktivum není dostupný graf za posledních 24 hodin."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase har ingen 24-timersgraf for dette aktiv."
+            "value" : "Der er ingen 24-timersgraf for dette aktiv."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für diesen Vermögenswert ist kein 24-Stunden-Chart von Coinbase verfügbar."
+            "value" : "Für diesen Vermögenswert ist kein 24-Stunden-Chart verfügbar."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δεν διατίθεται γράφημα 24 ωρών από το Coinbase για αυτό το περιουσιακό στοιχείο."
+            "value" : "Δεν διατίθεται γράφημα 24 ωρών για αυτό το περιουσιακό στοιχείο."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No 24-hour chart is available from Coinbase for this asset."
+            "value" : "No 24-hour chart is available for this asset."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase no ofrece un gráfico de 24 horas para este activo."
+            "value" : "No hay un gráfico de las últimas 24 horas para este activo."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نمودار ۲۴ساعتهٔ این دارایی در Coinbase موجود نیست."
+            "value" : "نمودار ۲۴ساعتهٔ این دارایی موجود نیست."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase ei tarjoa tälle varalle 24 tunnin kaaviota."
+            "value" : "Tälle varalle ei ole saatavilla 24 tunnin kaaviota."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Walang 24 na oras na tsart mula sa Coinbase para sa asset na ito."
+            "value" : "Walang tsart para sa nakaraang 24 na oras para sa asset na ito."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun graphique sur 24 heures n’est disponible sur Coinbase pour cet actif."
+            "value" : "Aucun graphique sur 24 heures n’est disponible pour cet actif."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "આ સંપત્તિ માટે Coinbase તરફથી 24 કલાકનો ચાર્ટ ઉપલબ્ધ નથી."
+            "value" : "આ સંપત્તિ માટે 24 કલાકનો ચાર્ટ ઉપલબ્ધ નથી."
           }
         },
         "ha" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Babu jadawalin awa 24 daga Coinbase ga wannan kadara."
+            "value" : "Babu jadawalin awa 24 na wannan kadara."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אין ב־Coinbase גרף ל־24 שעות עבור הנכס הזה."
+            "value" : "אין גרף ל־24 השעות האחרונות עבור הנכס הזה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase पर इस एसेट का 24 घंटे का चार्ट उपलब्ध नहीं है।"
+            "value" : "इस एसेट के लिए पिछले 24 घंटे का चार्ट उपलब्ध नहीं है।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za ovu imovinu nije dostupan 24-satni grafikon s platforme Coinbase."
+            "value" : "Za ovu imovinu nije dostupan 24-satni grafikon."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Coinbase nem biztosít 24 órás grafikont ehhez az eszközhöz."
+            "value" : "Ehhez az eszközhöz nem érhető el 24 órás grafikon."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grafik 24 jam dari Coinbase tidak tersedia untuk aset ini."
+            "value" : "Grafik 24 jam tidak tersedia untuk aset ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun grafico delle ultime 24 ore disponibile da Coinbase per questo asset."
+            "value" : "Nessun grafico delle ultime 24 ore disponibile per questo asset."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この資産の24時間チャートはCoinbaseから取得できません。"
+            "value" : "この資産の過去24時間のチャートは利用できません。"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase-ზე ამ აქტივისთვის 24-საათიანი გრაფიკი ხელმისაწვდომი არ არის."
+            "value" : "ამ აქტივისთვის 24-საათიანი გრაფიკი ხელმისაწვდომი არ არის."
           }
         },
         "km" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "មិនមានក្រាហ្វ 24 ម៉ោងពី Coinbase សម្រាប់ទ្រព្យនេះទេ។"
+            "value" : "មិនមានក្រាហ្វ 24 ម៉ោងសម្រាប់ទ្រព្យនេះទេ។"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಈ ಸ್ವತ್ತಿಗೆ Coinbase ನಿಂದ 24 ಗಂಟೆಗಳ ಚಾರ್ಟ್ ಲಭ್ಯವಿಲ್ಲ."
+            "value" : "ಈ ಸ್ವತ್ತಿಗೆ 24 ಗಂಟೆಗಳ ಚಾರ್ಟ್ ಲಭ್ಯವಿಲ್ಲ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase에서 이 자산의 24시간 차트를 제공하지 않습니다."
+            "value" : "이 자산의 24시간 차트를 사용할 수 없습니다."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ഈ ആസ്തിക്ക് Coinbase-ൽ നിന്നുള്ള 24 മണിക്കൂർ ചാർട്ട് ലഭ്യമല്ല."
+            "value" : "ഈ ആസ്തിക്ക് 24 മണിക്കൂർ ചാർട്ട് ലഭ്യമല്ല."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "या मालमत्तेसाठी Coinbase कडून 24 तासांचा आलेख उपलब्ध नाही."
+            "value" : "या मालमत्तेसाठी 24 तासांचा आलेख उपलब्ध नाही."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiada carta 24 jam tersedia daripada Coinbase untuk aset ini."
+            "value" : "Tiada carta 24 jam untuk aset ini."
           }
         },
         "my" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ဤပိုင်ဆိုင်မှုအတွက် ၂၄ နာရီဇယားကို Coinbase မှ မရနိုင်ပါ။"
+            "value" : "ဤပိုင်ဆိုင်မှုအတွက် ၂၄ နာရီဇယားကို မရနိုင်ပါ။"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase har ingen 24-timersgraf for denne eiendelen."
+            "value" : "Det finnes ingen 24-timersgraf for denne eiendelen."
           }
         },
         "ne" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यस सम्पत्तिका लागि Coinbase बाट २४ घण्टाको चार्ट उपलब्ध छैन।"
+            "value" : "यस सम्पत्तिका लागि २४ घण्टाको चार्ट उपलब्ध छैन।"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase heeft geen 24-uursgrafiek voor dit activum."
+            "value" : "Er is geen 24-uursgrafiek beschikbaar voor dit activum."
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ଏହି ସମ୍ପତ୍ତି ପାଇଁ Coinbase ରୁ ୨୪ ଘଣ୍ଟାର ଚାର୍ଟ ଉପଲବ୍ଧ ନାହିଁ।"
+            "value" : "ଏହି ସମ୍ପତ୍ତି ପାଇଁ ୨୪ ଘଣ୍ଟାର ଚାର୍ଟ ଉପଲବ୍ଧ ନାହିଁ।"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase 'ਤੇ ਇਸ ਸੰਪਤੀ ਦਾ 24 ਘੰਟਿਆਂ ਦਾ ਚਾਰਟ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।"
+            "value" : "ਇਸ ਸੰਪਤੀ ਲਈ ਪਿਛਲੇ 24 ਘੰਟਿਆਂ ਦਾ ਚਾਰਟ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase nie udostępnia 24-godzinnego wykresu dla tego aktywa."
+            "value" : "Dla tego aktywa nie ma wykresu z ostatnich 24 godzin."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não há gráfico de 24 horas da Coinbase para este ativo."
+            "value" : "Não há gráfico de 24 horas para este ativo."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não existe um gráfico de 24 horas da Coinbase para este ativo."
+            "value" : "Não existe um gráfico de 24 horas para este ativo."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase nu oferă un grafic pe 24 de ore pentru acest activ."
+            "value" : "Nu este disponibil un grafic pe 24 de ore pentru acest activ."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В Coinbase нет графика за 24 часа для этого актива."
+            "value" : "Для этого актива нет графика за последние 24 часа."
           }
         },
         "sd" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هن اثاثي لاءِ Coinbase وٽ 24 ڪلاڪن جو چارٽ موجود ناهي."
+            "value" : "هن اثاثي لاءِ 24 ڪلاڪن جو چارٽ موجود ناهي."
           }
         },
         "si" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "මෙම වත්කම සඳහා Coinbase වෙතින් පැය 24 ප්‍රස්තාරයක් නොමැත."
+            "value" : "මෙම වත්කම සඳහා පැය 24 ප්‍රස්තාරයක් නොමැත."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pre toto aktívum nie je na Coinbase dostupný graf za 24 hodín."
+            "value" : "Pre toto aktívum nie je dostupný graf za posledných 24 hodín."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za to sredstvo v Coinbase ni na voljo 24-urnega grafa."
+            "value" : "Za to sredstvo ni na voljo 24-urnega grafa."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase har inget 24-timmarsdiagram för den här tillgången."
+            "value" : "Det finns inget 24-timmarsdiagram för den här tillgången."
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hakuna chati ya saa 24 kutoka Coinbase kwa mali hii."
+            "value" : "Hakuna chati ya saa 24 kwa mali hii."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இந்தச் சொத்திற்கான 24 மணிநேர வரைபடம் Coinbase-இல் கிடைக்கவில்லை."
+            "value" : "இந்தச் சொத்திற்கான 24 மணிநேர வரைபடம் கிடைக்கவில்லை."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ఈ ఆస్తికి Coinbase నుంచి 24 గంటల చార్ట్ అందుబాటులో లేదు."
+            "value" : "ఈ ఆస్తికి 24 గంటల చార్ట్ అందుబాటులో లేదు."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase ไม่มีกราฟ 24 ชั่วโมงสำหรับสินทรัพย์นี้"
+            "value" : "ไม่มีกราฟ 24 ชั่วโมงสำหรับสินทรัพย์นี้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase, bu varlık için 24 saatlik grafik sunmuyor."
+            "value" : "Bu varlık için 24 saatlik grafik bulunmuyor."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для цього активу немає графіка Coinbase за 24 години."
+            "value" : "Для цього активу немає графіка за останні 24 години."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase پر اس اثاثے کا 24 گھنٹے کا چارٹ دستیاب نہیں۔"
+            "value" : "اس اثاثے کے لیے 24 گھنٹے کا چارٹ دستیاب نہیں۔"
           }
         },
         "uz" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase bu aktiv uchun 24 soatlik grafik taqdim etmaydi."
+            "value" : "Bu aktiv uchun 24 soatlik grafik mavjud emas."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase chưa cung cấp biểu đồ 24 giờ cho tài sản này."
+            "value" : "Không có biểu đồ 24 giờ cho tài sản này."
           }
         },
         "yo" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kò sí àwòrán wákàtí 24 láti Coinbase fún ohun ìní yìí."
+            "value" : "Kò sí àwòrán wákàtí 24 fún ohun ìní yìí."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase 暂未提供此资产的 24 小时图表。"
+            "value" : "暂无此资产的 24 小时图表。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coinbase 未提供此資產的 24 小時走勢圖。"
+            "value" : "目前沒有此資產的 24 小時走勢圖。"
           }
         }
       }
@@ -531857,343 +531857,343 @@
         "am" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "እንዴት ደስ ይላል"
+            "value" : "ምን አዲስ ነገር አለ?"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يا لها من مفاجأة"
+            "value" : "يا مية هلا"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "কী সুন্দর চমক"
+            "value" : "কোনো তাড়া নেই"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To je milé překvapení"
+            "value" : "Je fajn, že jsi tu!"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sikke et hyggeligt gensyn"
+            "value" : "Hej med dig"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schön, dich zu sehen"
+            "value" : "Moin!"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τι ωραία έκπληξη"
+            "value" : "Καλώς μας ήρθες!"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fancy seeing you"
+            "value" : "How’s it going?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué gusto verte"
+            "value" : "¡Hola de nuevo!"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "چه دیدار خوبی"
+            "value" : "صفا آوردی!"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Onpa kiva nähdä"
+            "value" : "No hei taas!"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nakakatuwa kang makita"
+            "value" : "Nagkita na naman tayo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quel plaisir de te voir"
+            "value" : "Vous revoilà !"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "તમને જોઈને મજા આવી"
+            "value" : "આજે શું કાર્યક્રમ છે?"
           }
         },
         "ha" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na ji daɗin ganinka"
+            "value" : "Sannu da ƙoƙari"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "איזו הפתעה נעימה"
+            "value" : "הנה נפגשנו שוב"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपको देखकर अच्छा लगा"
+            "value" : "आज क्या इरादा है?"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Baš te lijepo vidjeti"
+            "value" : "Evo nas opet"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De jó látni"
+            "value" : "Jó újra látni"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senang bisa bertemu lagi"
+            "value" : "Halo lagi!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Che bello vederti"
+            "value" : "Guarda chi c’è!"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "また会えましたね"
+            "value" : "いい一日になりますように"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "რა კარგია შენი ნახვა"
+            "value" : "ისევ შევხვდით!"
           }
         },
         "km" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "រីករាយដែលបានជួបអ្នក"
+            "value" : "តោះ ចាប់ផ្ដើម!"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ನಿಮ್ಮನ್ನು ನೋಡಿ ಖುಷಿಯಾಯಿತು"
+            "value" : "ಏನು ಸಮಾಚಾರ?"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이렇게 만나니 좋네요"
+            "value" : "어디부터 볼까요?"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "വീണ്ടും കണ്ടതിൽ സന്തോഷം"
+            "value" : "ഇന്നെന്താ പരിപാടി?"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "तुम्हाला भेटून छान वाटलं"
+            "value" : "मग, आज काय बेत?"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seronok jumpa lagi"
+            "value" : "Tak perlu terburu-buru"
           }
         },
         "my" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "တွေ့ရတာ ဝမ်းသာလိုက်တာ"
+            "value" : "အေးအေးဆေးဆေးပေါ့"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Så fint å se deg"
+            "value" : "Neimen, hei!"
           }
         },
         "ne" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "भेटेर खुसी लाग्यो"
+            "value" : "आज के गर्ने विचार छ?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wat leuk je te zien"
+            "value" : "Kijk eens aan!"
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ଆପଣଙ୍କୁ ଦେଖି ଖୁସି ଲାଗିଲା"
+            "value" : "କ’ଣ ଖବର?"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਤੁਹਾਨੂੰ ਵੇਖ ਕੇ ਚੰਗਾ ਲੱਗਿਆ"
+            "value" : "ਮੁੜ ਮਿਲ ਕੇ ਚੰਗਾ ਲੱਗਿਆ"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miło cię widzieć"
+            "value" : "Czołem!"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que bom te ver"
+            "value" : "E aí, beleza?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que bom ver-te"
+            "value" : "Olá outra vez!"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce bine că te văd"
+            "value" : "Uite că ne revedem!"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как приятно встретиться"
+            "value" : "Хорошо, что заглянули!"
           }
         },
         "sd" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اوهان کي ڏسي خوشي ٿي"
+            "value" : "اچو ته شروع ڪريون"
           }
         },
         "si" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "හමුවීම සතුටක්"
+            "value" : "අද දවස කොහොමද?"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To je milé prekvapenie"
+            "value" : "Vitaj späť!"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kako lepo te je videti"
+            "value" : "Pa sva spet tu!"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Så trevligt att ses"
+            "value" : "Nämen hej!"
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tumefurahi kukuona"
+            "value" : "Habari za leo?"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "உங்களைப் பார்த்ததில் மகிழ்ச்சி"
+            "value" : "இன்றைக்கு என்ன திட்டம்?"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "మిమ్మల్ని చూసి సంతోషం"
+            "value" : "ఏంటి విశేషాలు?"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ดีใจที่ได้เจอ"
+            "value" : "ค่อย ๆ ไปก็ได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seni görmek ne güzel"
+            "value" : "Sefalar getirdin!"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Приємно зустрітися"
+            "value" : "О, з поверненням!"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آپ کو دیکھ کر خوشی ہوئی"
+            "value" : "تو آج کیا ارادہ ہے؟"
           }
         },
         "uz" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ko‘rishganimizdan xursandman"
+            "value" : "Yana ko‘rishdik!"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thật vui khi gặp bạn"
+            "value" : "Thong thả thôi"
           }
         },
         "yo" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inú mi dùn láti rí yín"
+            "value" : "Ẹ kú iṣẹ́ o!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "见到你真开心"
+            "value" : "慢慢来，不着急"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "見到你真開心"
+            "value" : "要從哪裡開始呢？"
           }
         }
       }
@@ -532204,343 +532204,343 @@
         "am" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "በጥሩ ጊዜ መጣህ"
+            "value" : "በጥሩ ሰዓት መጡ!"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جئت في وقتك"
+            "value" : "يعطيك العافية"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "একদম ঠিক সময়ে"
+            "value" : "ফিরে এলেন, ভালো লাগল"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Přesně včas"
+            "value" : "Jdeme na to!"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Godt timet"
+            "value" : "Godt at have dig her"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Genau richtig"
+            "value" : "Auf ein Neues!"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πάνω στην ώρα"
+            "value" : "Πάνω στην ώρα!"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Good timing"
+            "value" : "Look who’s here!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Justo a tiempo"
+            "value" : "Pasa, pasa"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "درست به‌موقع"
+            "value" : "چه به‌موقع!"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Juuri sopivasti"
+            "value" : "Aloitellaanko?"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sakto ang dating mo"
+            "value" : "Ano, simulan na natin?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pile à l’heure"
+            "value" : "On reprend le fil ?"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "બરાબર સમયે આવ્યા"
+            "value" : "બરાબર વખતે આવ્યા!"
           }
         },
         "ha" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ka zo a kan lokaci"
+            "value" : "Komai lafiya?"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "בדיוק בזמן"
+            "value" : "איזה יופי שבאת"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बिलकुल सही समय पर"
+            "value" : "तो फिर चलें?"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "U pravi čas"
+            "value" : "Idemo dalje?"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Épp jókor"
+            "value" : "Épp jókor!"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas waktunya"
+            "value" : "Kita mulai, ya?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al momento giusto"
+            "value" : "Che aria tira?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ちょうどいいタイミング"
+            "value" : "ぼちぼちいきましょう"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ზუსტად დროზე"
+            "value" : "ზუსტად დროზე!"
           }
         },
         "km" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "មកទាន់ពេលល្មម"
+            "value" : "រីករាយណាស់ដែលបានជួបគ្នា"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಸರಿಯಾದ ಸಮಯಕ್ಕೆ ಬಂದಿರಿ"
+            "value" : "ಸರಿಯಾದ ಹೊತ್ತಿಗೆ ಬಂದಿರಿ!"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "딱 좋은 타이밍이에요"
+            "value" : "별일 없으시죠?"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "കൃത്യസമയത്ത് തന്നെ"
+            "value" : "വരൂ, വരൂ"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अगदी वेळेवर"
+            "value" : "सगळं मजेत ना?"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tepat pada masanya"
+            "value" : "Macam mana hari ini?"
           }
         },
         "my" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "အချိန်ကိုက်ပဲ"
+            "value" : "အဆင်ပြေရဲ့လား"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Godt timet"
+            "value" : "Da kjører vi!"
           }
         },
         "ne" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ठीक बेलामा आउनुभयो"
+            "value" : "ठ्याक्कै बेला मिल्यो!"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Precies op tijd"
+            "value" : "Weer aan de slag?"
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ଠିକ୍ ସମୟରେ ଆସିଲେ"
+            "value" : "ଠିକ୍ ବେଳକୁ ଆସିଲେ!"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਐਨ ਸਹੀ ਵੇਲੇ"
+            "value" : "ਐਨ ਵੇਲੇ ਸਿਰ!"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W samą porę"
+            "value" : "Od czego by tu zacząć?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bem na hora"
+            "value" : "Como andam as coisas?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mesmo a tempo"
+            "value" : "Está tudo a postos?"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiar la timp"
+            "value" : "Chiar la țanc!"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как раз вовремя"
+            "value" : "Вот и вы!"
           }
         },
         "sd" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بلڪل وقت تي"
+            "value" : "اچو سائين!"
           }
         },
         "si" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "හරිම වෙලාවට"
+            "value" : "ඔන්න අපි ආයෙත්"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presne načas"
+            "value" : "Ide sa na to!"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ravno pravi čas"
+            "value" : "Ravno pravi čas!"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Precis i tid"
+            "value" : "Vad händer i dag?"
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umewahi kabisa"
+            "value" : "Tuendelee tulipoishia?"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "சரியான நேரம்"
+            "value" : "நல்ல நேரத்தில் வந்தீங்க!"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "సరిగ్గా సమయానికి"
+            "value" : "భలే సమయానికి వచ్చారు!"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "มาถูกเวลาพอดี"
+            "value" : "แวะมาทักทายกัน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tam zamanında"
+            "value" : "Tam zamanında!"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Якраз вчасно"
+            "value" : "Саме вчасно!"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بالکل صحیح وقت پر"
+            "value" : "لیجیے، پھر حاضر ہیں!"
           }
         },
         "uz" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayni vaqtida"
+            "value" : "Rosa vaqtida keldingiz!"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thật đúng lúc"
+            "value" : "Bạn cứ tự nhiên"
           }
         },
         "yo" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Àkókò yín dára"
+            "value" : "Kí la máa kọ́kọ́ ṣe lónìí?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "来得正好"
+            "value" : "今天有什么新鲜事？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "來得正好"
+            "value" : "那就開始囉！"
           }
         }
       }
@@ -532551,343 +532551,343 @@
         "am" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "እንሂድ!"
+            "value" : "ሁሉ ሰላም ነው?"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هيا بنا"
+            "value" : "من وين نبدأ؟"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "চলুন এগোই"
+            "value" : "আজ কী দিয়ে শুরু করবেন?"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tak jdeme"
+            "value" : "Vítej zpátky"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Så kører vi"
+            "value" : "Er du klar?"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los geht’s"
+            "value" : "Dann mal los!"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Φύγαμε"
+            "value" : "Καλή αρχή!"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let’s roll"
+            "value" : "Let’s get going"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Vamos allá!"
+            "value" : "¿Qué te cuentas?"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بزن بریم"
+            "value" : "امروز چه خبرهاست؟"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nyt mennään"
+            "value" : "Terve taas!"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tara na"
+            "value" : "Anong balita?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’est parti"
+            "value" : "C’est parti !"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ચાલો આગળ વધીએ"
+            "value" : "ફરી મળીને આનંદ થયો"
           }
         },
         "ha" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mu tafi"
+            "value" : "Mu ci gaba daga nan"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "קדימה, יוצאים"
+            "value" : "מאיפה מתחילים?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चलिए चलते हैं"
+            "value" : "तो, क्या कहते हैं?"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Idemo dalje"
+            "value" : "Kojim dobrom?"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indulás"
+            "value" : "Na, folytassuk?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuk, jalan"
+            "value" : "Senang kamu mampir"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si parte"
+            "value" : "Ci siamo!"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "さあ、行きましょう"
+            "value" : "今日もよろしくお願いします"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "აბა, წავედით"
+            "value" : "რით დავიწყოთ?"
           }
         },
         "km" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "តោះ ទៅ!"
+            "value" : "បន្តពីលើកមុនទេ?"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಬನ್ನಿ, ಹೊರಡೋಣ"
+            "value" : "ಸೌಖ್ಯವೇ?"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "자, 가 봐요"
+            "value" : "좋은 하루 보내세요"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "വരൂ, പോകാം"
+            "value" : "കണ്ടതിൽ സന്തോഷം"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चला, निघूया"
+            "value" : "मग, लागायचं का कामाला?"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jom gerak"
+            "value" : "Dah sedia?"
           }
         },
         "my" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ကဲ၊ သွားကြစို့"
+            "value" : "ဆက်လုပ်ကြမလား"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da kjører vi"
+            "value" : "Alt vel?"
           }
         },
         "ne" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ल, अघि बढौँ"
+            "value" : "दिन कस्तो बित्दै छ?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daar gaan we"
+            "value" : "Vooruit, daar gaan we!"
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ଚାଲନ୍ତୁ ଯିବା"
+            "value" : "ଆଜି କ’ଣ କରିବା?"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਚਲੋ ਚੱਲੀਏ"
+            "value" : "ਕਿੱਥੋਂ ਸ਼ੁਰੂ ਕਰੀਏ?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No to ruszamy"
+            "value" : "W samą porę!"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bora lá"
+            "value" : "Tudo certo por aí?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vamos a isso"
+            "value" : "Cá estamos!"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Să pornim"
+            "value" : "Cum îți merge azi?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поехали"
+            "value" : "Что у нас на сегодня?"
           }
         },
         "sd" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اچو ته هلون"
+            "value" : "ڏينهن ڪيئن پيو گذري؟"
           }
         },
         "si" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "එන්න, යමු"
+            "value" : "සැප සනීප කොහොමද?"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tak poďme"
+            "value" : "Dobre, že si tu!"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pa pojdimo"
+            "value" : "No, pa dajva!"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Då kör vi"
+            "value" : "Hallå där!"
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twende zetu"
+            "value" : "Kila la heri leo"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "வாங்க, போகலாம்"
+            "value" : "தொடரலாமா?"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "పదండి, వెళ్దాం"
+            "value" : "రోజు ఎలా గడుస్తోంది?"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไปกันเลย"
+            "value" : "เริ่มตรงไหนดี"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hadi gidelim"
+            "value" : "Bugün ne yapalım?"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Рушаймо"
+            "value" : "З чого почнемо?"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "چلیے چلتے ہیں"
+            "value" : "دن کیسا گزر رہا ہے؟"
           }
         },
         "uz" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qani, ketdik"
+            "value" : "Ishlar qalay?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nào, đi thôi"
+            "value" : "Rất vui được gặp lại bạn"
           }
         },
         "yo" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ẹ jẹ́ ká lọ"
+            "value" : "Inú mi dùn pé ẹ dé"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "出发吧"
+            "value" : "按自己的节奏来"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "出發吧"
+            "value" : "歡迎回來"
           }
         }
       }
@@ -532898,1497 +532898,109 @@
         "am" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ማን ተመለሰ!"
+            "value" : "እንኳን ደህና መጡ!"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "من عاد إلينا؟"
+            "value" : "يا مرحبا"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "কে ফিরে এলেন দেখুন"
+            "value" : "আজ কী খবর?"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kdopak se nám vrátil?"
+            "value" : "Copak je nového?"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se, hvem der er tilbage"
+            "value" : "Nå, skal vi?"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wer ist denn da zurück?"
+            "value" : "Da bist du ja!"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ποιος γύρισε;"
+            "value" : "Χαίρομαι που σε βλέπω"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Look who’s back"
+            "value" : "Good to see you"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mira quién ha vuelto"
+            "value" : "¡Anda, qué alegría!"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ببین کی برگشته"
+            "value" : "حالت چطوره؟"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kukas se palasi"
+            "value" : "Mitä kuuluu?"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tingnan kung sino ang nagbalik"
+            "value" : "Anong ganap ngayon?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regarde qui revoilà"
+            "value" : "On reprend ?"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "જુઓ કોણ પાછું આવ્યું"
+            "value" : "મજામાં ને?"
           }
         },
         "ha" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ga wanda ya dawo"
+            "value" : "Lafiya lau?"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הנה חזרת"
+            "value" : "מה העניינים?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "देखिए कौन लौट आया"
+            "value" : "फिर मुलाक़ात हुई!"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tko nam se to vratio?"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ki tért vissza?"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lihat siapa yang kembali"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guarda chi si rivede"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "おかえりなさい"
-          }
-        },
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ნახე, ვინ დაბრუნდა"
-          }
-        },
-        "km" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "មើល៍ នរណាត្រឡប់មកវិញ"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಯಾರು ಮರಳಿ ಬಂದಿದ್ದಾರೆ ನೋಡಿ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "누가 돌아왔나 봐요"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഇതാരാ തിരിച്ചെത്തിയത്!"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बघा कोण परत आलंय"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lihat siapa yang kembali"
-          }
-        },
-        "my" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ဘယ်သူပြန်လာလဲ ကြည့်ပါဦး"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se hvem som er tilbake"
-          }
-        },
-        "ne" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लौ, को फर्किनुभएछ!"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kijk wie er terug is"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ଦେଖନ୍ତୁ କିଏ ଫେରିଛନ୍ତି"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਦੇਖੋ ਕੌਣ ਮੁੜ ਆਇਆ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kogo my tu mamy?"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Olha quem voltou"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Olha quem voltou"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ia uite cine a revenit"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Кто к нам вернулся!"
-          }
-        },
-        "sd" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ڏسو ڪير موٽي آيو آهي"
-          }
-        },
-        "si" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "මෙන්න ආපහු ඇවිත්!"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ktože sa nám to vrátil?"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glej, kdo je spet tu"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se vem som är tillbaka"
-          }
-        },
-        "sw" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kumbe umerudi!"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "யார் திரும்பி வந்திருக்கிறார் பாருங்கள்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ఎవరు తిరిగి వచ్చారో చూడండి"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ดูสิ ใครกลับมา"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bak kim gelmiş"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Хто до нас повернувся!"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دیکھیں کون لوٹ آیا"
-          }
-        },
-        "uz" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qarang, kim qaytibdi"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Xem ai quay lại kìa"
-          }
-        },
-        "yo" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ẹ wo ẹni tó padà dé"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "瞧，谁回来了"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "瞧，誰回來了"
-          }
-        }
-      }
-    },
-    "wallet.greeting.oh_hey" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "am" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ሄይ፣ ሰላም"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يا هلا"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "আরে, হ্যালো"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No ahoj"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hejsa"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na, hallo"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Α, γεια σου"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oh, hey"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Ey, hola!"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اوه، سلام"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hei"
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uy, kumusta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oh, salut"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "અરે, હેલો"
-          }
-        },
-        "ha" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kai, sannu"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "היי, מה נשמע?"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अरे, नमस्ते"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hej, bok"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ó, szia"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai, apa kabar?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ehi, ciao"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "やあ、こんにちは"
-          }
-        },
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ო, გამარჯობა"
-          }
-        },
-        "km" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "អូ សួស្តី"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಓಹ್, ನಮಸ್ಕಾರ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "어, 안녕하세요"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഓ, ഹലോ"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अरे वा, नमस्कार"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai, apa khabar?"
-          }
-        },
-        "my" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ဟေး၊ မင်္ဂလာပါ"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heisann"
-          }
-        },
-        "ne" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ए, नमस्ते"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hé, hallo"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ଆରେ, ନମସ୍କାର"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਓ, ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hej, cześć"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opa, oi"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ora, olá"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hei, salut"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "О, привет"
-          }
-        },
-        "sd" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اڙي، سلام"
-          }
-        },
-        "si" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ආ, ආයුබෝවන්"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No ahoj"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O, živjo"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hejsan"
-          }
-        },
-        "sw" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hodi, habari?"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "அட, வணக்கம்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ఓ, నమస్కారం"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "อ้าว หวัดดี"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aa, selam"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "О, привіт"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ارے، سلام"
-          }
-        },
-        "uz" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ha, salom"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ồ, xin chào"
-          }
-        },
-        "yo" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ẹ n lẹ́ o"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "嗨，你好呀"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "嗨，你好呀"
-          }
-        }
-      }
-    },
-    "wallet.greeting.ready_when_you_are" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "am" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ስትዘጋጅ እንጀምር"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نبدأ متى شئت"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "আপনি বললেই শুরু"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stačí říct"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klar, når du er"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sag einfach, wann"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Όποτε θέλεις ξεκινάμε"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready when you are"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando quieras"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هر وقت آماده‌ای"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sano vain milloin"
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kapag handa ka na"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand tu veux"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "તમે તૈયાર ત્યારે શરૂ કરીએ"
-          }
-        },
-        "ha" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idan ka shirya"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "מתי שנוח לך"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जब आप तैयार हों"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kad ti odgovara"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szólj, ha mehet"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalau kamu sudah siap"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando vuoi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いつでもどうぞ"
-          }
-        },
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "როცა მზად იქნები"
-          }
-        },
-        "km" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ពេលអ្នកត្រៀមខ្លួនរួច"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ನೀವು ಸಿದ್ಧವಾದಾಗ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "준비되면 시작해요"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "തയ്യാറാകുമ്പോൾ തുടങ്ങാം"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "तुम्ही तयार झालात की सुरू करू"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bila awak sedia"
-          }
-        },
-        "my" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "အဆင်သင့်ဖြစ်ရင် စလိုက်ရအောင်"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klar når du er"
-          }
-        },
-        "ne" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "तपाईं तयार भएपछि"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeg maar wanneer"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ଆପଣ ପ୍ରସ୍ତୁତ ହେଲେ"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਜਦੋਂ ਤੁਸੀਂ ਤਿਆਰ ਹੋਵੋ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daj znać, kiedy zaczynamy"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando você quiser"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando quiseres"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Când vrei tu"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дай знать, когда начнём"
-          }
-        },
-        "sd" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جڏهن اوهان تيار هجو"
-          }
-        },
-        "si" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ඔයා සූදානම් වෙලාවක"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stačí povedať"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Samo reci, kdaj"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Redo när du är"
-          }
-        },
-        "sw" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukiwa tayari"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "நீங்கள் தயாரானதும் தொடங்கலாம்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "మీరు సిద్ధమైతే చాలు"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "พร้อมเมื่อไหร่ก็บอก"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hazır olunca başlayalım"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скажи, коли починати"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جب آپ تیار ہوں"
-          }
-        },
-        "uz" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tayyor bo‘lsangiz, boshlaymiz"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khi nào bạn sẵn sàng"
-          }
-        },
-        "yo" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nígbà tí ẹ bá ṣetán"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "准备好了就来"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "準備好了就來"
-          }
-        }
-      }
-    },
-    "wallet.greeting.right_this_way" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "am" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "በዚህ በኩል"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "من هنا"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এই দিকে আসুন"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tudy prosím"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Denne vej"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier entlang"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Από εδώ"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right this way"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por aquí"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "از این طرف"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tätä tietä"
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dito tayo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Par ici"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "આ તરફ"
-          }
-        },
-        "ha" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta wannan hanya"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ממש מכאן"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इस तरफ़ आइए"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ovuda"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erre tessék"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lewat sini"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da questa parte"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "こちらへどうぞ"
-          }
-        },
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "აქეთ მობრძანდი"
-          }
-        },
-        "km" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "តាមផ្លូវនេះ"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಈ ಕಡೆ ಬನ್ನಿ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이쪽이에요"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഈ വഴി"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "या बाजूने या"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikut sini"
-          }
-        },
-        "my" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ဒီဘက်ကို လာပါ"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Denne veien"
-          }
-        },
-        "ne" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यतातिर आउनुहोस्"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze kant op"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ଏହି ପଟେ ଆସନ୍ତୁ"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਇੱਧਰ ਆਓ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tędy proszę"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por aqui"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por aqui"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pe aici"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сюда, пожалуйста"
-          }
-        },
-        "sd" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هن پاسي اچو"
-          }
-        },
-        "si" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "මේ පැත්තෙන්"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tadiaľto"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kar tule"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den här vägen"
-          }
-        },
-        "sw" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Njoo huku"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "இந்தப் பக்கம்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ఇటు రండి"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ทางนี้เลย"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu taraftan"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ось сюди"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اس طرف آئیں"
-          }
-        },
-        "uz" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu yoqqa"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lối này nhé"
-          }
-        },
-        "yo" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ẹ gba ibí yìí"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这边请"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這邊請"
-          }
-        }
-      }
-    },
-    "wallet.greeting.shall_we" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "am" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "እንጀምር?"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هل ننطلق؟"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "শুরু করা যাক?"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pustíme se do toho?"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skal vi?"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wollen wir?"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Πάμε;"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shall we?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Empezamos?"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شروع کنیم؟"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aloitetaanko?"
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simulan na natin?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On y va ?"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "શરૂ કરીએ?"
-          }
-        },
-        "ha" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mu fara?"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "נתחיל?"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "शुरू करें?"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Krećemo?"
+            "value" : "Kako ide?"
           }
         },
         "hu" : {
@@ -534400,857 +533012,163 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kita mulai?"
+            "value" : "Asyik, ketemu lagi!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cominciamo?"
+            "value" : "Eccoci qua"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "始めましょうか？"
+            "value" : "今日はどんな一日ですか？"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "დავიწყოთ?"
+            "value" : "კარგია, რომ აქ ხარ"
           }
         },
         "km" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "តោះ ចាប់ផ្តើម?"
+            "value" : "ជួបគ្នាទៀតហើយ!"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಶುರು ಮಾಡೋಣವೇ?"
+            "value" : "ಬನ್ನಿ, ಬನ್ನಿ!"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시작할까요?"
+            "value" : "잘 지내셨어요?"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "തുടങ്ങട്ടേ?"
+            "value" : "എന്തൊക്കെയുണ്ട് വിശേഷം?"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सुरू करूया?"
+            "value" : "या, या!"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kita mula?"
+            "value" : "Apa cerita hari ini?"
           }
         },
         "my" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "စကြမလား"
+            "value" : "ပြန်ဆုံကြပြီနော်"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skal vi?"
+            "value" : "Hvordan går det?"
           }
         },
         "ne" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सुरु गरौँ?"
+            "value" : "लौ, फेरि भेट भयो!"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zullen we?"
+            "value" : "Leuk je weer te zien"
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ଆରମ୍ଭ କରିବା କି?"
+            "value" : "ଆସନ୍ତୁ, ଆସନ୍ତୁ!"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਸ਼ੁਰੂ ਕਰੀਏ?"
+            "value" : "ਜੀ ਆਇਆਂ ਨੂੰ!"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaczynamy?"
+            "value" : "No to co, zaczynamy?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vamos começar?"
+            "value" : "Bora começar?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Começamos?"
+            "value" : "Que bom ter-te por cá"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Începem?"
+            "value" : "Cu ce începem?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Начнём?"
+            "value" : "С возвращением!"
           }
         },
         "sd" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "شروع ڪريون؟"
+            "value" : "السلام عليڪم!"
           }
         },
         "si" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "පටන් ගමුද?"
+            "value" : "ආයෙත් හමු වුණා!"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pustíme sa do toho?"
+            "value" : "Čo máš nové?"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Začnemo?"
+            "value" : "Kako gre?"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ska vi?"
+            "value" : "Hur är läget med dig?"
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tuanze?"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "தொடங்கலாமா?"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "మొదలుపెడదామా?"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เริ่มกันไหม"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başlayalım mı?"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Почнімо?"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شروع کریں؟"
-          }
-        },
-        "uz" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Boshlaymizmi?"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bắt đầu nhé?"
-          }
-        },
-        "yo" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ṣé ká bẹ̀rẹ̀?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开始吧？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開始吧？"
-          }
-        }
-      }
-    },
-    "wallet.greeting.there_you_are" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "am" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "እነሆህ!"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ها أنت هنا"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এই তো আপনি"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tady tě máme"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der er du jo"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da bist du ja"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Να σε κι εσένα"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There you are"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahí estás"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اینجایی که"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Siinähän sinä olet"
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nandito ka na"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te voilà"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "આ રહ્યા તમે"
-          }
-        },
-        "ha" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ga ka nan"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "הנה הגעת"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लीजिए, आप आ गए"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Evo te"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hát itt vagy"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nah, kamu di sini"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eccoti qui"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "来ましたね"
-          }
-        },
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "აი, შენც აქ ხარ"
-          }
-        },
-        "km" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "អ្នកមកដល់ហើយ"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಇಗೋ, ನೀವು ಬಂದಿರಿ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "여기 계셨군요"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഇതാ എത്തിയല്ലോ"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आलात तर!"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Itu pun awak"
-          }
-        },
-        "my" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ဒီမှာ ရောက်နေပြီပဲ"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der er du jo"
-          }
-        },
-        "ne" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यहाँ पो हुनुहुँदो रहेछ"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daar ben je"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ଏଇଠି ଅଛନ୍ତି ତ!"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਲਓ, ਤੁਸੀਂ ਆ ਗਏ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu jesteś"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aí está você"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aí estás tu"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iată-te"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "А вот и ты"
-          }
-        },
-        "sd" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اِجهو اوهان اچي ويا"
-          }
-        },
-        "si" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ඔයා මෙතනනේ"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu ťa máme"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tukaj si"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Där är du ju"
-          }
-        },
-        "sw" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Umefika!"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "இதோ வந்துவிட்டீர்கள்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ఇదిగో వచ్చేశారు"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "มาแล้วนี่เอง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İşte buradasın"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "А ось і ти"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لیجیے، آپ آ گئے"
-          }
-        },
-        "uz" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mana, keldingiz"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bạn đây rồi"
-          }
-        },
-        "yo" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ẹ ti dé!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你来啦"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你來啦"
-          }
-        }
-      }
-    },
-    "wallet.greeting.well_hello" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "am" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "እንዴት ነህ?"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أهلًا وسهلًا"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এই যে, কেমন আছেন?"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tak tě zdravím"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jamen, goddag"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hallöchen"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Καλώς σε βρήκαμε"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Well, hello"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Muy buenas!"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "به‌به، سلام"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heipä hei"
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O, heto ka pala"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiens, bonjour"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "કેમ છો?"
-          }
-        },
-        "ha" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To, sannu da zuwa"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "טוב לראות אותך"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कहिए, कैसे हैं?"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gle, pozdrav"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nocsak, helló"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halo lagi"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ma guarda, ciao"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どうも、どうも"
-          }
-        },
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "სალამი, როგორ ხარ?"
-          }
-        },
-        "km" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "សួស្តីម្តងទៀត"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಹೇಗಿದ್ದೀರಿ?"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "반가워요"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "സുഖമാണോ?"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कसे आहात?"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Helo lagi"
-          }
-        },
-        "my" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ပြန်တွေ့ရပြီနော်"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nei, så hyggelig"
-          }
-        },
-        "ne" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "के छ खबर?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nou, dag daar"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "କେମିତି ଅଛନ୍ତି?"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਕੀ ਹਾਲ ਹੈ?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No proszę, witaj"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Olá de novo"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Olá outra vez"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ei bine, bună"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ну здравствуй"
-          }
-        },
-        "sd" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "وري ڀليڪار"
-          }
-        },
-        "si" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "කොහොමද ඉතින්?"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tak ťa zdravím"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lepo pozdravljen"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nämen, hej"
-          }
-        },
-        "sw" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habari tena"
+            "value" : "Pole na majukumu"
           }
         },
         "ta" : {
@@ -535262,695 +533180,695 @@
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ఎలా ఉన్నారు?"
+            "value" : "రండి, రండి!"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สวัสดีอีกครั้ง"
+            "value" : "เป็นไงบ้าง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yine merhaba"
+            "value" : "Hoş geldin"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ну, вітаю"
+            "value" : "Раді, що завітали!"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "پھر سے خوش آمدید"
+            "value" : "آئیے، خوش آمدید"
           }
         },
         "uz" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yana salom"
+            "value" : "Xush kelibsiz!"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chào bạn nhé"
+            "value" : "Dạo này bạn thế nào?"
           }
         },
         "yo" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Àá, ẹ káàbọ̀"
+            "value" : "Ṣé àlàáfíà ni?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "哟，又见面了"
+            "value" : "最近还好吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "唷，又見面了"
+            "value" : "最近還好嗎？"
           }
         }
       }
     },
-    "wallet.greeting.whats_the_move" : {
+    "wallet.greeting.oh_hey" : {
       "extractionState" : "manual",
       "localizations" : {
         "am" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ቀጥሎ ምን እናድርግ?"
+            "value" : "ሰላም!"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ما الخطوة التالية؟"
+            "value" : "يا هلا بالطلّة!"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "এবার কী করবেন?"
+            "value" : "কেমন আছেন?"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co je v plánu?"
+            "value" : "Ahoj, jak je?"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvad er planen?"
+            "value" : "Hejsa!"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was steht an?"
+            "value" : "Na, wie geht’s?"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ποιο είναι το σχέδιο;"
+            "value" : "Γεια χαρά!"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What’s the move?"
+            "value" : "Hey there!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Cuál es el plan?"
+            "value" : "¡Muy buenas!"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "برنامه چیه؟"
+            "value" : "سلام، چه خبر؟"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitä tehdään seuraavaksi?"
+            "value" : "Moikka!"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anong plano?"
+            "value" : "Uy, kumusta?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quel est le programme ?"
+            "value" : "Tiens, bonjour !"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "હવે શું કરવું છે?"
+            "value" : "કેમ છો?"
           }
         },
         "ha" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Me za mu yi yanzu?"
+            "value" : "Sannu!"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מה התוכנית?"
+            "value" : "אהלן, מה שלומך?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आगे क्या करें?"
+            "value" : "नमस्ते जी!"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Što je u planu?"
+            "value" : "Bok!"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mi a terv?"
+            "value" : "De jó, hogy itt vagy!"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apa rencananya?"
+            "value" : "Hai, gimana kabarnya?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qual è il piano?"
+            "value" : "Ciao, come va?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次はどうします？"
+            "value" : "おかえりなさい"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "რა გეგმა გვაქვს?"
+            "value" : "გამარჯობა!"
           }
         },
         "km" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "តើមានគម្រោងអ្វី?"
+            "value" : "សួស្ដី!"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಮುಂದೇನು ಮಾಡೋಣ?"
+            "value" : "ನಮಸ್ಕಾರ!"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음은 뭘 할까요?"
+            "value" : "어서 오세요"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ഇനി എന്താണ് പരിപാടി?"
+            "value" : "നമസ്കാരം!"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पुढचा बेत काय?"
+            "value" : "नमस्कार!"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apa rancangan kita?"
+            "value" : "Hai, sihat?"
           }
         },
         "my" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ဘာဆက်လုပ်ကြမလဲ"
+            "value" : "မင်္ဂလာပါ"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hva er planen?"
+            "value" : "Heisann!"
           }
         },
         "ne" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अब के गर्ने?"
+            "value" : "नमस्ते!"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wat is het plan?"
+            "value" : "Hé, daar ben je!"
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ଏବେ କ’ଣ କରିବା?"
+            "value" : "ନମସ୍କାର!"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਹੁਣ ਕੀ ਕਰੀਏ?"
+            "value" : "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ!"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jaki jest plan?"
+            "value" : "Hej, jak leci?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qual é o plano?"
+            "value" : "Opa, tudo bem?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qual é o plano?"
+            "value" : "Ora viva!"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Care e planul?"
+            "value" : "Salut! Ce mai faci?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Что в планах?"
+            "value" : "Привет-привет!"
           }
         },
         "sd" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هاڻي ڇا ڪريون؟"
+            "value" : "ڀلي ڪري آيا!"
           }
         },
         "si" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ඊළඟට මොකද කරන්නේ?"
+            "value" : "ආයුබෝවන්!"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aký je plán?"
+            "value" : "Ahoj, ako sa máš?"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kakšen je načrt?"
+            "value" : "Živjo!"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vad är planen?"
+            "value" : "Hej på dig!"
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mpango ni nini?"
+            "value" : "Karibu tena!"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "அடுத்து என்ன செய்யலாம்?"
+            "value" : "வணக்கம்!"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ఇప్పుడు ఏం చేద్దాం?"
+            "value" : "నమస్కారం!"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ต่อไปทำอะไรดี"
+            "value" : "สวัสดี!"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan ne?"
+            "value" : "Merhaba!"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Що в планах?"
+            "value" : "Привіт-привіт!"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آگے کیا کرنا ہے؟"
+            "value" : "السلام علیکم!"
           }
         },
         "uz" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reja qanday?"
+            "value" : "Assalomu alaykum!"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiếp theo làm gì đây?"
+            "value" : "Chào bạn!"
           }
         },
         "yo" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kí la máa ṣe báyìí?"
+            "value" : "Ẹ káàbọ̀!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下来做什么？"
+            "value" : "嗨，你来啦！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下來做什麼？"
+            "value" : "哈囉！"
           }
         }
       }
     },
-    "wallet.greeting.where_were_we" : {
+    "wallet.greeting.ready_when_you_are" : {
       "extractionState" : "manual",
       "localizations" : {
         "am" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "የት ነበርን?"
+            "value" : "እንግዲህ እንጀምር?"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أين توقفنا؟"
+            "value" : "على رواق"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "কোথায় ছিলাম যেন?"
+            "value" : "দিনকাল কেমন যাচ্ছে?"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kde jsme skončili?"
+            "value" : "Tak jak to dneska jde?"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvor kom vi fra?"
+            "value" : "Så er vi i gang"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wo waren wir?"
+            "value" : "Wollen wir loslegen?"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πού είχαμε μείνει;"
+            "value" : "Για πες, τι νέα;"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where were we?"
+            "value" : "Take your time"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Dónde nos quedamos?"
+            "value" : "¿Nos ponemos?"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "کجا بودیم؟"
+            "value" : "امروز از کجا شروع کنیم؟"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mihin jäimmekään?"
+            "value" : "Mitäs tänään?"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saan nga tayo huminto?"
+            "value" : "Saktong-sakto!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Où en étions-nous ?"
+            "value" : "À votre rythme"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "આપણે ક્યાં અટક્યાં હતાં?"
+            "value" : "ચાલો, શરૂ કરીએ"
           }
         },
         "ha" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ina muka tsaya?"
+            "value" : "To, mu fara?"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "איפה היינו?"
+            "value" : "אז מה מתחדש?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हम कहाँ रुके थे?"
+            "value" : "सब बढ़िया?"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdje smo stali?"
+            "value" : "Što ima novo?"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hol is tartottunk?"
+            "value" : "Mihez volna kedved?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sampai mana tadi?"
+            "value" : "Pas banget!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dove eravamo?"
+            "value" : "Allora, che si fa?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "どこまででしたっけ？"
+            "value" : "続きからいきましょうか"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "სად გავჩერდით?"
+            "value" : "რა ამბებია?"
           }
         },
         "km" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "យើងឈប់ត្រឹមណាហើយ?"
+            "value" : "ចាប់ផ្ដើមពីណាមុន?"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ನಾವೆಲ್ಲಿ ನಿಲ್ಲಿಸಿದ್ದೆವು?"
+            "value" : "ಎಲ್ಲಿ ನಿಲ್ಲಿಸಿದ್ದೆವು?"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "어디까지 했죠?"
+            "value" : "이어서 해 볼까요?"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "നമ്മൾ എവിടെയാ നിർത്തിയത്?"
+            "value" : "തുടങ്ങാം, അല്ലേ?"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपण कुठे थांबलो होतो?"
+            "value" : "अगदी वेळेवर आलात!"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kita berhenti di mana tadi?"
+            "value" : "Jemput masuk!"
           }
         },
         "my" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ဘယ်နေရာမှာ ရပ်ခဲ့တာပါလိမ့်"
+            "value" : "ဘယ်ကနေ စကြမလဲ"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvor var vi?"
+            "value" : "Velkommen tilbake"
           }
         },
         "ne" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हामी कहाँ रोकिएका थियौँ?"
+            "value" : "ल, सुरु गरौँ?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waar waren we?"
+            "value" : "Gezellig dat je er bent"
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ଆମେ କେଉଁଠି ଅଟକିଥିଲେ?"
+            "value" : "କେଉଁଠି ଅଟକିଥିଲୁ?"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਅਸੀਂ ਕਿੱਥੇ ਰੁਕੇ ਸੀ?"
+            "value" : "ਜਿੱਥੇ ਛੱਡਿਆ ਸੀ, ਉੱਥੋਂ ਅੱਗੇ ਵਧੀਏ?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na czym skończyliśmy?"
+            "value" : "Co tam słychać?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Onde a gente parou?"
+            "value" : "Vamos nessa?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Onde ficámos?"
+            "value" : "Então, tudo em ordem?"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unde rămăseserăm?"
+            "value" : "Ia să vedem!"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На чём мы остановились?"
+            "value" : "Как настроение?"
           }
         },
         "sd" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اسان ڪٿي رڪيا هئاسين؟"
+            "value" : "ڳالهه ڪٿي ڇڏي هئيسين؟"
           }
         },
         "si" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "අපි කොතැනද නැවතුණේ?"
+            "value" : "අපි කොතැනින්ද නැවතුණේ?"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kde sme skončili?"
+            "value" : "Tak čo dnes?"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kje smo ostali?"
+            "value" : "Kaj bo dobrega?"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Var var vi?"
+            "value" : "Ska vi sätta igång?"
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tuliishia wapi?"
+            "value" : "Taratibu tu"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "எங்கே விட்டோம்?"
+            "value" : "சரி, ஆரம்பிக்கலாமா?"
           }
         },
         "te" : {
@@ -535962,55 +533880,2137 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ถึงไหนกันแล้วนะ"
+            "value" : "ดีใจที่ได้เจอกันนะ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nerede kalmıştık?"
+            "value" : "Hadi, başlayalım mı?"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На чому ми зупинилися?"
+            "value" : "Що нового?"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ہم کہاں رکے تھے؟"
+            "value" : "سب خیریت ہے؟"
           }
         },
         "uz" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qayerda to‘xtagandik?"
+            "value" : "Nima gaplar?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mình đang đến đâu nhỉ?"
+            "value" : "Mừng bạn quay lại"
           }
         },
         "yo" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ibo la dúró sí?"
+            "value" : "Ṣé ká bẹ̀rẹ̀?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我们刚到哪儿了？"
+            "value" : "好，咱们开始吧"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我們剛到哪了？"
+            "value" : "很高興又見到你"
+          }
+        }
+      }
+    },
+    "wallet.greeting.right_this_way" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ከዚህ እንቀጥል?"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلا نبلّش"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "তাহলে এগোনো যাক"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čím začneme?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På med vanten!"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schön, dass du da bist"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να συνεχίσουμε;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right on cue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Vamos allá!"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بزن بریم!"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siitä se lähtee"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sige, tuloy tayo!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous tombez bien"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "હવે આગળ વધીએ?"
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To, ga mu nan!"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יאללה, ממשיכים!"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जहाँ छोड़ा था, वहीं से?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taman na vrijeme!"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na, lássunk hozzá!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nah, mulai dari sini, yuk!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando vuoi tu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "さあ、始めましょう"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაშ, გავაგრძელოთ!"
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "សូមស្វាគមន៍ជាថ្មី"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸರಿ, ಮುಂದೆ ಸಾಗೋಣ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자, 시작해 볼까요?"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നമുക്ക് തുടരാം"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुन्हा एकदा स्वागत!"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jom, kita sambung dari sini"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "အဆင်သင့်ဖြစ်ပြီလား"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Én ting av gangen"
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अब अगाडि बढौँ है"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precies op tijd"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଚାଲନ୍ତୁ, ଆଗକୁ ବଢ଼ିବା"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਚੱਲੀਏ ਫਿਰ?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możemy ruszać?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiu?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando te apetecer"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai să-i dăm drumul!"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тогда поехали!"
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هاڻي اڳتي هلون؟"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉතින්, ඉදිරියට යමුද?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čím začneme?"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gremo naprej?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vi tar det som det kommer"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naam, tuanze?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சரி, அடுத்து என்ன?"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "అయితే ముందుకెళ్దాం!"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พร้อมแล้วก็ลุยกันเลย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haydi bakalım!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гайда далі!"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہیں سے آگے چلیں؟"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qani, ketdik!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rồi, mình bắt đầu nhé!"
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ó yá, ká tẹ̀ síwájú!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "祝你今天顺顺利利"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我們繼續吧"
+          }
+        }
+      }
+    },
+    "wallet.greeting.shall_we" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "የዛሬው ዕቅድ ምንድን ነው?"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إن شاء الله أمورك طيبة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বাহ, একদম সময়মতো!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jé, ahoj!"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad så?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hallo zurück!"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άντε, ξεκινάμε!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All set?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Venga, al lío!"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خسته نباشی!"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiva nähdä taas"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buti’t napadaan ka!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alors, quoi de neuf ?"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "કહો, શું નવાજૂની છે?"
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me ke faruwa a yau?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "טוב לראות אותך"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपसे मिलकर अच्छा लगा"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baš lijepo što si tu!"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hogy telik a napod?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada cerita apa?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma ciao!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調子はいかがですか？"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "როგორ მიდის საქმეები?"
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "អញ្ជើញចូល!"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಇವತ್ತಿನ ವಿಶೇಷ ಏನು?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안녕하세요!"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ആഹാ, ആരിത്!"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चला, सुरुवात करूया"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elok sangat masanya!"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "အချိန်ကိုက်ပဲ!"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hva skjer i dag?"
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फेरि स्वागत छ"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles goed?"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ସବୁ ଭଲ ତ?"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਦੱਸੋ ਜੀ, ਕੀ ਖ਼ਬਰ ਹੈ?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No to do dzieła!"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olha quem apareceu!"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É bom voltar a ver-te"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun găsit!"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжим?"
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سڀ خير؟"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "හරියටම වෙලාවට!"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ahoj!"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S čim začnemo?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trevligt att ses igen"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salama kabisa?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "என்ன விசேஷம்?"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఇవాళ్టి కబుర్లేంటి?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ต่อจากคราวก่อนดีไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seni görmek güzel"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почнімо потроху"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "چلیں، شروع کریں؟"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugun nima qilamiz?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu từ đâu nhỉ?"
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Báwo ni nǹkan?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一切顺利吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天有什麼新鮮事？"
+          }
+        }
+      }
+    },
+    "wallet.greeting.there_you_are" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "እንኳን ተገናኘን!"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيش الأخبار؟"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "চলুন, শুরু করি"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dáme se do toho?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvordan går det?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was gibt’s Neues?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πάμε;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There you are!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué gusto tenerte por aquí"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خب، شروع کنیم؟"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jatketaanko tästä?"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tara na!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment ça va ?"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "લ્યો, ફરી મળ્યા!"
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yauwa, mun sake haɗuwa!"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שנתחיל?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आइए, आइए!"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoćemo li krenuti?"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hát itt vagy!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mau mulai dari mana?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si riparte?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "さて、何から始めましょうか"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აბა, დავიწყოთ?"
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ថ្ងៃនេះយ៉ាងម៉េចដែរ?"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಮತ್ತೆ ಸಿಕ್ಕಿದ್ದು ಖುಷಿಯಾಯ್ತು!"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가볍게 시작해요"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വീണ്ടും കണ്ടല്ലോ!"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुन्हा भेटून बरं वाटलं"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selamat kembali"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ဒီနေ့ ဘာထူးလဲ"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skal vi sette i gang?"
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "के छ हालखबर?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zullen we?"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ପୁଣି ଦେଖା ହେଲା!"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਚਲੋ ਜੀ, ਸ਼ੁਰੂ ਕਰੀਏ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze, że jesteś"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que bom ter você por aqui"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos a isto?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce mai e nou pe la tine?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ну что, начнём?"
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وري ملياسين!"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "එහෙනම් පටන් ගමුද?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pustíme sa do toho?"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pa začnimo!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Då kör vi!"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunaanzia wapi leo?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "மீண்டும் சந்திக்கிறோமே!"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మళ్లీ కలిశామే!"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วันนี้มีอะไรใหม่บ้าง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyifler nasıl?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ну що, берімося?"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پھر ملاقات ہو گئی!"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qani, marhamat!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay mình làm gì nhỉ?"
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tún pàdé!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "咱们接着来？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "祝你今天順心"
+          }
+        }
+      }
+    },
+    "wallet.greeting.well_hello" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "እንዴት ነዎት?"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أهلين وسهلين"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই তো, আবার দেখা!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tak jsme tu zas"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejligt at se dig"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schön, dich zu sehen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τι κάνεις;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Well, hello!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tal todo?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خوش اومدی!"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiva, kun tulit!"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuloy ka!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel plaisir de vous revoir !"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આવો, આવો!"
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barka da zuwa!"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "איזה כיף שחזרת"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कहिए, क्या हालचाल हैं?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lijepo te je vidjeti"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi újság?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selamat datang kembali!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che bello ritrovarti!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "こんにちは！"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "როგორ ხარ?"
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "សុខសប្បាយទេ?"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ನಿಮ್ಮ ಕಡೆ ಏನು ಸುದ್ದಿ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "또 만나니 반가워요"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സുഖമല്ലേ?"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "काय म्हणता?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jom kita mula!"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "နေကောင်းရဲ့လား"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyggelig å se deg"
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सन्चै हुनुहुन्छ?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoi, hoe gaat het?"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଭଲରେ ଅଛନ୍ତି ତ?"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਕੀ ਹਾਲ-ਚਾਲ ਨੇ?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miło cię widzieć!"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chega mais!"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está tudo bem?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bine ai revenit!"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как дела?"
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ڪهڙا حال آهن؟"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉතින්, කොහොමද ජීවිතේ?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sme tu znova!"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lepo, da si tu"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kul att du är här"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mambo vipi?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "வாங்க, வாங்க!"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "బాగున్నారా?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มาเจอกันอีกแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne var ne yok?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як вам ведеться?"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کہیے، کیسے مزاج ہیں؟"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qalaysiz?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lại gặp nhau rồi!"
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẹ n lẹ́ o!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "又见面了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "又碰面了呢"
+          }
+        }
+      }
+    },
+    "wallet.greeting.whats_the_move" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "የት ላይ ነበርን?"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نكمّل سوا؟"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আসুন, আসুন!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V klidu, času dost"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vi tager det stille og roligt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganz in Ruhe"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Με την ησυχία σου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s on the agenda?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tu aire"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عجله‌ای نیست"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihan kaikessa rauhassa"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saan nga tayo tumigil?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien le bonjour !"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ક્યાં અટક્યાં હતાં?"
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaya ake ciki?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין מה למהר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कहाँ तक पहुँचे थे?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomalo, ima vremena"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csak nyugodtan"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuk, lanjut"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai pure con calma"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おつかれさまです"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნელ-ნელა მივყვეთ"
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "មានអ្វីថ្មីទេ?"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಶುರು ಮಾಡೋಣವಾ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마침 잘 오셨어요"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "എവിടെയാ നിർത്തിയത്?"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुठवर आलो होतो?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seronok dapat jumpa lagi"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ပြန်တွေ့ရတာ ဝမ်းသာတယ်"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bare ta det med ro"
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कहाँसम्म पुगेका थियौँ?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op je gemak"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ତେବେ, ଆରମ୍ଭ କରିବା?"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਅੱਜ ਕੀ ਪ੍ਰੋਗਰਾਮ ਏ?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez pośpiechu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem pressa"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com calma"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pe îndelete"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно не спешить"
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اڄ ڇا ارادو آهي؟"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මොනවද අලුත් තොරතුරු?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pekne po poriadku"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kar počasi"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I din egen takt"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haya basi, twende!"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அப்புறம், என்ன சேதி?"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మరి, మొదలుపెడదామా?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มาพอดีเลย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceleye gerek yok"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не квапмося"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کہاں تک پہنچے تھے؟"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bemalol, shoshilmang"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đến đúng lúc quá!"
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kí ni ìròyìn?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "见到你真好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你來得正好"
+          }
+        }
+      }
+    },
+    "wallet.greeting.where_were_we" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ቀስ ብለን እንጀምር"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وين وصلنا؟"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কোথায় যেন ছিলাম?"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kde jsme to skončili?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad byder dagen på?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo waren wir noch mal?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Για να δούμε!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s new with you?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por dónde íbamos?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خب، کجا مونده بودیم؟"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mihinkäs me jäimme?"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dahan-dahan lang"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et si on s’y mettait ?"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "કશી ઉતાવળ નથી"
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sannu, ba gaggawa"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "איפה עצרנו בעצם?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आराम से, कोई जल्दी नहीं"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdje smo ono stali?"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hogy s mint?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gimana hari ini?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove eravamo rimasti?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どうぞごゆっくり"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აბა, მზად ხარ?"
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "មិនបាច់ប្រញាប់ទេ"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಆತುರವೇನಿಲ್ಲ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "천천히 하셔도 돼요"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പതുക്കെ മതി"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सावकाश, घाई नाही"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kita sambung?"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ကဲ၊ စလိုက်ရအောင်"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor slapp vi?"
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हतार छैन है"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waar waren we ook weer?"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଧୀରେସୁସ୍ଥେ ଆରମ୍ଭ କରିବା"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਆਰਾਮ ਨਾਲ ਜੀ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na czym to stanęło?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde paramos mesmo?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por onde íamos?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai s-o luăm pe rând"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "И снова здравствуйте!"
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تڪڙ ڪانهي"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "හදිස්සියක් නෑ"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kde sme to skončili?"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kje sva že ostala?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Var var vi nu igen?"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuko pamoja"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அவசரமே இல்லை"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "తొందరేమీ లేదు"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เอาล่ะ เริ่มกันเลย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldığımız yerden mi?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знову разом!"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آرام سے، کوئی جلدی نہیں"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omon-eson yuribsizmi?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay có gì vui?"
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẹ má ṣe kánjú"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天想从哪儿开始？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別急，慢慢來"
           }
         }
       }
@@ -557894,6 +557894,354 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我瞭解相關風險，並具備安全且負責任地兌換資產及進行跨鏈移轉所需的知識與技能。"
+          }
+        }
+      }
+    },
+    "swap.price_impact_too_high" : {
+      "comment" : "Quote rejected because the amount would move the price too much.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ይህ መጠን በዋጋው ላይ የሚያሳድረው ተጽዕኖ በጣም ከፍተኛ ነው።"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأثير هذا المبلغ على السعر كبير جدًا."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই পরিমাণে দামের ওপর প্রভাব খুব বেশি।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato částka by příliš ovlivnila cenu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette beløb ville påvirke prisen for meget."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Betrag würde den Preis zu stark beeinflussen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το ποσό αυτό θα επηρέαζε υπερβολικά την τιμή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price impact is too high for this amount."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este importe afectaría demasiado al precio."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأثیر این مبلغ بر قیمت بیش از حد زیاد است."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä summa vaikuttaisi hintaan liikaa."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masyadong malaki ang epekto ng halagang ito sa presyo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce montant aurait trop d’incidence sur le prix."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ રકમથી કિંમત પર ખૂબ વધારે અસર થશે."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wannan adadin zai yi tasiri sosai a kan farashin."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סכום זה ישפיע יותר מדי על המחיר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस राशि का कीमत पर बहुत ज़्यादा असर पड़ेगा।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj bi iznos previše utjecao na cijenu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez az összeg túl nagy hatással lenne az árra."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlah ini akan terlalu memengaruhi harga."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo importo inciderebbe troppo sul prezzo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この数量では価格への影響が大きすぎます。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ეს თანხა ფასზე ზედმეტად დიდ გავლენას მოახდენს."
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ចំនួននេះនឹងប៉ះពាល់ដល់តម្លៃខ្លាំងពេក។"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ ಮೊತ್ತವು ಬೆಲೆಯ ಮೇಲೆ ಅತಿಯಾದ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 수량은 가격에 미치는 영향이 너무 큽니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ തുക വിലയെ അമിതമായി ബാധിക്കും."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या रकमेमुळे किमतीवर खूप जास्त परिणाम होईल."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlah ini akan memberi kesan yang terlalu besar pada harga."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ဤပမာဏသည် ဈေးနှုန်းအပေါ် သက်ရောက်မှု ကြီးမားလွန်းပါသည်။"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette beløpet vil påvirke prisen for mye."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यो रकमले मूल्यमा अत्यधिक असर पार्छ।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bedrag zou de prijs te sterk beïnvloeden."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି ରାଶି ମୂଲ୍ୟ ଉପରେ ଅତ୍ୟଧିକ ପ୍ରଭାବ ପକାଇବ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ ਰਕਮ ਦਾ ਕੀਮਤ ਉੱਤੇ ਬਹੁਤ ਜ਼ਿਆਦਾ ਅਸਰ ਪਵੇਗਾ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta kwota zbyt mocno wpłynęłaby na cenę."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este valor teria um impacto muito alto no preço."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este montante teria um impacto demasiado elevado no preço."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Această sumă ar influența prea mult prețul."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта сумма слишком сильно повлияет на цену."
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هن رقم جو قيمت تي تمام گهڻو اثر پوندو."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම මුදල මිලට අධික බලපෑමක් ඇති කරයි."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Táto suma by príliš ovplyvnila cenu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta znesek bi preveč vplival na ceno."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här beloppet skulle påverka priset för mycket."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiasi hiki kingeathiri bei kupita kiasi."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்தத் தொகை விலையை அளவுக்கு அதிகமாகப் பாதிக்கும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ మొత్తం ధరపై అధిక ప్రభావం చూపుతుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จำนวนนี้จะส่งผลต่อราคามากเกินไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu tutar fiyatı çok fazla etkiler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця сума надто сильно вплине на ціну."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس رقم کا قیمت پر بہت زیادہ اثر پڑے گا۔"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu miqdor narxga haddan tashqari katta taʼsir qiladi."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số tiền này sẽ tác động quá lớn đến giá."
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iye yìí yóò ní ipa tó pọ̀ jù lórí iye owó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该数量对价格的影响过大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此數量對價格的影響過大。"
           }
         }
       }

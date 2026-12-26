@@ -71,7 +71,7 @@ struct OathSwapRouteTicket: Sendable {
             var amount = OathSwapBudget.minimum(bound.atomic, availableCredit ?? bound.atomic)
             if index > 0, bound.source.isNative {
                 let existing = try await OathSwapFunding.balances(bound, vault: session.vault)
-                let reserve = try original.deferredGasBudget(on: bound.source.network)
+                let reserve = try await original.deferredTransactionBudget(on: bound.source.network, solana: OathSwapFunding.solanaClient)
                 let extra = try original.extraSourceCosts(bound.source)
                 let total = try EVMSendAmount.add(existing.native, availableCredit ?? bound.atomic)
                 let afterDelivery = OathSwapBudget(asset: total, native: total, usesNativeBalance: true)
@@ -101,8 +101,11 @@ struct OathSwapRouteTicket: Sendable {
         else { ready = nil }
         let extra = try quote.extraSourceCosts(leg.source)
         // Include allowance/reset and fee movement in the limit the user actually sees.
-        let cap = try ready.map { try EVMSendAmount.multiply($0.fundingFee, "2") } ?? quote.deferredGasBudget(on: leg.source.network)
-        if ready == nil {
+        let cap: String
+        if let ready {
+            cap = try EVMSendAmount.multiply(ready.fundingFee, "2")
+        } else {
+            cap = try await quote.deferredTransactionBudget(on: leg.source.network, solana: OathSwapFunding.solanaClient)
             if !leg.source.isNative {
                 let balances = try await OathSwapFunding.balances(leg, vault: session.vault)
                 if EVMSendAmount.less(balances.native, try EVMSendAmount.add(cap, extra.native)) {
@@ -157,11 +160,15 @@ struct OathSwapRouteTicket: Sendable {
             for try await entry in group { result.append(entry) }
             return result.sorted { $0.0 < $1.0 }
         }
-        // The first fresh build can deliver less than the discovery estimate. Price the next step
-        // for that credit before displaying the final payout that the user is about to approve.
-        for i in results.indices.dropFirst() where EVMSendAmount.less(results[i - 1].1.expected, results[i].1.amount) {
+        // Price the same net input execution can spend. A token fee charged on
+        // top must also come from the preceding leg, even if its payout held.
+        for i in results.indices.dropFirst() {
+            let credit = results[i - 1].1.expected
+            let input = try results[i].1.input(afterCredit: credit)
+            guard input != results[i].1.amount else { continue }
             results[i] = try await prepareLeg(route.steps[i], index: i, order: order, networks: networks, session: session,
-                                              catalog: catalog, funds: funds, single: nil, availableCredit: results[i - 1].1.expected)
+                                              catalog: catalog, funds: funds, single: nil, availableCredit: input)
+            guard try results[i].1.input(afterCredit: credit) == results[i].1.amount else { throw OathSwapFailure.changed }
         }
         guard let first = results.first, let last = results.last, let signedPlan = first.3,
               first.2.source.walletKey == order.source.walletKey, first.2.atomic == order.atomic, first.2.sender == order.sender,
@@ -182,6 +189,9 @@ struct OathSwapRouteTicket: Sendable {
     static func saveAuthorized(_ draft: OathSwapRoutePreparation, seal: Data, session: OathWalletSession,
                                receipt: NativeSwapReceiptDetails, checkAuthorization: @MainActor () async throws -> Void) async throws {
         let db = try await session.vault.database()
+        // Install before the database write can wake the route observer.
+        await OathSwapRouteWorker.shared.rememberFirstQuote(draft.first.quote, routeID: draft.terms.id,
+                                                           terms: draft.encodedTerms, created: draft.first.created)
         try await checkAuthorization()
         try await db.saveNativeSwapRoute(id: draft.terms.id, walletID: draft.terms.walletID,
                                          terms: draft.encodedTerms, seal: seal, receiptDetails: receipt)
@@ -245,7 +255,7 @@ struct OathSwapRouteTicket: Sendable {
                         case SendFeeFundingError.insufficientNativeBalance, is EVMSwapFeeShortfall, OathSwapFundingError.amountNeedsFeeReserve, OathSwapFundingError.bitcoinFeeReserve, SuiSendError.insufficientGas: waiting = "gas"
                         case OathSwapFundingError.noSpendableAmount: waiting = "funds"
                         case OathSwapRouteLimit.fee: waiting = "fee_limit"
-                        case OathSwapRouteIssue.priceChanged: waiting = "price"
+                        case OathSwapRouteIssue.priceChanged, OathSwapRouteIssue.priceImpactTooHigh: waiting = "price"
                         case OathSwapFailure.noRoute, OathSwapRouteIssue.noRoute, OathSwapRouteIssue.liquidity: waiting = "route"
                         default: waiting = "provider"
                         }
@@ -304,7 +314,13 @@ struct OathSwapRouteTicket: Sendable {
         if index > 0, leg.source.isNative {
             order = try await requested.withAmount(leg.fundedInput(amount, balance: funds, spentGas: spent))
         } else { order = requested }
-        let quote = try await catalog.routeStep(leg.providerStep, intent: order.intent, tool: leg.tool, originalAmount: leg.templateAmount ?? leg.amount)
+        let quote: OathLiFiQuote
+        if index == 0, actions.isEmpty, order.atomic == leg.amount,
+           let reviewed = await OathSwapRouteWorker.shared.takeFirstQuote(routeID: record.id, terms: record.terms) {
+            quote = reviewed
+        } else {
+            quote = try await catalog.routeStep(leg.providerStep, intent: order.intent, tool: leg.tool, originalAmount: leg.templateAmount ?? leg.amount)
+        }
         try await OathSwapRouteWorker.shared.validate(leg, quote: quote, spending: order.atomic)
         let balance = try await funds
         let plan = try await OathSwapSigner.prepare(order, quote: quote, vault: session.vault, funds: balance)

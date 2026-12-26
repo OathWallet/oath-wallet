@@ -13,8 +13,14 @@ extension OathDatabase {
                 """,arguments:[send.accountID,tx.hash]) == true
         }
     }
-    /// Reserve the sender, including duplicate imports in other wallets. Coin
-    /// object versions and address balances must not fund overlapping sends.
+    public func pendingSuiCoins(sender: String) async throws -> Set<String> {
+        let owner = try SuiIdentity.address(sender)
+        return try await pool.read { db in
+            try PendingSendChecks.suiInputs(db, sender: owner, chain: "sui:mainnet").coins
+        }
+    }
+
+    /// The writer must recheck the exact coins even if a prior quote excluded them.
     public func queueSuiSend(sendID: String, plan: SuiSendPlan) async throws {
         try plan.validate()
         guard plan.network == .mainnet else { throw SuiSendError.wrongNetwork }
@@ -24,9 +30,7 @@ extension OathDatabase {
                   account.networkID == "sui", try SuiIdentity.address(account.address) == plan.sender,
                   let asset = try AssetRecord.fetchOne(db,key:send.assetID), asset.networkID == "sui", asset.reference == plan.reference,
                   send.recipient == plan.recipient, send.amountAtomic == String(plan.amount) else { throw SuiSendError.changed }
-            guard try Int.fetchOne(db, sql:"SELECT COUNT(*) FROM walletConnectSuiSubmissions WHERE owner=? AND chain='sui:mainnet' AND state IN ('signed','unknown')", arguments:[plan.sender]) == 0 else { throw SuiSendError.busy }
-            let others = try SendRecord.fetchAll(db,sql:"SELECT * FROM sends WHERE networkID='sui' AND state IN ('queued','signed','broadcast')")
-            guard try !others.contains(where:{ try SuiIdentity.address($0.senderAddress) == plan.sender }) else { throw SuiSendError.busy }
+            try PendingSendChecks.sui(db, plan)
             try db.execute(sql:"INSERT INTO suiSendPlans(sendID,plan) VALUES(?,?)",arguments:[sendID,try JSONEncoder().encode(plan)])
             send.state = "queued"; send.updatedAt = Date.now.timeIntervalSince1970
             try send.update(db)

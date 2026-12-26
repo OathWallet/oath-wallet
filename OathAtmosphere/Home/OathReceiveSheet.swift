@@ -562,6 +562,7 @@ private struct OathReceiveContent: View {
                             }
                         } else if qrFailed {
                             OathButton(strings.text(.tryAgain), action: onRetry)
+                                .buttonStyle(.borderless)
                                 .oathFont(.body, weight: .medium)
                                 .foregroundStyle(.primary)
                                 .accessibilityIdentifier("receive.qr.retry")

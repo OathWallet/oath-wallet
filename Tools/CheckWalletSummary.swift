@@ -3,20 +3,29 @@ import CoreText
 import Observation
 import SwiftUI
 
-// Map the app's localization and system label color to the Mac host.
-enum SummaryStringKey { case balanceHidden }
+// Exercise the production views with native buttons and no device haptics.
+@MainActor func OathButton<Label: View>(action: @escaping () -> Void, @ViewBuilder label: () -> Label) -> Button<Label> {
+    Button(action: action, label: label)
+}
+
+enum SummaryStringKey { case balanceHidden, send, receive, historySwap }
 struct SummaryLocalizer: Sendable {
-    func text(_ key: SummaryStringKey) -> String { "Balance hidden" }
+    var rtl = false
+    func text(_ key: SummaryStringKey) -> String {
+        switch key {
+        case .balanceHidden: "Balance hidden"
+        case .send: rtl ? "إرسال" : "Send"
+        case .receive: rtl ? "استلام" : "Receive"
+        case .historySwap: rtl ? "مبادلة" : "Swap"
+        }
+    }
 }
 private struct SummaryLocalizerKey: EnvironmentKey { static let defaultValue = SummaryLocalizer() }
 extension EnvironmentValues {
-    var oathLocalizer: SummaryLocalizer { self[SummaryLocalizerKey.self] }
-}
-extension NSColor {
-    static var secondaryLabel: NSColor { .secondaryLabelColor }
-}
-extension Color {
-    init(uiColor: NSColor) { self.init(nsColor: uiColor) }
+    var oathLocalizer: SummaryLocalizer {
+        get { self[SummaryLocalizerKey.self] }
+        set { self[SummaryLocalizerKey.self] = newValue }
+    }
 }
 
 private func currency(_ value: Decimal, code: String = "USD", locale: String = "en_US") -> AttributedString {
@@ -86,16 +95,11 @@ private func currency(_ value: Decimal, code: String = "USD", locale: String = "
             }
             return CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1)
         }
-        func walletAction(_ title: String, icon: String) -> some View {
-            Button {} label: { OathActionLabel(title: title, icon: icon) }
-                .buttonStyle(OathWalletActionStyle(foreground: .white, borderShape: .capsule, controlSize: .extraLarge))
-                .font(.system(.body, weight: .medium))
-        }
         func render(asset: Bool, width: CGFloat, rtl: Bool, size: DynamicTypeSize,
-                    value: Decimal, stacked: Bool, concealed: Bool = false, homeInset: CGFloat = 16) -> NSBitmapImageRep {
-            let view = OathWalletSummary(topInset: asset ? 36 : homeInset, bottomInset: asset ? 40 : 0) {
-                OathWalletBalance(value: currency(value, code: rtl ? "JOD" : "USD", locale: rtl ? "ar_JO" : "en_US"), concealed: concealed,
-                                  title: asset ? (rtl ? "إجمالي الرصيد" : "Total Balance") : nil)
+                    value: Decimal, concealed: Bool = false, homeInset: CGFloat = 16) -> NSBitmapImageRep {
+            let summary = OathWalletSummary(topInset: asset ? 36 : homeInset) {
+                OathWalletBalance(value: currency(value, code: rtl ? "JOD" : "USD", locale: rtl ? "ar_JO" : "en_US"),
+                                  concealed: concealed, title: asset ? (rtl ? "إجمالي الرصيد" : "Total Balance") : nil)
             } detail: {
                 if asset {
                     Text("4.99 USDT").font(.title3).foregroundStyle(.red)
@@ -103,89 +107,108 @@ private func currency(_ value: Decimal, code: String = "USD", locale: String = "
                     Text("-$0.01 (0.01%) Today").font(.subheadline)
                         .padding(.horizontal, 14).padding(.vertical, 8).foregroundStyle(.red)
                 }
-            } send: {
-                walletAction(rtl ? "إرسال" : "Send", icon: "paperplane")
-                    .frame(minWidth: stacked ? 240 : 80, maxWidth: .infinity).overlay(Color.green)
-            } receive: {
-                walletAction(rtl ? "استلام" : "Receive", icon: "qrcode")
-                    .frame(minWidth: stacked ? 240 : 80, maxWidth: .infinity).overlay(Color.green)
             }
-            .frame(width: width).background(.black)
-            .environment(\.colorScheme, .dark)
-            .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
-            .environment(\.dynamicTypeSize, size)
-            .environment(\.scenePhase, .inactive)
+            let view = summary.frame(width: width).background(.black)
+                .environment(\.colorScheme, .dark)
+                .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
+                .environment(\.dynamicTypeSize, size)
+                .environment(\.scenePhase, .inactive)
             let renderer = ImageRenderer(content: view)
             renderer.scale = 1
             return NSBitmapImageRep(cgImage: renderer.cgImage!)
         }
-        func buttonFill(in scheme: ColorScheme) -> CGFloat {
-            let renderer = ImageRenderer(content: walletAction("Send", icon: "paperplane").frame(width: 170)
-                .environment(\.colorScheme, scheme))
-            renderer.scale = 1
-            let image = NSBitmapImageRep(cgImage: renderer.cgImage!)
-            check(image.pixelsWide == 170 && image.pixelsHigh == 58, "Wallet actions must use Asset Detail sizing")
-            func sample(_ y: Int, x: Int = 30) -> CGFloat {
-                // Compare the encoded components, as sampled in the reference image.
-                let color = image.colorAt(x: x, y: y)!
-                check(abs(color.redComponent - color.blueComponent) < 0.01, "Wallet action fill has a color cast")
-                return color.redComponent
+
+        NSApplication.shared.setActivationPolicy(.prohibited)
+        for rtl in [false, true] {
+            for scheme: ColorScheme in [.light, .dark] {
+                // A text action should paint only its label, even inside a glass-styled group.
+                let textAction = Button {} label: {
+                    Text(rtl ? "المزيد من الخيارات" : "More Options")
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .oathActionStyle(.text)
+                .oathGlassButton()
+                .frame(width: 272)
+                .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
+                .environment(\.colorScheme, scheme)
+                let image = NSBitmapImageRep(cgImage: ImageRenderer(content: textAction).cgImage!)
+                let ink = bounds(image, name: "text action") { $0.alphaComponent > 0.05 }
+                check(ink.minX > 12 && ink.maxX < 260 && ink.minY > 4 && ink.maxY < 48,
+                      "The text action drew a button surface around its label")
+                check(NSHostingView(rootView: textAction).fittingSize.height == 52,
+                      "The text action added native button insets")
+                for appearance: OathActionAppearance in [.primary, .secondary, .destructiveSecondary, .text] {
+                    func buttonHeight(disabled: Bool) -> CGFloat {
+                        let button = Button {} label: {
+                            Text(rtl ? "متابعة" : "Continue").frame(maxWidth: .infinity)
+                        }
+                        .oathActionStyle(appearance)
+                        .disabled(disabled)
+                        .frame(width: 272)
+                        .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
+                        .environment(\.colorScheme, scheme)
+                        return NSHostingView(rootView: button).fittingSize.height
+                    }
+                    let height = buttonHeight(disabled: false)
+                    check(height > 0 && height == buttonHeight(disabled: true), "Disabling \(appearance) resized the button")
+                }
+                func actionHeight(_ width: CGFloat, asset: Bool, receiveEnabled: Bool = true) -> CGFloat {
+                    let view = OathWalletTransferActions(identifierPrefix: asset ? "asset" : "home",
+                                                         receiveEnabled: receiveEnabled, onSwap: asset ? {} : nil,
+                                                         onSend: {}, onReceive: {})
+                        .frame(width: width)
+                        .environment(\.oathLocalizer, SummaryLocalizer(rtl: rtl))
+                        .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
+                        .environment(\.colorScheme, scheme)
+                    return NSHostingView(rootView: view).fittingSize.height
+                }
+                let homeRow = actionHeight(400, asset: false)
+                let assetRow = actionHeight(400, asset: true)
+                // On macOS the native circular glass button can be one point taller than a capsule.
+                check(homeRow > 0 && abs(homeRow - assetRow) <= 1, "The swap icon changed the row height")
+                check(assetRow == actionHeight(400, asset: true, receiveEnabled: false), "Disabling Receive resized the row")
+                check(assetRow == actionHeight(272, asset: true), "The compact asset row should fit all three buttons")
+                check(actionHeight(96, asset: false) >= 2 * homeRow, "Home buttons must stack when their labels cannot fit")
+                check(actionHeight(96, asset: true) >= 3 * homeRow, "All three asset actions must stack when needed")
             }
-            let top = sample(8), bottom = sample(50)
-            check(top > bottom && top < 0.30, "Wallet action lost its dark vertical gradient")
-            if scheme == .dark {
-                check(abs(sample(29) * 255 - 42) < 3 && abs(bottom * 255 - 37) < 3,
-                      "Dark wallet actions must settle into the reference charcoal fill")
-                check(sample(1, x: 42) > sample(1, x: 127) + 0.015 &&
-                      sample(56, x: 127) > sample(56, x: 42) + 0.015,
-                      "Dark wallet actions need opposing highlights on the capsule rim")
-            }
-            return bottom
         }
-        let lightFill = buttonFill(in: .light), darkFill = buttonFill(in: .dark)
-        check(darkFill > lightFill + 0.04, "Dark mode must use Home's lighter charcoal button surface")
+
         for width: CGFloat in [320, 430, 700] {
             for rtl in [false, true] {
                 for size: DynamicTypeSize in [.large, .accessibility3] {
-                    for stacked in [false, true] {
-                        let value = Decimal(string: "123456789.12")!
-                        let home = render(asset: false, width: width, rtl: rtl, size: size, value: value, stacked: stacked)
-                        let asset = render(asset: true, width: width, rtl: rtl, size: size, value: value, stacked: stacked)
-                        let hidden = render(asset: false, width: width, rtl: rtl, size: size,
-                                            value: value, stacked: stacked, concealed: true)
-                        let hiddenShort = render(asset: false, width: width, rtl: rtl, size: size,
-                                                 value: 0, stacked: stacked, concealed: true)
-                        check(hidden.pixelsHigh == home.pixelsHigh, "Hiding the balance moves the header actions")
-                        check(hidden.representation(using: .png, properties: [:]) == hiddenShort.representation(using: .png, properties: [:]),
-                              "Hidden header reveals information about amount length or digits")
-                        let removedTopSpace = CGFloat(asset.pixelsHigh - home.pixelsHigh) - 40
-                        check(removedTopSpace > 20, "Home unexpectedly reserves space for the asset title")
-                        if width == 320 && !stacked {
-                            let smallHolding = render(asset: false, width: width, rtl: rtl, size: size, value: 1, stacked: false)
-                            check(home.pixelsHigh == smallHolding.pixelsHigh, "Fitting a wider total shifts the actions")
-                        }
-                        // Semantic primary text on macOS is slightly dimmer than literal white.
-                        let primary: (NSColor) -> Bool = { $0.redComponent > 0.7 && $0.greenComponent > 0.7 && $0.blueComponent > 0.7 }
-                        let green: (NSColor) -> Bool = { $0.greenComponent > 0.6 && $0.redComponent < 0.4 && $0.blueComponent < 0.55 }
-                        let balance = bounds(home, name: "Home balance", matching: primary)
-                        let assetBalance = bounds(asset, name: "asset balance", matching: primary)
-                        check(balance.offsetBy(dx: 0, dy: removedTopSpace) == assetBalance,
-                              "Removing Home's title changes balance size or horizontal alignment")
-                        let actions = bounds(home, name: "Home actions", matching: green)
-                        let assetActions = bounds(asset, name: "asset actions", matching: green)
-                        if size == .large && width == 430 && !stacked && !rtl {
-                            let unpadded = render(asset: false, width: width, rtl: rtl, size: size,
-                                                  value: value, stacked: false, homeInset: 0)
-                            check(bounds(unpadded, name: "Unpadded balance", matching: primary).offsetBy(dx: 0, dy: 16) == balance,
-                                  "Home must add exactly 16 points above the balance")
-                            check(actions.height == 58, "Side-by-side wallet actions must use the full-size capsule")
-                        }
-                        check(actions.offsetBy(dx: 0, dy: removedTopSpace) == assetActions,
-                              "Removing Home's title changes action sizes or relative spacing")
-                        check(balance.minX >= 24 && balance.maxX <= width - 24, "Long balance escapes shared margins")
-                        check(balance.maxY < actions.minY && assetBalance.maxY < assetActions.minY, "Large text overlaps actions")
-                        check(actions.maxY == CGFloat(home.pixelsHigh), "Home retains extra space below its actions")
+                    let value = Decimal(string: "123456789.12")!
+                    let home = render(asset: false, width: width, rtl: rtl, size: size, value: value)
+                    let asset = render(asset: true, width: width, rtl: rtl, size: size, value: value)
+                    let hidden = render(asset: false, width: width, rtl: rtl, size: size,
+                                        value: value, concealed: true)
+                    let hiddenShort = render(asset: false, width: width, rtl: rtl, size: size,
+                                             value: 0, concealed: true)
+                    check(hidden.pixelsHigh == home.pixelsHigh, "Hiding the balance changes the Home header height")
+                    check(hidden.representation(using: .png, properties: [:]) == hiddenShort.representation(using: .png, properties: [:]),
+                          "Hidden header reveals information about amount length or digits")
+                    if width == 320 {
+                        let smallHolding = render(asset: false, width: width, rtl: rtl, size: size, value: 1)
+                        check(home.pixelsHigh == smallHolding.pixelsHigh, "Fitting a wider total shifts the asset list")
                     }
+                    // Semantic primary text on macOS is slightly dimmer than literal white.
+                    let primary: (NSColor) -> Bool = { $0.redComponent > 0.7 && $0.greenComponent > 0.7 && $0.blueComponent > 0.7 }
+                    let balance = bounds(home, name: "Home balance", matching: primary)
+                    let assetBalance = bounds(asset, name: "asset balance", matching: primary)
+                    let removedTopSpace = CGFloat(asset.pixelsHigh - home.pixelsHigh)
+                    check(removedTopSpace > 20, "Home unexpectedly reserves space for the asset title or inline actions")
+                    check(balance.offsetBy(dx: 0, dy: removedTopSpace) == assetBalance,
+                          "Removing Home's title changes balance size or horizontal alignment")
+                    if size == .large && width == 430 && !rtl {
+                        let unpadded = render(asset: false, width: width, rtl: rtl, size: size,
+                                              value: value, homeInset: 0)
+                        check(bounds(unpadded, name: "Unpadded balance", matching: primary).offsetBy(dx: 0, dy: 16) == balance,
+                              "Home must add exactly 16 points above the balance")
+                    }
+                    check(balance.minX >= 24 && balance.maxX <= width - 24, "Long balance escapes shared margins")
+                    let red: (NSColor) -> Bool = { $0.redComponent > 0.65 && $0.greenComponent < 0.45 }
+                    let detail = bounds(asset, name: "asset quantity", matching: red)
+                    check(assetBalance.maxY < detail.minY, "Large text overlaps the asset quantity")
+                    check(CGFloat(asset.pixelsHigh) - detail.maxY < 44, "Asset Detail retained an empty action row")
                 }
             }
         }
@@ -241,7 +264,7 @@ private func currency(_ value: Decimal, code: String = "USD", locale: String = "
         try! previewBitmap.representation(using: .png, properties: [:])!.write(
             to: URL(fileURLWithPath: "/tmp/oath-balance-mask-preview.png"))
         checks += verifyBalanceUpdates()
-        print("Passed \(checks) shared wallet header and balance display checks on the Mac host.")
+        print("Passed \(checks) shared button, wallet header and balance display checks on the Mac host.")
     }
 
     @MainActor static func verifyBalanceUpdates() -> Int {

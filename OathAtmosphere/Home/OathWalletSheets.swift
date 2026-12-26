@@ -836,6 +836,7 @@ struct OathWalletSettingsScreen: View {
                     ProgressView()
                 } else {
                     Button(strings.text(.tryAgain)) { securityAccess.begin(reason: strings.text(.securityAuthenticationReason)) }
+                        .buttonStyle(.borderless)
                 }
             } else if destination.isSecurity && destination != .securityAccess && !securityAccess.isAuthorized {
                 // Revoke the contents immediately, before the navigation pop
@@ -2073,8 +2074,7 @@ struct OathHDAccountDetails: View {
                     Image(systemName: copiedField == copyField ? "checkmark" : "doc.on.doc")
                         .font(.system(size: 17, weight: .regular))
                         .foregroundStyle(copiedField == copyField ? OathOnboardingColors.blue : Color(uiColor: .secondaryLabel))
-                        .frame(width: 44, height: 44).contentShape(Rectangle())
-                }.buttonStyle(.plain)
+                }.oathGlassIconButton()
                     .accessibilityLabel(copyField == .address ? strings.text(.copyAddress) : strings.text(.recoveryCopy) + ", " + title)
                     .accessibilityValue(copiedField == copyField ? strings.text(.recoveryCopied) : "")
                     .accessibilityIdentifier("hdAccount.copy." + copyField.rawValue)

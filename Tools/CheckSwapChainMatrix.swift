@@ -77,6 +77,43 @@ enum CheckSwapChainMatrix {
         let local = enabled.subtracting(excluded)
         precondition(Set(rows.filter { $0.liFiSwap || $0.uniswapSwap }.map(\.chain)) == local)
         precondition(Set(rows.filter(\.uniswapSwap).map(\.chain)) == Set(OathUniswapDeployments.networks(evm: evm).map(\.chain)))
+        var sources = Set<OathImportChain>(), swaps = 0, bridges = 0
+        func checkMax(_ source: OathSwapAsset, _ destination: OathSwapAsset) async throws {
+            let accounts = OathSwapReview.Accounts(sender: owner(source.network.family), recipient: owner(destination.network.family))
+            let preview = OathSwapReview(source: source, destination: destination, atomic: "1000", accounts: accounts)
+            let verified = OathSwapReview(source: source, destination: destination, atomic: "950", accounts: accounts)
+            precondition(!preview.allowsCheckout(usesMaximum: true, preparedAmount: nil))
+            precondition(!preview.allowsCheckout(usesMaximum: true, preparedAmount: verified.atomic))
+            let current = preview.adjustingMaximum(to: verified)
+            precondition(!current.allowsCheckout(usesMaximum: true, preparedAmount: preview.atomic))
+            precondition(current.allowsCheckout(usesMaximum: true, preparedAmount: verified.atomic))
+            precondition(preview.allowsCheckout(usesMaximum: false, preparedAmount: nil))
+            // Exercise the shared Max solver with actual catalog identities and
+            // deliberately misleading gas hints. The fee changes on the first
+            // requote. Only the final amount's own reviewed quote can win.
+            let gas = source.network.nativeToken
+            let native = OathLiFiRoutes.Token(chainId: source.network.id, address: gas.address, decimals: gas.decimals)
+            let pay = OathLiFiRoutes.Token(chainId: source.network.id, address: source.token.address, decimals: source.token.decimals)
+            let receive = OathLiFiRoutes.Token(chainId: destination.network.id, address: destination.token.address, decimals: destination.token.decimals)
+            let budget = OathSwapBudget(asset: "1000", native: source.isNative ? "1000" : "50", usesNativeBalance: source.isNative)
+            var checked = [String]()
+            let maximum = try await OathSwapMaximum.quoted(source: source, funds: budget) { amount in
+                precondition(!EVMSendAmount.less(amount, "900"), "Shrank a viable input below route minimum")
+                return .init(tool: "fixture", action: .init(fromChainId: pay.chainId, toChainId: receive.chainId,
+                    fromToken: pay, toToken: receive, fromAddress: accounts.sender, toAddress: accounts.recipient, fromAmount: amount),
+                    estimate: .init(fromAmount: amount, toAmount: "100", toAmountMin: "99", approvalAddress: nil,
+                                    feeCosts: nil, gasCosts: [.init(type: "SEND", amount: "999", limit: nil, token: native)]),
+                    transactionRequest: nil, executionType: nil)
+            } fundingFee: { amount, quote in
+                precondition(quote.action.fromAmount == amount)
+                checked.append(amount)
+                return source.isNative && checked.count == 1 ? "40" : "50"
+            }
+            precondition(checked.last == maximum && maximum == (source.isNative ? "950" : "1000"))
+            try budget.checkPayment(maximum, fee: "50", extras: ("0", "0"))
+            sources.insert(source.network.chain)
+            if current.isBridge { bridges += 1 } else { swaps += 1 }
+        }
         for row in rows {
             let scope = OathSwapWalletScope.imported([row.chain])
             precondition(scope.showsSwap == local.contains(row.chain))
@@ -85,13 +122,22 @@ enum CheckSwapChainMatrix {
             if scope.showsSwap {
                 precondition(draft.source?.network.chain == row.chain && draft.destination?.network.chain == row.chain &&
                     draft.source?.id != draft.destination?.id, "No usable offline pair on " + row.chain.id)
+                try await checkMax(draft.source!, draft.destination!)
+                try await checkMax(draft.destination!, draft.source!)
             } else { precondition(draft.source == nil && draft.destination == nil) }
             for other in enabled where other != row.chain {
                 let pair = OathSwapWalletScope.imported([row.chain, other])
                 precondition(pair.permits(from: row.chain, to: other) == row.bridgeTo.contains(other))
                 precondition(!scope.permits(from: row.chain, to: other))
+                if pair.permits(from: row.chain, to: other) {
+                    guard let from = networks.first(where: { $0.chain == row.chain }),
+                          let to = networks.first(where: { $0.chain == other }) else { preconditionFailure("Missing bridge network") }
+                    try await checkMax(native(from), native(to))
+                }
             }
         }
+        precondition(sources == Set(rows.filter { $0.chain.isEnabled && ($0.liFiSwap || $0.uniswapSwap || !$0.bridgeTo.isEmpty) }.map(\.chain)))
+        print("Max budgets and confirmation gates passed on \(sources.count) sources, \(swaps) swap directions and \(bridges) bridge directions.")
         for choice in OathPrivateKeyChoice.all {
             let scope = OathSwapWalletScope.imported(Set(choice.networks))
             precondition(scope.showsSwap == !local.isDisjoint(with: choice.networks))

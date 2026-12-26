@@ -768,73 +768,78 @@ final class OathWalletHomeUITests: XCTestCase {
         XCTAssertTrue(browserTab.isHittable)
     }
 
-    @MainActor func testHomeCrossfadeBetweenSummaryAndAssets() {
+    @MainActor func testHomeTransferActionsStayAboveTabsWhileScrolling() {
+        continueAfterFailure = false
+        let app = launchHomeTabs()
+        defer { app.terminate() }
+        let send = app.buttons["home.send"], receive = app.buttons["home.receive"]
+        let wallet = app.tabBars.buttons["Wallet"]
+        let first = app.buttons["home.token.bench-0"], last = app.buttons["home.token.bench-71"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        XCTAssertTrue(send.isHittable && receive.isHittable)
+        XCTAssertEqual(send.label, "Send")
+        XCTAssertEqual(receive.label, "Receive")
+        let sendFrame = send.frame, receiveFrame = receive.frame
+        XCTAssertGreaterThanOrEqual(min(sendFrame.height, receiveFrame.height), 44)
+        XCTAssertFalse(sendFrame.intersects(receiveFrame))
+        XCTAssertLessThan(first.frame.midY, min(sendFrame.minY, receiveFrame.minY))
+        if wallet.frame.midY > app.frame.midY {
+            XCTAssertLessThanOrEqual(max(sendFrame.maxY, receiveFrame.maxY), wallet.frame.minY)
+        }
+
+        for _ in 0..<12 {
+            if last.isHittable && last.frame.maxY <= sendFrame.minY { break }
+            app.swipeUp(velocity: .fast)
+        }
+        XCTAssertTrue(last.isHittable)
+        XCTAssertLessThanOrEqual(last.frame.maxY, min(sendFrame.minY, receiveFrame.minY))
+        XCTAssertEqual(send.frame, sendFrame)
+        XCTAssertEqual(receive.frame, receiveFrame)
+        XCTAssertTrue(send.isHittable && receive.isHittable)
+
+        app.tabBars.buttons["Swap"].tap()
+        XCTAssertFalse(send.isHittable || receive.isHittable)
+        wallet.tap()
+        XCTAssertTrue(send.isHittable && receive.isHittable)
+    }
+
+    @MainActor func testHomeAppearanceAndSearchWithTransferBar() {
         continueAfterFailure = false
         let device = XCUIDevice.shared
         let previousAppearance = device.appearance
         defer { device.appearance = previousAppearance }
         device.appearance = .light
-        let app = configuredApp()
-        app.launch()
+        let app = launchHomeTabs()
         defer { app.terminate() }
-        XCTAssertTrue(app.buttons["onboarding.importWallet"].waitForExistence(timeout: 15))
-        app.buttons["onboarding.importWallet"].tap()
-        let phrase = app.textViews["recovery.phrase"]
-        XCTAssertTrue(phrase.waitForExistence(timeout: 8))
-        phrase.typeText(String(repeating: "abandon ", count: 11) + "about")
-        app.buttons["recovery.keyboardDone"].tap()
-        app.buttons["recovery.import"].tap()
-        finishSetup(app)
 
         let receive = app.buttons["home.receive"]
         let assets = app.staticTexts["Assets"].firstMatch
         XCTAssertTrue(assets.waitForExistence(timeout: 8))
         XCTAssertTrue(receive.isHittable)
         XCTAssertTrue(app.buttons["home.send"].isHittable)
-        let image = XCUIScreen.main.screenshot().image.cgImage!
-        let scale = CGFloat(image.width) / app.frame.width
-        let from = ceil(receive.frame.maxY + 8)
-        let to = floor(assets.frame.minY - 20)
-        XCTAssertGreaterThan(to - from, 60)
-        let crop = image.cropping(to: CGRect(x: CGFloat(image.width) * 0.48, y: from * scale,
-            width: CGFloat(image.width) * 0.04, height: (to - from) * scale))!
-        // One average sample per point avoids compression/dithering noise. The
-        // cobalt fixture should blend over a region, not jump through a band.
-        let height = Int(to - from)
-        var samples = [UInt8](repeating: 0, count: height * 4)
-        samples.withUnsafeMutableBytes { bytes in
-            let context = CGContext(data: bytes.baseAddress, width: 1, height: height,
-                bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-            context.interpolationQuality = .high
-            context.draw(crop, in: CGRect(x: 0, y: 0, width: 1, height: height))
-        }
-        let intermediateRows = stride(from: 0, to: samples.count, by: 4).filter {
-            let darkest = min(samples[$0], samples[$0 + 1], samples[$0 + 2])
-            return (90...220).contains(darkest)
-        }.count
-        XCTAssertGreaterThanOrEqual(intermediateRows, 55, "The fade must not collapse to a narrow colored/white stripe")
-        print("OATH_HOME_FADE_INTERMEDIATE_POINTS=\(intermediateRows)")
-        capture("home-crossfade-light", app)
+        XCTAssertLessThan(assets.frame.maxY, receive.frame.minY)
+        capture("home-transfer-bar-light", app)
 
         let resting = screenPixel(x: 0.5, y: (assets.frame.minY - 8) / app.frame.height)
         XCTAssertLessThanOrEqual(max(resting.r, resting.g, resting.b) - min(resting.r, resting.g, resting.b), 2)
         XCTAssertGreaterThan(resting.r, 235)
 
-        let search = app.searchFields.firstMatch
+        app.tabBars.buttons["Search"].tap()
+        let search = app.searchFields["search.asset.field"]
         XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertFalse(receive.isHittable)
         search.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["keyboard.keyboardDone"].exists,
                        "Native search must not attach the form keyboard accessory")
         capture("home-search-native-keyboard", app)
-        app.buttons["close"].tap()
+        app.buttons["search.asset.close"].tap()
+        XCTAssertTrue(receive.waitForExistence(timeout: 5))
         XCTAssertFalse(app.keyboards.firstMatch.exists)
 
-        // A short pull must move the same boundary with the actions and settle
-        // without a gap; it does not need to trigger a wallet/network refresh.
+        // The footer stays anchored independently of the pull-to-refresh content.
         let originalTop = receive.frame.minY
-        let scroll = app.scrollViews["home.scroll"]
+        let scroll = app.descendants(matching: .any)["home.scroll"].firstMatch
         let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 45)),
                     withVelocity: .slow, thenHoldForDuration: 0.2)
@@ -842,11 +847,12 @@ final class OathWalletHomeUITests: XCTestCase {
             abs(receive.frame.minY - originalTop) < 1
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [settled], timeout: 8), .completed)
-        capture("home-crossfade-after-pull", app)
+        capture("home-transfer-bar-after-pull", app)
 
         // Exercise the actual persisted appearance choice, including returning
         // from its full-screen presentation to the existing Home scroll host.
-        app.buttons["home.settings"].tap()
+        app.buttons["wallet.sidebar.open"].tap()
+        app.buttons["wallet.sidebar.settings"].tap()
         let appearance = app.buttons["settings.appearance"]
         XCTAssertTrue(appearance.waitForExistence(timeout: 5))
         appearance.tap()
@@ -868,9 +874,10 @@ final class OathWalletHomeUITests: XCTestCase {
         XCTAssertTrue(receive.isHittable)
         let dark = screenPixel(x: 0.5, y: (assets.frame.minY - 8) / app.frame.height)
         XCTAssertLessThanOrEqual(max(dark.r, dark.g, dark.b) - min(dark.r, dark.g, dark.b), 2)
-        capture("home-crossfade-dark", app)
+        capture("home-transfer-bar-dark", app)
 
-        app.buttons["home.settings"].tap()
+        app.buttons["wallet.sidebar.open"].tap()
+        app.buttons["wallet.sidebar.settings"].tap()
         app.buttons["settings.language"].tap()
         let languageSearch = app.searchFields["settings.languageSearch"]
         XCTAssertTrue(languageSearch.waitForExistence(timeout: 5))
@@ -878,8 +885,14 @@ final class OathWalletHomeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["keyboard.keyboardDone"].exists)
         app.cells["language.choice.ar"].tap()
         app.buttons["options.close"].tap()
-        capture("home-crossfade-arabic", app)
-        app.searchFields.firstMatch.tap()
+        XCTAssertTrue(receive.waitForExistence(timeout: 5))
+        XCTAssertEqual(receive.label, "استلام")
+        XCTAssertEqual(app.buttons["home.send"].label, "إرسال")
+        XCTAssertLessThan(receive.frame.midX, app.buttons["home.send"].frame.midX)
+        capture("home-transfer-bar-arabic", app)
+        app.tabBars.buttons["بحث"].tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["keyboard.keyboardDone"].exists)
         capture("home-search-native-keyboard-arabic", app)
@@ -1561,17 +1574,29 @@ final class OathWalletHomeUITests: XCTestCase {
         let info = detail.buttons["asset.information"]
         XCTAssertTrue(info.waitForExistence(timeout: 8))
         XCTAssertTrue(detail.buttons["asset.scanner"].isHittable)
-        XCTAssertEqual(app.buttons["asset.send"].frame, homeSendFrame)
-        XCTAssertEqual(app.buttons["asset.receive"].frame, homeReceiveFrame)
+        let send = app.buttons["asset.send"], receive = app.buttons["asset.receive"]
+        XCTAssertTrue(send.isHittable && receive.isHittable)
+        XCTAssertEqual(send.label, "Send")
+        XCTAssertEqual(receive.label, "Receive")
+        let sendFrame = send.frame, receiveFrame = receive.frame
+        XCTAssertEqual(sendFrame.size, homeSendFrame.size)
+        XCTAssertEqual(receiveFrame.size, homeReceiveFrame.size)
+        XCTAssertGreaterThan(min(sendFrame.minY, receiveFrame.minY), app.frame.midY)
+        XCTAssertFalse(sendFrame.intersects(receiveFrame))
+        XCTAssertFalse(app.buttons["home.send"].isHittable || app.buttons["home.receive"].isHittable)
         let networkBar = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Asset 00 on Ethereum")).firstMatch
         XCTAssertFalse(networkBar.exists)
         let balance = app.staticTexts["asset.fiatBalance"]
         XCTAssertTrue(balance.exists)
         XCTAssertLessThanOrEqual(detail.frame.maxY, balance.frame.minY)
-        let initialBalanceY = balance.frame.midY
-        capture("Asset Detail toolbar over artwork", app)
+        capture("Asset Detail with bottom transfer buttons", app)
+        let lastRow = app.buttons["asset.informationRow"]
         app.swipeUp()
-        XCTAssertTrue(!balance.isHittable || balance.frame.midY < initialBalanceY)
+        XCTAssertTrue(lastRow.isHittable)
+        XCTAssertLessThanOrEqual(lastRow.frame.maxY, min(sendFrame.minY, receiveFrame.minY))
+        XCTAssertTrue(send.isHittable && receive.isHittable)
+        XCTAssertEqual(send.frame, sendFrame)
+        XCTAssertEqual(receive.frame, receiveFrame)
         info.tap()
         let close = app.buttons["options.close"]
         XCTAssertTrue(close.waitForExistence(timeout: 5))
@@ -1580,6 +1605,8 @@ final class OathWalletHomeUITests: XCTestCase {
         XCTAssertTrue(back.waitForExistence(timeout: 5))
         back.tap()
         XCTAssertTrue(wallet.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["home.send"].frame, homeSendFrame)
+        XCTAssertEqual(app.buttons["home.receive"].frame, homeReceiveFrame)
 
         row.tap()
         XCTAssertTrue(info.waitForExistence(timeout: 5))

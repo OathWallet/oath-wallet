@@ -70,8 +70,10 @@ struct OathHDPathEditor: View {
                         onRemove()
                     } label: { Label(strings.text(.delete), systemImage: "trash") }
                 } label: {
-                    Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                    Image(systemName: "ellipsis")
                 }
+                .menuStyle(.button)
+                .oathGlassIconButton()
                 .accessibilityLabel(strings.text(.privateKeyPath) + " " + strings.number(number))
             }
 
@@ -87,10 +89,12 @@ struct OathHDPathEditor: View {
                         } label: {
                             Text(value.text)
                                 .font(.body.monospaced().weight(index == selected ? .semibold : .regular))
+                                .lineLimit(1)
                                 .padding(.horizontal, 8).frame(minHeight: 44)
                                 .foregroundStyle(index == selected ? Color.accentColor : Color.primary)
                                 .background(index == selected ? Color.accentColor.opacity(0.10) : Color.clear,
                                             in: RoundedRectangle(cornerRadius: 10))
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .disabled(!draft.canEditComponent(at: index))

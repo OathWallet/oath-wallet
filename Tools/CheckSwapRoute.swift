@@ -20,10 +20,11 @@ import OathAnkr
                                   logoURI: nil, verificationStatus: nil), walletReference: reference)
     }
 
-    static func leg(_ from: OathSwapAsset, _ to: OathSwapAsset, _ input: String, _ output: String, _ floor: String) -> OathSwapRouteTerms.Leg {
+    static func leg(_ from: OathSwapAsset, _ to: OathSwapAsset, _ input: String, _ output: String,
+                    _ floor: String, extraAsset: String = "0") -> OathSwapRouteTerms.Leg {
         .init(id: UUID(), source: from, destination: to, senderID: from.network.chain.id, recipientID: to.network.chain.id,
               sender: "holder", recipient: "holder", tool: "exchange", amount: input, expected: output, minimum: floor,
-              maxGas: "100", extraNative: "4", extraAsset: "0", providerStep: nil)
+              maxGas: "100", extraNative: "4", extraAsset: extraAsset, providerStep: nil)
     }
 
     static func action(_ index: Int, leg: OathSwapRouteTerms.Leg, stage: String = "swap", state: String,
@@ -245,6 +246,9 @@ import OathAnkr
         rejects { _ = try resume([landed], at: now.addingTimeInterval(3601)) }
         try legs[1].checkGas(spent: "24", remaining: "76")
         rejects { try legs[1].checkGas(spent: "24", remaining: "77") }
+        let tokenHop = leg(middle, stable, "990", "980", "945", extraAsset: "7")
+        try require(tokenHop.input(afterCredit: "990") == "983", "Later token fees must come out of route proceeds")
+        rejects { _ = try tokenHop.input(afterCredit: "7") }
         let nativeHop = leg(first, middle, "1000", "990", "970")
         try require(nativeHop.fundedInput("975", balance: .init(asset: "1000", native: "1000", usesNativeBalance: true), spentGas: "0") == "896", "intermediate gas reserve")
         try require(nativeHop.fundedInput("975", balance: .init(asset: "2000", native: "2000", usesNativeBalance: true), spentGas: "0") == "975", "spent more than the verified credit")

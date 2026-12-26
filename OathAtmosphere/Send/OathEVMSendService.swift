@@ -43,7 +43,8 @@ actor OathEVMSendService {
     }
 
     func walletConnectQuote(_ request: WalletConnectEVMRequest, requestID: String, walletID: String,
-                            accountID: String, vault: OathWalletVault, measureSwapFee: Bool = false, walletSwap: Bool = false) async throws -> OathEVMQuote {
+                            accountID: String, vault: OathWalletVault, measureSwapFee: Bool = false, swapSpend: EVMSwapSpend? = nil) async throws -> OathEVMQuote {
+        guard swapSpend == nil || requestID.hasPrefix("swap:") else { throw EVMSendError.changed }
         guard let network = EVMSendNetwork.allCases.first(where: { $0.chainID == request.chainID && !$0.isTestnet }),
               Self.validRequestID(requestID) else { throw EVMSendError.wrongNetwork }
         let db = try await vault.database()
@@ -57,7 +58,7 @@ actor OathEVMSendService {
         }
         let reservations=try await db.evmSendReservations(network:network,sender:request.sender)
         let plan = try await connection(network).quote(sender: request.sender, recipient: request.recipient,
-            reference: "native", decimals: 18, amount: request.value, request: request,reservations:reservations, measureSwapFee: measureSwapFee, walletSwap: walletSwap)
+            reference: "native", decimals: 18, amount: request.value, request: request,reservations:reservations, measureSwapFee: measureSwapFee, walletSwap: swapSpend != nil, swapSpend: swapSpend)
         guard request.matches(plan) else { throw EVMSendError.changed }
         return .init(walletID: walletID, accountID: accountID, assetID: network.rawValue + ":native", plan: plan)
     }

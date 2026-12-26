@@ -26,6 +26,7 @@ struct OathManageTokensScreen: View {
                     VStack(spacing: 8) {
                         Text(strings.text(.tokenSearchIncomplete)).foregroundStyle(.secondary)
                         Button(strings.text(.tryAgain)) { retry += 1 }
+                            .buttonStyle(.borderless)
                     }.padding()
                 }
                 if model.loading { ProgressView().padding() }
@@ -87,6 +88,7 @@ struct OathManageTokensScreen: View {
                     Text(strings.text(.preferencesSaveFailed)).foregroundStyle(.red)
                     Spacer()
                     Button(strings.text(.tryAgain)) { save(!model.enabled(item), item: item) }
+                        .buttonStyle(.borderless)
                 }.oathFont(.footnote)
             }
         }

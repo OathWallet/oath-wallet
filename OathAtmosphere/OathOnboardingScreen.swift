@@ -227,10 +227,7 @@ public struct OathOnboardingScreen: View {
             }
             .accessibilityIdentifier("onboarding.createWallet")
 
-            // The shared secondary action follows the scene's appearance.
-            OathActionButton(title: strings.text(.importWallet),
-                             appearance: .secondary,
-                             accent: Color(uiColor: OathSurfaceColors.field), foreground: .primary) {
+            OathActionButton(title: strings.text(.importWallet), appearance: .secondary) {
                 onImportWallet()
             }
             .accessibilityIdentifier("onboarding.importWallet")

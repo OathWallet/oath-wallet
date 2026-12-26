@@ -63,13 +63,8 @@ extension OathDatabase {
                   account.networkID == "sui", account.derivationPath != "sui-multisig-v1",
                   try SuiIdentity.address(account.address) == plan.request.account,
                   try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM wallets WHERE id=? AND deletedAt IS NULL)", arguments: [walletID]) == true else { throw SuiSendError.wrongOwner }
-            // Reserve the account while exact signed bytes await execution.
-            guard try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectSuiSubmissions WHERE state IN ('signed','unknown')") ?? 0 < 32,
-                  try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectSuiSubmissions WHERE owner=? AND chain=? AND state IN ('signed','unknown')", arguments: [plan.request.account, plan.request.network.walletConnectChain]) == 0 else { throw SuiSendError.busy }
-            if plan.request.network == .mainnet {
-                let sends = try SendRecord.fetchAll(db, sql: "SELECT * FROM sends WHERE networkID='sui' AND state IN ('queued','signed','broadcast')")
-                guard try !sends.contains(where: { try SuiIdentity.address($0.senderAddress) == plan.request.account }) else { throw SuiSendError.busy }
-            }
+            guard try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectSuiSubmissions WHERE state IN ('signed','unknown')") ?? 0 < 32 else { throw SuiSendError.busy }
+            try PendingSendChecks.sui(db, plan)
             let record = WalletConnectSuiSubmission(id:id, walletID:walletID, accountID:accountID,
                 chain:plan.request.network.walletConnectChain, owner:plan.request.account, fingerprint:plan.request.fingerprint,
                 hash:signed.digest, planData:planData, signedData:signedData, createdAt:Date.now.timeIntervalSince1970, state:"signed")

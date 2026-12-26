@@ -323,6 +323,7 @@ public final class OathDatabase: Sendable {
 
     func stream<Value: Equatable & Sendable>(
         observing tables: [String]? = nil,
+        excludingColumns: [String: [String]] = [:],
         _ fetch: @escaping @Sendable (Database) throws -> Value
     ) -> AsyncThrowingStream<Value, Error> {
         // Explicit, stable regions let GRDB coalesce reads on the pool's readers.
@@ -331,7 +332,12 @@ public final class OathDatabase: Sendable {
         let observation = (tables.map {
             // A table-name region does not expand SQL views. Preparing SELECT *
             // also tracks their underlying trust, membership and activity tables.
-            ValueObservation.tracking(regions: $0.map { Table($0).all() }, fetch: fetch)
+            ValueObservation.tracking(regions: $0.map { name -> any DatabaseRegionConvertible in
+                if let columns = excludingColumns[name] {
+                    return Table(name).select(.allColumns(excluding: columns))
+                }
+                return Table(name).all()
+            }, fetch: fetch)
         } ?? ValueObservation.tracking(fetch)).removeDuplicates()
         let values = observation.values(in: pool, scheduling: .async(onQueue: .global(qos: .userInitiated)), bufferingPolicy: .bufferingNewest(1))
         return AsyncThrowingStream(bufferingPolicy: .bufferingNewest(1)) { continuation in

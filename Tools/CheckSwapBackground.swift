@@ -21,7 +21,54 @@ import Foundation
         try await displayContinuity()
         try await bridgeCache()
         try await automaticRecovery()
+        try await basePriceImpact()
         print("Background checks passed: immediate Max wiring, parallel reads, cancellation, error propagation, exact quote display and expiry gates.")
+    }
+
+    @MainActor static func basePriceImpact() async throws {
+        let fixture = ProviderFixture.state
+        fixture.mode("baseImpact")
+        defer { fixture.mode("normal") }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ProviderFixture.self]
+        let catalog = OathLiFiCatalog(session: URLSession(configuration: configuration), evm: [8453: .base],
+            uniswapQuote: { _, _ in throw OathSwapFailure.noRoute }, canonical: { value, _ in value.lowercased() })
+        let networks = try await catalog.networks()
+        let base = networks.first { $0.id == 8453 }!
+        func asset(_ address: String, _ symbol: String) -> OathSwapAsset {
+            .init(network: base, token: .init(chainId: 8453, address: address, symbol: symbol, name: symbol,
+                decimals: 6, logoURI: nil, verificationStatus: nil), walletReference: address)
+        }
+        let item = OathSwapReview(source: asset(ProviderFixture.baseAUSD, "AUSD"), destination: asset(ProviderFixture.baseUSDC, "USDC"),
+            atomic: "12281529", accounts: .init(sender: ProviderFixture.owner, recipient: ProviderFixture.owner))
+        let model = OathSwapQuoteModel()
+        precondition(model.phase(for: item).missingAmountTitle == .exploreLoading)
+        let blocked = Task {
+            await model.loadForEditor(item, networks: networks, catalog: catalog, immediate: true, forceRefresh: true)
+        }
+        defer { blocked.cancel() }
+        for _ in 0..<100 {
+            if case .failed = model.phase(for: item) { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        guard case .failed(.priceImpactTooHigh) = model.phase(for: item) else { fatalError("Masked price-impact rejection") }
+        precondition(model.phase(for: item).missingAmountTitle == .sendFeeUnavailable)
+        precondition(!model.canOpenReview(for: item) && !model.allowsAuthorization(of: item, funded: true))
+        precondition(model.displayRoute(for: item) == nil)
+        blocked.cancel()
+        await blocked.value
+        let changed = OathSwapReview(source: item.source, destination: item.destination, atomic: "100000", accounts: item.accounts)
+        precondition(model.phase(for: changed).missingAmountTitle == .exploreLoading)
+        fixture.mode("baseImpactAlternate")
+        await model.load(item, networks: networks, catalog: catalog, immediate: true, forceRefresh: true)
+        precondition(model.phase(for: item).missingAmountTitle == nil && model.canOpenReview(for: item))
+        precondition(model.displayRoute(for: item)?.toAmount == "12200000" && model.displayRoute(for: changed) == nil)
+        precondition(!model.allowsAuthorization(of: item, funded: false))
+        model.reset(keepingDisplay: true)
+        fixture.mode("baseImpact")
+        await model.load(item, networks: networks, catalog: catalog, immediate: true, forceRefresh: true)
+        precondition(model.displayRoute(for: item) == nil && !model.canOpenReview(for: item))
+        print("Passed Base AUSD price-impact rejection, valid alternate route, edit isolation and stale payout removal.")
     }
 
     @MainActor static func automaticRecovery() async throws {

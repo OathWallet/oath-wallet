@@ -23,6 +23,7 @@ enum OathSwapProviderChoice {
         func priority(_ error: any Error) -> Int {
             if (error as? OathSwapRouteIssue)?.isUnsupportedProvider == true { return 0 }
             if error as? OathSwapFailure == .noRoute || error as? OathSwapRouteIssue == .noRoute { return 1 }
+            if error as? OathSwapRouteIssue == .priceImpactTooHigh { return 3 }
             return 2
         }
         guard let current else { return next }

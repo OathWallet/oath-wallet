@@ -52,12 +52,15 @@ enum OathSwapSigner {
         case "EVM":
             let intent = order.intent.withMinimum(quote.estimate.toAmountMin)
             let swap, approval, reset: WalletConnectEVMRequest?
+            let spend: EVMSwapSpend
             if quote.transactionRequest != nil {
                 let calls = try OathLiFiEVMTransaction(quote: quote, intent: intent)
                 (swap, approval, reset) = (calls.swap, calls.allowance, calls.reset)
+                spend = calls.spend
             } else {
                 try quote.validateRouteApproval(intent)
                 swap = nil
+                spend = .approval
                 (approval, reset) = try OathLiFiEVMTransaction.approvals(quote: quote, intent: intent)
             }
             var call = swap
@@ -74,7 +77,7 @@ enum OathSwapSigner {
             // A route without calldata cannot advance if an approval is no longer needed.
             guard let call else { throw OathSwapFailure.changed }
             let reviewed = try await OathEVMSendService.shared.walletConnectQuote(call, requestID: order.requestID(stage), walletID: order.sender.walletID,
-                accountID: order.sender.id, vault: vault, measureSwapFee: measuringMaximum && order.source.isNative, walletSwap: true)
+                accountID: order.sender.id, vault: vault, measureSwapFee: measuringMaximum && order.source.isNative, swapSpend: stage == .swap ? spend : .approval)
             plan = .evm(reviewed)
             // This call is already simulated with the wallet's gas margin, fee cap
             // and rollup data fee. Reserve that exact envelope. A provider's larger
@@ -98,14 +101,7 @@ enum OathSwapSigner {
             let input = try OathSolanaSwap.request(quote, sender: owner)
             let client = try OathTokenRPCConfiguration.bundled().makeSolanaSendClient()
             let review = try await OathSolanaSwap.review(input, intent: order.intent, quote: quote, client: client)
-            plan = .solana(input, review)
-            // The program can sponsor rent or the transaction fee. Its simulated owner debit identifies
-            // costs actually paid by this wallet even when it creates an associated token account.
-            let fee = input.transactions.first?.feePayer == owner ? String(review.fee) : "0"
-            let debit = String(review.changes.first(where: { $0.reference == "native" && !$0.increase })?.amount ?? 0)
-            let nonFee = try EVMSendAmount.add(order.source.isNative ? order.atomic : "0", extra.native)
-            let observed = EVMSendAmount.less(nonFee, debit) ? try EVMSendAmount.subtract(debit, nonFee) : "0"
-            sourceFee = EVMSendAmount.less(fee, observed) ? observed : fee
+            return try preparedSolana(order, quote: quote, input: input, review: review)
         case "UTXO":
             guard let tx = quote.transactionRequest else { throw OathSwapFailure.unsupported }
             let raw = tx.data.hasPrefix("0x") ? String(tx.data.dropFirst(2)) : tx.data
@@ -141,6 +137,9 @@ enum OathSwapSigner {
             guard let tx = quote.transactionRequest else { throw OathSwapFailure.unsupported }
             let request = try WalletConnectStellarRequest(method: "stellar_signAndSubmitXDR", chain: StellarSendNetwork.mainnet.walletConnectChain, account: owner,
                 params: JSONEncoder().encode(["xdr": tx.data]))
+            if let funds, measuringMaximum {
+                try funds.checkGasBudget(order.atomic, fee: String(request.details().fee), extras: extra, measuringMaximum: true)
+            }
             plan = .stellar(try await OathTokenRPCConfiguration.bundled().makeStellarSendClient().walletConnectReview(request))
         case "MVM":
             guard let tx = quote.transactionRequest else { throw OathSwapFailure.unsupported }
@@ -181,7 +180,17 @@ enum OathSwapSigner {
                     request = try request.swapApproval(token: token, spender: router, amount: stage == .approve ? approvalAmount : "0")
                 }
             }
-            let review = try await client.walletConnectReview(request, reservingFeesFor: later)
+            let review: WalletConnectTronReview
+            do {
+                review = try await client.walletConnectReview(request, reservingFeesFor: later,
+                                                             measuringSwapMaximum: measuringMaximum && order.source.isNative)
+            } catch let measured as TronSwapFeeShortfall {
+                // The client reports expected control flow without any provider data.
+                OathDiagnostics.record(measured, component: "swap", operation: "measure_tron_maximum", context: ["chain":"tron", "stage":"quote"])
+                let available = String(measured.maximumValue)
+                guard EVMSendAmount.less(extra.native, available) else { throw SendFeeFundingError.insufficientNativeBalance }
+                throw OathSwapFundingError.measuredCapacity(try EVMSendAmount.subtract(available, extra.native))
+            }
             if stage != .swap, review.decimals != order.source.token.decimals { throw OathSwapFailure.changed }
             plan = .tron(review)
             sourceFee = String(review.swapFeeBudget ?? review.maximumFee)
@@ -190,6 +199,22 @@ enum OathSwapSigner {
         let total = try EVMSendAmount.add(sourceFee ?? plan.fee.amount, remainingFee)
         let budget = try OathSwapBudget.scale(total, from: plan.fee.decimals, to: order.source.network.nativeToken.decimals, roundUp: true)
         return Prepared(id: order.requestID(stage), stage: stage, quote: quote, plan: plan, approvalAmount: approvalAmount, fundingFee: budget, created: .now)
+    }
+
+    /// Both Max and manual entry bind the exact simulated bytes and observed costs to review.
+    /// Submission still simulates again and compares the result before signing.
+    static func preparedSolana(_ order: OathSwapCheckout, quote: OathLiFiQuote, input: WalletConnectSolanaRequest,
+                               review: WalletConnectSolanaReview) throws -> Prepared {
+        let extra = try quote.extraSourceCosts(order.source)
+        // Fees and rent may be sponsored. Count only costs borne by this wallet.
+        let fee = input.transactions.first?.feePayer == order.sender.address ? String(review.fee) : "0"
+        let debit = String(review.changes.first(where: { $0.reference == "native" && !$0.increase })?.amount ?? 0)
+        let nonFee = try EVMSendAmount.add(order.source.isNative ? order.atomic : "0", extra.native)
+        let observed = EVMSendAmount.less(nonFee, debit) ? try EVMSendAmount.subtract(debit, nonFee) : "0"
+        let budget = try OathSwapBudget.scale(EVMSendAmount.less(fee, observed) ? observed : fee,
+                                             from: 9, to: order.source.network.nativeToken.decimals, roundUp: true)
+        return Prepared(id: order.requestID(.swap), stage: .swap, quote: quote, plan: .solana(input, review),
+                        approvalAmount: try EVMSendAmount.add(order.atomic, extra.asset), fundingFee: budget, created: .now)
     }
 
     private static func validateSui(_ review: WalletConnectSuiReview, order: OathSwapCheckout, quote: OathLiFiQuote) throws {
@@ -254,8 +279,9 @@ enum OathSwapSigner {
         case .solana(let request, let review):
             let client = try OathTokenRPCConfiguration.bundled().makeSolanaSendClient()
             let latest = try await OathSolanaSwap.review(request, intent: order.intent, quote: prepared.quote, client: client)
-            guard latest.fee == review.fee,
-                  latest.newTokenAccountRent == review.newTokenAccountRent, latest.changes == review.changes, latest.programs == review.programs else { throw OathSwapFailure.changed }
+            guard latest.fee == review.fee, latest.newTokenAccountRent == review.newTokenAccountRent,
+                  latest.bridgeAccountRent == review.bridgeAccountRent, latest.changes == review.changes,
+                  latest.programs == review.programs else { throw OathSwapFailure.changed }
             try await funding
             try await authorize()
             let signed = try await vault.signWalletConnectSolana(walletID: walletID, accountID: accountID, request: request, digits: digits, reason: reason)

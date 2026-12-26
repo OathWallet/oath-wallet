@@ -294,7 +294,8 @@ struct OathWCThorchainSwapReview: View {
                 OathWalletSheet(title: .contactAddress) {
                     VStack(spacing: 20) {
                         OathAddressText(address: address)
-                        OathButton(strings.text(.copyAddress)) { OathClipboard.copy(address) }.oathNeutralControl()
+                        OathButton(strings.text(.copyAddress)) { OathClipboard.copy(address) }
+                            .buttonStyle(.borderless).oathNeutralControl()
                     }
                 }
             }

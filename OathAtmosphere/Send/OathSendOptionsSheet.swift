@@ -42,7 +42,7 @@ struct OathSendOptionsSheet: View {
                         Spacer()
                         if !message.isEmpty {
                             OathButton(strings.text(.clear), feedback: .selection) { message = "" }
-                                .oathNeutralControl()
+                                .buttonStyle(.borderless).oathNeutralControl()
                                 .accessibilityIdentifier("send.options.clear")
                         }
                     }.oathFont(.footnote)

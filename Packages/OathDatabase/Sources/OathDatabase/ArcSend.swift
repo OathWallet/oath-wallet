@@ -17,8 +17,7 @@ extension OathDatabase {
             return try Bool.fetchOne(db,sql:"SELECT EXISTS(SELECT 1 FROM arcSync WHERE accountID=? AND checkpoint>=? AND failure IS NULL)",arguments:[send.accountID,version]) == true
         }
     }
-    /// Reserve the source across duplicate imports. Sequence numbers and balance
-    /// spending are serialized; independent quote reads may run concurrently.
+    /// Arc transfers and wallet swaps must reserve against the same account journal.
     public func queueArcSend(sendID:String,plan:ArcSendPlan) async throws {
         try plan.validate();guard plan.network == .mainnet else { throw ArcSendError.wrongNetwork }
         try await storageWrite { db in
@@ -27,8 +26,9 @@ extension OathDatabase {
                   try ArcIdentity.address(account.address)==plan.sender,
                   let asset=try AssetRecord.fetchOne(db,key:send.assetID),asset.networkID=="arc",asset.reference==plan.reference,asset.decimals==plan.decimals,
                   send.recipient==plan.recipient,send.amountAtomic==String(plan.amount) else { throw ArcSendError.changed }
-            let others=try SendRecord.fetchAll(db,sql:"SELECT * FROM sends WHERE networkID='arc' AND state IN ('queued','signed','broadcast')")
-            guard try !others.contains(where:{try ArcIdentity.address($0.senderAddress)==plan.sender}) else { throw ArcSendError.busy }
+            try Self.checkEVMPredecessors(db, network: .arc, sender: plan.sender, nonce: plan.nonce,
+                                          height: plan.blockHeight, state: plan.pendingState,
+                                          multisig: false, conflict: ArcSendError.busy)
             try db.execute(sql:"INSERT INTO arcSendPlans(sendID,plan) VALUES(?,?)",arguments:[sendID,try JSONEncoder().encode(plan)])
             send.state="queued";send.updatedAt=Date.now.timeIntervalSince1970;try send.update(db)
         }

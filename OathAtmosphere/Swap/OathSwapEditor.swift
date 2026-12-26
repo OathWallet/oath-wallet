@@ -304,7 +304,8 @@ struct OathSwapScreen: View {
     private var fundingTask: FundingTask? {
         // Over-balance estimates have no accounts and can never start a funding check.
         // Waiting for one would also stop the next scheduled quote refresh.
-        guard !confirming, maximumRequest == nil, let key = fundingKey, key.id.accounts != nil,
+        guard !confirming, maximumRequest == nil, !usesMaximum || maximumCandidate != nil,
+              let key = fundingKey, key.id.accounts != nil,
               quote.availableID == key.id else { return nil }
         return .init(key: key, attempt: fundingAttempt, generation: quote.generation)
     }
@@ -423,23 +424,18 @@ struct OathSwapScreen: View {
     private func preparation(for item: OathSwapReview, refresh: Bool = false) -> OathSwapWork? {
         guard let key = fundingKey, let order = checkout(item), let balanceKey, let received = quote.updated,
               let route = quote.displayRoute(for: item), quote.canOpenReview(for: item) else { return nil }
-        let maximum = maximumRequest.map { maximumRead($0, balanceKey: balanceKey) }
-        let workKey = OathSwapWork.Key(funding: key, attempt: fundingAttempt, generation: quote.generation, maximum: maximumRequest?.id)
+        // Never convert the provisional full balance into an executable order.
+        guard !usesMaximum || (maximumRequest == nil && maximumCandidate?.order.atomic == item.atomic) else { return nil }
+        let workKey = OathSwapWork.Key(funding: key, attempt: fundingAttempt, generation: quote.generation, maximum: maximumCandidate?.order.id)
         let retryFailure = refresh && fundingResult?.key == key && fundingResult?.attempt == fundingAttempt
             && fundingResult?.generation == workKey.generation && fundingResult?.issue != nil
         return session.swapPreparation.work(key: workKey, order: order, refresh: retryFailure) {
             [catalog, session, networks, maximumCandidate, balanceReads] in
-            let candidate: OathSwapFunding.Maximum?
-            if let maximum { candidate = try await maximum.value } else { candidate = maximumCandidate }
             try Task.checkCancellation()
-            // A routed Max candidate's checkout can describe just its first leg.
-            // Preserve the reviewed destination and replace only the verified input.
-            let selected = maximum != nil ? order.withAmount(candidate?.order.atomic ?? order.atomic) : order
-            return try await OathSwapFunding.selection(order: selected, route: maximum != nil ? candidate?.route ?? route : route,
-                received: maximum != nil ? candidate?.received ?? received : received,
-                networks: networks, session: session, catalog: catalog, cached: candidate) {
-                    try await balanceReads.budget(balanceKey, order: selected, vault: session.vault)
-                }
+            return try await OathSwapFunding.selection(order: order, route: route, received: received,
+                networks: networks, session: session, catalog: catalog, cached: maximumCandidate) {
+                try await balanceReads.budget(balanceKey, order: order, vault: session.vault)
+            }
         }
     }
 
@@ -458,8 +454,12 @@ struct OathSwapScreen: View {
         case .failure(let error):
             if error is CancellationError { return }
             issue = OathSwapNotice.fundingNotice(error, source: item.source)
-            if issue == .feeReserve, usesMaximum, !confirming, maximumReprices < 2 {
+            if usesMaximum, !confirming, maximumReprices < 2,
+               issue == .feeReserve || (item.source.isNative && (issue == .funding(.networkFee) ||
+                issue == .funding(.minimumBalance) || issue == .funding(.additionalCosts))) {
                 maximumReprices += 1
+                fundingAttempt += 1
+                fundingResult = nil
                 maximumCandidate = nil
                 maximumError = nil
                 maximumRequest = work.order
@@ -476,14 +476,10 @@ struct OathSwapScreen: View {
                               preparation: direct, routePreparation: route)
     }
 
-    private func refreshReview() {
-        fundingAttempt += 1
-        retryQuote()
-    }
-
     private func refreshFunding() {
-        refreshReview()
         if usesMaximum { selectMaximum() }
+        else { fundingAttempt += 1 }
+        retryQuote()
     }
 
     private func recoveryTitle(_ notice: OathSwapNotice) -> String? {
@@ -516,6 +512,15 @@ struct OathSwapScreen: View {
             .background(background.ignoresSafeArea())
             .navigationTitle(strings.text(draft.title))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(strings.text(.swapActivityTitle), systemImage: "clock.arrow.circlepath") {
+                        session.swapActivity.openList()
+                    }
+                    .labelStyle(.iconOnly)
+                    .accessibilityIdentifier("swap.activity.open")
+                }
+            }
             .toolbarBackground(surface, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .navigationDestination(for: OathSwapDraft.Side.self) { side in
@@ -571,8 +576,8 @@ struct OathSwapScreen: View {
         .onChange(of: balancesHidden) { _, hidden in
             if hidden, usesMaximum { draft.resetAmount(); clearMaximum() }
         }
-        .task(id: active ? maximumRequest?.id : nil) {
-            if active, let request = maximumRequest { await resolveMaximum(request) }
+        .task(id: active && scenePhase == .active ? maximumRequest?.id : nil) {
+            if active, scenePhase == .active, let request = maximumRequest { await resolveMaximum(request) }
         }
         .task(id: active ? inventoryRequest : nil) { [inventoryRequest] in
             if active, let request = inventoryRequest { await observeInventory(request) }
@@ -596,11 +601,20 @@ struct OathSwapScreen: View {
             await refreshWalletDetail(.receive)
         }
         .task(id: quoteTask) {
-            guard !Task.isCancelled, quoteTask != nil, let item = quoteDraft else { return }
+            guard !Task.isCancelled, let task = quoteTask, let item = quoteDraft else { return }
             let forced = refreshQuoteID == item.id
             if forced { refreshQuoteID = nil }
             await quote.loadForEditor(item, networks: networks, catalog: catalog,
                                       immediate: review != nil || forced || usesMaximum, forceRefresh: forced)
+            // A newly available price cannot fund a previously rejected Max.
+            // Recheck the same draft and keep the displayed amount as its cap.
+            guard !Task.isCancelled, quoteTask == task, quote.canOpenReview(for: item),
+                  usesMaximum, maximumRequest == nil, maximumCandidate == nil,
+                  maximumError == .route(.priceImpactTooHigh), let order = checkout(item) else { return }
+            maximumError = nil
+            maximumReprices = 1
+            fundingAttempt += 1
+            maximumRequest = order
         }
         .task(id: refreshGeneration) {
             guard let current = refreshGeneration else { return }
@@ -668,13 +682,15 @@ struct OathSwapScreen: View {
                                     expiry: ContinuousClock.now.advanced(by: quote.remaining))
                 }
             }
-            let issue = [payNotice, receiveNotice].compactMap { $0 }.first(where: \.blocksQuoteReview)
-            OathSwapSheet(agreementStage: $agreementStage, review: item, quote: quote, format: format, retry: refreshReview, session: session,
+            let issue = [payNotice, receiveNotice].compactMap { $0 }.first { usesMaximum || $0.blocksQuoteReview }
+            let preparedAmount = direct?.checkout.atomic ?? routed?.order.atomic
+            let canContinue = item.allowsCheckout(usesMaximum: usesMaximum, preparedAmount: preparedAmount)
+            OathSwapSheet(agreementStage: $agreementStage, review: item, quote: quote, format: format, retry: refreshFunding, session: session,
                           currency: currency, payPrice: price(for: item.source, holding: availableHolding),
                           receivePrice: price(for: item.destination, holding: receivingHolding(preferredSenderID: sender?.id)),
                           preparation: direct, routePreparation: routed,
-                          checkoutChanged: { confirming = $0 }, canContinue: quote.canOpenReview(for: item) && issue == nil,
-                          consent: limits, makeWork: { preparation(for: item, refresh: true) },
+                          checkoutChanged: { confirming = $0 }, canContinue: quote.canOpenReview(for: item) && issue == nil && canContinue,
+                          consent: limits, makeWork: { usesMaximum ? nil : preparation(for: item, refresh: true) },
                           didPrepare: { confirming = false; review = nil }, blockingNotice: issue,
                           recover: { notice in deferredRecovery = notice; review = nil },
                           didHandoff: {
@@ -714,6 +730,10 @@ struct OathSwapScreen: View {
                     return
                 }
             }
+            // A fresh review must wait for this attempt, even if the editor
+            // already had a quote for the same pair and quantity.
+            quote.reset()
+            recoveredSelection = nil
             requestedReview = requested.id
             retryQuote()
         }
@@ -753,6 +773,8 @@ struct OathSwapScreen: View {
         guard let source = draft.source, let sender, let balance = payBalance(for: source, holding: availableHolding) else { return }
         clearMaximum()
         usesMaximum = true
+        fundingAttempt += 1
+        fundingResult = nil
         maximumDebit = balance
         // Max responds synchronously. The background calculation may lower this ceiling
         // for reserved funds or gas, but can never overwrite a later user edit.
@@ -769,7 +791,9 @@ struct OathSwapScreen: View {
     }
 
     private func resolveMaximum(_ request: OathSwapCheckout) async {
-        defer { if maximumRequest?.id == request.id { maximumRequest = nil } }
+        // A suspended view resumes the same Max request. Editing the draft or
+        // switching wallets explicitly clears it and invalidates its result.
+        defer { if !Task.isCancelled, maximumRequest?.id == request.id { maximumRequest = nil } }
         await OathDiagnostics.withChain(request.sourceNetwork) {
             await OathDiagnostics.$operationID.withValue(request.id) {
                 do {
@@ -791,7 +815,21 @@ struct OathSwapScreen: View {
                         maximumError = funding
                     } else {
                         OathDiagnostics.record(error, component: "swap", operation: "maximum", context: ["chain": request.sourceNetwork])
-                        maximumError = .preparation(error, source: request.source)
+                        let issue = OathSwapNotice.preparation(error, source: request.source)
+                        guard issue.refreshesAutomatically else { maximumError = issue; return }
+                        // A preview refresh alone cannot recover a failed Max task.
+                        // Retry with a new request identity and the old amount as a cap.
+                        guard maximumReprices < 2 else { maximumError = issue.afterMaximumRetries; return }
+                        let delay: Duration = issue == .route(.rateLimited) ? .seconds(30) : .seconds(3)
+                        do { try await Task.sleep(for: delay) } catch { return }
+                        guard !Task.isCancelled, maximumRequest?.id == request.id, request.isCurrent(in: session) else { return }
+                        guard let item = accountReview, let next = checkout(item), next.matchesTerms(of: request) else {
+                            maximumError = .message(.sendBalanceUnknown)
+                            return
+                        }
+                        maximumReprices += 1
+                        fundingAttempt += 1
+                        maximumRequest = next
                     }
                 }
             }
@@ -948,7 +986,11 @@ struct OathSwapScreen: View {
             }
 
             VStack(spacing: 0) {
-                reviewButton(compact: compact).disabled(!catalogReady)
+                if let transfer = currentTransfer {
+                    transferButton(transfer, compact: compact)
+                } else {
+                    reviewButton(compact: compact).disabled(!catalogReady)
+                }
                 OathAmountKeypad(format: format, amount: draft.fiatInput ?? draft.input,
                                 allowsFraction: draft.fiatInput != nil || (draft.source?.token.decimals ?? 0) > 0,
                                 identifierPrefix: "swap", compact: compact) { key in
@@ -969,7 +1011,7 @@ struct OathSwapScreen: View {
         if pay?.marksAmountInvalid == true { return (pay, nil) }
         let hasQuote = accountReview.map { quote.canOpenReview(for: $0) } ?? false
         func visible(_ notice: OathSwapNotice?) -> OathSwapNotice? {
-            guard let notice, !notice.refreshesAutomatically, !hasQuote || notice.blocksQuoteReview else { return nil }
+            guard let notice, !notice.refreshesAutomatically, usesMaximum || !hasQuote || notice.blocksQuoteReview else { return nil }
             return notice
         }
         return (visible(pay), visible(receiveNotice))
@@ -1016,6 +1058,46 @@ struct OathSwapScreen: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    // Keep the handoff visible after the banner expires. A new amount restores
+    // the Review button, and Activity remains available for every transfer.
+    private var currentTransfer: OathSwapActivityItem? {
+        let model = session.swapActivity
+        guard let wallet = currentWalletID, wallet == model.walletID else { return nil }
+        if !(draft.fiatInput ?? draft.input).isEmpty {
+            // Keep the duplicate-checkout guard for the exact unsigned draft,
+            // including when the user leaves the tab during preparation.
+            guard let id = accountReview?.id else { return nil }
+            return model.preparation { $0.id == id }
+        }
+        guard let item = model.editorTransfer, let source = draft.source, let destination = draft.destination,
+              item.source?.network == source.network.chain.id, item.source?.reference == source.walletReference,
+              item.destination?.network == destination.network.chain.id, item.destination?.reference == destination.walletReference else { return nil }
+        return item
+    }
+
+    private func transferButton(_ item: OathSwapActivityItem, compact: Bool) -> some View {
+        Button {
+            let model = session.swapActivity
+            guard active, let current = currentTransfer, current.id == item.id else { return }
+            if model.isLocal(current.id), current.status == .readyForReview || current.status == .quoteChanged {
+                model.requestReview(current.id)
+            } else {
+                model.openDetails(current.id)
+            }
+        } label: {
+            HStack(spacing: 8) {
+                OathSwapActivityLine(item: item, hidden: balancesHidden)
+                Image(systemName: "chevron.right").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+            }
+            .padding(.vertical, compact ? 4 : 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .frame(maxWidth: 620).frame(maxWidth: .infinity)
+        .accessibilityIdentifier("swap.activity.current")
+    }
+
     private func reviewButton(compact: Bool) -> some View {
         return OathBottomAction(title: strings.text(draft.reviewTitle), identifier: "swap.primary",
                          isEnabled: canReview, isWorking: false) {
@@ -1033,7 +1115,7 @@ struct OathSwapScreen: View {
     }
 
     private var reverseButton: some View {
-        ZStack {
+        HStack(spacing: 8) {
             Rectangle().fill(background).frame(height: 1)
             OathButton(feedback: .selection) {
                 clearMaximum()
@@ -1042,14 +1124,12 @@ struct OathSwapScreen: View {
             } label: {
                 Image(systemName: "arrow.down")
                     .font(.body.weight(.semibold))
-                    .frame(width: 32, height: 32).background(background, in: Circle())
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
             }
-            .buttonStyle(.plain).disabled(!canReverse)
+            .oathGlassIconButton().disabled(!canReverse)
             .accessibilityLabel(strings.text(.swapReverseAssets)).accessibilityIdentifier("swap.reverse")
+            Rectangle().fill(background).frame(height: 1)
         }
-        .frame(height: typeSize.isAccessibilitySize ? 44 : 24)
-        .zIndex(1)
+        .frame(minHeight: 44)
     }
 
     @ViewBuilder private func rateLabels(_ equation: String, local: String?) -> some View {
@@ -1219,7 +1299,8 @@ struct OathSwapScreen: View {
                     clearMaximum()
                     draft.switchUnits(price: price, currency: currency, locale: locale)
                 } label: { conversion }
-                .buttonStyle(.plain).foregroundStyle(Color.secondary)
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
                 .accessibilityLabel(strings.text(.sendSwitchUnit))
                 .accessibilityValue(equivalent)
                 .accessibilityIdentifier("swap.switchUnit")
@@ -1247,16 +1328,23 @@ struct OathSwapScreen: View {
         let units = values?.receiveUnits ?? (isZero ? "0" : nil)
         let value = units.map { format.number(OathAssetAmountFormat.boundedUnits($0)) }
         let fiat = values?.estimatedFiat(locale: locale) { currencyFormat.money($0) }
+        let status = units == nil ? quoteDraft.flatMap { quote.phase(for: $0).missingAmountTitle }.map(strings.text) : nil
         let secondary = fiat ?? (isZero ? currencyFormat.money(0) : "—")
-        let tokenAmount = [units.map(format.number) ?? "—", draft.destination?.symbol].compactMap { $0 }.joined(separator: " ")
+        let tokenAmount = status ?? [units.map(format.number) ?? "—", draft.destination?.symbol].compactMap { $0 }.joined(separator: " ")
         return VStack(alignment: amountAlignment, spacing: 4) {
-            OathSwapNumberText(text: value ?? "—", value: units.flatMap(Double.init))
-                .oathFont(.title2, weight: .semibold, size: 25).monospacedDigit().lineLimit(1).minimumScaleFactor(0.55)
-                .foregroundStyle(units == nil || units == "0" ? Color.secondary : Color.primary)
-            Text(verbatim: secondary)
-                .oathFont(.subheadline).foregroundStyle(.secondary)
-                .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-                .fixedSize(horizontal: false, vertical: true)
+            if let status {
+                Text(verbatim: status)
+                    .oathFont(.body, weight: .medium).foregroundStyle(.secondary)
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+            } else {
+                OathSwapNumberText(text: value ?? "—", value: units.flatMap(Double.init))
+                    .oathFont(.title2, weight: .semibold, size: 25).monospacedDigit().lineLimit(1).minimumScaleFactor(0.55)
+                    .foregroundStyle(units == nil || units == "0" ? Color.secondary : Color.primary)
+                Text(verbatim: secondary)
+                    .oathFont(.subheadline).foregroundStyle(.secondary)
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, minHeight: 50, alignment: amountEdge)
         .accessibilityElement(children: .ignore)
@@ -1349,7 +1437,7 @@ enum OathSwapNotice: Equatable {
         case .expired, .changed: return .message(.wcQuoteUpdated)
         default: break
         }
-        if error as? SolanaSendError == .simulationFailed { return .message(.wcSimulationFailed) }
+        if error as? SolanaSendError == .simulationFailed { return .message(.solanaSimulationFailed) }
         return .message(OathSendFailure.reason(error, fallback: .sendFeeEstimateFailed).key)
     }
 
@@ -1358,6 +1446,20 @@ enum OathSwapNotice: Equatable {
         case .route(let issue): issue.retriesAutomatically
         case .message(.wcQuoteUpdated): true
         default: false
+        }
+    }
+
+    // Once the Max task stops, show the actual reason with a manual retry.
+    // A transient notice would stay hidden while waiting for a refresh that won't run.
+    var afterMaximumRetries: Self {
+        switch self {
+        case .message(.wcQuoteUpdated): .message(.swapReceiptQuoteChanged)
+        case .route(.priceChanged): .message(.swapMinimumUnavailable)
+        case .route(.rateLimited): .message(.swapRateLimited)
+        case .route(.timedOut): .message(.wcConnectionRelayTimeoutTitle)
+        case .route(.offline): .message(.wcConnectionOfflineTitle)
+        case .route(.unavailable): .message(.swapCatalogUnavailable)
+        default: self
         }
     }
 
@@ -1398,7 +1500,8 @@ enum OathSwapNotice: Equatable {
         switch self {
         case .feeReserve: .sendMax
         case .account, .route(.noRoute), .route(.unsupportedNetwork), .route(.unsupportedProviderNetwork), .route(.unsupportedBridge), .route(.multipleSteps), .route(.seiAccountUnlinked), .route(.liquidity), .route(.unsupportedRecipient): .sendChooseAsset
-        case .route(.tooHigh), .route(.tooLow), .route(.minimumAmountUSD), .funding(.additionalCosts), .funding(.minimumBalance): .sendEditAmount
+        case .route(.priceImpactTooHigh), .route(.tooHigh), .route(.tooLow), .route(.minimumAmountUSD),
+             .funding(.additionalCosts), .funding(.minimumBalance): .sendEditAmount
         case .message(.sendBalanceUnknown): .tryAgain
         case .networkFee, .funding(.networkFee), .message(.stellarReserveRequired), .route(.stellarSenderUnfunded): .receive
         case .route(.simulationFailed): .sendEditAmount
@@ -1428,6 +1531,7 @@ enum OathSwapNotice: Equatable {
             case .seiAccountUnlinked: strings.text(.swapSeiAccountUnlinked)
             case .stellarSenderUnfunded: strings.text(.stellarReserveRequired)
             case .liquidity: strings.text(.swapLowLiquidity)
+            case .priceImpactTooHigh: strings.text(.swapPriceImpactTooHigh)
             case .tooLow: strings.text(.swapAmountTooSmall)
             case .minimumAmountUSD(let minimum):
                 if let value = Decimal(string: minimum, locale: Locale(identifier: "en_US_POSIX")) {
@@ -1467,7 +1571,7 @@ struct OathSwapInlineFeedback: View {
                 .foregroundStyle(notice.marksAmountInvalid ? Color.red : Color.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let actionTitle {
-                Button(actionTitle, action: recover).frame(minHeight: 44)
+                Button(actionTitle, action: recover).buttonStyle(.borderless).frame(minHeight: 44)
             }
         }
         .font(.footnote).accessibilityElement(children: .contain)
@@ -1492,7 +1596,8 @@ struct OathSwapLoadError: View {
     var body: some View {
         VStack(spacing: 8) {
             Text(verbatim: notice.text(in: strings)).font(.subheadline).foregroundStyle(.secondary)
-            Button(strings.text(notice.needsAmountEdit ? .sendEditAmount : .tryAgain), action: retry).frame(minHeight: 44)
+            Button(strings.text(notice.needsAmountEdit ? .sendEditAmount : .tryAgain), action: retry)
+                .buttonStyle(.borderless).frame(minHeight: 44)
         }
         .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical)
     }

@@ -492,7 +492,8 @@ public actor EVMSendClient {
         if let prepared { return prepared.decimals }
         return try await decimals(reference, tag: tag)
     }
-    public func quote(sender:String,recipient:String,reference:String,decimals:Int,amount:String,maximum:Bool=false,removal:EVMPermissionRemoval?=nil,request:WalletConnectEVMRequest?=nil,reservations:[EVMSendReservation]=[], preparedSender: SendSenderSnapshot? = nil, measureSwapFee: Bool = false, walletSwap: Bool = false) async throws -> EVMSendPlan {
+    public func quote(sender:String,recipient:String,reference:String,decimals:Int,amount:String,maximum:Bool=false,removal:EVMPermissionRemoval?=nil,request:WalletConnectEVMRequest?=nil,reservations:[EVMSendReservation]=[], preparedSender: SendSenderSnapshot? = nil, measureSwapFee: Bool = false, walletSwap: Bool = false, swapSpend: EVMSwapSpend? = nil) async throws -> EVMSendPlan {
+        guard swapSpend == nil || (walletSwap && request != nil) else { throw EVMSendError.changed }
         let sender=try network.address(sender),recipient=try network.address(recipient),reference=try EVMSendIdentity.reference(reference)
         let requested=try EVMSendAmount.checked(amount)
         if let request {
@@ -545,6 +546,7 @@ public actor EVMSendClient {
         try state.validate(network:network,sender:sender)
         let nonce=try state.nextNonce(confirmed:confirmed,pending:pending)
         let (native,asset)=try await spendable(sender:sender,reference:reference,native:confirmedNative,asset:token ?? confirmedNative,state:state,confirmed:confirmed,nonce:nonce)
+        try await checkPendingTokenSpend(swapSpend, sender: sender, state: state, confirmed: confirmed, tag: tag)
         guard actualDecimals==decimals else { throw EVMSendError.metadataChanged }
         if removal?.kind == .delegation { guard !legacy,recipient==sender,nonce<UInt64.max-1,try await rpc("eth_getCode",[.string(EVMPermissionRemoval.zero),.string("latest")]).string=="0x" else {throw PermissionError.unsupported} }
         guard request?.nonce == nil || request?.nonce == nonce else { throw EVMSendError.changed }
@@ -568,7 +570,7 @@ public actor EVMSendClient {
         let now=Date.now
         func make(_ gas:UInt64,_ value:String,_ extra:UInt64=0) -> EVMSendPlan {
             .init(network:network,sender:sender,recipient:recipient,reference:reference,decimals:decimals,requestedAmount:want,
-                  amount:value,assetBalance:asset,nativeBalance:native,nonce:nonce,gasLimit:gas,maxFeePerGas:ceiling,maxPriorityFeePerGas:tip,blockHeight:height,createdAt:now,legacy:legacy,extraFee:extra,removal:removal,call:request?.call,pendingState:state)
+                  amount:value,assetBalance:asset,nativeBalance:native,nonce:nonce,gasLimit:gas,maxFeePerGas:ceiling,maxPriorityFeePerGas:tip,blockHeight:height,createdAt:now,legacy:legacy,extraFee:extra,removal:removal,call:request?.call,pendingState:state,swapSpend:swapSpend)
         }
         // Max needs a provisional value before its gas reserve is known. An
         // ordinary payment must estimate with the actual value: a payable
@@ -757,11 +759,21 @@ public actor EVMSendClient {
         async let pendingNative=balance(owner:sender,reference:"native",tag:.string("pending"))
         async let pendingToken:String? = reference=="native" ? nil:balance(owner:sender,reference:reference,tag:.string("pending"))
         let (observedNative,observedToken)=try await (pendingNative,pendingToken)
-        // Take the smaller independently calculated balance, never subtract
-        // twice. This also accounts for another wallet's pending transactions
-        // without treating an unconfirmed incoming payment as spendable funds.
-        func minimum(_ a:String,_ b:String)->String { EVMSendAmount.less(a,b) ? a:b }
-        return (minimum(reserved.native,observedNative),minimum(reserved.asset,observedToken ?? observedNative))
+        return EVMSendPendingState.minimum(reserved, native: observedNative, asset: observedToken ?? observedNative)
+    }
+    // Router transactions have native value even when spending an ERC-20.
+    // Recheck a shared input against this exact nonce snapshot in case another
+    // transaction was signed after the swap screen measured its funding.
+    private func checkPendingTokenSpend(_ spend: EVMSwapSpend?, sender: String, state: EVMSendPendingState,
+                                        confirmed: UInt64, tag: SolanaJSON) async throws {
+        guard case .token(let token, let amount) = spend,
+              state.reservations.contains(where: { $0.lastNonce >= confirmed && $0.reference == token }) else { return }
+        let balance = try await balance(owner: sender, reference: token, tag: tag)
+        var required = try EVMSendAmount.checked(amount)
+        for row in state.reservations where row.lastNonce >= confirmed && row.reference == token {
+            required = try EVMSendAmount.add(required, row.amount)
+        }
+        guard !EVMSendAmount.less(balance, required) else { throw EVMSendError.insufficientFunds }
     }
     private func simulationTag(_ plan:EVMSendPlan)->SolanaJSON {
         .string(plan.pendingState.map{$0.confirmedNonce<plan.nonce} == true ? network.nonceTag:"latest")
@@ -800,6 +812,7 @@ public actor EVMSendClient {
         let state=plan.pendingState ?? EVMSendPendingState(confirmedNonce:plan.nonce,reservations:[])
         guard try state.nextNonce(confirmed:confirmed,pending:pending)==plan.nonce else { throw EVMSendError.changed }
         let (native,asset)=try await spendable(sender:plan.sender,reference:plan.reference,native:confirmedNative,asset:confirmedAsset ?? confirmedNative,state:state,confirmed:confirmed,nonce:plan.nonce)
+        try await checkPendingTokenSpend(plan.swapSpend, sender: plan.sender, state: state, confirmed: confirmed, tag: tag)
         guard decimals==plan.decimals else { throw EVMSendError.metadataChanged }
         guard !EVMSendAmount.less(native,String(plan.fee)) else { throw SendFeeFundingError.insufficientNativeBalance }
         guard !EVMSendAmount.less(asset,plan.amount),

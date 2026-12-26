@@ -8,6 +8,7 @@ struct OathSwapRouteProgress: View {
     let openHistory: ((NativeSwapOrder) -> Void)?
     var initialTerms: OathSwapRouteTerms? = nil
     var initialDetails: NativeSwapReceiptDetails? = nil
+    var reviewFresh: ((OathSwapReview) -> Void)? = nil
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.scenePhase) private var scene
     @Environment(\.oathSwapCatalog) private var catalog
@@ -87,7 +88,7 @@ struct OathSwapRouteProgress: View {
     private var detail: OathStringKey? {
         switch record?.reason {
         case "expired": .permissionExpired
-        case "terms": .wcQuoteUpdated
+        case "terms": status == .quoteChanged ? nil : .wcQuoteUpdated
         case "fee_limit": .sendFeeCapTooLow
         case "unsupported", "route": .swapNoRoute
         case "account": .swapRecipientUnsupported
@@ -108,7 +109,7 @@ struct OathSwapRouteProgress: View {
             hidden: session.balancesHidden, message: message, fees: fees, loadingFees: loadingFees,
             openHistory: historyAction, checkStatus: { retry += 1 },
             receiveFee: feeAddress.map { address in { feeDeposit = address } }, feeSymbol: currentLeg?.source.network.nativeToken.symbol,
-            fundsURL: OathSwapReceiptData.payoutURL(payout))
+            review: freshReviewAction, fundsURL: OathSwapReceiptData.payoutURL(payout))
         .sheet(item: $feeDeposit) { address in
             OathReceiveSheet(address: address, session: session, usesExactAddress: true).oathLanguage(strings.language)
         }
@@ -136,6 +137,27 @@ struct OathSwapRouteProgress: View {
                     }
                 }
             }
+        }
+    }
+
+    private var freshReviewAction: (() -> Void)? {
+        // Recover only the input to a new quote. Signed approvals, intermediate
+        // legs, pending payments and different account selections are excluded.
+        guard let reviewFresh, currentWallet, !session.changingWallet, !session.resetting,
+              status == .quoteChanged, rows.isEmpty, record?.id == id,
+              let terms, terms.id.uuidString == id, terms.walletID == walletID,
+              let first = terms.legs.first, let last = terms.legs.last,
+              let inventory = session.swapScreen.inventory, inventory.request.scope.wallet == walletID,
+              inventory.request.scope.selection == session.selectedHomeAccount,
+              let sender = inventory.value.sender(for: first.source),
+              sender.id == first.senderID, sender.address == first.sender,
+              let recipient = inventory.value.recipient(for: last.destination, senderID: sender.id),
+              recipient.id == last.recipientID, recipient.address == last.recipient,
+              let owner = inventory.value.quoteSender(for: first.source),
+              owner == (first.quoteSender ?? first.sender) else { return nil }
+        return {
+            reviewFresh(.init(source: first.source, destination: last.destination, atomic: first.amount,
+                              accounts: .init(sender: owner, recipient: recipient.address)))
         }
     }
 

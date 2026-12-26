@@ -26,7 +26,8 @@ actor OathArcSendService {
                 do {
                     let database = try await vault.database()
                     guard let account = try await database.accounts(walletID:walletID).first(where:{$0.id == accountID && $0.networkID == "arc"}) else { throw ArcSendError.wrongOwner }
-                    let plan = try await connection().quote(sender:account.address,recipient:recipient,reference:reference,decimals:decimals,amount:amount,maximum:maximum,preparedSender:preparedSender)
+                    let reservations = try await database.evmSendReservations(network: .arc, sender: account.address)
+                    let plan = try await connection().quote(sender:account.address,recipient:recipient,reference:reference,decimals:decimals,amount:amount,maximum:maximum,preparedSender:preparedSender,reservations:reservations)
                     return .init(walletID:walletID,accountID:accountID,assetID:assetID,plan:plan)
                 } catch {
                     OathDiagnostics.record(error,component:"arc_send",operation:"quote",context:["chain":"arc"])

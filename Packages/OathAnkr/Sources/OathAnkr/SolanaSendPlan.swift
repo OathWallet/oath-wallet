@@ -18,7 +18,11 @@ public enum SolanaSendNetwork: String, Codable, Sendable {
 }
 public struct SolanaSendSource: Codable, Sendable, Equatable {
     public let address: String, amount: UInt64
-    public init(address:String,amount:UInt64) { self.address=address;self.amount=amount }
+    /// Balance observed for this specific SPL account, absent on legacy plans.
+    public let balance: UInt64?
+    public init(address: String, amount: UInt64, balance: UInt64? = nil) {
+        self.address = address; self.amount = amount; self.balance = balance
+    }
 }
 /// Immutable local instructions, exact u64 units, selected derivation owner and
 /// blockhash lifetime. A provider never supplies opaque bytes to the signer.
@@ -90,7 +94,12 @@ public struct SolanaSendPlan: Codable, Sendable, Equatable {
                   (1...12).contains(sources.count),Set(sources.map(\.address)).count==sources.count,
                   tokenFees.isEmpty || (program==SolanaIdentity.token2022Program && tokenFees.count==sources.count) else { throw SolanaSendError.malformed }
             var sum:UInt64=0
+            var unallocated = assetBalance
             for (i,s) in sources.enumerated() {
+                if let balance = s.balance {
+                    guard s.amount <= balance, balance <= unallocated else { throw SolanaSendError.malformed }
+                    unallocated -= balance
+                }
                 guard SolanaIdentity.isAddress(s.address),s.amount>0,s.amount<=amount-sum,tokenFees.isEmpty || tokenFees[i]<=s.amount else { throw SolanaSendError.malformed }
                 sum+=s.amount
             }

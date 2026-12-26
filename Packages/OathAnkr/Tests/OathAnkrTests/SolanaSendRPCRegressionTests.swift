@@ -77,6 +77,7 @@ import XCTest
             let (p,_,c)=try setup(kind:kind)
             let q=try await c.quote(sender:p.sender,recipient:p.recipient,reference:p.reference,decimals:6,amount:"100000000",maximum:true)
             XCTAssertEqual(q.amount,100000000);XCTAssertEqual(q.sources.count,2);XCTAssertEqual(q.rent,2039280)
+            XCTAssertEqual(q.sources.compactMap(\.balance), [60_000_000, 40_000_000])
             XCTAssertEqual(q.accountCost?.atomic,"2039280");XCTAssertEqual(q.accountCost?.inclusion,.additional);XCTAssertEqual(q.fee,q.transactionFee+q.rent)
             XCTAssertEqual(q.program,p.program)
             if kind=="transferFee" { XCTAssertEqual(q.tokenFees,[600000,400000]);XCTAssertEqual(q.receivedAmount,99000000) }

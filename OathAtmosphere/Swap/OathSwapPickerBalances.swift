@@ -35,18 +35,22 @@ struct OathSwapPickerBalances: Sendable {
         walletOrder = rows.compactMap { keysByID[$0.id] }.filter { seen.insert($0).inserted }
         for key in walletOrder {
             guard let network = byID[key.networkID], let holding = holdings[key] else { continue }
-            if key.reference == "native" {
-                let native = OathSwapAsset(network: network, token: network.nativeToken, walletReference: "native")
-                if native.walletKey == key { walletAssets[key] = native }
-                continue
-            }
-            // Wallet references are public, chain-specific identities. A partial catalog
-            // and a missing market price say nothing about whether an address can route.
-            let token = OathLiFiToken(chainId: network.id, address: key.reference, symbol: holding.symbol, name: holding.name,
-                                      decimals: holding.decimals, logoURI: holding.logo, verificationStatus: nil)
-            guard token.usable else { continue }
-            walletAssets[key] = .init(network: network, token: token, walletReference: key.reference, walletDiscovered: true)
+            walletAssets[key] = Self.walletAsset(for: holding, key: key, on: network)
         }
+    }
+
+    /// Use the same contract and precision for an asset shortcut and a manual picker selection.
+    static func walletAsset(for holding: Holding, key: Key, on network: OathSwapNetwork) -> OathSwapAsset? {
+        guard !holding.isCatalogPreview else { return nil }
+        if key.reference == "native" {
+            let native = OathSwapAsset(network: network, token: network.nativeToken, walletReference: "native")
+            return native.walletKey == key ? native : nil
+        }
+        // A partial catalog and a missing market price say nothing about whether an address can route.
+        let token = OathLiFiToken(chainId: network.id, address: key.reference, symbol: holding.symbol, name: holding.name,
+                                  decimals: holding.decimals, logoURI: holding.logo, verificationStatus: nil)
+        guard token.usable else { return nil }
+        return .init(network: network, token: token, walletReference: key.reference, walletDiscovered: true)
     }
 
     /// Prefer the best-funded signing account in the user's scope. Never add

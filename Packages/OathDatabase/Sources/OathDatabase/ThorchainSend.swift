@@ -13,8 +13,7 @@ extension OathDatabase {
             return try Bool.fetchOne(db,sql:"SELECT EXISTS(SELECT 1 FROM thorchainSync WHERE accountID=? AND height>=?)",arguments:[send.accountID,height]) == true
         }
     }
-    /// Reserve the source across duplicate imports. Sequence numbers and balance
-    /// spending are serialized; independent quote reads may run concurrently.
+    /// Reserve the reviewed sequence across duplicate imports, including transactions awaiting finality.
     public func queueThorchainSend(sendID:String,plan:ThorchainSendPlan) async throws {
         try plan.validate();guard plan.network == .mainnet else { throw ThorchainSendError.wrongNetwork }
         try await storageWrite { db in
@@ -23,8 +22,7 @@ extension OathDatabase {
                   try ThorchainIdentity.address(account.address)==plan.sender,
                   let asset=try AssetRecord.fetchOne(db,key:send.assetID),asset.networkID=="thorchain",asset.reference==plan.reference,asset.decimals==plan.decimals,
                   send.recipient==plan.recipient,send.amountAtomic==String(plan.amount) else { throw ThorchainSendError.changed }
-            let others=try SendRecord.fetchAll(db,sql:"SELECT * FROM sends WHERE networkID='thorchain' AND state IN ('queued','signed','broadcast')")
-            guard try !others.contains(where:{try ThorchainIdentity.address($0.senderAddress)==plan.sender}) else { throw ThorchainSendError.busy }
+            try PendingSendChecks.thorchain(db, plan)
             try db.execute(sql:"INSERT INTO thorchainSendPlans(sendID,plan) VALUES(?,?)",arguments:[sendID,try JSONEncoder().encode(plan)])
             send.state="queued";send.updatedAt=Date.now.timeIntervalSince1970;try send.update(db)
         }

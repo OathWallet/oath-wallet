@@ -122,6 +122,7 @@ struct OathBrowserStartPage: View {
                 Button { confirmingClearHistory = true } label: {
                     Text(strings.text(.clear))
                         .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("browser.recent.clear")
@@ -172,11 +173,7 @@ private struct OathBrowserStartControls: View {
             OathBrowserAddressField(url: nil, origin: "", placeholder: strings.text(.browserSearchOrAddress),
                                     editing: $editing, submit: controller.navigate)
                 .frame(maxWidth: .infinity, minHeight: 48)
-            if #available(iOS 26, *) {
-                tabsButton.buttonStyle(.glass)
-            } else {
-                tabsButton.buttonStyle(.bordered)
-            }
+            tabsButton.oathGlassButton()
         }
         .controlSize(.large)
         .buttonBorderShape(.circle)

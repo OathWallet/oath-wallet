@@ -69,6 +69,30 @@ import GRDB
         XCTAssertEqual(importedOffer?.cloud, .uploading)
     }
 
+    func testClaimUpdatesWalletListWithoutRepublishingHomePortfolio() async throws {
+        let (db, url) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        try await db.pool.write {
+            try $0.execute(sql: "UPDATE wallets SET pendingBackupOffer='cloudOnly', needsBackupOfferReview=1 WHERE id='first'")
+        }
+        var list = db.observeWallets(includingDeleted: true).makeAsyncIterator()
+        var home = db.observeHomeWallet(walletID: "first", currency: "USD").makeAsyncIterator()
+        let initial = try await home.next()
+        let pending = try await list.next()
+        XCTAssertEqual(pending?.first { $0.id == "first" }?.pendingBackupOffer, .cloudOnly)
+        let claim = try await db.claimBackupOfferWithStatus(walletID: "first")
+        XCTAssertEqual(claim?.offer, .cloudOnly)
+        let updated = try await list.next()
+        let first = try XCTUnwrap(updated?.first { $0.id == "first" })
+        XCTAssertNil(first.pendingBackupOffer)
+        XCTAssertNil(first.needsBackupOfferReview)
+        let after = try await db.homeSnapshot(walletID: "first", currency: "USD")
+        XCTAssertEqual(initial, after, "Changing only the reminder must not invalidate the portfolio")
+        try await db.pool.write { try $0.execute(sql: "UPDATE wallets SET name='Renamed' WHERE id='first'") }
+        let renamed = try await home.next()
+        XCTAssertEqual(renamed?.wallet.name, "Renamed", "Real wallet edits must still reach Home")
+    }
+
     func testOfferClaimIncludesCurrentReceiptWithoutStartingObservation() async throws {
         let (db, url) = try await fixture()
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }

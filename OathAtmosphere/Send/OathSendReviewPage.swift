@@ -290,6 +290,7 @@ struct OathSendReviewPage: View {
                 .foregroundStyle(guidance.isBlocking ? Color.red : Color.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             OathButton(strings.text(.accountLearnMore), feedback: .navigate) { accountHelp = guidance }
+                .buttonStyle(.borderless)
                 .oathFont(.footnote, weight: .medium).oathNeutralControl()
                 .accessibilityIdentifier("send.accountHelp.open")
         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -744,7 +745,8 @@ struct OathSendReviewPage: View {
                                     performAccountAction(guidance.action)
                                 }
                                 if guidance.action == .editRecipient {
-                                    OathButton(strings.text(.sendRefreshQuote)) { prepare() }.oathNeutralControl()
+                                    OathButton(strings.text(.sendRefreshQuote)) { prepare() }
+                                        .buttonStyle(.borderless).oathNeutralControl()
                                 }
                             } else {
                                 Text(reviewFailureMessage).oathFont(.footnote).foregroundStyle(.red)
@@ -810,19 +812,23 @@ struct OathSendReviewPage: View {
                             .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     }
                     if receiptOutcome == .failed {
-                        OathButton(strings.text(.sendContactSupport), feedback: .navigate) {
+                        OathButton(feedback: .navigate) {
                             openURL(OathSupportLinks.contact)
+                        } label: {
+                            OathActionLabel(title: strings.text(.sendContactSupport))
                         }
                         .oathActionStyle(.secondary)
                         .accessibilityIdentifier("send.result.contactSupport")
                     }
                     if showsRecipientReceipt, contactLookupFailed {
                         Text(strings.text(.contactsLoadFailed)).oathFont(.footnote).foregroundStyle(.red)
-                        OathButton(strings.text(.tryAgain)) { contactLookupRetry = UUID() }.oathNeutralControl()
+                        OathButton(strings.text(.tryAgain)) { contactLookupRetry = UUID() }
+                            .buttonStyle(.borderless).oathNeutralControl()
                     }
                     if receiptObservationFailed {
                         Text(strings.text(.refreshFailed)).oathFont(.footnote).foregroundStyle(.secondary)
-                        OathButton(strings.text(.tryAgain)) { receiptRetry = UUID() }.oathNeutralControl()
+                        OathButton(strings.text(.tryAgain)) { receiptRetry = UUID() }
+                            .buttonStyle(.borderless).oathNeutralControl()
                     }
                     if let replacement = journal?.replacementHash ?? submission.replacementHash,
                        [.cancelled, .replaced].contains(receiptOutcome),

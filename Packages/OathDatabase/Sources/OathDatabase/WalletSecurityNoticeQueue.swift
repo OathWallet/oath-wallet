@@ -3,8 +3,8 @@ import Foundation
 /// Presentation state only. Findings and acknowledgements stay independent
 /// in their existing per-wallet stores. No polling or network work occurs here.
 public struct WalletSecurityNoticeQueue: Equatable, Sendable {
-    public struct Notice: Equatable, Sendable {
-        public enum Kind: Equatable, Sendable { case multisig, stablecoin, backup }
+    public struct Notice: Hashable, Sendable {
+        public enum Kind: Hashable, Sendable { case multisig, stablecoin, backup }
         public let walletID: UUID
         public let kind: Kind
     }

@@ -66,9 +66,13 @@ struct OathSubmittedTransactionDetail: View {
                         }
                         OathSettingsRow(title: strings.text(.tokenNetwork), value: OathImportChain(rawValue: order.network)?.name ?? order.network, accessory: .none)
                         if let url = OathImportChain(rawValue: order.network)?.transactionExplorerURL(hash: order.hash) {
-                            Link(strings.text(.transactionViewExplorer), destination: url).padding(20)
+                            Link(strings.text(.transactionViewExplorer), destination: url)
+                                .buttonStyle(.borderless).padding(20)
                         }
-                        if failed { OathButton(strings.text(.tryAgain)) { retry += 1 }.padding(20) }
+                        if failed {
+                            OathButton(strings.text(.tryAgain)) { retry += 1 }
+                                .buttonStyle(.borderless).padding(20)
+                        }
                     }
                 }
                 .navigationTitle(strings.text(.assetTransaction))
@@ -588,9 +592,8 @@ struct OathTransactionReceiptContent<Header: View, Supplement: View>: View {
                 Image(systemName: copiedKey == copyID ? "checkmark" : "doc.on.doc")
                     .foregroundStyle(copiedKey == copyID ? OathOnboardingColors.blue : Color(uiColor: .secondaryLabel))
                     .font(.system(size: 17, weight: .regular))
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .oathGlassIconButton()
             .accessibilityLabel(strings.text(transaction ? .assetCopyTransaction : .copyAddress))
             .accessibilityValue(copiedKey == copyID ? strings.text(.addressCopied) : "")
             .accessibilityIdentifier("transaction.copy.\(key)")

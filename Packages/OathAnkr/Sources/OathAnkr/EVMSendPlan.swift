@@ -40,6 +40,31 @@ public enum EVMSendAmount {
     }
 }
 
+/// Only the wallet's validated swap builder knows the ERC-20 input of a
+/// router call. Persist it with the exact plan, never infer it from calldata
+/// selectors or display symbols. Native call value and gas are always separate.
+public enum EVMSwapSpend: Codable, Sendable, Equatable {
+    case native
+    case token(reference: String, amount: String)
+    case approval
+
+    func validate(call: EVMContractCall, value: String) throws {
+        switch self {
+        case .native:
+            guard value != "0" else { throw EVMSendError.changed }
+        case .token(let reference, let amount):
+            guard try EVMSendIdentity.address(reference) == reference,
+                  reference != EVMPermissionRemoval.zero, try EVMSendAmount.checked(amount) != "0"
+            else { throw EVMSendError.changed }
+        case .approval:
+            guard value == "0", call.bytes.count == 68,
+                  call.bytes.starts(with: [0x09, 0x5e, 0xa7, 0xb3]),
+                  call.bytes.dropFirst(4).prefix(12).allSatisfy({ $0 == 0 })
+            else { throw EVMSendError.changed }
+        }
+    }
+}
+
 /// Public spending commitments from the durable signed-send journal. No signed
 /// bytes or signing secrets are needed to prepare the next independent send.
 public struct EVMSendReservation: Codable, Sendable, Equatable {
@@ -52,12 +77,35 @@ public struct EVMSendReservation: Codable, Sendable, Equatable {
         try plan.validate(checkAge: false)
         guard AnkrQuantity.hash(hash) else { throw EVMSendError.changed }
         network=plan.network; sender=plan.sender; self.hash=hash.lowercased()
-        reference=plan.reference; amount=plan.amount
+        if case .token(let token, let debit) = plan.swapSpend {
+            reference = token
+            amount = debit
+        } else {
+            reference=plan.reference; amount=plan.amount
+        }
         nonce=plan.nonce; lastNonce=plan.nonce + (plan.removal?.kind == .delegation ? 1:0)
-        nativeCost=try EVMSendAmount.add(plan.value,plan.multisig == nil ? String(plan.fee):"0")
+        let valueAndFee = try EVMSendAmount.add(plan.value, plan.multisig == nil ? String(plan.fee) : "0")
+        // CELO and Arc USDC can debit the gas balance through an ERC-20
+        // interface. Arc exposes six decimals there and eighteen in RPC value.
+        if TokenDiscoveryNetworks.isNativeRepresentation(reference, network: network.rawValue) {
+            let debit = network == .arc ? try EVMSendAmount.multiply(amount, "1000000000000") : amount
+            nativeCost = try EVMSendAmount.add(valueAndFee, debit)
+        } else {
+            nativeCost = valueAndFee
+        }
         // Arbitrary contract effects cannot be inferred from a selector. The
         // provider must have applied that predecessor to its pending state.
-        requiresPendingState=plan.multisig != nil || (plan.call.map { !$0.bytes.isEmpty } ?? false)
+        requiresPendingState = plan.multisig != nil || (plan.swapSpend == nil && plan.call?.bytes.isEmpty == false)
+    }
+
+    public init(arc plan: ArcSendPlan, hash: String) throws {
+        try plan.validate(checkAge: false)
+        guard plan.network == .mainnet, AnkrQuantity.hash(hash) else { throw ArcSendError.changed }
+        network = .arc; sender = plan.sender; self.hash = hash.lowercased()
+        reference = plan.reference; amount = plan.amount
+        nonce = plan.nonce; lastNonce = plan.nonce
+        nativeCost = try EVMSendAmount.add(plan.value, String(plan.fee))
+        requiresPendingState = false
     }
 
     func validate(network: EVMSendNetwork, sender: String) throws {
@@ -101,6 +149,12 @@ public struct EVMSendPendingState: Codable, Sendable, Equatable {
         guard next<UInt64.max else { throw EVMSendError.changed }
         return next
     }
+    // Pending RPC balances may include the same debit, or unconfirmed
+    // incoming funds. Neither subtract twice nor advance an unmined credit.
+    static func minimum(_ reserved: (native: String, asset: String), native: String, asset: String) -> (native: String, asset: String) {
+        (EVMSendAmount.less(reserved.native, native) ? reserved.native : native,
+         EVMSendAmount.less(reserved.asset, asset) ? reserved.asset : asset)
+    }
     func balances(native: String, asset: String, reference: String, confirmed: UInt64) throws -> (native: String, asset: String) {
         var nativeReserved="0",assetReserved="0"
         for row in reservations where row.lastNonce>=confirmed {
@@ -110,7 +164,14 @@ public struct EVMSendPendingState: Codable, Sendable, Equatable {
             }
         }
         let available=try EVMSendAmount.subtract(native,nativeReserved)
-        return (available,reference=="native" ? available:try EVMSendAmount.subtract(asset,assetReserved))
+        if reference == "native" { return (available, available) }
+        var token = try EVMSendAmount.subtract(asset, assetReserved)
+        if let network = reservations.first?.network,
+           TokenDiscoveryNetworks.isNativeRepresentation(reference, network: network.rawValue) {
+            let equivalent = network == .arc ? try ArcIdentity.erc20Units(native: available) : available
+            if EVMSendAmount.less(equivalent, token) { token = equivalent }
+        }
+        return (available, token)
     }
 }
 
@@ -126,6 +187,7 @@ public struct EVMSendPlan: Codable, Sendable, Equatable {
     public let call: EVMContractCall?
     public let extraFee: UInt64
     public let pendingState: EVMSendPendingState?
+    public let swapSpend: EVMSwapSpend?
     public let multisig: EVMMultisigContext?
     public static let maximumGas:UInt64 = 5_000_000
     public static let maximumFee:UInt64 = 1_000_000_000_000_000_000 // Safety ceiling in native atomic units, shown before authentication.
@@ -136,12 +198,12 @@ public struct EVMSendPlan: Codable, Sendable, Equatable {
     public var value:String { reference == "native" ? amount:"0" }
     public init(network:EVMSendNetwork,sender:String,recipient:String,reference:String,decimals:Int,
                 requestedAmount:String,amount:String,assetBalance:String,nativeBalance:String,nonce:UInt64,
-                gasLimit:UInt64,maxFeePerGas:UInt64,maxPriorityFeePerGas:UInt64,blockHeight:UInt64,createdAt:Date = .now,legacy:Bool=false,extraFee:UInt64=0,removal:EVMPermissionRemoval?=nil,call:EVMContractCall?=nil,pendingState:EVMSendPendingState?=nil,multisig:EVMMultisigContext?=nil) {
+                gasLimit:UInt64,maxFeePerGas:UInt64,maxPriorityFeePerGas:UInt64,blockHeight:UInt64,createdAt:Date = .now,legacy:Bool=false,extraFee:UInt64=0,removal:EVMPermissionRemoval?=nil,call:EVMContractCall?=nil,pendingState:EVMSendPendingState?=nil,multisig:EVMMultisigContext?=nil,swapSpend:EVMSwapSpend?=nil) {
         self.network=network;self.sender=sender;self.recipient=recipient;self.reference=reference;self.decimals=decimals
         self.requestedAmount=requestedAmount;self.amount=amount;self.assetBalance=assetBalance;self.nativeBalance=nativeBalance
         self.nonce=nonce;self.gasLimit=gasLimit;self.maxFeePerGas=maxFeePerGas;self.maxPriorityFeePerGas=maxPriorityFeePerGas
         self.blockHeight=blockHeight;self.createdAt=createdAt;self.legacy=legacy;self.extraFee=extraFee;self.removal=removal;self.call=call
-        self.pendingState=pendingState; self.multisig=multisig
+        self.pendingState=pendingState; self.multisig=multisig; self.swapSpend=swapSpend
     }
     public func validate(now:Date = .now,checkAge:Bool=true) throws {
         guard createdAt.timeIntervalSince1970.isFinite,createdAt.timeIntervalSince1970>0 else { throw EVMSendError.malformed }
@@ -162,6 +224,10 @@ public struct EVMSendPlan: Codable, Sendable, Equatable {
               blockHeight>0,blockHeight<UInt64(Int64.max) else { throw EVMSendError.malformed }
         guard sender != recipient || removal?.kind == .delegation || call != nil else { throw EVMSendError.sameRecipient }
         for n in [requestedAmount,amount,assetBalance,nativeBalance] { _ = try EVMSendAmount.checked(n) }
+        if let swapSpend {
+            guard let call, multisig == nil, removal == nil else { throw EVMSendError.changed }
+            try swapSpend.validate(call: call, value: value)
+        }
         if let m = multisig {
             try m.policy.validate()
             guard try m.policy.address == sender, m.safeNonce < UInt64.max, removal == nil, call == nil, pendingState == nil,

@@ -20,7 +20,7 @@ private enum FixtureSheet: String, Identifiable {
     var id: String { rawValue }
 }
 
-private struct BackupCandidate: Equatable {
+private struct BackupCandidate: Hashable {
     enum Kind { case backup }
     let kind = Kind.backup
     let walletID: UUID

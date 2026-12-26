@@ -39,7 +39,7 @@ struct OathSwapActivityItem: Identifiable, Equatable, Sendable {
     func elapsed(now: Date) -> String? {
         guard let start = receipt.startedAt, start.isFinite, start > 0, start <= now.timeIntervalSince1970 else { return nil }
         let end: TimeInterval
-        if status.isTerminal || status == .paused {
+        if status.stopsClock {
             guard let settled = receipt.settledAt else { return nil }
             end = settled
         } else { end = now.timeIntervalSince1970 }

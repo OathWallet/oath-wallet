@@ -24,7 +24,9 @@ actor OathSuiSendService {
         let database = try await vault.database()
         guard let account = try await database.accounts(walletID:walletID).first(where:{$0.id == accountID && $0.networkID == "sui"}) else { throw SuiSendError.wrongOwner }
         let policy = try await vault.suiMultisigPolicy(walletID: walletID)
-        let plan = try await connection().quote(sender:account.address,recipient:recipient,reference:reference,amount:amount,multisig:policy)
+        let reserved = try await database.pendingSuiCoins(sender: account.address)
+        let plan = try await connection().quote(sender: account.address, recipient: recipient, reference: reference,
+                                                amount: amount, multisig: policy, excluding: reserved)
         return .init(walletID:walletID,accountID:accountID,assetID:assetID,plan:plan)
     }
     func submit(_ quote: OathSuiQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String) async throws -> OathBitcoinSubmission {

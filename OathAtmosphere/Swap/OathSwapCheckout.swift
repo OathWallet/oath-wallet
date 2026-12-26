@@ -129,7 +129,8 @@ struct OathSwapConsent: Sendable {
         for step in route.steps {
             guard let q = step.quotedTerms, let network = networks.first(where: { $0.id == q.action.fromChainId }),
                   q.action.fromChainId == step.action.fromChainId, q.action.toChainId == step.action.toChainId,
-                  // Separate provider surcharges need an exact review.
+                  // Provider surcharges and bridge account rent need an exact review.
+                  !q.requiresBridgeRentCheck(on: network),
                   !(q.estimate.feeCosts ?? []).contains(where: { !$0.included && $0.amount != "0" }),
                   let cap = try? q.deferredGasBudget(on: network), cap != "0" else { return nil }
             limits.append(.init(quote: q, network: network, cap: cap))

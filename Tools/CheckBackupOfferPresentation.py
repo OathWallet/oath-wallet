@@ -21,7 +21,7 @@ if args.simulator_check and args.output is None:
 home = (ROOT / 'OathAtmosphere/Home/OathHomeScreen.swift').read_text()
 state = home[home.index('    // A committed offer'):home.index('    @Environment(\\.oathLocalizer)')]
 logic = home[home.index('    private var nextSecurityNotice:'):home.index('    @ViewBuilder private var savedHistoryUpdates:')]
-availability = home[home.index('    private var shouldPreparePortfolio:'):home.index('    private var balanceHistoryVisible:')]
+availability = home[home.index('    private var shouldPreparePortfolio:'):home.index('    private var addressCopyScope:')]
 queue = (ROOT / 'Packages/OathDatabase/Sources/OathDatabase/WalletSecurityNoticeQueue.swift').read_text()
 records = (ROOT / 'Packages/OathDatabase/Sources/OathDatabase/Records.swift').read_text()
 offer = records[records.index('public enum WalletBackupOffer:'):records.index('public struct WalletRecord:')]
@@ -52,7 +52,12 @@ if args.simulator_check:
         start = home.index('        .onAppear { homeHasAppeared')
         appearance = home[start:home.index('        .task(id: backupStatusWalletID)', start)]
         appearance = appearance.replace('homeHasAppeared', 'home.homeHasAppeared')
+        start = home.index('        .background {\n            if let request = nextSecurityNotice')
+        notice_task = home[start:home.index('        .onChange(of: sheet?.id)', start)]
+        notice_task = notice_task.replace('nextSecurityNotice', 'home.nextSecurityNotice')
+        notice_task = notice_task.replace('presentNextSecurityNotice()', 'home.presentNextSecurityNotice()')
         tests = (ROOT / 'Tools/BackupOfferPresentationRegression/Native.swift').read_text()
+        tests = tests.replace('// PRODUCTION_NOTICE_TASK', notice_task)
         (work / 'Tests.swift').write_text(tests.replace('// PRODUCTION_BACKUP_APPEARANCE', appearance))
         (work / 'App.swift').write_text('import SwiftUI\n@main struct Probe: App { var body: some Scene { WindowGroup { Color.clear } } }')
         spec = {

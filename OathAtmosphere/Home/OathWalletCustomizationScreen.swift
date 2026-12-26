@@ -60,14 +60,11 @@ struct OathWalletCustomizationScreen: View {
                                 editableName.wrappedValue = ""
                                 focused = true
                             } label: {
-                                Image(systemName: "xmark.circle.fill")
+                                Image(systemName: "xmark")
                                     .font(.system(size: 17))
-                                    .symbolRenderingMode(.monochrome)
                                     .foregroundStyle(.secondary)
-                                    .frame(width: 44, height: 44)
-                                    .contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .oathGlassIconButton()
                             .accessibilityLabel(strings.text(.clear))
                             .accessibilityIdentifier("walletCustomize.name.clear")
                         }

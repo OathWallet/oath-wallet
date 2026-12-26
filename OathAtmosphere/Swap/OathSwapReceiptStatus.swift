@@ -48,7 +48,10 @@ enum OathSwapReceiptStatus: Equatable, CaseIterable, Sendable {
         case "failed": return .failed
         case "partial": return latest == .partial ? .partial : .waiting
         case "refunded": return latest == .refunded ? .refunded : .refunding
-        case "paused": return .paused
+        case "paused":
+            // No signed action exists for this route. A changed quote needs
+            // new consent, whereas an existing transaction still needs tracking.
+            return reason == "terms" && latest == nil ? .quoteChanged : .paused
         default:
             if let latest, [.failed, .partial, .refunded].contains(latest) { return latest }
             if latest == .refunding { return .refunding }
@@ -66,6 +69,7 @@ enum OathSwapReceiptStatus: Equatable, CaseIterable, Sendable {
     }
 
     var isTerminal: Bool { [.confirmed, .delivered, .refunded, .partial, .failed, .cancelled, .notSubmitted].contains(self) }
+    var stopsClock: Bool { isTerminal || self == .paused || self == .quoteChanged }
 
     var title: OathStringKey {
         switch self {

@@ -41,8 +41,7 @@ extension OathDatabase {
             return try Bool.fetchOne(db,sql:"SELECT EXISTS(SELECT 1 FROM solanaSync WHERE accountID=? AND minimumSlot>=? AND owner=? AND failure IS NULL)",arguments:[send.accountID,version,send.senderAddress]) == true
         }
     }
-    /// Reserve the source across duplicate imports. Balance spending is
-    /// serialized; independent quote reads may run concurrently.
+    /// Reserve the outgoing funds and message across duplicate imports.
     public func queueSolanaSend(sendID:String,plan:SolanaSendPlan) async throws {
         try plan.validate();guard plan.network == .mainnet else { throw SolanaSendError.wrongNetwork }
         try await storageWrite { db in
@@ -51,7 +50,7 @@ extension OathDatabase {
                   try Self.solanaOwner(account,db:db)==plan.sender,
                   let asset=try AssetRecord.fetchOne(db,key:send.assetID),asset.networkID=="solana",asset.reference==plan.reference,asset.decimals==plan.decimals,
                   send.recipient==plan.recipient,send.amountAtomic==String(plan.amount) else { throw SolanaSendError.changed }
-            guard try Bool.fetchOne(db,sql:"SELECT EXISTS(SELECT 1 FROM sends WHERE networkID='solana' AND senderAddress=? AND state IN ('queued','signed','broadcast'))",arguments:[plan.sender]) != true else { throw SolanaSendError.busy }
+            try PendingSendChecks.solana(db, plan)
             try db.execute(sql:"INSERT INTO solanaSendPlans(sendID,plan) VALUES(?,?)",arguments:[sendID,try JSONEncoder().encode(plan)])
             send.senderAddress=plan.sender;send.state="queued";send.updatedAt=Date.now.timeIntervalSince1970;try send.update(db)
         }

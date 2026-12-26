@@ -150,7 +150,7 @@ final class WalletConnectSolanaTests: XCTestCase {
         let request = try input(vectors()[0]), transaction = request.transactions[0]
         let spend = SolanaSwapSpend(nativeInput: 100_000, additionalSOL: 0, maximum: true)
         let error = SolanaJSON.object(["InstructionError": .array([.number("0"), .object(["Custom": .number("1")])])])
-        let runtime = "Transfer: insufficient lamports 95000, need 100000"
+        let runtime = "Transfer: insufficient lamports 7345, need 12345"
         func suggestion(_ error: SolanaJSON, _ log: String, owner: String? = nil) -> UInt64? {
             spend.shortfall(error, logs: .array([.string(log)]), transaction: transaction, keys: transaction.keys,
                             owner: owner ?? request.account, retainedRent: 10_000)?.suggestedInput
@@ -161,6 +161,68 @@ final class WalletConnectSolanaTests: XCTestCase {
         XCTAssertNil(suggestion(.string("BlockhashNotFound"), runtime))
         XCTAssertEqual(suggestion(.object(["InsufficientFundsForRent": .object(["account_index": .number("0")])]), ""), 90_000)
         XCTAssertNil(suggestion(.object(["InsufficientFundsForRent": .object(["account_index": .number("1")])]), ""))
+    }
+
+    func testSOLMaxRecognizesOnlyVerifiedNestedOwnerDebits() async throws {
+        // Unsigned fixture with a bridge as instruction 6. The System transfer
+        // runs inside the bridge and debits the payer of the outer instruction.
+        let owner = try vectors()[0].account
+        var bytes = Data([1]) + Data(repeating: 0, count: 64) + Data([1, 0, 2, 4])
+        bytes += try SolanaSendCrypto.decode(owner)
+        bytes += Data(repeating: 4, count: 32) + Data(repeating: 5, count: 32)
+        bytes += Data(repeating: 0, count: 32) + Data(repeating: 6, count: 32)
+        bytes.append(7)
+        for _ in 0..<6 { bytes += Data([2, 0, 0]) }
+        bytes += Data([2, 3, 0, 1, 3, 0])
+        let request = try input(.init(name: "bridge", account: owner, unsigned: bytes.base64EncodedString(), signed: ""))
+        let tx = request.transactions[0], system = SolanaSendCrypto.system
+        let spend = SolanaSwapSpend(nativeInput: 100_000, additionalSOL: 0, maximum: true)
+        let failure = SolanaJSON.object(["InstructionError": .array([.number("6"), .object(["Custom": .number("1")])])])
+        let runtime = "Transfer: insufficient lamports 95000, need 100000"
+        func logs(_ message: String) -> SolanaJSON {
+            .array([.string("Program \(system) invoke [2]"), .string(message),
+                    .string("Program \(system) failed: custom program error: 0x1")])
+        }
+        func inner(_ call: SolanaJSON, index: String = "6") -> SolanaJSON {
+            .array([.object(["index": .number(index), "instructions": .array([call])])])
+        }
+        func parsed(_ payer: String) -> SolanaJSON {
+            .object(["programId": .string(system), "parsed": .object(["type": .string("transfer"),
+                "info": .object(["source": .string(payer), "lamports": .number("100000")])])])
+        }
+        func suggestion(_ cpi: SolanaJSON, _ message: String = "Transfer: insufficient lamports 95000, need 100000") -> UInt64? {
+            spend.shortfall(failure, logs: logs(message), inner: cpi, transaction: tx, keys: tx.keys,
+                            owner: owner, retainedRent: 10_000)?.suggestedInput
+        }
+        let transfer = SolanaSendCrypto.encode(Data([2,0,0,0,160,134,1,0,0,0,0,0]))
+        let compiled = SolanaJSON.object(["programIdIndex": .number("3"), "accounts": .array([.number("0"), .number("1")]),
+                                          "data": .string(transfer)])
+        XCTAssertEqual(suggestion(inner(compiled)), 85_000)
+        XCTAssertNil(suggestion(inner(parsed(tx.keys[1]))))
+        XCTAssertNil(suggestion(inner(parsed(owner), index: "5")))
+        XCTAssertNil(suggestion(inner(parsed(owner)), "Program log: " + runtime))
+        XCTAssertNil(suggestion(inner(parsed(owner)), "Transfer: insufficient lamports 95000, need 100001"))
+        XCTAssertNil(suggestion(.null))
+        let transport = SolanaWCResponses([
+            "isBlockhashValid": .object(["context": .object(["slot": .number("123")]), "value": .bool(true)]),
+            "getMultipleAccounts": .object(["context": .object(["slot": .number("123")]),
+                "value": .array([.object(["lamports": .number("120000")]), .null])]),
+            "getMinimumBalanceForRentExemption": .number("10000"),
+            "getFeeForMessage": .object(["context": .object(["slot": .number("123")]), "value": .number("5000")]),
+            "simulateTransaction": .object(["context": .object(["slot": .number("123")]), "value": .object(["err": failure, "logs": logs(runtime),
+                "innerInstructions": inner(parsed(owner))])])
+        ])
+        let client = try SolanaSendClient(network: .devnet, transport: transport)
+        do {
+            _ = try await client.walletConnectReview(request, swapSpend: spend)
+            XCTFail("Rejected transactions cannot proceed to signing")
+        } catch let shortfall as SolanaSwapFundingShortfall {
+            XCTAssertEqual(shortfall.reason, .additionalCosts)
+            XCTAssertEqual(shortfall.suggestedInput, 85_000)
+        }
+        let calls = await transport.requests
+        XCTAssertEqual(calls.last?["params"].array?[1]["innerInstructions"], .bool(true))
+        XCTAssertFalse(calls.contains { $0["method"].string == "sendTransaction" })
     }
 
     func testSignedBytesMustMatchExactReviewAndPreserveCosigner() throws {

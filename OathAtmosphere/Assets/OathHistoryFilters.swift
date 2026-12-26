@@ -160,7 +160,10 @@ struct OathHistoryFilterSheet: View {
                                 value: selectionText(draft.values.assetIDs, networks: false))
                         }.disabled(loading || failed)
                         if loading { ProgressView().frame(maxWidth: .infinity).padding(12) }
-                        if failed { OathButton(strings.text(.tryAgain)) { attempt += 1 }.oathNeutralControl().padding(.horizontal, 20) }
+                        if failed {
+                            OathButton(strings.text(.tryAgain)) { attempt += 1 }
+                                .buttonStyle(.borderless).oathNeutralControl().padding(.horizontal, 20)
+                        }
                         OathSettingsSectionRule()
                     }
                     filterGroup(.historyType) {
@@ -204,6 +207,7 @@ struct OathHistoryFilterSheet: View {
                         draft = .init(); minimum = ""; maximum = ""
                     }
                     .oathFont(.body, weight: .medium)
+                    .buttonStyle(.borderless)
                     .oathNeutralControl()
                     .frame(maxWidth: .infinity, minHeight: 48).padding(.bottom, 20)
                     .accessibilityIdentifier("history.filter.reset")
@@ -276,10 +280,12 @@ struct OathHistoryFilterSheet: View {
                         Spacer(minLength: 0)
                     }
                     .oathFont(.subheadline, weight: selected ? .medium : .regular)
-                    .padding(14).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .foregroundStyle(Color(uiColor: .label))
-                    .background(selected ? OathOnboardingColors.blue.opacity(0.10) : Color(uiColor: OathSurfaceColors.field), in: .rect(cornerRadius: 18))
-                }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
+                }
+                .oathGlassButton()
+                .controlSize(.large)
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
     }

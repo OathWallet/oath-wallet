@@ -10,6 +10,20 @@ struct OathRouteFeeShortage: Error { let network: OathSwapNetwork }
 /// actor; the caller still checks the live wallet and authorization before use.
 actor OathSwapRouteWorker {
     static let shared = OathSwapRouteWorker()
+    // The first step already passed preflight. Keep just its unsigned quote for
+    // the journal observer, never a signing grant. Later legs must reprice.
+    private var reviewed: (id: UUID, terms: Data, quote: OathLiFiQuote, created: Date)?
+
+    func rememberFirstQuote(_ quote: OathLiFiQuote, routeID: UUID, terms: Data, created: Date) {
+        reviewed = (routeID, terms, quote, created)
+    }
+
+    func takeFirstQuote(routeID: String, terms: Data, now: Date = .now) -> OathLiFiQuote? {
+        guard let reviewed, reviewed.id.uuidString == routeID else { return nil }
+        self.reviewed = nil
+        guard reviewed.terms == terms, (0..<30).contains(now.timeIntervalSince(reviewed.created)) else { return nil }
+        return reviewed.quote
+    }
     private struct Pair: Decodable {
         struct Action: Decodable { let fromToken, toToken: OathLiFiToken }
         let action: Action
@@ -22,7 +36,8 @@ actor OathSwapRouteWorker {
     }
     /// Gas paid later by the original account also has to survive the first debit.
     /// Charges on other networks are funded independently during route review.
-    func remainingSourceFees(_ route: OathLiFiRoutes.Route, network: OathSwapNetwork, sender: String) throws -> String {
+    func remainingSourceFees(_ route: OathLiFiRoutes.Route, network: OathSwapNetwork, sender: String,
+                             solana: @Sendable () throws -> SolanaSendClient) async throws -> String {
         var total = "0"
         for step in route.steps.dropFirst() where step.action.fromChainId == network.id {
             guard let body = step.providerStep else { throw OathSwapFailure.changed }
@@ -30,7 +45,7 @@ actor OathSwapRouteWorker {
             guard token.chainId == network.id, quote.action.fromChainId == network.id else { throw OathSwapFailure.changed }
             guard network.addressKey(quote.action.fromAddress) == network.addressKey(sender) else { continue }
             let asset = OathSwapAsset(network: network, token: token, walletReference: network.isNative(token.address) ? "native" : token.address)
-            let gas = try quote.deferredGasBudget(on: network)
+            let gas = try await quote.deferredTransactionBudget(on: network, solana: solana)
             total = try EVMSendAmount.add(total, EVMSendAmount.add(gas, quote.extraSourceCosts(asset).native))
         }
         return total
@@ -60,25 +75,49 @@ enum OathSwapRouteChoice {
     private static func rejectsTransaction(_ error: any Error) -> Bool {
         switch error {
         case EVMSendFeeFailure.feeLimitExceeded, EVMSendFeeFailure.gasLimitTooHigh, EVMSendFeeFailure.gasLimitTooLow,
-             EVMSendError.feeTooHigh, EVMSendError.simulationFailed, EVMSendError.rpc(3): true
+             EVMSendError.feeTooHigh, EVMSendError.simulationFailed, EVMSendError.rpc(3),
+             SolanaSendError.simulationFailed, SolanaSendError.expired, SuiSendError.simulationFailed,
+             TronSendError.simulation, StellarSendError.simulation: true
         default: false
         }
     }
 
     /// Before consent, prefer the highest payout whose actual transaction passes the wallet's checks.
     static func preflight<Value>(_ quote: OathLiFiQuote, intent: OathLiFiIntent, catalog: OathLiFiCatalog,
-                                 pinnedTool: String? = nil, isolation: isolated (any Actor)? = #isolation,
+                                 pinnedTool: String? = nil, measuringMaximum: Bool = false, isolation: isolated (any Actor)? = #isolation,
                                  check: (OathLiFiQuote) async throws -> Value) async throws -> Value {
+        func tokenFeeShortage(_ error: any Error) -> Bool {
+            guard measuringMaximum, !intent.source.isNative, pinnedTool == nil else { return false }
+            if let funding = error as? SolanaSwapFundingShortfall { return funding.reason != .amount }
+            return error is SendFeeFundingError || error is EVMSwapFeeShortfall || error as? SuiSendError == .insufficientGas
+        }
         do { return try await check(quote) }
         catch {
             try Task.checkCancellation()
-            guard intent.source.network.family == "EVM", rejectsTransaction(error) else { throw error }
+            guard rejectsTransaction(error) || tokenFeeShortage(error) else { throw error }
             let context = ["chain": intent.source.network.chain.id, "stage": "quote"]
             OathDiagnostics.record(error, component: "swap", operation: "recover_wallet_preflight", context: context)
-            let original = error
+            var rejected = quote
+            var original = error
+            if intent.source.network.family == "SVM", !tokenFeeShortage(error) {
+                // A cached preview can contain a stale blockhash or an invalid
+                // program quote. Rebuild once, before signing, for the same tool.
+                let fresh = try await catalog.rebuildSolanaQuote(intent, rejected: quote, pinnedTool: pinnedTool)
+                try Task.checkCancellation()
+                do { return try await check(fresh) }
+                catch {
+                    try Task.checkCancellation()
+                    // A second rejection of the same program needs a different route.
+                    // A measured funding shortfall must flow back to Max unchanged.
+                    guard pinnedTool == nil, error as? SolanaSendError == .simulationFailed || tokenFeeShortage(error) else { throw error }
+                    OathDiagnostics.record(error, component: "swap", operation: "check_rebuilt_quote", context: context)
+                    rejected = fresh
+                    original = error
+                }
+            }
             let alternatives: [OathLiFiQuote]
             do {
-                alternatives = try await catalog.walletAlternatives(intent, rejected: quote, pinnedTool: pinnedTool)
+                alternatives = try await catalog.walletAlternatives(intent, rejected: rejected, pinnedTool: pinnedTool)
             } catch {
                 try Task.checkCancellation()
                 switch error {
@@ -95,11 +134,11 @@ enum OathSwapRouteChoice {
                 do { return try await check(candidate) }
                 catch {
                     try Task.checkCancellation()
-                    guard rejectsTransaction(error) else { throw error }
+                    guard rejectsTransaction(error) || tokenFeeShortage(error) else { throw error }
                     OathDiagnostics.record(error, component: "swap", operation: "check_wallet_alternative", context: context)
                 }
             }
-            throw error
+            throw original
         }
     }
 
@@ -122,10 +161,12 @@ enum OathSwapRouteChoice {
                     continue
                 }
                 switch error {
-                case is OathRouteFeeShortage, is EVMSwapFeeShortfall, is OathSwapFundingError, SendFeeFundingError.insufficientNativeBalance:
+                case is OathRouteFeeShortage, is EVMSwapFeeShortfall, is SolanaSwapFundingShortfall,
+                     is OathSwapFundingError, SendFeeFundingError.insufficientNativeBalance:
                     if fundingFailure == nil { fundingFailure = error }
                 case OathSwapFailure.changed, OathSwapFailure.noRoute, OathSwapFailure.unsupported, OathSwapRouteIssue.priceChanged,
-                     OathSwapRouteIssue.simulationFailed, OathSwapRouteIssue.noRoute, OathSwapRouteIssue.liquidity: failure = error
+                     OathSwapRouteIssue.priceImpactTooHigh, OathSwapRouteIssue.simulationFailed,
+                     OathSwapRouteIssue.noRoute, OathSwapRouteIssue.liquidity: failure = error
                 default:
                     if let best { return best.0 }
                     throw error

@@ -125,14 +125,17 @@ public actor SuiSendClient {
                          assetBalance: String((t ?? n).total), nativeBalance: String(n.total), observedAt: observed)
     }
 
-    public func quote(sender: String, recipient: String, reference: String, amount: UInt64, multisig: SuiMultisigPolicy? = nil) async throws -> SuiSendPlan {
+    public func quote(sender: String, recipient: String, reference: String, amount: UInt64, multisig: SuiMultisigPolicy? = nil,
+                      excluding reservedCoins: Set<String> = []) async throws -> SuiSendPlan {
         try await OathDiagnostics.$chain.withValue("sui") {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
                 let reference = try SuiIdentity.reference(reference)
                 async let info = query("{ chainIdentifier epoch { epochId referenceGasPrice } }",stage:"gas_price")
                 async let native = funds(owner:sender,reference:"native")
                 async let token: SuiSendFunds? = reference == "native" ? nil : funds(owner:sender,reference:reference)
-                let (state,nativeFunds,tokenFunds) = try await (info,native,token)
+                let (state, allNative, allTokens) = try await (info, native, token)
+                let nativeFunds = allNative.excluding(reservedCoins)
+                let tokenFunds = allTokens?.excluding(reservedCoins)
                 let total = try nativeFunds.total
                 guard total > 1 else { throw SendFeeFundingError.insufficientNativeBalance }
                 let epoch = try number(state["epoch"]["epochId"]), price = try number(state["epoch"]["referenceGasPrice"])

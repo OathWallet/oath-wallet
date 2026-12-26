@@ -142,7 +142,7 @@ public actor SolanaSendClient {
                   let c=f["maximumFee"].string.flatMap(UInt64.init) ?? f["maximumFee"].integer else { throw SolanaSendError.malformed };bps=b;cap=c
         }
         for s in all where remaining>0 {
-            let n=min(s.amount,remaining);sources.append(.init(address:s.address,amount:n));remaining-=n
+            let n=min(s.amount,remaining);sources.append(.init(address:s.address,amount:n,balance:s.amount));remaining-=n
             // ceil(amount*bps/10_000) without overflowing u64.
             if feeConfig != nil { fees.append(min(cap,(n/10_000)*bps+((n%10_000)*bps+9999)/10_000)) }
         }

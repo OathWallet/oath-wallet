@@ -207,6 +207,64 @@ extension CheckHomePortfolio {
         while !(await cancellationGate.waiting) { await Task.yield() }
         cancelled.cancel(); await cancellationGate.release([row]); await cancelled.value
         precondition(state.inventory == nil)
+
+        // A direct asset shortcut, unlike tab reentry, must start with a fresh amount.
+        let coin = try holding(1, network: "bnb", native: true, decimals: 18)
+        let reference = "0x" + String(repeating: "ab", count: 20)
+        let token = try holding(2, amount: "0", network: "bnb", decimals: 6, reference: reference, symbol: "USDT")
+        let other = try holding(3, network: "ethereum", decimals: 8, reference: reference, symbol: "USDT")
+        func open(_ holding: Holding, scope: OathSwapWalletScope = .unrestricted) async -> Bool {
+            await state.startSwap(for: holding, identity: identity, walletNetworks: ["ethereum", "bnb"],
+                                  catalog: catalog, scope: scope) { true }
+        }
+        state.draft.input = "3.5"
+        state.draft.switchUnits(price: 2, currency: "USD", locale: Locale(identifier: "en_US"))
+        let editor = state.editorID
+        let openedCoin = await open(coin)
+        precondition(openedCoin && state.draft.source?.network.chain == .bnb && state.draft.source?.isNative == true)
+        precondition(state.editorID != editor && state.draft.input.isEmpty && state.draft.fiatInput == nil)
+        precondition(state.draft.destination != nil && state.draft.destination?.id != state.draft.source?.id)
+        for network in state.options!.networks {
+            let native = try holding(1, network: network.chain.id, native: true, decimals: network.nativeToken.decimals)
+            let opened = await open(native)
+            precondition(opened && state.draft.source?.walletKey == state.options!.native(network).walletKey)
+        }
+
+        let openedToken = await open(token)
+        precondition(openedToken && state.draft.source?.walletKey == .init(networkID: 56, reference: reference, decimals: 6))
+        precondition(state.draft.source?.walletDiscovered == true && state.draft.destination?.id != state.draft.source?.id)
+        state.options!.apply(to: &state.draft, saved: pair, walletNetworks: ["ethereum", "bnb"])
+        precondition(state.draft.source?.walletKey == .init(networkID: 56, reference: reference, decimals: 6))
+        state.draft.input = "1"
+        let openedSame = await open(token)
+        precondition(openedSame && state.draft.input.isEmpty)
+        let openedOther = await open(other)
+        precondition(openedOther && state.draft.source?.walletKey == .init(networkID: 1, reference: reference, decimals: 8))
+
+        let listed = state.options!.suggested[1]!.first!
+        let preview = Holding.catalogPreview(account: accounts[0], address: accounts[0].address, assetID: "preview",
+            reference: listed.walletReference, name: listed.token.name, symbol: listed.symbol, logo: nil)
+        let openedPreview = await open(preview)
+        precondition(openedPreview && state.draft.source?.walletKey == listed.walletKey && listed.token.decimals != 0)
+        let previousEditor = state.editorID
+        state.draft.input = "2"
+        let unsupported = try holding(4, network: "unknown", native: true)
+        let malformed = try holding(5, network: "ethereum", reference: "invalid")
+        let rejected = await open(unsupported)
+        let invalid = await open(malformed)
+        let restricted = await open(coin, scope: .imported([]))
+        var onDetail = true
+        let leftDetail = await state.startSwap(for: coin, identity: identity, walletNetworks: ["bnb"],
+                                               catalog: catalog, scope: .unrestricted) {
+            defer { onDetail = false }
+            return onDetail
+        }
+        precondition(!rejected && !invalid && !restricted && !leftDetail)
+        precondition(state.draft.source?.walletKey == listed.walletKey && state.draft.input == "2" && state.editorID == previousEditor)
+        state.setWallet("different-wallet", selection: nil)
+        let stale = await open(coin)
+        precondition(!stale && state.draft.source == nil)
+        print("PASS: asset Swap shortcut for native coins, same-symbol tokens, previews, fresh amounts and unavailable or stale selections")
         print("PASS: saved Swap state before tab entry, 20 immediate reopenings without reads, account/wallet isolation, refresh continuity, stale-read rejection and cancellation")
     }
 }

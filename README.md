@@ -1,29 +1,27 @@
-# Oath Wallet 5.1.4
+# Oath Wallet 5.1.5
 
 A native multichain wallet for iPhone and iPad.
 
-**Version 5.1.4 · Build 114** — [source release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114) for iPhone and iPad, iOS/iPadOS 17 or later. [Get Oath on the App Store](https://apps.apple.com/app/id6780187283).
+**Version 5.1.5 · Build 115** — [source release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115) for iPhone and iPad, iOS/iPadOS 17 or later. [Get Oath on the App Store](https://apps.apple.com/app/id6780187283).
 
 [Is Oath right for me?](https://oathwallet.org/about#wallet-fit) · [Dated wallet compatibility results](https://oathwallet.org/compatibility)
 
 [Published security review and remaining scope](https://github.com/OathWallet/oath-wallet-security-review) · [Current release metadata](https://oathwallet.org/release-status.json)
 
-[Release notes and verification](releases/5.1.4.md) · [Website](https://oathwallet.org) ·
+[Release notes and verification](releases/5.1.5.md) · [Website](https://oathwallet.org) ·
 [Security model](Documentation/SecurityModel.md) · [Reporting policy](SECURITY.md) · [Build configuration](Documentation/PublicBuild.md) ·
 [MIT license](LICENSE)
 
-## What's new in 5.1.4 (114)
+## What's new in 5.1.5 (115)
 
-- Discover used HD accounts and add Bitcoin-family accounts alongside existing EVM and Solana account management.
-- Use wallet-aware swap and bridge selection, clearer quote and fee estimates, automatic recovery from temporary quote failures, and a first-use agreement before checkout.
-- Open account-scoped activity and prepared transaction receipts with less repeated loading. Bridge receipts distinguish source confirmation from destination delivery.
-- Follow sends from their recorded broadcast time, with a more compact result sheet and clearer fee-adjustment messages.
-- Benefit from improved Bitcoin discovery, Solana balance reads, bridge-payout matching, and supported EVM history and token metadata recovery.
-- Keep wallet refresh, balance-period selection, and settings responsive as portfolio data changes, with localized labels for the new controls.
+- Start a swap from an asset's detail screen, with the intended wallet, account, asset and network carried into Swap.
+- Keep send and receive actions within reach on Home and Asset Detail, with refined navigation and native button behavior.
+- Open Swap Activity directly from the editor. Follow preparations and transfers, reopen receipts and review paused work without an older transfer replacing a new draft.
+- Prepare Max amounts with fuller network-fee and account-rent reserves. Recheck changed balances and quotes before review, and recover from supported temporary route failures.
+- Keep pending sends coordinated across wallet imports and supported transaction journals, with nonce, sequence, balance and input checks before another submission.
+- See clearer price-impact and fee messages, improved backup-reminder timing and sheet sizing, and updated localized labels.
 
-See [5.1.3](releases/5.1.3.md) for the original Swap release. Route availability depends on the network, asset pair, account and provider; a quote is not a completed transfer.
-
-See the [release record](releases/5.1.4.md) for completed validation and scope.
+Read the [release record](releases/5.1.5.md) for completed checks and their scope. Available routes depend on the network, asset pair, account, provider and liquidity; a quote is not a completed transfer.
 
 ## Public source boundaries
 

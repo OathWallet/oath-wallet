@@ -94,8 +94,21 @@ actor ArcSendFixtureTransport:AnkrTransport {
         let (_,t)=try await quote(ArcSendFixtureTransport(),token:true,max:true)
         XCTAssertEqual(t.amount,"1000000");XCTAssertEqual(t.remaining,"0");XCTAssertGreaterThan(t.fee,0)
     }
-    func testWrongChainMismatchedIDsPendingNonceAndFeeFailuresReject() async throws {
-        for mode in ["wrongChain","duplicateID","pending","empty","expensive","gasOverflow","rpcError"] {
+    func testPendingArcUsesNextNonceAndReservesSignedFundsBeforeRPCVisibility() async throws {
+        let (node, reported) = try await quote(ArcSendFixtureTransport("pending"))
+        XCTAssertEqual(reported.nonce, 8)
+        try await node.preflight(reported)
+        let (client, first) = try await quote(ArcSendFixtureTransport(), token: true)
+        let row = try EVMSendReservation(arc: first, hash: "0x" + String(repeating: "a", count: 64))
+        let second = try await client.quote(sender: first.sender, recipient: first.recipient, reference: first.reference,
+                                            decimals: 6, amount: first.amount, maximum: true, reservations: [row])
+        XCTAssertEqual(second.nonce, 8)
+        XCTAssertEqual(second.amount, "999877")
+        XCTAssertEqual(second.nativeBalance, try EVMSendAmount.subtract(first.nativeBalance, row.nativeCost))
+        try await client.preflight(second)
+    }
+    func testWrongChainMismatchedIDsAndFeeFailuresReject() async throws {
+        for mode in ["wrongChain","duplicateID","empty","expensive","gasOverflow","rpcError"] {
             do { _ = try await quote(ArcSendFixtureTransport(mode));XCTFail(mode) } catch {}
         }
         for mode in ["decimals","falseToken"] {

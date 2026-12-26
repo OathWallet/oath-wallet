@@ -34,6 +34,14 @@ struct OathHomeScreen: View {
     // A committed offer waits here if another sheet takes priority before presentation.
     @State private var claimedBackupOffers: [UUID: WalletBackupOfferClaim] = [:]
     @State private var claimingBackupOffers: Set<UUID> = []
+    @State private var lastPresentedBackupID: UUID?
+    @State private var emptyBackupCheckID: UUID?
+    @State private var backupRetry: BackupRetry?
+    private struct BackupRetry: Equatable {
+        let walletID: UUID
+        let delay: Duration
+        let deadline: ContinuousClock.Instant
+    }
     @State private var homeHasAppeared = false
     // A nil binding can precede UIKit's dismissal completion. Keep the modal
     // slot occupied until onDismiss, including the create/import editor.
@@ -48,6 +56,8 @@ struct OathHomeScreen: View {
 
     private var hasBackupCandidate: Bool {
         guard let id = profile?.id else { return false }
+        // Wallet observation can lag a committed claim past sheet dismissal.
+        guard id != lastPresentedBackupID else { return false }
         let pending = claimedBackupOffers[id]?.offer ?? currentWallet?.pendingBackupOffer
         // The SQL claim checks the receipt atomically. A late or interrupted
         // observation must not prevent Home from requesting that check.
@@ -55,7 +65,7 @@ struct OathHomeScreen: View {
         return backupStatus.cloud.visibleOffer(for: pending) != nil
     }
 
-    private enum SecurityNoticeRequest: Equatable {
+    private enum SecurityNoticeRequest: Hashable {
         case claimBackup(UUID)
         case present(WalletSecurityNoticeQueue.Notice)
     }
@@ -163,10 +173,24 @@ struct OathHomeScreen: View {
     private var shouldPreparePortfolio: Bool {
         scenePhase == .active && session.isUnlocked && !session.changingWallet && !session.resetting
     }
+    // Leave balances, security checks and settlement running. Avoid starting
+    // speculative work between the editor, the first claim and native dismissal.
+    // A failed claim must never keep Home paused during retry backoff.
+    private var defersHomePreparation: Bool {
+        if securityNotices.presented?.kind == .backup { return true }
+        guard let id = profile?.id, selectedTab == .wallet, walletPath.isEmpty,
+              backupRetry?.walletID != id else { return false }
+        if claimingBackupOffers.contains(id) { return true }
+        // The receipt observer can be late or unavailable. An authoritative
+        // empty claim must release Home even while metadata still says pending.
+        guard emptyBackupCheckID != id, hasBackupCandidate else { return false }
+        return session.pendingCustomizationID != nil || sheet != nil || presentedSheetID != nil ||
+            !homeHasAppeared || !lockCoverHidden || nextSecurityNotice != nil
+    }
     private var balanceHistoryVisible: Bool {
-        shouldPreparePortfolio && !session.changingWallet && !session.resetting &&
+        shouldPreparePortfolio && !defersHomePreparation &&
         selectedTab == .wallet && walletPath.isEmpty && !showsAppSettings && !sidebarRemovalActive &&
-        sheet == nil && !sidebar.isVisible && !showsScanner && !OathWalletConnectService.shared.presentationOpen &&
+        sheet == nil && presentedSheetID == nil && !sidebar.isVisible && !showsScanner && !OathWalletConnectService.shared.presentationOpen &&
         profile?.id.uuidString == portfolioPresentation.walletID
     }
 
@@ -235,28 +259,41 @@ struct OathHomeScreen: View {
         return .present(next)
     }
 
+    private var pendingBackupRetry: BackupRetry? {
+        guard let backupRetry, nextSecurityNotice == .claimBackup(backupRetry.walletID) else { return nil }
+        return backupRetry
+    }
+
+    private func retryBackupOffer(_ retry: BackupRetry?) async {
+        guard let retry else { return }
+        do { try await Task.sleep(until: retry.deadline, clock: .continuous) }
+        catch { return } // Home became unavailable or a newer request took over.
+        guard !Task.isCancelled, pendingBackupRetry == retry else { return }
+        presentNextSecurityNotice()
+    }
+
     private func claimBackupOffer(_ id: UUID) async {
         defer { claimingBackupOffers.remove(id) }
         await OathDiagnostics.$operationID.withValue(UUID()) {
-            for attempt in 0...1 {
-                do {
-                    let db = try await session.vault.database()
-                    if let claim = try await db.claimBackupOfferWithStatus(walletID: id.uuidString) {
-                        // Publish only the result. The current Home evaluates
-                        // the active wallet and modal slot before presenting.
-                        claimedBackupOffers[id] = claim
-                    }
-                    return
-                } catch is CancellationError { return }
-                catch {
-                    OathDiagnostics.record(error, component: "wallet", operation: "claim_backup_offer")
-                    // A failed write leaves the observed request unchanged.
-                    // Recheck eligibility once, only after a real failure.
-                    guard attempt == 0 else { return }
-                    do { try await Task.sleep(for: .milliseconds(300)) }
-                    catch { return }
-                    guard nextSecurityNotice == .claimBackup(id) else { return }
+            do {
+                let db = try await session.vault.database()
+                if let claim = try await db.claimBackupOfferWithStatus(walletID: id.uuidString) {
+                    // Keep committed results even if another sheet took priority.
+                    claimedBackupOffers[id] = claim
+                    if emptyBackupCheckID == id { emptyBackupCheckID = nil }
+                } else if session.displayedProfile?.id == id {
+                    emptyBackupCheckID = id
                 }
+                if backupRetry?.walletID == id { backupRetry = nil }
+            } catch is CancellationError { return }
+            catch {
+                OathDiagnostics.record(error, component: "wallet", operation: "claim_backup_offer")
+                guard session.displayedProfile?.id == id else { return }
+                // A failed transaction leaves nextSecurityNotice unchanged. Only
+                // the wait belongs to SwiftUI, never cancel an in-flight commit.
+                let previous = backupRetry?.walletID == id ? backupRetry?.delay : nil
+                let delay = min((previous ?? .milliseconds(150)) * 2, .seconds(30))
+                backupRetry = BackupRetry(walletID: id, delay: delay, deadline: .now.advanced(by: delay))
             }
         }
     }
@@ -274,6 +311,7 @@ struct OathHomeScreen: View {
             guard let claim = claimedBackupOffers[next.walletID], securityNotices.begin(next) else { return }
             if backupStatus?.walletID != next.walletID { backupStatus = (next.walletID, claim.cloud) }
             sheet = .backup(next.walletID, claim.offer)
+            lastPresentedBackupID = next.walletID
             claimedBackupOffers.removeValue(forKey: next.walletID)
         case .multisig:
             guard securityNotices.begin(next) else { return }
@@ -285,7 +323,7 @@ struct OathHomeScreen: View {
         }
     }
     @ViewBuilder private var savedHistoryUpdates: some View {
-        if shouldPreparePortfolio, !historyVisible, let walletID = profile?.id.uuidString {
+        if shouldPreparePortfolio, !defersHomePreparation, !historyVisible, let walletID = profile?.id.uuidString {
             let currency = assetFilterCurrency
             let locale = strings.language.locale.identifier
             Color.clear.task(id: "\(accountScopeIdentity):\(currency):\(locale)", priority: .utility) {
@@ -307,7 +345,7 @@ struct OathHomeScreen: View {
                 .background { savedHistoryUpdates }
                 .background {
                     if showsSwapTab {
-                        OathSwapScreenWarmup(session: session, active: shouldPreparePortfolio && selectedTab != .swap, scope: swapScope)
+                        OathSwapScreenWarmup(session: session, active: shouldPreparePortfolio && !defersHomePreparation && selectedTab != .swap, scope: swapScope)
                     }
                 }
         }
@@ -347,7 +385,7 @@ struct OathHomeScreen: View {
                     let db = try await session.vault.database()
                     for try await status in db.observeBackupOfferStatus(walletID: id.uuidString) {
                         guard !Task.isCancelled, backupStatusWalletID == id else { return }
-                        backupStatus = (id, status)
+                        if backupStatus?.walletID != id || backupStatus?.cloud != status { backupStatus = (id, status) }
                     }
                 } catch is CancellationError { }
                 catch {
@@ -361,11 +399,25 @@ struct OathHomeScreen: View {
             guard !stablecoinScope.isEmpty, let walletID = profile?.id else { return }
             await session.checkStablecoinRestrictions(walletID: walletID, accounts: stablecoinAccounts)
         }
-        .onChange(of: nextSecurityNotice, initial: true) { _, _ in
-            presentNextSecurityNotice()
+        // Dismissal, the wallet flag clearing and the claim returning can
+        // share a frame. Give only the request a fresh lifetime so SwiftUI's
+        // onChange limit can't drop the presentation or reset Home's scroll.
+        .background {
+            if let request = nextSecurityNotice {
+                Color.clear
+                    .allowsHitTesting(false)
+                    .task {
+                        guard !Task.isCancelled, request == nextSecurityNotice else { return }
+                        presentNextSecurityNotice()
+                    }
+                    .id(request)
+            }
         }
         .onChange(of: sheet?.id) { _, id in
             if let id { presentedSheetID = id }
+        }
+        .task(id: pendingBackupRetry) { [retry = pendingBackupRetry] in
+            await retryBackupOffer(retry)
         }
         // A separate asynchronous read of public metadata. Neither initial
         // rendering, wallet import, unlock nor navigation awaits this task.
@@ -418,7 +470,10 @@ struct OathHomeScreen: View {
         .onChange(of: showsSwapTab) { _, available in
             if !available, selectedTab == .swap { selectedTab = .wallet }
         }
-        .task(id: session.isUnlocked) { await prepareDiscoveryCatalog() }
+        .task(id: session.isUnlocked && !defersHomePreparation) {
+            guard session.isUnlocked, !defersHomePreparation else { return }
+            await prepareDiscoveryCatalog()
+        }
         // Preserve the presenting hierarchy while the native lock covers it.
         .onChange(of: session.changingWallet) { _, changing in
             if changing, case .backup = sheet { sheet = nil }
@@ -460,6 +515,7 @@ struct OathHomeScreen: View {
                 case .backup(let id, let offer):
                     OathWalletBackupOfferSheet(walletID: id.uuidString, offer: offer,
                         cloudStatus: backupStatus?.walletID == id ? backupStatus?.cloud : nil, session: session)
+                        .equatable()
                 case .stellarMultisigSetup(let walletID):
                     NavigationStack { OathStellarMultisigSetupScreen(session: session, walletID: walletID) }
                 case .xrplMultisigSetup(let walletID):
@@ -708,7 +764,7 @@ struct OathHomeScreen: View {
             }
             .accessibilityLabel(strings.text(.searchTitle))
         }
-        .modifier(OathSwapActivityHost(session: session,
+        .modifier(OathSwapActivityHost(session: session, swapSelected: selectedTab == .swap,
             available: lockCoverHidden && sheet == nil && presentedSheetID == nil && !showsAppSettings && !showsScanner && !sidebar.isVisible && !OathWalletConnectService.shared.presentationOpen,
             openHistory: openHistory, openSwap: showsSwapTab ? { selectedTab = .swap } : nil))
         .modifier(OathHomeTabBehavior(browserSelected: selectedTab == .browser))
@@ -734,7 +790,7 @@ struct OathHomeScreen: View {
                 Label(strings.text(.searchTitle), systemImage: "magnifyingglass")
             }.tag(OathHomeTab.search)
         }
-        .modifier(OathSwapActivityHost(session: session,
+        .modifier(OathSwapActivityHost(session: session, swapSelected: selectedTab == .swap,
             available: lockCoverHidden && sheet == nil && presentedSheetID == nil && !showsAppSettings && !showsScanner && !sidebar.isVisible && !OathWalletConnectService.shared.presentationOpen,
             openHistory: openHistory, openSwap: showsSwapTab ? { selectedTab = .swap } : nil))
     }
@@ -750,12 +806,13 @@ struct OathHomeScreen: View {
     private var walletNavigation: some View {
         NavigationStack(path: $walletPath) {
             homeContent
+                .oathBottomActions { transferActions }
                 .background(OathSearchTabTransition())
                 .toolbar { homeToolbar }
+                .toolbar(.visible, for: .tabBar)
                 .oathNativeAppBar()
                 .navigationDestination(for: OathHomeRoute.self, destination: walletDestination)
         }
-        .toolbar(walletPath.isEmpty ? .visible : .hidden, for: .tabBar)
         .walletRefreshNavigation()
         .tint(nil)
         .overlay(alignment: .top) {
@@ -771,7 +828,23 @@ struct OathHomeScreen: View {
 
     private var swapNavigation: some View {
         OathSwapScreen(active: selectedTab == .swap && shouldPreparePortfolio, balancesHidden: balancesHidden, session: session, scope: swapScope)
-        .id(accountScopeIdentity)
+        .id("\(accountScopeIdentity):\(session.swapScreen.editorID)")
+    }
+
+    private func openSwap(from asset: OathAssetRoute, holding: Holding) async -> Bool {
+        guard let snapshot = session.portfolioContext, snapshot.wallet.id == asset.walletID,
+              snapshot.wallet.supportsActiveUse, holding.id == asset.holding.id, showsSwapTab else { return false }
+        let scope = swapScope
+        let started = await session.swapScreen.startSwap(for: holding,
+            identity: .init(wallet: asset.walletID, selection: snapshot.selectedAccount),
+            walletNetworks: Set(snapshot.accounts.map(\.networkID)), catalog: swapCatalog, scope: scope) {
+                selectedTab == .wallet && walletPath.last == .asset(asset) && shouldPreparePortfolio &&
+                    lockCoverHidden && session.displayedProfile?.id.uuidString == asset.walletID && swapScope == scope
+            }
+        guard started else { return false }
+        walletPath.removeAll()
+        selectedTab = .swap
+        return true
     }
 
     private func openHistory(_ order: NativeSwapOrder?) {
@@ -785,15 +858,20 @@ struct OathHomeScreen: View {
     @ViewBuilder private func walletDestination(_ route: OathHomeRoute) -> some View {
         switch route {
         case .asset(let asset):
-            OathAssetDetailScreen(route: asset, session: session).oathLanguage(strings.language)
+            OathAssetDetailScreen(route: asset, session: session) { holding in
+                await openSwap(from: asset, holding: holding)
+            }
+            .oathLanguage(strings.language)
         case .history:
             walletHistory(query: historyQuery, visible: historyVisible)
                 .id(accountScopeIdentity)
                 .searchable(text: $historyQuery, placement: .navigationBarDrawer(displayMode: .always),
                             prompt: Text(strings.text(.searchTransactions)))
+                .toolbar(.hidden, for: .tabBar)
         case .receipt(let order):
             if order.walletID == profile?.id.uuidString {
                 OathSubmittedTransactionDetail(order: order, session: session)
+                    .toolbar(.hidden, for: .tabBar)
             }
         }
     }
@@ -1036,7 +1114,7 @@ struct OathHomeScreen: View {
     }
 
     private func summary() -> some View {
-        OathWalletSummary(topInset: 16, bottomInset: 0) {
+        OathWalletSummary(topInset: 16) {
             OathButton(action: toggleBalancesHidden) {
                 OathWalletBalance(value: totalBalance, concealed: balancesHidden)
             }
@@ -1054,10 +1132,6 @@ struct OathHomeScreen: View {
             OathBalanceChangePill(session: session, visible: balanceHistoryVisible, period: balancePeriod) {
                 sheet = .balancePeriods(balancePeriod)
             }
-        } send: {
-            sendAction
-        } receive: {
-            receiveAction
         }
     }
 
@@ -1068,20 +1142,19 @@ struct OathHomeScreen: View {
         }
     }
 
-    private var receiveAction: some View {
-        OathActionButton(title: strings.text(.receive), icon: "qrcode", appearance: .wallet) {
-            sheet = .receive
-        }
-        .disabled(profile == nil)
-        .accessibilityIdentifier("home.receive")
+    private var canTransfer: Bool {
+        profile != nil && scenePhase != .background && session.isUnlocked && !session.changingWallet && !session.resetting
     }
 
-    private var sendAction: some View {
-        OathActionButton(title: strings.text(.send), icon: "paperplane", appearance: .wallet) {
+    private var transferActions: some View {
+        OathWalletTransferActions(identifierPrefix: "home") {
+            guard canTransfer else { return }
             sheet = .send
+        } onReceive: {
+            guard canTransfer else { return }
+            sheet = .receive
         }
-        .disabled(profile == nil)
-        .accessibilityIdentifier("home.send")
+        .disabled(!canTransfer)
     }
 
     private var assetsHeader: some View {
@@ -1118,10 +1191,9 @@ struct OathHomeScreen: View {
                                 if editor.saveFailed { walletActionFailed = true }
                             }
                         }
-                            .buttonStyle(.bordered)
+                            .oathGlassButton()
                             .buttonBorderShape(.capsule)
                             .controlSize(.large)
-                            .tint(Color(uiColor: .systemGray))
                             .foregroundStyle(.primary)
                             .oathFont(.body, weight: .medium)
                             .accessibilityIdentifier("home.assetFilters.reset")

@@ -114,7 +114,10 @@ struct OathWalletConnectSheet: View {
                     let failure = service.connectionFailure ?? .unknown
                     OathWCResultContent(identity: nil) {
                         OathEmptyState(title: strings.text(failure.titleKey), systemImage: failure.symbol, description: strings.text(failure.detailKey)) {
-                            if let uri, !service.requiresFreshPairing { OathButton(strings.text(.tryAgain)) { Task { await service.pair(uri, browserHost: browserHost) } }.oathNeutralControl() }
+                            if let uri, !service.requiresFreshPairing {
+                                OathButton(strings.text(.tryAgain)) { Task { await service.pair(uri, browserHost: browserHost) } }
+                                    .buttonStyle(.borderless).oathNeutralControl()
+                            }
                         }
                     }
                 } else { connections }
@@ -274,6 +277,7 @@ struct OathWalletConnectSheet: View {
                                     }
                                 }
                                 OathButton(strings.text(.scannerWCDisconnect), role: .destructive) { disconnectTopic = item.topic }
+                                    .buttonStyle(.borderless)
                                     .foregroundStyle(.red).tint(.red).disabled(service.disconnecting.contains(item.topic))
                                 if service.connections.isRevoked(item.topic) {
                                     Text(strings.text(.wcDisconnectRetryDetail)).oathFont(.footnote).foregroundStyle(.secondary)

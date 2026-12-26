@@ -13,8 +13,7 @@ extension OathDatabase {
             return try Bool.fetchOne(db,sql:"SELECT EXISTS(SELECT 1 FROM tonSync WHERE accountID=? AND observedAt>=? AND failure IS NULL)",arguments:[send.accountID,send.updatedAt]) == true
         }
     }
-    /// Reserve the source across duplicate imports. Sequence numbers and balance
-    /// spending are serialized; independent quote reads may run concurrently.
+    /// Reserve the reviewed sequence across duplicate imports, including transactions awaiting finality.
     public func queueTonSend(sendID:String,plan:TonSendPlan) async throws {
         try plan.validate();guard plan.network == .mainnet else { throw TonSendError.wrongNetwork }
         try await storageWrite { db in
@@ -23,9 +22,7 @@ extension OathDatabase {
                   try TonIdentity.raw(account.address)==plan.sender,
                   let asset=try AssetRecord.fetchOne(db,key:send.assetID),asset.networkID=="ton",asset.reference==plan.reference,asset.decimals==plan.decimals,
                   send.recipient==plan.recipient,send.amountAtomic==String(plan.amount) else { throw TonSendError.changed }
-            let others=try SendRecord.fetchAll(db,sql:"SELECT * FROM sends WHERE networkID='ton' AND state IN ('queued','signed','broadcast')")
-            guard try !others.contains(where:{try TonIdentity.raw($0.senderAddress)==plan.sender}) else { throw TonSendError.busy }
-            guard try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectTonSubmissions WHERE owner=? AND chain='ton:-239' AND state IN ('signed','accepted','unknown')", arguments: [plan.sender]) == 0 else { throw TonSendError.busy }
+            try PendingSendChecks.ton(db, sender: plan.sender, chain: "ton:-239", sequence: plan.sequence)
             try db.execute(sql:"INSERT INTO tonSendPlans(sendID,plan) VALUES(?,?)",arguments:[sendID,try JSONEncoder().encode(plan)])
             send.state="queued";send.updatedAt=Date.now.timeIntervalSince1970;try send.update(db)
         }

@@ -43,7 +43,7 @@ struct OathAboutPage: View {
             if case .available(let version) = updates.state {
                 Link(destination: OathSupportLinks.appStore) {
                     Text(strings.text(.appUpdateStore))
-                        .frame(minHeight: 44)
+                        .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .environment(\.openURL, OpenURLAction { .systemAction($0) })
                 .accessibilityValue(strings.invariant(version))
@@ -51,7 +51,7 @@ struct OathAboutPage: View {
             } else {
                 OathButton { attempt += 1 } label: {
                     Text(strings.text(updates.state == .checking ? .appCheckingUpdates : .appCheckUpdates))
-                        .frame(minHeight: 44)
+                        .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .disabled(updates.state == .checking)
                 .accessibilityIdentifier("settings.about.checkUpdates")

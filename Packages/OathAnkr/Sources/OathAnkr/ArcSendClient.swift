@@ -117,7 +117,7 @@ public actor ArcSendClient {
         if let prepared { return prepared.decimals }
         return try await decimals(reference, tag: tag)
     }
-    public func quote(sender:String,recipient:String,reference:String,decimals:Int,amount:String,maximum:Bool=false, preparedSender: SendSenderSnapshot? = nil) async throws -> ArcSendPlan {
+    public func quote(sender:String,recipient:String,reference:String,decimals:Int,amount:String,maximum:Bool=false, preparedSender: SendSenderSnapshot? = nil, reservations:[EVMSendReservation] = []) async throws -> ArcSendPlan {
         let sender=try ArcIdentity.address(sender),recipient=try ArcIdentity.address(recipient),reference=try ArcIdentity.reference(reference)
         let requested=try ArcSendAmount.checked(amount)
         guard requested != "0",sender != recipient,recipient != "0x"+String(repeating:"0",count:40) else { throw ArcSendError.amount }
@@ -134,10 +134,16 @@ public actor ArcSendClient {
         async let nonceWork=rpc("eth_getTransactionCount",[.string(sender),tag])
         async let pendingWork=rpc("eth_getTransactionCount",[.string(sender),.string("pending")])
         async let priceWork=rpc("eth_gasPrice",[])
-        let (native,token,actualDecimals,nonceJSON,pendingJSON,priceJSON)=try await (nativeWork,tokenWork,decimalsWork,nonceWork,pendingWork,priceWork)
-        let nonce=try Self.uint(nonceJSON),pending=try Self.uint(pendingJSON),price=try Self.uint(priceJSON),asset=token ?? native
+        let (confirmedNative,token,actualDecimals,nonceJSON,pendingJSON,priceJSON)=try await (nativeWork,tokenWork,decimalsWork,nonceWork,pendingWork,priceWork)
+        let confirmed=try Self.uint(nonceJSON),pending=try Self.uint(pendingJSON),price=try Self.uint(priceJSON)
+        guard network == .mainnet || reservations.isEmpty else { throw ArcSendError.wrongNetwork }
+        for row in reservations { try row.validate(network: .arc, sender: sender) }
+        let state = EVMSendPendingState(confirmedNonce: confirmed, reservations: reservations.filter { $0.lastNonce >= confirmed })
+        try state.validate(network: .arc, sender: sender)
+        let nonce = try state.nextNonce(confirmed: confirmed, pending: pending)
+        let (native, asset) = try await spendable(sender: sender, reference: reference, native: confirmedNative,
+            asset: token ?? confirmedNative, state: state, confirmed: confirmed, nonce: nonce)
         guard actualDecimals==decimals else { throw ArcSendError.metadataChanged }
-        guard nonce==pending else { throw ArcSendError.busy }
         guard base>0,base<=100_000_000_000_000,price<=100_000_000_000_000 else { throw ArcSendError.feeTooHigh }
         let tip=max(1_000_000_000,price>base ? price-base:0),ceiling=max(price,base*2+tip)
         let want=maximum ? asset:requested
@@ -146,12 +152,12 @@ public actor ArcSendClient {
         let now=Date.now
         func make(_ gas:UInt64,_ value:String) -> ArcSendPlan {
             .init(network:network,sender:sender,recipient:recipient,reference:reference,decimals:decimals,requestedAmount:want,
-                  amount:value,assetBalance:asset,nativeBalance:native,nonce:nonce,gasLimit:gas,maxFeePerGas:ceiling,maxPriorityFeePerGas:tip,blockHeight:height,createdAt:now)
+                  amount:value,assetBalance:asset,nativeBalance:native,nonce:nonce,gasLimit:gas,maxFeePerGas:ceiling,maxPriorityFeePerGas:tip,blockHeight:height,createdAt:now,pendingState:network == .mainnet ? state : nil)
         }
         // Zero native-value probe avoids pretending Max can spend the gas reserve.
         // It is never authorized or signed; final positive payload is simulated below.
         let probe=make(ArcSendPlan.maximumGas,reference == "native" ? "0":want)
-        let estimate=try await Self.uint(rpc("eth_estimateGas",[transaction(probe,gas:false),.string("latest")]))
+        let estimate=try await Self.uint(rpc("eth_estimateGas",[transaction(probe,gas:false),simulationTag(probe)]))
         guard estimate>=21_000,estimate<=ArcSendPlan.maximumGas else { throw ArcSendError.feeTooHigh }
         let gas=estimate==21_000 ? estimate:min(ArcSendPlan.maximumGas,estimate+estimate/5+1_000)
         let product=gas.multipliedReportingOverflow(by:ceiling)
@@ -165,9 +171,21 @@ public actor ArcSendClient {
         guard check["hash"].string==hash else { throw ArcSendError.changed }
         return plan
     }
+    private func spendable(sender: String, reference: String, native: String, asset: String,
+                           state: EVMSendPendingState, confirmed: UInt64, nonce: UInt64) async throws -> (String, String) {
+        let reserved = try state.balances(native: native, asset: asset, reference: reference, confirmed: confirmed)
+        guard nonce > confirmed else { return reserved }
+        async let nativeRead = balance(owner: sender, reference: "native", tag: .string("pending"))
+        async let tokenRead: String? = reference == "native" ? nil : balance(owner: sender, reference: reference, tag: .string("pending"))
+        let (observed, token) = try await (nativeRead, tokenRead)
+        return EVMSendPendingState.minimum(reserved, native: observed, asset: token ?? observed)
+    }
+    private func simulationTag(_ plan: ArcSendPlan) -> SolanaJSON {
+        .string(plan.pendingState.map { $0.confirmedNonce < plan.nonce } == true ? "pending" : "latest")
+    }
     private func simulate(_ plan:ArcSendPlan) async throws {
-        async let estimate=rpc("eth_estimateGas",[transaction(plan),.string("latest")])
-        async let result=rpc("eth_call",[transaction(plan),.string("latest")])
+        async let estimate=rpc("eth_estimateGas",[transaction(plan),simulationTag(plan)])
+        async let result=rpc("eth_call",[transaction(plan),simulationTag(plan)])
         let (used,output)=try await (estimate,result)
         guard try Self.uint(used)<=plan.gasLimit else { throw ArcSendError.feeTooHigh }
         guard let raw=output.string,raw.hasPrefix("0x") else { throw ArcSendError.malformed }
@@ -179,14 +197,18 @@ public actor ArcSendClient {
         try plan.validate();guard plan.network==network else { throw ArcSendError.wrongNetwork }
         async let simulation = simulate(plan)
         async let nonceWork=rpc("eth_getTransactionCount",[.string(plan.sender),.string("pending")])
+        async let latestWork=rpc("eth_getTransactionCount",[.string(plan.sender),.string("latest")])
         async let nativeWork=balance(owner:plan.sender,reference:"native")
         async let assetWork:String? = plan.reference == "native" ? nil:balance(owner:plan.sender,reference:plan.reference)
         async let decimalsWork=decimals(plan.reference,tag:.string("latest"))
-        let (nonce,native,asset,decimals)=try await (nonceWork,nativeWork,assetWork,decimalsWork)
-        guard try Self.uint(nonce)==plan.nonce else { throw ArcSendError.changed }
+        let (pending,confirmed,base,token,decimals)=try await (Self.uint(nonceWork),Self.uint(latestWork),nativeWork,assetWork,decimalsWork)
+        let state = plan.pendingState ?? EVMSendPendingState(confirmedNonce: plan.nonce, reservations: [])
+        guard try state.nextNonce(confirmed: confirmed, pending: pending) == plan.nonce else { throw ArcSendError.changed }
+        let (native,asset) = try await spendable(sender: plan.sender, reference: plan.reference, native: base,
+            asset: token ?? base, state: state, confirmed: confirmed, nonce: plan.nonce)
         guard decimals==plan.decimals else { throw ArcSendError.metadataChanged }
         guard !ArcSendAmount.less(native,String(plan.fee)) else { throw SendFeeFundingError.insufficientNativeBalance }
-        guard !ArcSendAmount.less(asset ?? native,plan.amount),
+        guard !ArcSendAmount.less(asset,plan.amount),
               (try plan.reference != "native" || !ArcSendAmount.less(native,ArcSendAmount.add(plan.amount,String(plan.fee)))) else { throw ArcSendError.insufficientFunds }
         try await simulation
     }

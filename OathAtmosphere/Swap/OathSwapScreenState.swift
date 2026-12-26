@@ -25,6 +25,7 @@ final class OathSwapScreenState {
     }
 
     private(set) var identity: Identity?
+    private(set) var editorID = UUID()
     var draft = OathSwapDraft()
     var options: OathSwapOptions?
     var inventory: (request: OathSwapInventoryRequest, value: OathSwapWalletInventory)?
@@ -55,6 +56,25 @@ final class OathSwapScreenState {
         options = choices
     }
 
+    /// A shortcut starts a new draft. Opening the tab normally still resumes the previous one.
+    func startSwap(for holding: Holding, identity: Identity, walletNetworks: Set<String>,
+                   catalog: OathLiFiCatalog, scope: OathSwapWalletScope,
+                   isCurrent: @MainActor () -> Bool) async -> Bool {
+        guard !Task.isCancelled, self.identity == identity, isCurrent() else { return false }
+        let selection = await OathDiagnostics.withChain(holding.networkID) {
+            await catalog.assetSelection(for: holding, scope: scope)
+        }
+        guard let (source, choices) = selection, !Task.isCancelled, self.identity == identity, isCurrent() else { return false }
+        var next = OathSwapDraft()
+        next.source = source
+        next.destination = choices.destination(for: source, walletNetworks: walletNetworks, scope: scope)
+        options = choices
+        draft = next
+        // Discard any previous picker, Max setting or review owned by the view.
+        editorID = UUID()
+        return true
+    }
+
     func prepareInventory(_ request: OathSwapInventoryRequest,
                           read: @Sendable () async throws -> [Holding],
                           bitcoinAddresses: @Sendable () async throws -> [String: [String]] = { [:] },
@@ -82,5 +102,27 @@ final class OathSwapScreenState {
     private func matches(_ request: OathSwapInventoryRequest) -> Bool {
         identity == Identity(wallet: request.scope.wallet, selection: request.scope.selection) &&
             draft.source?.walletKey == request.source
+    }
+}
+
+private extension OathLiFiCatalog {
+    /// Resolve the exact Pay asset off the main actor using only the local catalog.
+    /// Unsupported networks and missing preview metadata are normal selection outcomes.
+    func assetSelection(for holding: Holding, scope: OathSwapWalletScope) -> (OathSwapAsset, OathSwapOptions)? {
+        let networks = cachedNetworks()
+        guard let network = networks.first(where: { $0.chain.id == holding.networkID }),
+              scope.canPay(on: network.chain),
+              let key = OathSwapPickerBalances.key(for: holding, on: network) else { return nil }
+
+        let source: OathSwapAsset?
+        if holding.isCatalogPreview {
+            // A search preview has no authoritative decimals. Use the exact listed
+            // contract or native coin, never the preview's placeholder precision.
+            source = cachedTokens(on: network).first { $0.walletKey.reference == key.reference }
+        } else {
+            source = OathSwapPickerBalances.walletAsset(for: holding, key: key, on: network)
+        }
+        guard let source else { return nil }
+        return (source, options(for: networks))
     }
 }

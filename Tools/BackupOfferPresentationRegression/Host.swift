@@ -76,10 +76,12 @@ enum Sheet: Equatable {
     var multisigFindings: [Int] = []
     var securityNotices = WalletSecurityNoticeQueue()
     var sheet: Sheet?
+    struct Display { let walletID: String? }
+    var portfolioPresentation: Display { .init(walletID: profile?.id.uuidString) }
 
     // PRODUCTION_SCHEDULING
 
-    // Model SwiftUI's onChange comparison, including coalesced updates.
+    // Model the request view's lifetime, including coalesced updates.
     private var previous: SecurityNoticeRequest?
     func render() {
         guard previous != nextSecurityNotice else { return }
@@ -114,6 +116,7 @@ enum Sheet: Equatable {
             await drain()
             precondition(home.session.vault.db.calls == 0, "Do not consume before native Home appears")
             home.homeHasAppeared = true
+            precondition(!home.balanceHistoryVisible && home.defersHomePreparation)
             home.render()
             await drain()
             for _ in 0..<200 { home.presentNextSecurityNotice() }
@@ -122,13 +125,18 @@ enum Sheet: Equatable {
             // Simulate the wallet observation arriving before claim completion.
             home.currentWallet?.pendingBackupOffer = nil
             precondition(home.backupStatusWalletID == id, "Keep local status observation alive during claim")
+            precondition(!home.balanceHistoryVisible, "Do not start the chart between SQL and claim completion")
             home.session.vault.db.finish(id)
             await drain()
             home.render()
             precondition(home.sheet == .backup(id, offer), "Claim completion must present without a second appearance")
             precondition(home.backupStatus?.walletID == id && home.backupStatus?.cloud == .unconfirmed)
             precondition(home.shouldPreparePortfolio, "Opening backup must not suspend background wallet work")
+            home.presentedSheetID = "backup"
+            home.sheet = nil
+            precondition(!home.balanceHistoryVisible && home.defersHomePreparation, "Wait until onDismiss")
             home.dismiss()
+            precondition(home.balanceHistoryVisible && !home.defersHomePreparation)
             for _ in 0..<200 { home.presentNextSecurityNotice() }
             await drain()
             precondition(home.sheet == nil && home.session.vault.db.calls == 1, "Dismissal must not repeat the offer")
@@ -147,8 +155,11 @@ enum Sheet: Equatable {
         await drain()
         late.render()
         precondition(late.sheet == .backup(lateID, .cloudOnly) && late.backupStatus?.cloud == .uploading)
-        late.currentWallet?.pendingBackupOffer = nil
         late.dismiss()
+        late.render()
+        await drain()
+        precondition(late.session.vault.db.calls == 1 && late.balanceHistoryVisible, "Ignore stale pending metadata")
+        late.currentWallet?.pendingBackupOffer = nil
         precondition(late.sheet == nil)
 
         let uploaded = Home(offer: .cloudOnly)
@@ -160,15 +171,30 @@ enum Sheet: Equatable {
         await drain()
         uploaded.render()
         precondition(uploaded.sheet == nil && uploaded.session.vault.db.calls == 1)
+        precondition(uploaded.balanceHistoryVisible && !uploaded.defersHomePreparation,
+                     "An empty claim must release Home even if receipt observation never arrives")
+        let uploadedID = uploaded.profile!.id
+        uploaded.backupStatus = (uploadedID, .uploaded)
+        uploaded.render()
+        uploaded.session.vault.db.status = .unconfirmed
+        uploaded.backupStatus = (uploadedID, .unconfirmed)
+        uploaded.render()
+        await drain()
+        uploaded.session.vault.db.finish(uploadedID)
+        await drain()
+        uploaded.render()
+        precondition(uploaded.sheet == .backup(uploadedID, .cloudOnly), "A removed receipt can restore eligibility")
 
         let home = Home()
         home.homeHasAppeared = true
         let id = home.profile!.id
         home.presentedSheetID = "create-import-editor"
+        precondition(!home.balanceHistoryVisible)
         home.presentNextSecurityNotice()
         await drain()
         precondition(home.session.vault.db.calls == 0, "Wait for actual editor dismissal, not just a nil sheet binding")
         home.dismiss()
+        precondition(!home.balanceHistoryVisible, "Skip intermediate Home visit before backup")
         home.render()
         await drain()
         precondition(home.session.vault.db.calls == 1)
@@ -200,17 +226,50 @@ enum Sheet: Equatable {
         await drain()
         failed.session.vault.db.finish(failed.profile!.id)
         await drain()
-        precondition(failed.sheet == nil)
-        failed.session.vault.db.fails = false
-        let deadline = ContinuousClock.now + .seconds(2)
-        while failed.session.vault.db.calls < 2 && ContinuousClock.now < deadline {
-            try? await Task.sleep(for: .milliseconds(10))
-        }
+        precondition(failed.sheet == nil && failed.balanceHistoryVisible, "Failures must not block normal Home work")
+        let firstRetry = failed.pendingBackupRetry!
+        await failed.retryBackupOffer(firstRetry)
+        await drain()
         precondition(failed.session.vault.db.calls == 2, "Retry without a second Home event")
         failed.session.vault.db.finish(failed.profile!.id)
         await drain()
+        let nextRetry = failed.pendingBackupRetry!
+        precondition(nextRetry.delay > firstRetry.delay)
+        failed.session.vault.db.fails = false
+        await failed.retryBackupOffer(nextRetry)
+        await drain()
+        precondition(failed.session.vault.db.calls == 3, "A second failure cannot strand the reminder")
+        failed.session.vault.db.finish(failed.profile!.id)
+        await drain()
         failed.render()
-        precondition(failed.sheet != nil, "A failed local write retains eligibility for retry")
+        precondition(failed.sheet != nil && failed.pendingBackupRetry == nil)
+        failed.dismiss()
+        failed.render()
+        await failed.retryBackupOffer(firstRetry)
+        await drain()
+        precondition(failed.sheet == nil && failed.session.vault.db.calls == 3)
+
+        let interrupted = Home()
+        interrupted.homeHasAppeared = true
+        interrupted.session.vault.db.fails = true
+        interrupted.render()
+        await drain()
+        interrupted.session.vault.db.finish(interrupted.profile!.id)
+        await drain()
+        let pending = interrupted.pendingBackupRetry!
+        interrupted.scenePhase = .background
+        interrupted.render()
+        await interrupted.retryBackupOffer(pending)
+        await drain()
+        precondition(interrupted.session.vault.db.calls == 1 && interrupted.pendingBackupRetry == nil)
+        interrupted.scenePhase = .active
+        interrupted.session.vault.db.fails = false
+        interrupted.render()
+        await drain()
+        interrupted.session.vault.db.finish(interrupted.profile!.id)
+        await drain()
+        interrupted.render()
+        precondition(interrupted.sheet != nil)
 
         for blocked in 0..<10 {
             let home = Home()

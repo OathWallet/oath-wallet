@@ -42,6 +42,22 @@ final class SuiSendTests: XCTestCase {
         XCTAssertThrowsError(try plan.validate(now:plan.createdAt.addingTimeInterval(121)))
         XCTAssertThrowsError(try SuiSendCrypto.sign(plan,privateKey:Data(repeating:8,count:32)))
     }
+    func testSecondPaymentSelectsAnotherGasCoin() throws {
+        let digest = SuiSendCrypto.base58(Data(repeating: 4, count: 32))
+        let coins = try ["0x4", "0x5"].map {
+            SuiSendCoin(id: try SuiIdentity.address($0), digest: digest, version: 1, balance: 10_000_000)
+        }
+        let all = SuiSendFunds(coins: coins, addressBalance: 0)
+        func payment(_ funds: SuiSendFunds) throws -> SuiSendPlan {
+            try .make(network: .mainnet, sender: "0x1", recipient: "0x2", reference: "native", amount: 1_000_000,
+                      native: funds, asset: funds, gasPrice: 1000, gasBudget: 5_000_000, epoch: 1000)
+        }
+        let first = try payment(all)
+        XCTAssertEqual(first.gasCoins, [coins[0]])
+        let second = try payment(all.excluding(Set(first.gasCoins.map(\.id))))
+        XCTAssertEqual(second.gasCoins, [coins[1]])
+    }
+
     func testNoGasAndOverflowAndDuplicateInputsFailClosed() throws {
         let funds = SuiSendFunds(coins:[],addressBalance:1)
         XCTAssertThrowsError(try SuiSendPlan.make(network:.testnet,sender:"0x1",recipient:"0x2",reference:"native",amount:1,native:funds,asset:funds,gasPrice:1,gasBudget:5,epoch:1))

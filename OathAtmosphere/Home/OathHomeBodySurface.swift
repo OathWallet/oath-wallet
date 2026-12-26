@@ -1,18 +1,5 @@
 import SwiftUI
 
-/// Home and Asset Detail measure the balance and actions at their natural height.
-struct OathWalletSummaryLayout<Content: View>: View {
-    var topInset: CGFloat = 36
-    var bottomInset: CGFloat = 40
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        VStack(spacing: 44, content: content)
-            .padding(.top, topInset)
-            .padding(.bottom, bottomInset)
-    }
-}
-
 /// A native stack with a background confined to its own body. In a List this
 /// is one reusable cell; it must never paint a canvas over subsequent cells.
 /// Home and asset details share the same compact section inset.

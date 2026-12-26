@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum OathActionAppearance { case primary, secondary, destructiveSecondary, wallet, text }
+enum OathActionAppearance { case primary, secondary, destructiveSecondary, text }
 
 /// Generic toolbar confirmations are native checkmarks. Step navigation, wallet
 /// imports and financial submissions keep explicit labels so their actions stay clear.
@@ -164,8 +164,7 @@ struct OathDoneButton: View {
     }
 }
 
-/// Shared welcome-screen actions. The style owns the surface and content insets;
-/// labels remain free to grow for localization and accessibility text sizes.
+/// Full-width actions use the system's insets, press animation and disabled appearance.
 struct OathActionButton: View {
     static let successAccent = Color(red: 0.07, green: 0.45, blue: 0.28)
 
@@ -174,16 +173,14 @@ struct OathActionButton: View {
     var appearance: OathActionAppearance = .primary
     var role: ButtonRole? = nil
     var accent: Color? = nil
-    var foreground: Color? = nil
     var isWorking = false
     var isInteractionBlocked = false
     let action: () -> Void
     @Environment(\.scenePhase) private var scenePhase
 
-    private var actionAccent: Color? { role == .destructive ? .red : accent }
-    private var actionForeground: Color? {
-        if appearance == .destructiveSecondary || appearance == .wallet { return foreground ?? .white }
-        return role == .destructive && appearance != .primary ? .red : foreground
+    private var progressColor: Color {
+        if appearance == .primary || appearance == .destructiveSecondary { return .white }
+        return role == .destructive ? .red : .primary
     }
 
     var body: some View {
@@ -191,63 +188,17 @@ struct OathActionButton: View {
             guard scenePhase != .background, !isInteractionBlocked else { return }
             OathHaptics.shared.perform(role == .destructive ? .warning : .tap, action: action)
         } label: {
-            OathActionLabel(title: title, icon: icon, isWorking: isWorking,
-                            progressColor: actionForeground ?? (appearance == .primary ? .white : .primary))
-        }
-        .oathActionStyle(appearance, accent: actionAccent, foreground: actionForeground)
-        .oathInteractionBlocked(isInteractionBlocked)
-    }
-}
-
-/// The monochrome surface shared by Home and Asset Detail.
-private struct OathWalletActionStyle: ButtonStyle {
-    let foreground: Color
-    let borderShape: ButtonBorderShape
-    let controlSize: ControlSize
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var fill: LinearGradient {
-        if colorScheme == .dark {
-            LinearGradient(stops: [
-                .init(color: Color(white: 0x3F / 255.0), location: 0),
-                .init(color: Color(white: 0x32 / 255.0), location: 0.26),
-                .init(color: Color(white: 0x2A / 255.0), location: 0.5),
-                .init(color: Color(white: 0x25 / 255.0), location: 0.85)
-            ], startPoint: .top, endPoint: .bottom)
-        } else {
-            LinearGradient(colors: [Color(white: 0x2A / 255.0), Color(white: 0x11 / 255.0)],
-                           startPoint: .top, endPoint: .bottom)
-        }
-    }
-
-    private var border: LinearGradient {
-        if colorScheme == .dark {
-            // The rim lets the charcoal show through between its two highlights.
-            let highlight = Color.white.opacity(0.165)
-            return LinearGradient(colors: [highlight, .white.opacity(0), highlight],
-                                  startPoint: UnitPoint(x: 0.475, y: -0.04),
-                                  endPoint: UnitPoint(x: 0.525, y: 0.98))
-        }
-        return LinearGradient(colors: [Color(white: 0x4E / 255.0), Color(white: 0x39 / 255.0)],
-                              startPoint: .top, endPoint: .bottom)
-    }
-
-    func makeBody(configuration: Configuration) -> some View {
-        let pressed = isEnabled && configuration.isPressed
-        configuration.label
-            .foregroundStyle(foreground)
-            .oathActionDimensions(controlSize)
-            .background {
-                borderShape.fill(fill)
-                    .overlay { borderShape.strokeBorder(border, lineWidth: 2) }
-                    .overlay { borderShape.fill(.black.opacity(pressed ? 0.12 : 0)) }
+            let label = OathActionLabel(title: title, icon: icon, isWorking: isWorking,
+                                        progressColor: progressColor)
+            if appearance == .text {
+                // Plain buttons provide no insets. Keep the full welcome row tappable.
+                label.frame(minHeight: 52).contentShape(Rectangle())
+            } else {
+                label
             }
-            .contentShape(borderShape)
-            .opacity(isEnabled ? 1 : 0.5)
-            .scaleEffect(pressed && !reduceMotion ? 0.985 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: pressed)
+        }
+        .oathActionStyle(appearance, accent: accent, role: role)
+        .oathInteractionBlocked(isInteractionBlocked)
     }
 }
 
@@ -295,117 +246,59 @@ struct OathActionLabel: View {
     }
 }
 
-private extension View {
-    func oathActionDimensions(_ controlSize: ControlSize) -> some View {
-        let fullWidth = controlSize == .extraLarge
-        return padding(.horizontal, fullWidth ? 24 : 10)
-            .padding(.vertical, fullWidth ? 16 : 10)
-            .frame(maxWidth: .infinity, minHeight: fullWidth ? 58 : 44)
-    }
-}
-
-/// Shared opaque surface: a gentle vertical gradient and a tonal inset rim.
-/// This is drawing only; Button retains activation, focus and accessibility,
-/// while OathButton continues to own haptics and guarded action delivery.
-private struct OathFilledButtonStyle: ButtonStyle {
-    let surface: Color
-    let foreground: Color
-    let borderShape: ButtonBorderShape
-    let controlSize: ControlSize
-    var isNeutral = false
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
-
-    @ViewBuilder private var rim: some View {
-        if isNeutral || !isEnabled {
-            // A thin neutral edge follows the white/charcoal surface. The old
-            // two-point white highlight was too bright on dark buttons.
-            let color: Color = colorScheme == .dark ? .white : .black
-            let opacity = colorScheme == .dark ? 0.10 : 0.08
-            borderShape.strokeBorder(color.opacity(isEnabled ? opacity : 0.04), lineWidth: 1)
+extension View {
+    /// For controls with a visible surface. Text actions use plain or borderless buttons.
+    @ViewBuilder func oathGlassButton(prominent: Bool = false) -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            if prominent { buttonStyle(.glassProminent) }
+            else { buttonStyle(.glass) }
         } else {
-            // Derive the edge from the actual accent, including destructive
-            // actions. Keep it saturated instead of washing it out with white.
-            borderShape.strokeBorder(surface, lineWidth: 2)
-                .brightness(0.08)
-                .saturation(1.15)
+            if prominent { buttonStyle(.borderedProminent) }
+            else { buttonStyle(.bordered) }
         }
     }
 
-    func makeBody(configuration: Configuration) -> some View {
-        let pressed = isEnabled && configuration.isPressed
-        configuration.label
-            .foregroundStyle(isEnabled ? foreground : Color(uiColor: .secondaryLabel))
-            .oathActionDimensions(controlSize)
-            .background {
-                borderShape.fill(isEnabled ? surface : Color(uiColor: .systemGray5))
-                    .overlay {
-                        if isEnabled {
-                            borderShape.fill(LinearGradient(stops: [
-                                .init(color: .white.opacity(0.08), location: 0),
-                                .init(color: .clear, location: 0.55),
-                                .init(color: .black.opacity(0.04), location: 1)
-                            ], startPoint: .top, endPoint: .bottom))
-                        }
-                    }
-                    .overlay {
-                        rim
-                    }
-                    .overlay {
-                        borderShape.fill(.black.opacity(pressed ? 0.08 : 0))
-                    }
-            }
-            .contentShape(borderShape)
-            .scaleEffect(pressed && !reduceMotion ? 0.985 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: pressed)
+    func oathGlassIconButton() -> some View {
+        oathGlassButton()
+            .buttonBorderShape(.circle)
+            .controlSize(.large)
+    }
+
+    @ViewBuilder func oathGlassChoice(selected: Bool) -> some View {
+        if selected {
+            oathGlassButton(prominent: true).tint(OathOnboardingColors.blue)
+        } else {
+            oathGlassButton().foregroundStyle(.primary)
+        }
     }
 }
 
 private struct OathActionStyle: ViewModifier {
     let appearance: OathActionAppearance
     let accent: Color?
-    let foreground: Color?
-    let borderShape: ButtonBorderShape
-    let controlSize: ControlSize
+    let role: ButtonRole?
 
     func body(content: Content) -> some View {
-        styledButton(content)
-            .controlSize(controlSize)
-            .buttonBorderShape(borderShape)
-            .oathFont(.body, weight: .medium)
+        if appearance == .text {
+            content.buttonStyle(.plain)
+                .font(.body.weight(.medium))
+                .foregroundStyle(role == .destructive ? Color.red : Color.secondary)
+        } else {
+            glassButton(content)
+                .controlSize(.extraLarge)
+                .buttonBorderShape(.capsule)
+                .fontWeight(.semibold)
+        }
     }
 
-    @ViewBuilder private func styledButton(_ content: Content) -> some View {
-        switch appearance {
-        case .primary:
-            content.buttonStyle(OathFilledButtonStyle(
-                surface: accent ?? OathOnboardingColors.blue,
-                foreground: foreground ?? .white,
-                borderShape: borderShape, controlSize: controlSize
-            ))
-        case .destructiveSecondary:
-            content.buttonStyle(OathFilledButtonStyle(
-                surface: .red, foreground: foreground ?? .white,
-                borderShape: borderShape, controlSize: controlSize
-            ))
-        case .secondary:
-            // Use Oath's white/charcoal palette, independent of wallet accents
-            // and the blue default tint supplied by OathBottomAction.
-            content.buttonStyle(OathFilledButtonStyle(
-                surface: Color(uiColor: OathSurfaceColors.card),
-                foreground: foreground ?? .primary,
-                borderShape: borderShape, controlSize: controlSize, isNeutral: true
-            ))
-        case .wallet:
-            content.buttonStyle(OathWalletActionStyle(
-                foreground: foreground ?? .white, borderShape: borderShape, controlSize: controlSize
-            ))
-        case .text:
-            // Preserve the welcome screen's quiet More Options treatment while
-            // retaining native control insets and the same extra-large height.
-            content.buttonStyle(.bordered).tint(.clear)
-                .foregroundStyle(foreground ?? .secondary)
+    @ViewBuilder private func glassButton(_ content: Content) -> some View {
+        if appearance == .secondary {
+            content.oathGlassButton()
+                .foregroundStyle(role == .destructive ? Color.red : Color.primary)
+        } else {
+            let destructive = appearance == .destructiveSecondary || role == .destructive
+            content.oathGlassButton(prominent: true)
+                .tint(destructive ? .red : accent ?? OathOnboardingColors.blue)
         }
     }
 }
@@ -418,17 +311,9 @@ private struct OathToolbarActionStyle: ViewModifier {
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
-        nativeButton(content)
+        content.oathGlassButton(prominent: true)
             .tint(isEnabled ? (role == .destructive ? .red : OathOnboardingColors.blue) : Color(uiColor: .systemGray3))
             .foregroundStyle(isEnabled ? Color.white : Color(uiColor: .secondaryLabel))
-    }
-
-    @ViewBuilder private func nativeButton(_ content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.buttonStyle(.glassProminent)
-        } else {
-            content.buttonStyle(.borderedProminent)
-        }
     }
 }
 
@@ -458,11 +343,8 @@ extension View {
     }
 
     func oathActionStyle(_ appearance: OathActionAppearance = .primary,
-                         accent: Color? = nil, foreground: Color? = nil,
-                         borderShape: ButtonBorderShape = .capsule,
-                         controlSize: ControlSize = .extraLarge) -> some View {
-        modifier(OathActionStyle(appearance: appearance, accent: accent, foreground: foreground,
-                                borderShape: borderShape, controlSize: controlSize))
+                         accent: Color? = nil, role: ButtonRole? = nil) -> some View {
+        modifier(OathActionStyle(appearance: appearance, accent: accent, role: role))
     }
 
     /// existingInset accounts for a form's padding instead of adding it twice.

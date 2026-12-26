@@ -90,6 +90,25 @@ enum CheckSwapConsent {
         CheckSwapRoute.rejects { try consent().validate(routed("1000", legCap: "4", firstFee: "5")) }
         CheckSwapRoute.rejects { try consent("1000").validate(routed("991", legCap: "10", firstFee: "5")) }
         CheckSwapRoute.rejects { try consent().validate(routed("1000", legCap: "10", firstFee: "5", encodeDifferentTerms: true)) }
+        let sol = CheckSwapChainMatrix.native(.init(id: 1_151_111_081_099_710, chain: .solana, family: "SVM",
+            nativeToken: .init(chainId: 1_151_111_081_099_710, address: "native", symbol: "SOL", name: "Solana",
+                               decimals: 9, logoURI: nil, verificationStatus: nil)))
+        let sender = CheckSwapChainMatrix.owner("SVM")
+        let bridge = OathSwapCheckout(.init(source: sol, destination: native, atomic: "1000000000",
+                                             accounts: .init(sender: sender, recipient: owner)))
+        func earlyConsent(_ tool: String) -> OathSwapConsent? {
+            let from = OathLiFiRoutes.Token(chainId: sol.network.id, address: "native", decimals: 9)
+            let q = OathLiFiQuote(tool: tool, action: .init(fromChainId: sol.network.id, toChainId: 1, fromToken: from,
+                toToken: .init(chainId: 1, address: "native", decimals: 18), fromAddress: sender, toAddress: owner,
+                fromAmount: bridge.atomic), estimate: .init(fromAmount: bridge.atomic, toAmount: "100", toAmountMin: "90",
+                approvalAddress: nil, feeCosts: nil, gasCosts: [.init(type: "SEND", amount: "135000", limit: nil, token: from)]),
+                transactionRequest: nil, executionType: nil)
+            return OathSwapConsent(order: bridge, route: q.previewRoute(), networks: [sol.network, native.network],
+                                   maximumDebit: nil, expiry: .now.advanced(by: .seconds(30)))
+        }
+        precondition(earlyConsent("mayan") == nil, "A gas hint cannot cover unmeasured Swift order rent")
+        precondition(earlyConsent("mayanFastMCTP") == nil, "Fast MCTP needs a measured ledger and escrow")
+        precondition(earlyConsent("other")?.legs.first?.cap == "540000")
         print("Passed direct and routed consent, Max total debit, payout floors, approval spenders, sealed terms and native fee caps.")
     }
 }

@@ -486,7 +486,7 @@ actor OathLiFiCatalog {
         switch error {
         case is SimulationFailure: .simulationFailed
         case OathSwapFailure.noRoute: .noRoute
-        case let issue as OathSwapRouteIssue where [.priceChanged, .simulationFailed, .liquidity, .noRoute].contains(issue): issue
+        case let issue as OathSwapRouteIssue where [.priceChanged, .priceImpactTooHigh, .simulationFailed, .liquidity, .noRoute].contains(issue): issue
         default: nil
         }
     }
@@ -734,6 +734,19 @@ actor OathLiFiCatalog {
         return quote
     }
 
+    /// Bypass the preview and in-flight quote caches after an unsigned Solana
+    /// simulation fails. Keep the normal token, address, input and floor checks.
+    func rebuildSolanaQuote(_ intent: OathLiFiIntent, rejected: OathLiFiQuote, pinnedTool: String?) async throws -> OathLiFiQuote {
+        guard intent.source.network.family == "SVM" else { throw OathSwapFailure.unsupported }
+        try await verifyNetworks(intent)
+        let tool = pinnedTool ?? rejected.tool
+        var query = intent.query + rejected.routingExclusions
+        if tool != "wrapper" {
+            query.append(.init(name: intent.source.network.id == intent.destination.network.id ? "allowExchanges" : "allowBridges", value: tool))
+        }
+        return try await builtQuote(intent, query: query, pinnedTool: tool)
+    }
+
     /// LI.FI prices each dependent transaction again when its funds arrive.
     func routeStep(_ body: Data?, intent: OathLiFiIntent, tool: String, originalAmount: String,
                    reviewing: Bool = false) async throws -> OathLiFiQuote {
@@ -883,7 +896,8 @@ actor OathLiFiCatalog {
         do { return try await builtQuote(intent, query: query, pinnedTool: pinnedTool) }
         catch {
             try Task.checkCancellation()
-            guard error is SimulationFailure || error as? OathSwapRouteIssue == .priceChanged else { throw error }
+            let issue = error as? OathSwapRouteIssue
+            guard error is SimulationFailure || issue == .priceChanged || issue == .priceImpactTooHigh else { throw error }
             OathDiagnostics.record(error, component: "swap", operation: "recover_quote", context: ["chain": intent.source.network.chain.id, "stage": "quote"])
             return try await buildRoutes(intent, query: query, pinnedTool: pinnedTool, initial: error)
         }
@@ -908,6 +922,7 @@ actor OathLiFiCatalog {
                 OathDiagnostics.record(OathSwapFailure.unsupported, component: "swap", operation: "verify_route_step",
                                        context: ["chain": intent.source.network.chain.id, "stage": "quote"])
             }
+            if initial as? OathSwapRouteIssue == .priceImpactTooHigh { throw initial }
             throw result.unavailableRoutes?.issue ?? Self.routeRejection(initial) ?? .noRoute
         }
         var best: OathLiFiQuote?, rejected = RejectedTools()
@@ -973,7 +988,8 @@ actor OathLiFiCatalog {
         if let pinnedTool, pinnedTool != "wrapper" { query.append(.init(name: sameChain ? "allowExchanges" : "allowBridges", value: pinnedTool)) }
         async let existing = filteredQuotes(intent, query: query, rejected: rejected, pinnedTool: pinnedTool)
         async let alternative = OathSwapProviderChoice.capture {
-            guard sameChain, pinnedTool == nil, let uniswap = self.uniswapQuote else { throw OathSwapFailure.noRoute }
+            guard sameChain, intent.source.network.family == "EVM", pinnedTool == nil,
+                  let uniswap = self.uniswapQuote else { throw OathSwapFailure.noRoute }
             return try await uniswap(intent, nil)
         }
         let (candidates, error) = try await existing
@@ -1198,7 +1214,17 @@ actor OathLiFiCatalog {
 
 /// The editor and its review sheet observe the same read-only quote. A result belongs to one exact draft.
 @MainActor @Observable final class OathSwapQuoteModel {
-    enum Phase { case loading, available(OathLiFiRoutes.Route), multipleSteps(OathLiFiRoutes.Route), unavailable, failed(OathSwapRouteIssue) }
+    enum Phase {
+        case loading, available(OathLiFiRoutes.Route), multipleSteps(OathLiFiRoutes.Route), unavailable, failed(OathSwapRouteIssue)
+
+        var missingAmountTitle: OathStringKey? {
+            switch self {
+            case .loading: .exploreLoading
+            case .unavailable, .failed: .sendFeeUnavailable
+            case .available, .multipleSteps: nil
+            }
+        }
+    }
     private var key: OathSwapReview.ID?
     private(set) var availableID: OathSwapReview.ID?
     private var value = Phase.loading
@@ -1286,9 +1312,12 @@ actor OathLiFiCatalog {
                 await load(review, networks: networks, catalog: catalog,
                            immediate: immediate || retrying, forceRefresh: forceRefresh || retrying)
             }
-            guard case .failed(let issue) = phase(for: review), issue.retriesAutomatically else { return }
+            // A price-impact rejection stays actionable while the visible
+            // editor checks for a better route at the normal quote interval.
+            guard case .failed(let issue) = phase(for: review),
+                  issue.retriesAutomatically || issue == .priceImpactTooHigh else { return }
             let failedGeneration = generation
-            if issue == .rateLimited { delay = .seconds(30) }
+            if issue == .rateLimited || issue == .priceImpactTooHigh { delay = .seconds(30) }
             do { try await Task.sleep(for: delay) } catch { return }
             guard generation == failedGeneration, !isComparing else { return }
             delay = min(delay * 2, .seconds(30))
@@ -1323,8 +1352,13 @@ actor OathLiFiCatalog {
         if availableID != review.id || !isFresh(for: review) {
             generation = request
             availableID = nil
+            // Avoid flashing an empty amount and hiding the recovery action
+            // on each background retry. Edits still start a new lookup.
+            switch phase(for: review) {
+            case .failed: break
+            default: value = .loading
+            }
             key = review.id
-            value = .loading
             updated = nil
         }
         do {
@@ -1347,7 +1381,9 @@ actor OathLiFiCatalog {
             guard !Task.isCancelled, requestID == request else { return }
             if availableID == nil || !isFresh(for: review) {
                 availableID = nil
-                value = .failed(.transport(error))
+                let issue = OathSwapRouteIssue.transport(error)
+                if issue == .priceImpactTooHigh { displayed = nil }
+                value = .failed(issue)
             }
         }
     }

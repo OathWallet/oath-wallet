@@ -41,6 +41,7 @@ public struct ArcSendPlan: Codable, Sendable, Equatable {
     public let requestedAmount:String, amount:String, assetBalance:String, nativeBalance:String
     public let nonce:UInt64, gasLimit:UInt64, maxFeePerGas:UInt64, maxPriorityFeePerGas:UInt64, blockHeight:UInt64
     public let createdAt:Date
+    public let pendingState: EVMSendPendingState?
     public static let maximumGas:UInt64 = 2_000_000
     public static let maximumFee:UInt64 = 1_000_000_000_000_000_000 // 1 USDC maximum authorization.
     // Validation establishes multiplication/subtraction bounds before these values are used.
@@ -50,7 +51,8 @@ public struct ArcSendPlan: Codable, Sendable, Equatable {
     public var value:String { reference == "native" ? amount:"0" }
     public init(network:ArcSendNetwork,sender:String,recipient:String,reference:String,decimals:Int,
                 requestedAmount:String,amount:String,assetBalance:String,nativeBalance:String,nonce:UInt64,
-                gasLimit:UInt64,maxFeePerGas:UInt64,maxPriorityFeePerGas:UInt64,blockHeight:UInt64,createdAt:Date = .now) {
+                gasLimit:UInt64,maxFeePerGas:UInt64,maxPriorityFeePerGas:UInt64,blockHeight:UInt64,createdAt:Date = .now,pendingState:EVMSendPendingState? = nil) {
+        self.pendingState = pendingState
         self.network=network;self.sender=sender;self.recipient=recipient;self.reference=reference;self.decimals=decimals
         self.requestedAmount=requestedAmount;self.amount=amount;self.assetBalance=assetBalance;self.nativeBalance=nativeBalance
         self.nonce=nonce;self.gasLimit=gasLimit;self.maxFeePerGas=maxFeePerGas;self.maxPriorityFeePerGas=maxPriorityFeePerGas
@@ -59,6 +61,11 @@ public struct ArcSendPlan: Codable, Sendable, Equatable {
     public func validate(now:Date = .now,checkAge:Bool=true) throws {
         guard createdAt.timeIntervalSince1970.isFinite,createdAt.timeIntervalSince1970>0 else { throw ArcSendError.malformed }
         if checkAge,!(-5...90).contains(now.timeIntervalSince(createdAt)) { throw ArcSendError.expired }
+        if let pendingState {
+            guard network == .mainnet, pendingState.confirmedNonce <= nonce,
+                  pendingState.reservations.allSatisfy({ $0.lastNonce < nonce }) else { throw ArcSendError.changed }
+            try pendingState.validate(network: .arc, sender: sender)
+        }
         guard try ArcIdentity.address(sender)==sender,try ArcIdentity.address(recipient)==recipient,
               sender != recipient,recipient != "0x"+String(repeating:"0",count:40),
               try ArcIdentity.reference(reference)==reference,(0...255).contains(decimals),nonce<UInt64.max,

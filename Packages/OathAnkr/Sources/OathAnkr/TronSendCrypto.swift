@@ -48,6 +48,11 @@ public enum TronSendCrypto {
     }
     static func number(_ tag:UInt64,_ n:UInt64) -> Data { n==0 ? Data():varint(tag<<3)+varint(n) }
     static func field(_ tag:UInt64,_ bytes:Data) -> Data { bytes.isEmpty ? Data():varint(tag<<3|2)+varint(UInt64(bytes.count))+bytes }
+    /// TRON identifies a transaction by its raw message, independent of signatures.
+    public static func transactionHash(_ plan: TronSendPlan) throws -> String {
+        hex(Data(SHA256.hash(data: try raw(plan))))
+    }
+
     public static func raw(_ plan:TronSendPlan) throws -> Data {
         let owner=try TronIdentity.bytes(plan.sender),to=try TronIdentity.bytes(plan.recipient)
         let type:UInt64,name:String,value:Data

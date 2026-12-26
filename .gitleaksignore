@@ -283,7 +283,7 @@ Packages/OathMarketData/Sources/OathMarketData/ExploreDataService.swift:generic-
 Packages/OathMarketData/Tests/OathMarketDataTests/ExploreRecoveryTests.swift:generic-api-key:159
 Packages/OathMarketData/Tests/OathMarketDataTests/ExploreRecoveryTests.swift:generic-api-key:163
 Packages/OathMarketData/Tests/OathMarketDataTests/ExploreRecoveryTests.swift:generic-api-key:188
-Tools/CheckSwapPreview.swift:generic-api-key:1034
+Tools/CheckSwapPreview.swift:generic-api-key:1070
 Tools/CheckVaultHandoff.swift:generic-api-key:38
 Tools/CheckWalletConnectDEXLive.cjs:generic-api-key:12
 Tools/CheckXrplLive.py:generic-api-key:34

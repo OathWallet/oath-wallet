@@ -47,14 +47,20 @@ authorization = editor[editor.index('    private func canAuthorize('):editor.ind
 assert all(check in authorization for check in ['maximumRequest == nil', 'key.id == item.id', 'result.key == key',
                                                'result.generation == quote.generation', 'result.attempt == fundingAttempt'])
 assert 'presented.adjustingMaximum(to: accountReview)' in editor
-assert 'canContinue: quote.canOpenReview(for: item) && issue == nil' in editor
+assert 'canContinue: quote.canOpenReview(for: item) && issue == nil && canContinue' in editor
+assert 'item.allowsCheckout(usesMaximum: usesMaximum, preparedAmount: preparedAmount)' in editor
+assert 'usesMaximum ? nil : preparation(for: item, refresh: true)' in editor
+assert '!usesMaximum || maximumCandidate != nil' in funding_task
 footer = sheet[sheet.index('    private var footer:'):sheet.index('    var body: some View')]
 assert 'beginQuoted()' in footer and '.sendChecking' not in footer
 assert 'working || !canContinue || (notice ?? blockingNotice) != nil' in footer
 assert 'saved.matches(order)' in funding and 'check(saved.plan' in funding
 assert 'case .feeReserve: .sendMax' in editor and 'if notice == .feeReserve' in editor
 assert 'maximumReprices < 2' in editor and 'maximumRequest = work.order' in editor
+assert 'maximumError = issue.afterMaximumRetries' in editor and 'maximumError = .message(.sendFeeEstimateFailed)' not in editor
+assert 'case .message(.wcQuoteUpdated): .message(.swapReceiptQuoteChanged)' in editor
 signer = (root / 'OathAtmosphere/Swap/OathSwapSigner.swift').read_text()
+assert 'latest.bridgeAccountRent == review.bridgeAccountRent' in signer
 assert 'reviewed.plan.swapFeeBudget(' not in signer, 'A simulated swap must reserve its actual buffered fee'
 funding = (root / 'OathAtmosphere/Swap/OathSwapFunding.swift').read_text()
 assert 'upTo: ceiling' in funding and 'OathSwapBudget.minimum(funds.asset, inputLimit ?? funds.asset)' in funding

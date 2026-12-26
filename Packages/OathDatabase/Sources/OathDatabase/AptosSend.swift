@@ -13,8 +13,7 @@ extension OathDatabase {
             return try Bool.fetchOne(db,sql:"SELECT EXISTS(SELECT 1 FROM aptosSync WHERE accountID=? AND ledgerVersion>=? AND failure IS NULL)",arguments:[send.accountID,version]) == true
         }
     }
-    /// Reserve the source across duplicate imports. Sequence numbers and balance
-    /// spending are serialized; independent quote reads may run concurrently.
+    /// Reserve the reviewed sequence across duplicate imports, including transactions awaiting finality.
     public func queueAptosSend(sendID:String,plan:AptosSendPlan) async throws {
         try plan.validate();guard plan.network == .mainnet else { throw AptosSendError.wrongNetwork }
         try await storageWrite { db in
@@ -23,8 +22,7 @@ extension OathDatabase {
                   try AptosIdentity.address(account.address)==plan.sender,
                   let asset=try AssetRecord.fetchOne(db,key:send.assetID),asset.networkID=="aptos",asset.reference==plan.reference,asset.decimals==plan.decimals,
                   send.recipient==plan.recipient,send.amountAtomic==String(plan.amount) else { throw AptosSendError.changed }
-            let others=try SendRecord.fetchAll(db,sql:"SELECT * FROM sends WHERE networkID='aptos' AND state IN ('queued','signed','broadcast')")
-            guard try !others.contains(where:{try AptosIdentity.address($0.senderAddress)==plan.sender}) else { throw AptosSendError.busy }
+            try PendingSendChecks.aptos(db, plan)
             try db.execute(sql:"INSERT INTO aptosSendPlans(sendID,plan) VALUES(?,?)",arguments:[sendID,try JSONEncoder().encode(plan)])
             send.state="queued";send.updatedAt=Date.now.timeIntervalSince1970;try send.update(db)
         }

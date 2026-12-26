@@ -330,6 +330,13 @@ struct OathSwapReview: Identifiable, Sendable {
     var isBridge: Bool { source.network.id != destination.network.id }
     var title: OathStringKey { isBridge ? .swapReviewBridge : .wcReviewSwap }
 
+    /// Max starts at a provisional ceiling. Only the exact, fully funded amount
+    /// on screen may enter authentication, including after a quote refresh.
+    func allowsCheckout(usesMaximum: Bool, preparedAmount: String?) -> Bool {
+        guard let preparedAmount else { return !usesMaximum }
+        return preparedAmount == atomic
+    }
+
     /// A fee adjustment may update the amount on an open Max review for the same accounts and assets.
     func adjustingMaximum(to current: Self?) -> Self {
         guard let current, let accounts, current.accounts == accounts,
@@ -476,6 +483,7 @@ struct OathSwapReviewAmount: Equatable {
 /// wallet addresses, amounts or arbitrary third-party text.
 enum OathSwapRouteIssue: Error, Hashable {
     case noRoute, unsupportedNetwork, multipleSteps, seiAccountUnlinked, stellarSenderUnfunded, liquidity, tooLow, tooHigh, unsupportedRecipient, priceChanged, simulationFailed, timedOut, rateLimited, offline, unavailable
+    case priceImpactTooHigh
     case minimumAmountUSD(String)
     case unsupportedProviderNetwork(network: String, provider: String)
     case unsupportedBridge(provider: String)
@@ -506,7 +514,18 @@ enum OathSwapRouteIssue: Error, Hashable {
     struct Reasons: Decodable, Sendable {
         struct Tool: Decodable { let code: String?; let message: String? }
         struct Path: Decodable { let subpaths: [String: [Tool]]? }
-        struct Filter: Decodable { let reason: String? }
+        struct Filter: Decodable {
+            let reason: String?
+
+            // LI.FI also reports this filter as prose without a tool error code.
+            // Match only the rejection category. No amounts or text from a
+            // discarded route can become quote terms or user-facing copy.
+            var exceedsPriceImpactLimit: Bool {
+                guard let reason, reason.utf8.count <= 256 else { return false }
+                return reason.hasPrefix("Price impact of ") && reason.contains("% (in ") &&
+                    reason.contains(") is higher than the max allowed ") && reason.hasSuffix("%")
+            }
+        }
         let failed: [Path]?
         let filteredOut: [Filter]?
 
@@ -536,7 +555,8 @@ enum OathSwapRouteIssue: Error, Hashable {
                         case "DIFFERENT_RECIPIENT_NOT_SUPPORTED": reasons.insert(.unsupportedRecipient)
                         case "TOOL_TIMEOUT": reasons.insert(.timedOut)
                         case "RATE_LIMIT_EXCEEDED": reasons.insert(.rateLimited)
-                        case "PRICE_IMPACT_TOO_HIGH", "CANNOT_GUARANTEE_MIN_AMOUNT": reasons.insert(.priceChanged)
+                        case "PRICE_IMPACT_TOO_HIGH": reasons.insert(.priceImpactTooHigh)
+                        case "CANNOT_GUARANTEE_MIN_AMOUNT": reasons.insert(.priceChanged)
                         case "RPC_ERROR": reasons.insert(.unavailable)
                         case "TOOL_SPECIFIC_ERROR" where tool.message?.hasPrefix("Temporary swap limits: minimum swap amount is") == true:
                             reasons.insert(.tooLow)
@@ -556,12 +576,16 @@ enum OathSwapRouteIssue: Error, Hashable {
                 }
             }
             for item in (filteredOut ?? []).prefix(32) {
+                if item.exceedsPriceImpactLimit { reasons.insert(.priceImpactTooHigh) }
                 if item.reason?.hasPrefix("The source or destination wallet is not linked to the original SEI address") == true {
                     reasons.insert(.seiAccountUnlinked)
                 }
                 let code = item.reason?.prefix(64).split(separator: ":", maxSplits: 1).first
                 if code == "ROUTE_SLIPPAGE_FLOOR_UNREACHABLE" { reasons.insert(.priceChanged) }
             }
+            // An actual route rejected for price impact explains the missing
+            // payout even when unrelated exchanges also failed or were disabled.
+            if reasons.contains(.priceImpactTooHigh) { return .priceImpactTooHigh }
             // Provider failures are not evidence that a supported pair has no route.
             if hasUnknownFailure { return .unavailable }
             if reasons.count > 1 {

@@ -223,6 +223,7 @@ struct OathChainActivityScreen: View {
             OathEmptyState(title: strings.text(.historyNoResults), systemImage: "line.3.horizontal.decrease.circle",
                            description: strings.text(.historyNoResultsDetail)) {
                 OathButton(strings.text(.historyResetFilters)) { filters.wrappedValue = .init() }
+                    .buttonStyle(.borderless)
             }
         } else if !searchText.isEmpty {
             OathEmptyState(strings.text(.noSearchResults), systemImage: "magnifyingglass",
@@ -237,6 +238,7 @@ struct OathChainActivityScreen: View {
     @ViewBuilder private var pagingContent: some View {
         if model.failed {
             OathButton(strings.text(.tryAgain)) { model.loadMoreOrRetry() }
+                .buttonStyle(.borderless)
                 .oathFont(.body, weight: .medium)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .accessibilityIdentifier("chain.activity.more")
@@ -264,11 +266,12 @@ struct OathChainActivityScreen: View {
                         HStack(spacing: 6) { Text(title); Image(systemName: "xmark").imageScale(.small) }
                             .oathFont(.caption, weight: .medium)
                     }
-                    .buttonStyle(.bordered).buttonBorderShape(.capsule)
+                    .oathGlassButton().buttonBorderShape(.capsule)
                     .oathNeutralControl()
                     .accessibilityLabel(strings.format(.historyRemoveFilter, title))
                 }
                 OathButton(strings.text(.historyResetFilters)) { filters.wrappedValue = .init() }
+                    .buttonStyle(.borderless)
                     .oathFont(.caption, weight: .medium).frame(minHeight: 44)
                     .oathNeutralControl()
             }.padding(.horizontal, 20)

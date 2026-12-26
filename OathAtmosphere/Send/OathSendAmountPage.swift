@@ -153,9 +153,7 @@ struct OathSendAmountPage: View {
                             .frame(height: 1)
                     }
             }.oathFont(.subheadline, weight: .medium)
-                .padding(.horizontal, 16).padding(.vertical, 10)
-                .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 24))
-        }.buttonStyle(.plain).oathNeutralControl()
+        }.oathGlassButton().controlSize(.large).oathNeutralControl()
             .disabled(reviewing || checkingClosure)
             .accessibilityLabel(strings.text(detail.title))
             .accessibilityValue(detail.value)
@@ -231,9 +229,7 @@ struct OathSendAmountPage: View {
                     if model.canUseFiat {
                         OathButton(feedback: .selection) { model.switchUnit(locale: strings.language.locale) } label: {
                             Image(systemName: "arrow.up.arrow.down").font(.body.weight(.medium))
-                                .frame(width: 44, height: 44)
-                                .background(Color(uiColor: .secondarySystemBackground), in: Circle())
-                        }.buttonStyle(.plain).oathNeutralControl()
+                        }.oathGlassIconButton().oathNeutralControl()
                             .accessibilityLabel(strings.text(.sendSwitchUnit))
                             .accessibilityIdentifier("send.amount.switchUnit")
                     }
@@ -272,11 +268,7 @@ struct OathSendAmountPage: View {
                     .oathFont(.subheadline, weight: .medium)
                     .foregroundStyle(Color(uiColor: .secondaryLabel))
                     .fixedSize(horizontal: true, vertical: true)
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .frame(minHeight: OathInputMetrics.minimumContentHeight)
-                    .background(Color.primary.opacity(0.07))
-                    .clipShape(.rect(cornerRadius: OathInputMetrics.actionCornerRadius))
-            }.buttonStyle(.plain)
+            }.oathGlassButton().controlSize(.large)
                 .overlay { if checkingClosure { ProgressView().accessibilityLabel(strings.text(.sendLoadingFee)) } }
                 .disabled(model.holding?.amountAtomic == nil || model.failed || reviewing || checkingClosure)
                 .accessibilityIdentifier("send.max")

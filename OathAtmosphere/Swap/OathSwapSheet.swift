@@ -296,6 +296,7 @@ struct OathSwapSheet: View {
                         try await submission.start(digits: digits, reason: reason) {
                             guard visible, !interrupted, pending?.work === submission.work else { throw CancellationError() }
                             OathSwapTiming.mark("Sheet dismissal requested", submission.work.order.id)
+                            session.swapActivity.followHandoff(submission.id)
                             if submission.consent == nil { didPrepare() } else { didHandoff() }
                         }
                         submission.work.claimed = false
@@ -359,6 +360,7 @@ struct OathSwapSheet: View {
                         try await submission.start(digits: digits, reason: reason) {
                             guard visible, !interrupted, pinned?.order.id == selection.order.id else { throw CancellationError() }
                             OathSwapTiming.mark("Sheet dismissal requested", selection.order.id)
+                            session.swapActivity.followHandoff(submission.id)
                             didHandoff()
                         }
                     } catch {
@@ -373,6 +375,17 @@ struct OathSwapSheet: View {
     }
 }
 
+private extension OathSwapCheckout {
+    @MainActor func feeAddress(for notice: OathSwapNotice?, session: OathWalletSession) -> OathWalletAddress? {
+        // A later bridge step can need gas on a different network. Never
+        // suggest depositing that asset at the first leg's address.
+        guard let deposit = notice?.nativeDeposit(source: source.network), deposit.network == source.network.chain.name,
+              let snapshot = session.portfolio, snapshot.wallet.id == sender.walletID,
+              let account = snapshot.accounts.first(where: { $0.id == sender.id && $0.address == sender.address }) else { return nil }
+        return OathReceiveAsset.feeAddress(for: account, address: account.address, in: snapshot)
+    }
+}
+
 /// Immutable consent and activity identity outlive the sheet and any subsequent editor changes.
 @MainActor private struct OathSwapSubmission {
     let selection: OathReviewedSwap
@@ -383,7 +396,7 @@ struct OathSwapSheet: View {
     var consentExpiry: ContinuousClock.Instant? = nil
 
     private var routeID: String? { selection.routeDraft?.terms.id.uuidString }
-    private var id: String { routeID ?? selection.first.id }
+    var id: String { routeID ?? selection.first.id }
 
     private func checkConsent() throws {
         try Task.checkCancellation()
@@ -487,12 +500,8 @@ struct OathSwapSheet: View {
             receipt: .init(status: status, details: details, payout: nil, startedAt: started,
                 settledAt: status.isTerminal ? Date.now.timeIntervalSince1970 : nil, payWasSent: false),
             orders: [], createdAt: started)
-        var feeAddress: OathWalletAddress?
-        if status == .feeRequired, let portfolio = session.portfolio,
-           let account = portfolio.accounts.first(where: { $0.id == order.sender.id }) {
-            feeAddress = OathReceiveAsset.feeAddress(for: account, address: account.address, in: portfolio)
-        }
-        session.swapActivity.handoff(item, review: review, notice: notice, feeAddress: feeAddress)
+        session.swapActivity.handoff(item, review: review, notice: notice,
+                                     feeAddress: order.feeAddress(for: notice, session: session))
     }
 }
 
@@ -506,7 +515,7 @@ struct OathSwapSheet: View {
     let session: OathWalletSession
     let generation, visit: UUID
 
-    private var id: String { "preparing-" + work.order.id.uuidString }
+    var id: String { "preparing-" + work.order.id.uuidString }
     private func checkSession() throws {
         try Task.checkCancellation()
         guard session.sendSessionGeneration == generation, session.foregroundVisit == visit,
@@ -559,7 +568,9 @@ struct OathSwapSheet: View {
         let submission = OathSwapSubmission(selection: selection, review: adjusted, details: receipt,
             session: session, sessionGeneration: generation, foregroundVisit: visit, consentExpiry: consent?.expiry)
         try await session.vault.withValidatedSwap(grant, selection: selection) { seal in
-            try await submission.submitValidated(seal: seal, reason: reason, started: started) { session.swapActivity.removePreparation(id) }
+            try await submission.submitValidated(seal: seal, reason: reason, started: started) {
+                session.swapActivity.removePreparation(id, replacingWith: submission.id)
+            }
         }
     }
 
@@ -577,7 +588,8 @@ struct OathSwapSheet: View {
             receipt: .init(status: status, details: details, payout: nil, startedAt: started,
                            settledAt: status.isTerminal ? Date.now.timeIntervalSince1970 : nil, payWasSent: false),
             orders: [], createdAt: started)
-        session.swapActivity.handoff(item, review: review, notice: notice)
+        session.swapActivity.handoff(item, review: review, notice: notice,
+                                     feeAddress: work.order.feeAddress(for: notice, session: session))
     }
 }
 
@@ -652,7 +664,8 @@ struct OathSwapPayoutSummary: View {
                     .frame(minHeight: 44)
                 }
                 .accessibilityIdentifier("swap.review.minimum")
-                let fee = maximumFee ?? OathSwapReview.networkFeeUSD(route?.gasCostUSD, locale: strings.language.locale)
+                let needsRent = route?.steps.first?.quotedTerms?.requiresBridgeRentCheck(on: review.source.network) == true
+                let fee = maximumFee ?? (needsRent ? nil : OathSwapReview.networkFeeUSD(route?.gasCostUSD, locale: strings.language.locale))
                     ?? strings.text(preparing ? .sendLoadingFee : .sendFeeUnavailable)
                 valueRow { detailLabel(.transactionNetworkFee) } value: {
                     Text(verbatim: fee)

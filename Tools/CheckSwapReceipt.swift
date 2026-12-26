@@ -47,6 +47,8 @@ import OathDatabase
             let fallback = value.action(hasHistory: false, canReceiveFee: false, canReview: false, canViewFunds: false)
             check([.close, .checkStatus].contains(fallback), "No recovery button without a real destination")
         }
+        check(receipt(.feeRequired).action(hasHistory: false, canReceiveFee: false, canReview: true, canViewFunds: false) == .review,
+              "An unsigned fee failure with no deposit address offers fresh review instead of polling an absent transaction")
         for state in [OathSwapReceiptStatus.submitting, .submitted, .pending, .delivery, .feeRequired, .unavailable, .quoteChanged] {
             check(receipt(state).hero?.atomic == "5000000", "Keep the estimate during a recoverable wait")
             check(receipt(state).hero?.estimated == true, "Pending estimate is not an executed payout")

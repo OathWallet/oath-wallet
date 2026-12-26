@@ -124,6 +124,7 @@ struct OathAssetFilterSheet: View {
                         Text(strings.text(.assetFilterSaveFailed)).foregroundStyle(.red)
                             .accessibilityIdentifier("assets.filter.saveError")
                         OathButton(strings.text(.tryAgain)) { filters.retry() }
+                            .buttonStyle(.borderless)
                             .accessibilityIdentifier("assets.filter.retry")
                     }
                 }
@@ -309,22 +310,12 @@ struct OathAssetsFilterButton: View {
             .accessibilityIdentifier("home.assetFilters")
     }
 
-    @ViewBuilder private var control: some View {
-        if #available(iOS 26, *) {
-            button.glassEffect(.regular.interactive(isEnabled), in: .circle)
-        } else {
-            button
-        }
-    }
-
-    private var button: some View {
+    private var control: some View {
         OathButton(action: action) {
             Image(systemName: "line.3.horizontal.decrease")
                 .font(.body)
                 .imageScale(.large)
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .oathGlassIconButton()
     }
 }

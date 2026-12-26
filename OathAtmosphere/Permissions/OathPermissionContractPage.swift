@@ -81,8 +81,8 @@ struct OathPermissionContractPage:View {
                     HStack {
                         Text(strings.text(.permissionRemove))
                         if revokeAction.pending.contains(found.id) || pending(found) { ProgressView() }
-                    }.frame(minHeight:44)
-                }.buttonStyle(.bordered).buttonBorderShape(.capsule)
+                    }
+                }.oathGlassButton().controlSize(.large).buttonBorderShape(.capsule)
                 .disabled(!OathPermissionBatchCoordinator.shared.canStart || pending(found) || !session.isUnlocked ||
                           session.wallets.first(where:{$0.id == model.walletID})?.kind == "watchOnly")
             }

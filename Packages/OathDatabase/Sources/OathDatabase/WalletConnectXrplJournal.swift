@@ -65,15 +65,12 @@ extension OathDatabase {
                   account.networkID == "xrpl", account.derivationPath != "xrpl-multisig-v1",
                   try XrplIdentity.address(account.address) == plan.request.account,
                   try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM wallets WHERE id=? AND deletedAt IS NULL)", arguments: [walletID]) == true else { throw XrplSendError.wrongOwner }
-            // Reserve the account while exact signed bytes await execution.
-            guard try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectXrplSubmissions WHERE state IN ('signed','unknown','accepted')") ?? 0 < 32,
-                  try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectXrplSubmissions WHERE source=? AND chain=? AND state IN ('signed','unknown','accepted')", arguments: [plan.transaction["Account"].string!, plan.request.network.walletConnectChain]) == 0 else { throw XrplSendError.busy }
-            if plan.request.network == .mainnet {
-                let sends = try SendRecord.fetchAll(db, sql: "SELECT * FROM sends WHERE networkID='xrpl' AND state IN ('queued','signed','broadcast')")
-                guard try !sends.contains(where: { try XrplIdentity.address($0.senderAddress) == plan.transaction["Account"].string }) else { throw XrplSendError.busy }
-            }
+            guard try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectXrplSubmissions WHERE state IN ('signed','unknown','accepted')") ?? 0 < 32 else { throw XrplSendError.busy }
+            guard let source = plan.transaction["Account"].string, let sequence = plan.transaction["Sequence"].integer
+            else { throw XrplSendError.changed }
+            try PendingSendChecks.xrpl(db, sender: source, chain: plan.request.network.walletConnectChain, sequence: sequence)
             let record = WalletConnectXrplSubmission(id:id, walletID:walletID, accountID:accountID,
-                chain:plan.request.network.walletConnectChain, owner:plan.request.account, source:plan.transaction["Account"].string!, fingerprint:plan.request.fingerprint,
+                chain:plan.request.network.walletConnectChain, owner:plan.request.account, source:source, fingerprint:plan.request.fingerprint,
                 hash:signed.hash, planData:planData, signedData:signedData, createdAt:Date.now.timeIntervalSince1970, state:"signed")
             try record.insert(db); return record
         }

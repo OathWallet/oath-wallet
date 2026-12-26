@@ -1,6 +1,6 @@
 # Security model — 4.1.14 (98)
 
-Latest release source: [5.1.4 (114)](../releases/5.1.4.md). The sections below record the scope of the original 4.1.14 source review.
+Latest release source: [5.1.5 (115)](../releases/5.1.5.md). The sections below record the scope of the original 4.1.14 source review.
 
 
 Oath Wallet keeps recovery input and signing credentials in its protected local vault. Optional encrypted iCloud backups, deliberate exports and WalletConnect requests have separate user-controlled boundaries.

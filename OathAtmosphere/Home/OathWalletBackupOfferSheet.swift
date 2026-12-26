@@ -2,7 +2,7 @@ import SwiftUI
 import OathDatabase
 
 /// The offer and each destination stay bound to the wallet that opened the sheet.
-struct OathWalletBackupOfferSheet: View {
+struct OathWalletBackupOfferSheet: View, Equatable {
     let walletID: String
     let offer: WalletBackupOffer
     let cloudStatus: WalletCloudBackupStatus?
@@ -15,6 +15,13 @@ struct OathWalletBackupOfferSheet: View {
     @State private var recovery: OathRecoveryPhraseModel
 
     private enum Step: Hashable { case choices, password, progress, manual }
+
+    // Home publishes prices and history while this sheet is open. Only the
+    // inputs below belong to the parent. State and environment stay live.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.session === rhs.session && lhs.walletID == rhs.walletID &&
+            lhs.offer == rhs.offer && lhs.cloudStatus == rhs.cloudStatus
+    }
 
     init(walletID: String, offer: WalletBackupOffer, cloudStatus: WalletCloudBackupStatus?, session: OathWalletSession) {
         self.walletID = walletID
@@ -57,7 +64,6 @@ struct OathWalletBackupOfferSheet: View {
         } actions: {
             if current { actions }
         }
-        .presentationBackground(Color(uiColor: OathSurfaceColors.groupedCanvas))
         .interactiveDismissDisabled(cloud.preparing)
         .disabled(!current)
         .task(id: cloudOpen) {
@@ -219,7 +225,8 @@ struct OathBackupPageLayout<Content: View & SendableMetatype, Actions: View>: Vi
 
     var body: some View {
         OathContentSizedSheet(contentID: contentID, avoidsKeyboard: avoidsKeyboard, navigation: navigation,
-                              opaqueBackground: true, bottomActionHeight: showsActions ? footerHeight : 0) {
+                              opaqueBackground: true, bottomActionHeight: showsActions ? footerHeight : 0,
+                              tracksIntrinsicHeight: true) {
             // Fade the incoming step without keeping the outgoing password
             // or recovery view around while UIKit animates the fitted height.
             content()

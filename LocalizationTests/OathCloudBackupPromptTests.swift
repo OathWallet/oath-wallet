@@ -1,8 +1,101 @@
 import XCTest
 import SwiftUI
+import OathDatabase
 @testable import OathAtmosphere
 
 @MainActor final class OathCloudBackupPromptTests: XCTestCase {
+    #if DEBUG && targetEnvironment(simulator)
+    @Observable final class HomeGate {
+        var ready = false
+    }
+
+    private struct HomeHarness: View {
+        let gate: HomeGate
+        let session: OathWalletSession
+        let settings: OathAppSettings
+
+        var body: some View {
+            OathHomeScreen(profile: session.displayedProfile, session: session, settings: settings,
+                           lockCoverHidden: gate.ready)
+                .environment(settings)
+                .environment(\.scenePhase, .active)
+                .oathLanguage(.english)
+        }
+    }
+
+    func testActiveHomeClaimsAndPresentsEachEligibleWalletOnce() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let db = try await makeTestDatabase()
+        for offer in [WalletBackupOffer.cloudOrManual, .cloudOnly] {
+            let id = UUID()
+            try await db.importWalletIfNeeded(.init(id: id.uuidString, name: "Fixture",
+                kind: offer == .cloudOnly ? "imported" : "hd", vaultReference: id.uuidString,
+                createdAt: 1, pendingBackupOffer: offer), accounts: [])
+            let session = try await OathWalletSession.scrollFixtureSession(database: db, walletID: id)
+            let gate = HomeGate()
+            let previous = scene.windows.first(where: \.isKeyWindow)
+            let window = UIWindow(windowScene: scene)
+            let root = UIHostingController(rootView: HomeHarness(gate: gate, session: session, settings: OathAppSettings()))
+            window.rootViewController = root
+            window.makeKeyAndVisible()
+            defer {
+                root.dismiss(animated: false)
+                window.isHidden = true
+                window.rootViewController = nil
+                previous?.makeKey()
+            }
+            try await waitUntil("Home mounted before accepting a reminder") {
+                root.viewIfLoaded?.layer.presentation() != nil && root.transitionCoordinator == nil
+            }
+            let before = try await db.wallets()
+            XCTAssertEqual(before.first { $0.id == id.uuidString }?.pendingBackupOffer, offer)
+            XCTAssertNil(root.presentedViewController)
+            let start = ContinuousClock.now
+            var last = start
+            var longestGap = Duration.zero
+            var afterLayoutGap = Duration.zero
+            var appeared: Duration?
+            gate.ready = true
+            try await waitUntil("Home presents the fitted backup chooser without a wallet switch") {
+                let now = ContinuousClock.now
+                longestGap = max(longestGap, last.duration(to: now))
+                if appeared != nil { afterLayoutGap = max(afterLayoutGap, last.duration(to: now)) }
+                last = now
+                guard let host = root.presentedViewController, let scroll = host.view.findBackupScroll(),
+                      scroll.contentSize.height > 0 else { return false }
+                if appeared == nil { appeared = start.duration(to: now) }
+                return host.transitionCoordinator == nil && abs(scroll.backupViewportHeight - scroll.contentSize.height) < 12
+            }
+            let elapsed = try XCTUnwrap(appeared)
+            // Sampling intervals include host scheduling. Keep them separate
+            // from the latency to first layout and from rendered frame times.
+            print("Mounted Home backup \(offer) reached layout after \(elapsed), longest main actor sampling interval \(longestGap), after layout \(afterLayoutGap)")
+            let host = try XCTUnwrap(root.presentedViewController)
+            XCTAssertEqual(host.findBackupNavigation()?.topViewController?.navigationItem.rightBarButtonItem?.accessibilityIdentifier,
+                           "home.backupOffer.close")
+            let after = try await db.wallets()
+            let claimed = try XCTUnwrap(after.first { $0.id == id.uuidString })
+            XCTAssertNil(claimed.pendingBackupOffer)
+            XCTAssertNil(host.presentedViewController)
+            last = .now
+            var dismissalGap = Duration.zero
+            host.dismiss(animated: true)
+            try await waitUntil("Home returns after the backup offer") {
+                let now = ContinuousClock.now
+                dismissalGap = max(dismissalGap, last.duration(to: now))
+                last = now
+                return root.presentedViewController == nil
+            }
+            print("Mounted Home backup \(offer) longest dismissal sampling interval \(dismissalGap)")
+            gate.ready = false
+            try await Task.sleep(for: .milliseconds(50))
+            gate.ready = true
+            try await Task.sleep(for: .milliseconds(300))
+            XCTAssertNil(root.presentedViewController, "Stale wallet metadata must not repeat the offer")
+        }
+    }
+    #endif
+
     private struct PromptHarness: View {
         @State private var started = false
         let submitted: (String) -> Void
@@ -166,20 +259,37 @@ import SwiftUI
         let recovery = OathRecoveryPhraseModel(walletID: UUID().uuidString, reader: session.vault)
         let state = OfferFixture()
         let pages = OfferHarness(state: state, session: session, recovery: recovery)
+        var appearances = 0
         let root = UIHostingController(rootView: Color.clear.sheet(isPresented: .constant(true)) {
-            pages.presentationBackground(Color(uiColor: OathSurfaceColors.groupedCanvas))
+            pages.onAppear { appearances += 1 }
         })
         window.rootViewController = root
+        // Report host timing separately from UIKit's animation duration.
+        // Timing varies with the test host, so assert identity and motion below.
+        let start = ContinuousClock.now
+        var last = start
+        var longestGap = Duration.zero
+        func sample() {
+            let now = ContinuousClock.now
+            longestGap = max(longestGap, last.duration(to: now))
+            last = now
+        }
         window.makeKeyAndVisible()
         defer { root.dismiss(animated: false); window.isHidden = true; oldKey?.makeKey() }
-        try await waitUntil("SwiftUI presents the backup sheet") { root.presentedViewController != nil }
+        try await waitUntil("SwiftUI presents the backup sheet") {
+            sample()
+            return root.presentedViewController != nil
+        }
+        let presentationDelay = start.duration(to: last)
         let host = try XCTUnwrap(root.presentedViewController)
         try await waitUntil("compact chooser without a footer") {
+            sample()
             guard let scroll = host.view.findBackupScroll() else { return false }
             guard host.sheetPresentationController?.selectedDetentIdentifier?.rawValue == "oath.content" else { return false }
             return host.transitionCoordinator == nil && scroll.contentSize.height > 0 &&
                 abs(scroll.backupViewportHeight - scroll.contentSize.height) < 12 && host.view.bounds.height < window.bounds.height * 0.7
         }
+        print("Backup presentation began after \(presentationDelay), longest main actor sampling interval \(longestGap)")
         let cloudOnlyHeight = host.view.bounds.height
         state.includesManual = true
         try await waitUntil("second backup option grows the chooser to fit") {
@@ -208,6 +318,7 @@ import SwiftUI
                 nav.topViewController?.navigationItem.leftBarButtonItem == nil &&
                 abs(host.view.bounds.height - rootHeight) < 2
         }
+        XCTAssertEqual(appearances, 1, "Changing steps must not remount the backup sheet")
         print("In-place backup heights (points): iCloud only \(cloudOnlyHeight), both options \(rootHeight), warning \(warningHeight), back \(host.view.bounds.height)")
     }
 

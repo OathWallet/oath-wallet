@@ -93,6 +93,21 @@ import OathAnkr
                         return "15"
                     }
                     try require(maximum == (isNative ? "980" : "998") && reviewed.last == maximum, family + " reviewed exact amount")
+                    if !isNative {
+                        let expensive: [String: Any] = ["included": false, "amount": "999", "token": nativeToken]
+                        let alternative = try await OathSwapMaximum.quoted(source: source, funds: funds) { amount in
+                            try priced(amount, charges: [expensive])
+                        } checkedFee: { amount, _ in
+                            ("15", try priced(amount, charges: []))
+                        }
+                        try require(alternative == funds.asset, family + " discarded a funded token alternative")
+                        do {
+                            _ = try await OathSwapMaximum.quoted(source: source, funds: funds) { amount in
+                                try priced(amount, charges: [expensive])
+                            } fundingFee: { _, _ in "15" }
+                            throw Failure(message: family + " ignored an unaffordable native surcharge")
+                        } catch SendFeeFundingError.insufficientNativeBalance {}
+                    }
                     if family == "MVM", isNative {
                         var checkedAmounts: [String] = []
                         let bounded = try await OathSwapMaximum.quoted(source: source, funds: funds) { amount in
@@ -145,6 +160,15 @@ import OathAnkr
 
     static func main() async throws {
         try await budgetCases()
+        try await solanaBridge()
+        try await solanaBridge(balanceChanges: 4)
+        do {
+            try await solanaBridge(balanceChanges: OathSwapMaximum.attemptLimit)
+            throw Failure(message: "Max kept quoting after the retry limit")
+        } catch let shortfall as SolanaSwapFundingShortfall {
+            try require(shortfall.reason == .amount, "Changing balance must never unlock an unreviewed amount")
+        }
+        try await mayanBridges()
         try await bitcoinConstructionShortfall()
         try await smallNativeBalances()
         try require(try OathSwapBudget.scale("1000000000001", from: 18, to: 6, roundUp: true) == "2", "gas rounds up")
@@ -196,6 +220,281 @@ import OathAnkr
             throw Failure(message: "cancelled Max")
         } catch is CancellationError {}
         print("Swap Max host regressions passed for all six source families, native and token fees, precision, requotes and cancellation.")
+    }
+
+
+    private static func insufficientTransfer(owner: String, amount: UInt64, available: UInt64) -> SolanaJSON {
+        let system = SolanaSendCrypto.system
+        let transfer = SolanaJSON.object(["programId": .string(system), "parsed": .object([
+            "type": .string("transfer"), "info": .object(["source": .string(owner), "lamports": .number(String(amount))])])])
+        return .object(["context": .object(["slot": .number("10")]), "value": .object([
+            "err": .object(["InstructionError": .array([.number("0"), .object(["Custom": .number("1")])])]),
+            "innerInstructions": .array([.object(["index": .number("0"), "instructions": .array([transfer])])]),
+            "logs": .array([.string("Program \(system) invoke [2]"),
+                            .string("Transfer: insufficient lamports \(available), need \(amount)"),
+                            .string("Program \(system) failed: custom program error: 0x1")])])])
+    }
+
+    /// Uses the real swap calculator and Solana RPC decoder with an unsigned local transaction.
+    /// Wrapping SOL temporarily consumes 25,000 lamports, returned at the end of the swap.
+    private actor BridgeRPC: AnkrTransport {
+        let owner: String
+        var simulations: [UInt64] = []
+        let balanceChanges: Int
+        var reads = 0
+        var balance: UInt64 = 1_000_000
+        init(owner: String, balanceChanges: Int) { self.owner = owner; self.balanceChanges = balanceChanges }
+        func send(_ request: URLRequest) async throws -> (Data, Int) {
+            let rpc = try JSONDecoder().decode(SolanaJSON.self, from: request.httpBody!)
+            let result: SolanaJSON
+            func account(_ amount: UInt64) -> SolanaJSON { .object(["lamports": .number(String(amount))]) }
+            switch rpc["method"].string {
+            case "getGenesisHash": result = .string(SolanaSendNetwork.mainnet.genesis)
+            case "isBlockhashValid": result = .object(["context": .object(["slot": .number("10")]), "value": .bool(true)])
+            case "getMultipleAccounts":
+                balance = 1_000_000 - UInt64(min(reads, balanceChanges)) * 40_000
+                reads += 1
+                result = .object(["context": .object(["slot": .number("10")]), "value": .array([account(balance), .null])])
+            case "getMinimumBalanceForRentExemption": result = .number("10000")
+            case "getFeeForMessage": result = .object(["context": .object(["slot": .number("10")]), "value": .number("5000")])
+            case "simulateTransaction":
+                let params = rpc["params"].array!
+                precondition(params[1]["innerInstructions"] == .bool(true) && params[1]["sigVerify"] == .bool(false))
+                let bytes = Data(base64Encoded: params[0].string!)!
+                let amount = bytes.suffix(8).reversed().reduce(UInt64(0)) { ($0 << 8) | UInt64($1) }
+                simulations.append(amount)
+                if amount > balance - 30_000 {
+                    result = insufficientTransfer(owner: owner, amount: amount, available: balance - 30_000)
+                } else {
+                    result = .object(["context": .object(["slot": .number("10")]), "value": .object(["err": .null, "accounts": .array([account(balance - 5_000 - amount), .null])])])
+                }
+            default: preconditionFailure("Only unsigned local preflight is permitted")
+            }
+            return (try JSONEncoder().encode(SolanaJSON.object(["id": .number("1"), "jsonrpc": .string("2.0"), "result": result])), 200)
+        }
+    }
+
+    static func solanaBridge(balanceChanges: Int = 0) async throws {
+        let ownerBytes = Data(repeating: 17, count: 32), chain: UInt64 = 1_151_111_081_099_710
+        let owner = SolanaSendCrypto.encode(ownerBytes), transport = BridgeRPC(owner: owner, balanceChanges: balanceChanges)
+        let client = try SolanaSendClient(transport: transport)
+        let catalog = CheckSwapPreview.makeCatalog(session: .shared, evm: [8453: .base])
+        let sol = OathLiFiToken(chainId: chain, address: "sol", symbol: "SOL", name: "Solana", decimals: 9, logoURI: nil, verificationStatus: nil)
+        let eth = OathLiFiToken(chainId: 8453, address: "eth", symbol: "ETH", name: "Ethereum", decimals: 18, logoURI: nil, verificationStatus: nil)
+        let usdc = OathLiFiToken(chainId: 8453, address: "usdc", symbol: "USDC", name: "USD Coin", decimals: 6, logoURI: nil, verificationStatus: nil)
+        let intent = OathLiFiIntent(
+            source: .init(network: .init(id: chain, chain: .solana, family: "SVM", nativeToken: sol), token: sol, walletReference: "native"),
+            destination: .init(network: .init(id: 8453, chain: .base, family: "EVM", nativeToken: eth), token: usdc, walletReference: "usdc"),
+            sender: owner, recipient: "fixture", amount: "1000000", minimum: "0")
+        var amounts: [String] = []
+        let max = try await OathSolanaSwap.maximum(intent, catalog: catalog, client: client) { candidate in
+            amounts.append(candidate.amount)
+            try require(amounts.count <= OathSwapMaximum.attemptLimit, "Unbounded SOL Max repricing")
+            var bytes = Data([1]) + Data(repeating: 0, count: 64) + Data([1, 0, 2, 4]) + ownerBytes
+            bytes += Data(repeating: 4, count: 32) + Data(repeating: 5, count: 32)
+            bytes += Data(repeating: 0, count: 32) + Data(repeating: 6, count: 32)
+            bytes += Data([1, 2, 3, 0, 1, 3, 8])
+            bytes += withUnsafeBytes(of: UInt64(candidate.amount)!.littleEndian) { Data($0) }
+            let body: [String: Any] = ["tool": "fixture", "action": ["fromChainId": chain, "toChainId": 8453,
+                "fromToken": ["chainId": chain, "address": "sol", "decimals": 9] as [String: Any],
+                "toToken": ["chainId": 8453, "address": "usdc", "decimals": 6] as [String: Any],
+                "fromAddress": owner, "toAddress": "fixture", "fromAmount": candidate.amount],
+                "estimate": ["fromAmount": candidate.amount, "toAmount": "100", "toAmountMin": "99"],
+                "transactionRequest": ["data": bytes.base64EncodedString()]]
+            let quote = try JSONDecoder().decode(OathLiFiQuote.self, from: JSONSerialization.data(withJSONObject: body))
+            try quote.validate(candidate.withMinimum("99"))
+            return (candidate, quote, "0", nil)
+        }
+        let simulations = await transport.simulations
+        let expected = 960_000 - UInt64(balanceChanges) * 40_000
+        try require(amounts.count == 3 + balanceChanges && simulations == [expected + 20_000, expected], "Binding fee and inner debit to Max")
+        try require(max.amount == expected && max.quote.action.fromAmount == String(expected) && max.review.changes.first?.after == 35_000,
+                    "Only the successful SOL bridge simulation is eligible for review")
+        print("Passed unsigned SOL to Base USDC Max with nested debit, requote and successful simulation.")
+    }
+
+    /// Synthetic SOL and SPL bridges with an order or ledger and its escrow.
+    private struct MayanBridgeRPC: AnkrTransport {
+        enum Fault: CaseIterable { case extraLamport, payer, program, authority, address, rent, existing, missingProof }
+        let fault: Fault?
+        let balance: UInt64 = 1_351_737_954
+        let fee: UInt64 = 60_000
+        var fast = false
+        var spl = false
+        var stateSize: Int { fast ? 213 : 10 }
+        var stateRent: UInt64 { fast ? 878_075 : 355_350 }
+        let tokenRent: UInt64 = 754_475
+        let reserve: UInt64 = 329_600
+        var program: String { fast ? "Gx9rivpS3YR8pBFwMuP6omYqVxunpLvLkNn7ubNyuZZ5" : "mayan34VedncxdK2XobtvWFDXQASUTBXhUVzt2kKgny" }
+        var tool: String { fast ? "mayanFastMCTP" : "mayan" }
+        let token = SolanaIdentity.tokenProgram
+        var costs: UInt64 { fee + stateRent + (spl ? 1 : 2) * tokenRent }
+
+        func send(_ request: URLRequest) async throws -> (Data, Int) {
+            let rpc = try JSONDecoder().decode(SolanaJSON.self, from: request.httpBody!)
+            let params = rpc["params"].array ?? []
+            func number(_ n: UInt64) -> SolanaJSON { .number(String(n)) }
+            func account(_ n: UInt64) -> SolanaJSON { .object(["lamports": number(n)]) }
+            func created(_ program: String, _ rent: UInt64, _ data: Data) -> SolanaJSON {
+                .object(["owner": .string(program), "lamports": number(rent),
+                         "data": .array([.string(data.base64EncodedString()), .string("base64")])])
+            }
+            func tokenAccount(_ authority: String, balance: UInt64 = 0) throws -> SolanaJSON {
+                let mint = Data(repeating: fault == .address ? 9 : 8, count: 32)
+                let units = withUnsafeBytes(of: balance.littleEndian) { Data($0) }
+                var bytes = try mint + SolanaSendCrypto.decode(authority) + units + Data(count: 93)
+                bytes[108] = 1
+                return created(token, tokenRent, bytes)
+            }
+            let result: SolanaJSON
+            switch rpc["method"].string {
+            case "getGenesisHash": result = .string(SolanaSendNetwork.mainnet.genesis)
+            case "isBlockhashValid": result = .object(["context": .object(["slot": .number("10")]), "value": .bool(true)])
+            case "getMultipleAccounts":
+                result = .object(["context": .object(["slot": number(10)]), "value": .array([
+                    account(balance), spl ? try tokenAccount(params[0].array![0].string!, balance: 1_000_000) : .null,
+                    fault == .existing ? account(stateRent) : .null, .null])])
+            case "getAccountInfo":
+                var mint = Data(count: 82)
+                mint[44] = 6
+                mint[45] = 1
+                result = .object(["context": .object(["slot": .number("10")]), "value": created(token, tokenRent, mint)])
+            case "getMinimumBalanceForRentExemption":
+                switch params[0].integer {
+                case 0: result = number(reserve)
+                case UInt64(stateSize): result = number(fault == .rent ? stateRent - 1 : stateRent)
+                case 165: result = number(tokenRent)
+                default: preconditionFailure("Unexpected rent query")
+                }
+            case "getFeeForMessage": result = .object(["context": .object(["slot": .number("10")]), "value": number(fee)])
+            case "simulateTransaction":
+                let keys = params[1]["accounts"]["addresses"].array!.compactMap(\.string)
+                let owner = keys[0], state = keys[2], escrow = keys[3]
+                let bytes = Data(base64Encoded: params[0].string!)!
+                let amount = bytes.suffix(8).reversed().reduce(UInt64(0)) { ($0 << 8) | UInt64($1) }
+                precondition(params[1]["sigVerify"] == .bool(false) && params[1]["innerInstructions"] == .bool(true))
+                if amount > balance - costs {
+                    result = insufficientTransfer(owner: owner, amount: amount, available: balance - costs)
+                    break
+                }
+                func creation(_ parent: String, _ address: String, _ program: String, _ space: UInt64, _ rent: UInt64) -> SolanaJSON {
+                    let info = SolanaJSON.object(["source": .string(fault == .payer ? state : owner), "newAccount": .string(address),
+                        "owner": .string(program), "space": number(space), "lamports": number(rent)])
+                    return .object(["index": number(0), "instructions": .array([
+                        .object(["programId": .string(parent), "stackHeight": number(2)]),
+                        .object(["programId": .string(SolanaSendCrypto.system), "stackHeight": number(3),
+                                 "parsed": .object(["type": .string("createAccount"), "info": info])])])])
+                }
+                let instructions = [creation(SolanaSendCrypto.associated, escrow, token, 165, tokenRent),
+                                    creation(fault == .program ? token : program, state, program, UInt64(stateSize), stateRent)]
+                let left = balance - costs - (spl ? 0 : amount) - (fault == .extraLamport ? 1 : 0)
+                result = .object(["context": .object(["slot": .number("10")]), "value": .object(["err": .null,
+                    "innerInstructions": fault == .missingProof ? .null : .array(instructions),
+                    "accounts": .array([account(left), try tokenAccount(owner), created(program, stateRent, Data(count: stateSize)),
+                                        try tokenAccount(fault == .authority ? escrow : state)])])])
+            default: preconditionFailure("Unexpected RPC call")
+            }
+            return (try JSONEncoder().encode(SolanaJSON.object(["id": number(1), "jsonrpc": .string("2.0"), "result": result])), 200)
+        }
+    }
+
+    private static func mayanBridges() async throws {
+        for fast in [false, true] {
+            try await mayanBridge(MayanBridgeRPC(fault: nil, fast: fast))
+        }
+        print("Passed SOL and SPL Max for Mayan Swift and Fast MCTP, exact rent, recheck and rejection of unverified costs.")
+    }
+
+    private static func mayanBridge(_ rpc: MayanBridgeRPC) async throws {
+        let owner = SolanaSendCrypto.encode(Data(repeating: 17, count: 32))
+        let state = SolanaSendCrypto.encode(Data(repeating: 7, count: 32))
+        let mint = SolanaSendCrypto.encode(Data(repeating: 8, count: 32))
+        let escrow = try SolanaSendCrypto.associatedAddress(owner: state, mint: mint, program: rpc.token)
+        let own = try SolanaSendCrypto.associatedAddress(owner: owner, mint: mint, program: rpc.token)
+        func asset(_ chain: OathImportChain, _ id: UInt64, _ symbol: String, _ decimals: Int) -> OathSwapAsset {
+            let token = OathLiFiToken(chainId: id, address: "native", symbol: symbol, name: symbol, decimals: decimals,
+                                     logoURI: nil, verificationStatus: nil)
+            return .init(network: .init(id: id, chain: chain, family: chain == .solana ? "SVM" : "EVM", nativeToken: token),
+                         token: token, walletReference: "native")
+        }
+        let sol = asset(.solana, 1_151_111_081_099_710, "SOL", 9), bnb = asset(.bnb, 56, "BNB", 18)
+        func intent(_ amount: UInt64) -> OathLiFiIntent {
+            .init(source: sol, destination: bnb, sender: owner, recipient: "fixture", amount: String(amount), minimum: "0")
+        }
+        func quote(_ amount: String, tool: String? = nil, spl: Bool = false) throws -> OathLiFiQuote {
+            var bytes = Data([1]) + Data(count: 64) + Data([1, 0, 1, 5])
+            for key in [owner, own, state, escrow, rpc.program] { bytes += try SolanaSendCrypto.decode(key) }
+            bytes += Data(repeating: 6, count: 32) + Data([1, 4, 4, 0, 1, 2, 3, 8])
+            bytes += withUnsafeBytes(of: UInt64(amount)!.littleEndian) { Data($0) }
+            let from = OathLiFiRoutes.Token(chainId: sol.network.id, address: spl ? mint : "native", decimals: spl ? 6 : 9)
+            let to = OathLiFiRoutes.Token(chainId: 56, address: "native", decimals: 18)
+            return .init(tool: tool ?? rpc.tool, action: .init(fromChainId: sol.network.id, toChainId: 56, fromToken: from,
+                toToken: to, fromAddress: owner, toAddress: "fixture", fromAmount: amount),
+                estimate: .init(fromAmount: amount, toAmount: "100", toAmountMin: "99", approvalAddress: nil,
+                                feeCosts: nil, gasCosts: [.init(type: "SEND", amount: "60000", limit: nil,
+                                    token: .init(chainId: sol.network.id, address: "native", decimals: 9))]),
+                transactionRequest: .init(from: nil, to: nil, value: nil, chainId: nil, data: bytes.base64EncodedString(),
+                                          gasLimit: nil, gasPrice: nil), executionType: nil)
+        }
+        let client = try SolanaSendClient(transport: rpc)
+        let catalog = CheckSwapPreview.makeCatalog(session: .shared, evm: [56: .bnb])
+        for spl in [false, true] {
+            let cap = try await quote("1000000", spl: spl).deferredTransactionBudget(on: sol.network) { client }
+            let rent = rpc.stateRent + (spl ? 1 : 2) * rpc.tokenRent
+            try require(cap == String(4 * rpc.fee + rent), "Later bridge omitted rent or multiplied it as gas")
+        }
+        let result = try await OathSolanaSwap.maximum(intent(rpc.balance), catalog: catalog, client: client) { candidate in
+            let executable = try quote(candidate.amount)
+            try executable.validate(candidate.withMinimum("99"))
+            return (candidate, executable, "0", nil)
+        }
+        try require(result.amount == rpc.balance - rpc.costs - rpc.reserve && result.review.changes.first?.after == rpc.reserve &&
+                    result.review.newTokenAccountRent == rpc.tokenRent && result.review.bridgeAccountRent == rpc.stateRent + rpc.tokenRent,
+                    "Max must cover wallet, order and escrow rent exactly once")
+        do {
+            let full = intent(rpc.balance)
+            let manual = try quote(full.amount)
+            _ = try await OathSolanaSwap.review(OathSolanaSwap.request(manual, sender: owner), intent: full, quote: manual, client: client)
+            throw Failure(message: "A manually entered full balance must not be auto-adjusted")
+        } catch let shortfall as SolanaSwapFundingShortfall {
+            try require(shortfall.reason == .networkFee, "Manual input must retain the funding error")
+        }
+        let order = intent(result.amount)
+        let checked = try await OathSolanaSwap.review(result.request, intent: order, quote: result.quote, client: client)
+        try require(checked == result.review, "Recheck must reproduce the reviewed debit")
+        do {
+            let mismatched = try quote(order.amount, tool: rpc.fast ? "mayan" : "mayanFastMCTP")
+            _ = try await OathSolanaSwap.review(result.request, intent: order, quote: mismatched, client: client)
+            throw Failure(message: "Accepted rent from the wrong bridge program")
+        } catch OathSwapFailure.changed {}
+        for fault in MayanBridgeRPC.Fault.allCases {
+            do {
+                _ = try await OathSolanaSwap.review(result.request, intent: order, quote: result.quote,
+                    client: SolanaSendClient(transport: MayanBridgeRPC(fault: fault, fast: rpc.fast)))
+                throw Failure(message: "Accepted unverifiable bridge debit: \(fault)")
+            } catch OathSwapFailure.changed {}
+        }
+        do {
+            _ = try await OathSolanaSwap.review(result.request, intent: order, quote: quote(order.amount, tool: "other"), client: client)
+            throw Failure(message: "Bridge rent was applied to a different tool")
+        } catch OathSwapFailure.changed {}
+        let token = OathLiFiToken(chainId: sol.network.id, address: mint, symbol: "USDC", name: "USDC",
+                                  decimals: 6, logoURI: nil, verificationStatus: nil)
+        let spl = OathSwapAsset(network: sol.network, token: token, walletReference: mint)
+        let tokenRPC = MayanBridgeRPC(fault: nil, fast: rpc.fast, spl: true)
+        let funds = OathSwapBudget(asset: "1000000", native: String(tokenRPC.costs), usesNativeBalance: false)
+        let max = try await OathSwapMaximum.quoted(source: spl, funds: funds) { amount in
+            try quote(amount, spl: true)
+        } fundingFee: { amount, item in
+            let intent = OathLiFiIntent(source: spl, destination: bnb, sender: owner, recipient: "fixture", amount: amount, minimum: "99")
+            try item.validate(intent)
+            let review = try await OathSolanaSwap.review(OathSolanaSwap.request(item, sender: owner), intent: intent, quote: item,
+                                                         client: SolanaSendClient(transport: tokenRPC))
+            try require(review.newTokenAccountRent == 0 && review.bridgeAccountRent == rpc.stateRent + rpc.tokenRent,
+                        "SPL must pay only the new ledger and escrow rent")
+            return String(review.bridgeAccountRent + review.fee)
+        }
+        try require(max == funds.asset, "Rent paid in SOL must not reduce the SPL input")
     }
 
     static func bitcoinConstructionShortfall() async throws {

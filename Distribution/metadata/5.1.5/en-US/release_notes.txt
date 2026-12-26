@@ -1,0 +1,19 @@
+What's new in Oath Wallet 5.1.5
+
+Swapping and bridging
+- Start a swap from an asset's detail screen.
+- Open Swap Activity directly from the editor and return to preparations, paused routes and receipts.
+- More complete Max estimates for fees, account rent and later route steps.
+- Improved quote recovery, price-impact messages and review readiness checks.
+
+Sending
+- Better coordination of pending transactions across supported accounts and transaction types.
+- Improved nonce, sequence, balance and input reservation checks.
+- Clearer network-fee and account-funding messages.
+
+Everyday use
+- Send and receive actions stay within reach on Home and Asset Detail.
+- Refined navigation, native buttons and sheet sizing.
+- More reliable backup-reminder timing and localized interface improvements.
+
+Route availability depends on the asset pair, network, account and provider.

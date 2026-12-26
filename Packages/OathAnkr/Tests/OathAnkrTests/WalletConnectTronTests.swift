@@ -2,6 +2,21 @@ import XCTest
 @testable import OathAnkr
 
 final class WalletConnectTronTests: XCTestCase {
+    func testOnlyNativeMaxCanRequoteAtTheMeasuredTronLimit() throws {
+        for value: UInt64 in [1_000_000, 1_000_001] {
+            XCTAssertThrowsError(try TronSwapFeeShortfall.check(balance: 1_000_000, value: value, fee: 123_456, measuringMaximum: true)) {
+                XCTAssertEqual(($0 as? TronSwapFeeShortfall)?.maximumValue, 876_544)
+            }
+        }
+        try TronSwapFeeShortfall.check(balance: 1_000_000, value: 876_544, fee: 123_456, measuringMaximum: true)
+        XCTAssertThrowsError(try TronSwapFeeShortfall.check(balance: 1_000_000, value: 1_000_000, fee: 123_456, measuringMaximum: false)) {
+            XCTAssertEqual($0 as? SendFeeFundingError, .insufficientNativeBalance)
+        }
+        XCTAssertThrowsError(try TronSwapFeeShortfall.check(balance: 100, value: 100, fee: 101, measuringMaximum: true)) {
+            XCTAssertEqual($0 as? SendFeeFundingError, .insufficientNativeBalance)
+        }
+    }
+
     private func fixture() throws -> TronJSON {
         try JSONDecoder().decode(TronJSON.self, from: Data(contentsOf: XCTUnwrap(Bundle.module.url(forResource: "vectors", withExtension: "json", subdirectory: "Fixtures/WalletConnectTron"))))
     }

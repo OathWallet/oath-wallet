@@ -12,9 +12,12 @@ enum CheckSwapQuoteRecovery {
     static func run() async throws {
         try await checkRateLimits()
         try await checkRemainingSourceFees()
+        try await checkFirstQuote()
         let modes = ["best", "cached", "other-chain", "same-chain", "next-step", "all-revert", "wrong-router", "wrong-recipient",
+                     "solana-simulation", "solana-expired", "solana-exhausted", "solana-alternate", "solana-pinned", "solana-floor", "solana-owner", "solana-provider",
                      "wrong-amount", "approved-floor", "pinned", "wrong-tool", "erc20-approval", "bad-approval", "rate-limit", "server-error", "stellar-unfunded", "cancelled",
-                     "wallet-outage", "wallet-fee", "wallet-other-chain", "wallet-pinned", "wallet-floor", "wallet-exhausted", "wallet-owner", "wallet-combined",
+                     "wallet-sui", "wallet-stellar", "wallet-tron", "wallet-outage", "wallet-fee", "wallet-other-chain", "wallet-pinned", "wallet-floor", "wallet-exhausted", "wallet-owner", "wallet-combined",
+                     "wallet-max-approval", "wallet-max-pinned-approval", "wallet-manual-approval", "wallet-max-native",
                      "wrapper-refresh", "wrapper-floor", "wrapper-wrong-tool", "max-route-outage", "max-route-http"]
         for mode in modes {
             let config = URLSessionConfiguration.ephemeral
@@ -32,6 +35,29 @@ enum CheckSwapQuoteRecovery {
                                         destination: .init(network: destination, token: token, walletReference: token.address),
                                         sender: owner, recipient: owner, amount: "120", minimum: mode == "approved-floor" ? "110" : (mode == "wallet-floor" ? "101" : "0"))
             do {
+                if mode.hasPrefix("solana-") {
+                    let data = try JSONSerialization.data(withJSONObject: QuoteRecoveryFixture.step(mode, built: true))
+                    let original = try JSONDecoder().decode(OathLiFiQuote.self, from: data)
+                    var checks = 0
+                    let bound = intent.withMinimum("110")
+                    let pinned = mode == "solana-pinned" ? original.tool : nil
+                    let prepared = try await OathSwapRouteChoice.preflight(original, intent: bound, catalog: catalog, pinnedTool: pinned) { candidate in
+                        checks += 1
+                        precondition(checks <= (["solana-alternate", "solana-exhausted"].contains(mode) ? 4 : 2))
+                        if mode == "solana-owner" { throw SolanaSendError.wrongOwner }
+                        if mode == "solana-expired" && checks == 1 { throw SolanaSendError.expired }
+                        if checks == 1 || mode == "solana-exhausted" || mode == "solana-pinned" ||
+                            (mode == "solana-alternate" && candidate.tool == original.tool) { throw SolanaSendError.simulationFailed }
+                        return candidate
+                    }
+                    if mode == "solana-alternate" {
+                        precondition(checks == 3 && prepared.tool == "bridge-b" && prepared.action.fromAmount == bound.amount)
+                        continue
+                    }
+                    precondition(["solana-simulation", "solana-expired"].contains(mode))
+                    precondition(checks == 2 && prepared.estimate.toAmount == "119" && prepared.tool == original.tool)
+                    continue
+                }
                 if mode.hasPrefix("max-route-") {
                     if mode == "max-route-http" { _ = try await catalog.quoteForPreparation(intent, firstAvailable: true) }
                     let route = try await catalog.routeForMaximum(intent, networks: networks)
@@ -44,16 +70,30 @@ enum CheckSwapQuoteRecovery {
                     let data = try JSONSerialization.data(withJSONObject: QuoteRecoveryFixture.step(mode, built: true))
                     var original = try JSONDecoder().decode(OathLiFiQuote.self, from: data)
                     if mode == "wallet-combined" { original.routingExclusions = [.init(name: "denyExchanges", value: "previous-exchange")] }
-                    let pinned = mode == "wallet-pinned" ? "bridge-a" : nil
-                    let prepared = try await OathSwapRouteChoice.preflight(original, intent: intent, catalog: catalog, pinnedTool: pinned) { candidate in
+                    let pinned = ["wallet-pinned", "wallet-max-pinned-approval"].contains(mode) ? "bridge-a" : nil
+                    let prepared = try await OathSwapRouteChoice.preflight(original, intent: intent, catalog: catalog, pinnedTool: pinned,
+                                                                           measuringMaximum: mode.hasPrefix("wallet-max-")) { candidate in
+                        if mode.hasPrefix("wallet-max-") || mode == "wallet-manual-approval" {
+                            precondition(candidate.action.fromAmount == intent.amount)
+                            if candidate.estimate.toAmount != "105" { throw SendFeeFundingError.insufficientNativeBalance }
+                            return candidate
+                        }
                         if mode == "wallet-owner" { throw EVMSendError.wrongOwner }
+                        if candidate.estimate.toAmount == "120" {
+                            switch source.family {
+                            case "MVM": throw SuiSendError.simulationFailed
+                            case "STL": throw StellarSendError.simulation
+                            case "TVM": throw TronSendError.simulation
+                            default: break
+                            }
+                        }
                         if candidate.estimate.toAmount == "120", mode == "wallet-other-chain" { throw EVMSendError.rpc(3) }
                         if candidate.estimate.toAmount == "120" || mode == "wallet-exhausted" ||
                             (mode == "wallet-fee" && candidate.estimate.toAmount == "108") { throw EVMSendFeeFailure.feeLimitExceeded }
                         return candidate
                     }
-                    precondition(!["wallet-owner", "wallet-exhausted"].contains(mode))
-                    precondition(prepared.estimate.toAmount == (["wallet-fee", "wallet-pinned"].contains(mode) ? "105" : "108"))
+                    precondition(!["wallet-owner", "wallet-exhausted", "wallet-max-pinned-approval", "wallet-manual-approval", "wallet-max-native"].contains(mode))
+                    precondition(prepared.estimate.toAmount == (["wallet-fee", "wallet-pinned", "wallet-max-approval"].contains(mode) ? "105" : "108"))
                     continue
                 }
                 if mode == "cached" {
@@ -87,6 +127,10 @@ enum CheckSwapQuoteRecovery {
                 }
             } catch {
                 switch mode {
+                case "solana-exhausted", "solana-pinned": precondition(error as? SolanaSendError == .simulationFailed)
+                case "solana-owner": precondition(error as? SolanaSendError == .wrongOwner)
+                case "solana-floor": precondition(error as? OathSwapRouteIssue == .priceChanged)
+                case "solana-provider": precondition(error as? OathSwapFailure == .changed)
                 case "all-revert", "approved-floor", "wrapper-floor": precondition(error as? OathSwapRouteIssue == .priceChanged)
                 case "stellar-unfunded": precondition(error as? OathSwapRouteIssue == .stellarSenderUnfunded)
                 case "bad-approval": precondition(error as? OathSwapRouteIssue == .simulationFailed)
@@ -96,6 +140,8 @@ enum CheckSwapQuoteRecovery {
                 case "cancelled": precondition((error as? URLError)?.code == .cancelled || error is CancellationError)
                 case "wallet-exhausted", "wallet-outage": precondition(error as? EVMSendFeeFailure == .feeLimitExceeded)
                 case "wallet-owner": precondition(error as? EVMSendError == .wrongOwner)
+                case "wallet-max-pinned-approval", "wallet-manual-approval", "wallet-max-native":
+                    precondition(error as? SendFeeFundingError == .insufficientNativeBalance)
                 default:
                     FileHandle.standardError.write(Data(("Quote recovery scenario failed: " + mode + "\n").utf8))
                     throw error
@@ -103,6 +149,24 @@ enum CheckSwapQuoteRecovery {
             }
         }
         print("Passed", modes.count, "quote recovery checks for payout ranking, wallet preflight, scoped alternatives, cache reuse, token approvals, rejected terms, quota and cancellation.")
+    }
+
+    private static func checkFirstQuote() async throws {
+        let worker = OathSwapRouteWorker(), id = UUID(), now = Date()
+        let bytes = try JSONSerialization.data(withJSONObject: QuoteRecoveryFixture.step("best", built: true))
+        let quote = try JSONDecoder().decode(OathLiFiQuote.self, from: bytes)
+        func take(_ route: UUID, _ terms: Data = Data([1])) async -> OathLiFiQuote? {
+            await worker.takeFirstQuote(routeID: route.uuidString, terms: terms, now: now)
+        }
+        await worker.rememberFirstQuote(quote, routeID: id, terms: Data([1]), created: now)
+        let other = await take(UUID()), first = await take(id), replay = await take(id)
+        precondition(other == nil && first?.tool == quote.tool && replay == nil)
+        await worker.rememberFirstQuote(quote, routeID: id, terms: Data([1]), created: now)
+        let changed = await take(id, Data([2]))
+        await worker.rememberFirstQuote(quote, routeID: id, terms: Data([1]), created: now.addingTimeInterval(-30))
+        let stale = await take(id)
+        precondition(changed == nil && stale == nil)
+        print("Passed reviewed first quote reuse, identity, terms, expiry and replay checks.")
     }
 
     private static func checkRemainingSourceFees() async throws {
@@ -126,7 +190,9 @@ enum CheckSwapQuoteRecovery {
             fromToken: .init(chainId: 56, address: zero, decimals: 18), toToken: .init(chainId: 10, address: zero, decimals: 18),
             fromAmount: "120", toAmount: "110", toAmountMin: "105", gasCostUSD: nil,
             steps: [first, first, remote, try step(sender: router)])
-        let reserved = try await OathSwapRouteWorker.shared.remainingSourceFees(route, network: network, sender: owner)
+        let reserved = try await OathSwapRouteWorker.shared.remainingSourceFees(route, network: network, sender: owner) {
+            preconditionFailure("Non-Solana routes must not fetch rent")
+        }
         precondition(reserved == "4012", "Reserve later same-account gas and on-top native fees exactly once")
     }
 
@@ -303,6 +369,10 @@ private final class QuoteRecoveryFixture: URLProtocol {
     typealias Suite = CheckSwapQuoteRecovery
     static let erc20 = "0x" + String(repeating: "4", count: 40)
     static func pair(_ mode: String) -> (UInt64, UInt64) {
+        if mode.hasPrefix("solana-") { return (1_151_111_081_099_710, 999) }
+        if mode == "wallet-sui" { return (9_270_000_000_000_000, 999) }
+        if mode == "wallet-stellar" { return (1_201_081_091_099_710, 999) }
+        if mode == "wallet-tron" { return (728_126_428, 999) }
         if mode.hasPrefix("wrapper-") { return (1, 1) }
         return switch mode { case "stellar-unfunded": (1_201_081_091_099_710, 999); case "other-chain", "wallet-other-chain", "erc20-approval", "bad-approval": (56, 10); case "same-chain": (1, 1); default: (137, 999) }
     }
@@ -330,7 +400,7 @@ private final class QuoteRecoveryFixture: URLProtocol {
         }
         if built {
             result["transactionRequest"] = ["from": Suite.owner, "to": mode == "wrong-router" ? Suite.owner : Suite.router,
-                                            "chainId": from, "value": "0x78", "data": "0x12345678"]
+                                            "chainId": from, "value": mode.hasSuffix("approval") ? "0x0" : "0x78", "data": "0x12345678"]
         }
         return result
     }
@@ -361,6 +431,12 @@ private final class QuoteRecoveryFixture: URLProtocol {
         case "/v1/chains":
             var chains = Suite.registry.keys.map { ["id": $0, "chainType": "EVM", "mainnet": true,
                                                            "nativeToken": Self.token($0, Suite.zero), "diamondAddress": Suite.router] as [String: Any] }
+            if mode.hasPrefix("solana-") { chains.append(["id": Self.pair(mode).0, "chainType": "SVM", "mainnet": true,
+                                                         "nativeToken": Self.token(Self.pair(mode).0, Suite.zero)]) }
+            if let family = ["wallet-sui": "MVM", "wallet-stellar": "STL", "wallet-tron": "TVM"][mode] {
+                chains.append(["id": Self.pair(mode).0, "chainType": family, "mainnet": true,
+                               "nativeToken": Self.token(Self.pair(mode).0, Suite.zero)])
+            }
             if mode == "stellar-unfunded" { chains.append(["id": Self.pair(mode).0, "chainType": "STL", "mainnet": true,
                                                           "nativeToken": Self.token(Self.pair(mode).0, Suite.zero)]) }
             result = ["chains": chains]
@@ -393,6 +469,21 @@ private final class QuoteRecoveryFixture: URLProtocol {
             precondition(query["fromAddress"] == Suite.owner && query["toAddress"] == Suite.owner && query["fromToken"] == (mode.hasSuffix("approval") ? Self.erc20 : Suite.zero))
             precondition(query["toToken"] == (pair.0 == pair.1 ? Suite.router : Suite.zero))
             precondition(query["order"] == "CHEAPEST" && query["slippage"] == (pinned || mode.hasPrefix("wrapper-") ? "0.001" : "0.005"))
+            if mode.hasPrefix("solana-") {
+                precondition(mode != "solana-owner" && query["svmMaxSupportedTransactionVersion"] == "0")
+                if query["allowBridges"] == nil {
+                    precondition(["solana-alternate", "solana-exhausted"].contains(mode))
+                    let bridge = query["denyBridges"] == "bridge-a"
+                    precondition(bridge || query["denyExchanges"] == "exchange-a")
+                    result = Self.step(mode, tool: bridge ? "bridge-b" : "bridge-a", amount: bridge ? "118" : "117",
+                                       minimum: "115", built: true)
+                    break
+                }
+                precondition(query["allowBridges"] == "bridge-a")
+                result = Self.step(mode, tool: mode == "solana-provider" ? "bridge-b" : "bridge-a",
+                                   amount: "119", minimum: mode == "solana-floor" ? "109" : "115", built: true)
+                break
+            }
             precondition(query["allowBridges"] == (pinned || mode == "wallet-pinned" ? "bridge-a" : nil))
             if mode.hasPrefix("wrapper-") {
                 precondition(query["allowExchanges"] == nil && query["denyExchanges"] == nil,

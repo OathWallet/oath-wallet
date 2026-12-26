@@ -293,15 +293,23 @@ extension OathDatabase {
         try await pool.read { try Self.homeSnapshot($0, walletID: walletID, currency: currency) }
     }
 
+    // Reminder delivery belongs to observeWallets. Keep the Home projection and
+    // its observation region identical, even when another table changes later.
+    private static let reminderColumns = ["pendingBackupOffer", "needsBackupOfferReview"]
+
     public func observeHomeWallet(walletID: String, currency: String) -> AsyncThrowingStream<WalletSnapshot, Error> {
-        stream(observing: Self.portfolioObservationTables) { try Self.homeSnapshot($0, walletID: walletID, currency: currency) }
+        stream(observing: Self.portfolioObservationTables, excludingColumns: ["wallets": Self.reminderColumns]) {
+            try Self.homeSnapshot($0, walletID: walletID, currency: currency)
+        }
     }
 
     private static func homeSnapshot(_ db: Database, walletID: String, currency: String) throws -> WalletSnapshot {
         // Presentation omits disabled networks, but account-family membership
         // must use complete metadata, just like history and dApp consent.
+        guard let wallet = try WalletRecord.filter(key: walletID)
+            .select(.allColumns(excluding: reminderColumns)).fetchOne(db) else { throw StoreError.missingRecord }
         let networks = try NetworkRecord.fetchAll(db)
-        return try snapshot(db, walletID: walletID, currency: currency).scopedForHome(accountNetworks: networks)
+        return try snapshot(db, wallet: wallet, currency: currency, includeAllAssets: false).scopedForHome(accountNetworks: networks)
     }
 
     public func observeAccountGroups() -> AsyncThrowingStream<[HDAccountFamily: [String: [EVMAccountGroup]]], Error> {

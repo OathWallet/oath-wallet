@@ -23,6 +23,23 @@ public struct SuiSendFunds: Sendable {
     public let addressBalance: UInt64
     public init(coins: [SuiSendCoin], addressBalance: UInt64) { self.coins = coins; self.addressBalance = addressBalance }
     public var total: UInt64 { get throws { try Self.sum(coins.map(\.balance) + [addressBalance]) } }
+
+    func excluding(_ ids: Set<String>) -> Self {
+        Self(coins: coins.filter { !ids.contains($0.id) }, addressBalance: addressBalance)
+    }
+
+    /// Leave unrelated coins spendable while this transaction is pending.
+    func covering(_ amount: UInt64) throws -> [SuiSendCoin] {
+        guard Set(coins.map(\.id)).count == coins.count else { throw SuiSendError.malformed }
+        var needed = amount
+        var result = [SuiSendCoin]()
+        for coin in coins.sorted(by: { $0.balance == $1.balance ? $0.id < $1.id : $0.balance > $1.balance }) {
+            if needed == 0 { break }
+            result.append(coin)
+            needed -= min(coin.balance, needed)
+        }
+        return result
+    }
     static func sum(_ values: [UInt64]) throws -> UInt64 {
         try values.reduce(0) { a,b in let (n,overflow) = a.addingReportingOverflow(b); guard !overflow else { throw SuiSendError.malformed }; return n }
     }
@@ -35,6 +52,8 @@ public struct SuiSendPlan: Codable, Sendable, Equatable {
     public let sender: String, recipient: String, reference: String
     public let requestedAmount: UInt64, amount: UInt64, assetBalance: UInt64, nativeBalance: UInt64
     public let gasCoins: [SuiSendCoin], assetCoins: [SuiSendCoin]
+    // Legacy plans did not distinguish address funds from coin objects.
+    public let nativeAddressBalance: UInt64?, assetAddressBalance: UInt64?
     public let withdrawal: UInt64, gasPrice: UInt64, gasBudget: UInt64, estimatedFee: UInt64
     public let epoch: UInt64, nonce: UInt32
     public let createdAt: Date
@@ -56,17 +75,20 @@ public struct SuiSendPlan: Codable, Sendable, Equatable {
         guard amount > 0 else { throw SuiSendError.insufficientGas }
         // Address gas avoids locking coin objects when possible. Otherwise Sui
         // smashes the payment coins before executing the programmable commands.
-        let gasCoins = native.addressBalance >= gasBudget ? [] : native.coins
+        let gasTarget = reference == "native" ? amount + gasBudget : gasBudget
+        let gasCoins = native.addressBalance >= gasBudget ? [] : try native.covering(gasTarget)
         let gasTotal = try SuiSendFunds.sum(gasCoins.map(\.balance))
         guard gasCoins.isEmpty || gasTotal >= gasBudget else { throw SuiSendError.insufficientGas }
-        let sources = reference == "native" ? (gasCoins.isEmpty ? native.coins : []) : asset.coins
+        let sources = try reference == "native" ? (gasCoins.isEmpty ? native.covering(amount) : []) : asset.covering(amount)
         let coinTotal = reference == "native" && !gasCoins.isEmpty ? gasTotal-gasBudget : try SuiSendFunds.sum(sources.map(\.balance))
         let withdrawal = amount > coinTotal ? amount-coinTotal : 0
         let availableAddress = reference == "native" ? native.addressBalance - (gasCoins.isEmpty ? gasBudget : 0) : asset.addressBalance
         guard withdrawal <= availableAddress else { throw SuiSendError.insufficientFunds }
         let plan = Self(multisig: multisig, network: network, sender: sender, recipient: recipient, reference: reference,
                         requestedAmount: requested, amount: amount, assetBalance: assetTotal, nativeBalance: nativeTotal,
-                        gasCoins: gasCoins, assetCoins: sources, withdrawal: withdrawal, gasPrice: gasPrice,
+                        gasCoins: gasCoins, assetCoins: sources, nativeAddressBalance: native.addressBalance,
+                        assetAddressBalance: reference == "native" ? native.addressBalance : asset.addressBalance,
+                        withdrawal: withdrawal, gasPrice: gasPrice,
                         gasBudget: gasBudget, estimatedFee: estimatedFee, epoch: epoch, nonce: nonce, createdAt: now)
         try plan.validate(now: now); return plan
     }

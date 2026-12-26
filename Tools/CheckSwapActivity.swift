@@ -1,8 +1,19 @@
 import Foundation
 import OathDatabase
 
+// No wallet, credentials, transaction payloads or network in this host test.
+typealias OathSwapReview = Int
+typealias OathSwapNotice = Int
+typealias OathWalletAddress = Int
+struct OathReviewedSwap {
+    struct Sender { let walletID: String }
+    struct Order { let sender: Sender }
+    struct Plan { let created: Date }
+    let order: Order, first: Plan
+}
+
 enum CheckSwapActivity {
-    static func run() throws {
+    @MainActor static func run() throws {
         func check(_ value: @autoclosure () throws -> Bool, _ message: String) rethrows {
             let result = try value(); precondition(result, message)
         }
@@ -20,9 +31,10 @@ enum CheckSwapActivity {
             if let credit { value["payout"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(credit)) }
             return try JSONDecoder().decode(NativeSwapOrder.self, from: JSONSerialization.data(withJSONObject: value))
         }
-        func route(_ rows: [NativeSwapOrder], state: String = "active", count: Int = 1) throws -> OathSwapActivityItem {
-            let record = try JSONDecoder().decode(NativeSwapRouteRecord.self, from: JSONSerialization.data(withJSONObject: [
-                "id":"route", "walletID":"wallet", "state":state, "terms":"AQ==", "seal":"AQ==", "createdAt":99, "settledAt":120]))
+        func route(_ rows: [NativeSwapOrder], state: String = "active", count: Int = 1, reason: String = "") throws -> OathSwapActivityItem {
+            var value: [String: Any] = ["id":"route", "walletID":"wallet", "state":state, "terms":"AQ==", "seal":"AQ==", "createdAt":99, "settledAt":120]
+            if !reason.isEmpty { value["reason"] = reason }
+            let record = try JSONDecoder().decode(NativeSwapRouteRecord.self, from: JSONSerialization.data(withJSONObject: value))
             return .route(.init(route: record, actions: rows), details: details, legCount: count)
         }
         let pending = try route([row()])
@@ -64,6 +76,80 @@ enum CheckSwapActivity {
         check(notices.accept([completed]).isEmpty, "Duplicate observations do not repeat banners")
         notices.acknowledge("route")
         check(notices.unread.isEmpty, "Explicit inspection clears the completion indicator")
+        // A different pair may be in the editor when this saved receipt is loaded.
+        let changed = try route([], state: "paused", reason: "terms")
+        check(changed.status == .quoteChanged && changed.elapsed(now: Date(timeIntervalSince1970: 5000)) == "00:21",
+              "An unsigned quote change has a fixed end time, not an in-flight transfer")
+        let history = OathSwapActivityModel()
+        history.setWallet("wallet")
+        history.setAvailable(true)
+        history.applySnapshot([changed])
+        check(history.items == [changed] && history.editorTransfer == nil && history.sheet == nil && history.banner == nil,
+              "Loading history must not hijack an empty Swap editor or announce a past pause")
+        history.openDetails(changed.id)
+        history.resetEditorPresentation()
+        history.applySnapshot([changed])
+        check(history.sheet == nil && history.editorTransfer == nil && history.takeRetry() == nil,
+              "Entering Swap clears stale presentation without retrying")
+        history.openList()
+        check(history.sheet != nil && history.sheet?.transferID == nil, "Activity starts at the list")
+        history.sheetClosed()
+        check(history.sheet == nil && history.requestReview(changed.id, fresh: 77) &&
+              history.takeRetry()?.review == 77 && history.takeRetry() == nil, "Explicit review is consumed once")
+        check(history.requestReview(changed.id, fresh: 77), "A fresh quote may be requested from Activity")
+        history.applySnapshot([pending])
+        check(history.takeRetry() == nil, "A late signed order cancels an unconsumed review request")
+        for blocked in [try route([], state: "paused", reason: "account"),
+                        try route([row(stage: "approve", outcome: "complete")], state: "paused", reason: "terms"),
+                        try route([row()], state: "paused", reason: "terms"), pending, completed] {
+            history.applySnapshot([blocked])
+            check(!history.requestReview(blocked.id, fresh: 77) && history.takeRetry() == nil &&
+                  history.sheet == nil && history.editorTransfer == nil, "Late journal evidence must prevent a duplicate review")
+        }
+        let model = OathSwapActivityModel()
+        model.reviewOpened(walletID: "wallet")
+        model.setAvailable(false)
+        func publish(_ id: String, _ status: OathSwapReceiptStatus) {
+            let item = OathSwapActivityItem(id: id, walletID: "wallet", routeID: nil, source: source, destination: target,
+                receipt: .init(status: status, details: details, payout: nil, startedAt: 100, settledAt: nil, payWasSent: false),
+                orders: [], createdAt: 100)
+            model.handoff(item, review: 42, notice: status == .notSubmitted ? 123 : nil)
+        }
+        model.followHandoff("draft")
+        publish("draft", .preparing)
+        check(model.preparation { $0 == 42 }?.id == "draft" && model.preparation { $0 == 7 } == nil,
+              "Only the matching unsigned preparation blocks a second checkout")
+        publish("draft", .notSubmitted)
+        model.reviewClosed()
+        check(model.banner == nil, "Presentation must wait for an active host")
+        model.setAvailable(true)
+        check(model.bannerItem?.status == .notSubmitted, "Fast failure surfaces after dismissal")
+        model.dismissBanner(model.banner!.id)
+        check(model.editorTransfer?.status == .notSubmitted && model.recovery(for: "draft")?.notice == 123,
+              "A missed banner must leave the failure and reason accessible")
+        model.openList()
+        check(model.sheet != nil && model.items.count == 1, "Activity opens independently of the banner")
+        model.acknowledge("draft")
+        model.requestReview("draft")
+        check(model.editorTransfer == nil && model.takeRetry()?.review == 42 && model.takeRetry() == nil,
+              "Review can be requested exactly once without automatically submitting")
+        model.sheet = nil
+        model.sheetClosed()
+        model.followHandoff("temporary")
+        publish("temporary", .preparing)
+        model.openDetails("temporary")
+        model.removePreparation("temporary", replacingWith: "order")
+        publish("order", .submitting)
+        check(model.item("temporary")?.id == "order" && model.editorTransfer?.status == .submitting,
+              "An open receipt follows its preparation to the real order")
+        model.resetEditorPresentation()
+        publish("order", .paused)
+        check(model.editorTransfer == nil && model.sheet == nil && model.item("order")?.status == .paused,
+              "Background updates must not repin a previous visit's transfer")
+        model.setWallet("other")
+        publish("order", .notSubmitted)
+        check(model.editorTransfer == nil && model.item("temporary") == nil && model.sheet == nil && model.banner == nil,
+              "Late callbacks cannot expose another wallet's activity")
         print("Activity policy passed: all receipt states, route boundaries, verified payouts, clocks, six-decimal amounts, and announcement deduplication.")
     }
 }

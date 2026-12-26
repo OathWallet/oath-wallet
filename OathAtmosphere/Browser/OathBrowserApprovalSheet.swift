@@ -47,13 +47,14 @@ struct OathBrowserApprovalSheet: View {
                             payload(review)
                             if let notice { Text(strings.text(notice)).oathFont(.footnote).foregroundStyle(.red).padding(.horizontal, 24) }
                         }
-                    }.safeAreaInset(edge: .bottom) {
+                    }
+                    .oathBottomActions {
                         VStack(spacing: 12) {
                             OathActionButton(title: strings.text(title), isWorking: controller.signing, isInteractionBlocked: controller.signing) { approve(nil) }
                                 .accessibilityIdentifier("browser.approve")
                             OathActionButton(title: strings.text(.scannerWCReject), appearance: .destructiveSecondary, role: .destructive, isInteractionBlocked: controller.signing) { close() }
                                 .accessibilityIdentifier("browser.reject")
-                        }.padding(20).background(.regularMaterial)
+                        }
                     }
                 } else { ProgressView(strings.text(.exploreLoading)).frame(maxWidth: .infinity, maxHeight: .infinity) }
             }

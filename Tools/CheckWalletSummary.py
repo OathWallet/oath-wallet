@@ -29,32 +29,53 @@ for path in ["Home/OathHomeScreen.swift", "Assets/OathAssetDetailScreen.swift"]:
     assert ".font(.system(size:" not in summary and "OathWalletSummaryLayout(" not in summary
     assert "OathWalletHeaderBackground" not in source
     assert "OathSurfaceColors.groupedCanvas" in source
-    for action, icon in [("send", "paperplane"), ("receive", "qrcode")]:
-        assert f'OathActionButton(title: strings.text(.{action}), icon: "{icon}", appearance: .wallet)' in source
-    if path.startswith("Home/"):
-        assert "OathWalletSummary(topInset: 16, bottomInset: 0)" in summary
+    prefix = "home" if path.startswith("Home/") else "asset"
+    assert "actions:" not in summary and ".oathBottomActions { transferActions }" in source
+    footer = declaration("OathAtmosphere/" + path, "private var transferActions:")
+    assert f'OathWalletTransferActions(identifierPrefix: "{prefix}"' in footer
+    assert "sheet = .send" in footer and "sheet = .receive" in footer
+    if prefix == "home":
+        assert "onSwap:" not in footer
+        assert "OathWalletSummary(topInset: 16)" in summary
         assert "timing: .fixed(.seconds(2))" in source and "try await session.refresh()" in source
     else:
+        assert "onSwap:" in footer and "await openSwap(holding)" in footer
+        assert "receiveEnabled: receiveAddress != nil" in footer
+        assert "scannedRecipient = nil" in footer and "scanUsesCurrentAsset = true" in footer
         assert "timing: .fixed(.milliseconds(1_500))" in source and "action: refresh" in source
         assert "OathBalanceText(value: strings.invariant(format.native(holding.nativeDisplayValue, ticker: holding.symbol))" in summary
 
+actions = "OathAtmosphere/Shared/OathActionButton.swift"
+glass = declaration(actions, "extension View {")
+assert "#available(iOS 26.0" in glass
+for style in ("glass", "glassProminent", "bordered", "borderedProminent"):
+    assert f"buttonStyle(.{style})" in glass
+buttons = declaration("OathAtmosphere/Home/OathWalletSummary.swift", "struct OathWalletTransferActions:")
+send, remaining = buttons.split("OathButton(action: onReceive)", 1)
+receive, swap = remaining.split("if let onSwap", 1)
+assert ".oathGlassButton()" in send and ".oathGlassButton()" in swap
+assert ".oathGlassButton(prominent: true)" in receive and ".disabled(!receiveEnabled)" in receive
+assert buttons.count(".tint(") == 1 and ".tint(OathOnboardingColors.blue)" in receive
+assert not any(style in buttons for style in ("Image(", ".oathFont(", ".font(", ".bold("))
+assert buttons.count("systemImage:") == 1 and 'Label(strings.text(.historySwap), systemImage: "arrow.left.arrow.right")' in buttons
+assert ".labelStyle(.iconOnly)" in buttons and ".buttonBorderShape(.circle)" in buttons
+for action in ("send", "receive"):
+    assert f'Text(strings.text(.{action})).fontWeight(.semibold)' in buttons
+
 with tempfile.TemporaryDirectory(prefix="oath-wallet-summary-") as temporary:
     work = Path(temporary)
-    # Compile the production layouts and button surface without UIKit navigation.
-    buttons = "OathAtmosphere/Shared/OathActionButton.swift"
-    layouts = work / "Layouts.swift"
-    layouts.write_text("import SwiftUI\n" + declaration(
-        "OathAtmosphere/Home/OathHomeBodySurface.swift", "struct OathWalletSummaryLayout<")
-        + "\n" + declaration(buttons, "private struct OathActionAreaLayout:")
-        + "\n" + declaration(buttons, "struct OathActionLabel:")
-        + "\n" + declaration(buttons, "struct OathWalletActionStyle:")
-        + "\nextension View {\n" + declaration(buttons, "func oathActionDimensions(")
-        + "\nfunc oathActionArea(existingInset: CGFloat = 0) -> some View {"
-          " OathActionAreaLayout(existingInset: existingInset) { self } } }\n")
+    styles = work / "Styles.swift"
+    styles.write_text("\n".join([
+        "import SwiftUI",
+        declaration("OathAtmosphere/OathOnboardingScreen.swift", "enum OathOnboardingColors"),
+        glass,
+        declaration(actions, "enum OathActionAppearance"),
+        declaration(actions, "private struct OathActionStyle:"),
+        "extension View {", declaration(actions, "func oathActionStyle("), "}",
+    ]))
     executable = work / "CheckWalletSummary"
-    subprocess.run(["swiftc", str(layouts),
+    subprocess.run(["swiftc", str(styles),
                     str(root / "OathAtmosphere/Shared/OathActionMetrics.swift"),
-                    str(root / "OathAtmosphere/Shared/OathLoadingPlaceholder.swift"),
                     str(root / "OathAtmosphere/Shared/OathBalanceConcealment.swift"),
                     str(root / "OathAtmosphere/Home/OathWalletSummary.swift"),
                     str(root / "Tools/CheckWalletSummary.swift"), "-o", str(executable)], check=True)

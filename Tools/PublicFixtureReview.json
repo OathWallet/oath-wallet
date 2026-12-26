@@ -838,10 +838,10 @@
     },
     {
       "path": "Tools/CheckSwapPreview.swift",
-      "sha256": "9e479341d38f4f23635ddea92302c2a585a4fa4c6bc38f0384b908d2abb180e7",
+      "sha256": "f35feb88117a250e84d4a6843430a3aad821303ba238eecef328887c0dcdfcbb",
       "reason": "CELO ERC-20 contract address used for native-token identity and approval checks; public on-chain identifier. Reviewed 2026-11-30. Reviewed 2026-12-22; the same public contract constants or SQL conflict-key syntax remain in the updated feature code.",
       "fingerprints": [
-        "Tools/CheckSwapPreview.swift:generic-api-key:1034"
+        "Tools/CheckSwapPreview.swift:generic-api-key:1070"
       ]
     },
     {

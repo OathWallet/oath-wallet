@@ -99,6 +99,9 @@ public struct WalletConnectSuiTransaction: Sendable {
     public let transfers: [WalletConnectSuiTransfer]
     let ownedObjectInputs: [String: SuiConnectObjectReference]
     let gasObjectIDs: Set<String>
+    /// Nil means an address balance is involved, so disjoint object IDs
+    /// alone cannot establish that another transfer is independently funded.
+    public let exclusiveInputIDs: Set<String>?
     /// Structured decoded protocol data for the native raw-data view. Field
     /// identifiers and values are data, not English presentation sentences.
     public let displayData: NearJSON
@@ -112,6 +115,7 @@ public struct WalletConnectSuiTransaction: Sendable {
         var inputs = [String](), commands = [String]()
         var displayInputs = [NearJSON](), displayCommands = [NearJSON]()
         var pureInputs = [Int: Data](), objectInputs = [Int: String]()
+        var usesAddressFunds = false
         var ownedObjects = [String: SuiConnectObjectReference]()
         var transfers = [WalletConnectSuiTransfer]()
         for _ in 0..<(try r.length(512)) {
@@ -137,6 +141,7 @@ public struct WalletConnectSuiTransaction: Sendable {
                 }
                 else { throw SuiSendError.malformed }
             case 2:
+                usesAddressFunds = true
                 guard try r.length(1) == 0 else { throw SuiSendError.malformed }
                 let amount = try r.uint(8)
                 guard try r.length(1) == 0 else { throw SuiSendError.malformed }
@@ -239,6 +244,7 @@ public struct WalletConnectSuiTransaction: Sendable {
         self.minimumEpoch = minimumEpoch; self.maximumEpoch = maximumEpoch
         self.inputs = inputs; self.commands = commands
         self.transfers = transfers; self.ownedObjectInputs = ownedObjects; self.gasObjectIDs = gasIDs
+        exclusiveInputIDs = usesAddressFunds || gasIDs.isEmpty ? nil : gasIDs.union(ownedObjects.keys)
         self.displayData = .object(["inputs": .array(displayInputs), "commands": .array(displayCommands)])
     }
 }

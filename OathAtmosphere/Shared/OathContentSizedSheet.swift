@@ -25,6 +25,9 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
     /// Receipts use the same solid canvas as history at every sheet height.
     var opaqueBackground = false
     var bottomActionHeight: CGFloat = 0
+    // Opt in only for content that reports its unconstrained vertical size
+    // through fixedSize(vertical: true), including changes within a step.
+    var tracksIntrinsicHeight = false
     @ViewBuilder let content: () -> Content
 
     func makeUIViewController(context: Context) -> Controller {
@@ -44,6 +47,7 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
             controller.contentID = contentID
             controller.resetScrollOnNextLayout = true
         }
+        controller.tracksIntrinsicHeight = tracksIntrinsicHeight
         controller.configureLanguage(context.environment.oathLanguage)
         var transaction = context.transaction
         if transaction.animation != nil {
@@ -58,12 +62,11 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
         withTransaction(transaction) {
             controller.host.rootView = HostedContent(content: content(), environment: context.environment,
                                                      autofocusPresentation: controller.autofocusPresentation,
-                                                     onContentSizeChange: { [weak controller] in
+                                                     onContentSizeChange: { [weak controller] size in
                 // Child SwiftUI state (for example revealing recovery words)
                 // can change size without updating this representable's inputs.
                 // Schedule a new native fit instead of keeping the old detent.
-                controller?.beginContentLayout()
-                DispatchQueue.main.async { [weak controller] in controller?.view.setNeedsLayout() }
+                controller?.contentSizeChanged(size)
             })
         }
         controller.bottomActionHeight = bottomActionHeight
@@ -83,7 +86,7 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
         let content: Content
         let environment: EnvironmentValues
         let autofocusPresentation: OathAutofocusPresentation
-        var onContentSizeChange: (() -> Void)? = nil
+        var onContentSizeChange: ((CGSize) -> Void)? = nil
 
         var body: some View {
             // A native presentation can reset layoutDirection to the device
@@ -95,7 +98,7 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
                 .environment(\.oathAutofocusPresentation, autofocusPresentation)
                 .oathLanguage(environment.oathLanguage)
                 .environment(\.self, environment)
-                .onGeometryChange(for: CGSize.self, of: { $0.size }) { _ in onContentSizeChange?() }
+                .onGeometryChange(for: CGSize.self, of: { $0.size }) { size in onContentSizeChange?(size) }
         }
     }
 
@@ -106,6 +109,7 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
         private let scrollView = UIScrollView()
         private let hostedScreen = UIViewController()
         private var navigationConfiguration: OathSheetNavigationConfiguration?
+        private var installedOpaqueBar: Bool?
         // Keep a pressed control alive while QR/content/layout updates arrive.
         // Only its callback and labels change; replacing the bar item between
         // touch-down and touch-up can silently drop the user's Close/Back tap.
@@ -134,7 +138,11 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
         private var opaqueBackground = false
         var bottomActionHeight: CGFloat = 0
         var reduceMotion = false
-        var contentID: AnyHashable
+        var contentID: AnyHashable {
+            didSet { fittedSize = nil }
+        }
+        var tracksIntrinsicHeight = false
+        private var fittedSize: CGSize?
         var resetScrollOnNextLayout = false
 
         init(contentID: AnyHashable, rootView: HostedContent, autofocusPresentation: OathAutofocusPresentation) {
@@ -150,6 +158,16 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
 
         func beginContentLayout() {
             if contentLayout == nil { contentLayout = autofocusPresentation.begin() }
+        }
+
+        func contentSizeChanged(_ size: CGSize) {
+            if tracksIntrinsicHeight, let fittedSize {
+                let scale = max(traitCollection.displayScale, 1)
+                guard ceil(size.height * scale) != ceil(fittedSize.height * scale) else { return }
+            }
+            fittedSize = nil
+            beginContentLayout()
+            DispatchQueue.main.async { [weak self] in self?.view.setNeedsLayout() }
         }
 
         @available(*, unavailable)
@@ -200,6 +218,7 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
 
         func configureLanguage(_ language: OathLanguage) {
             loadViewIfNeeded()
+            if language != self.language { fittedSize = nil }
             self.language = language
             for controller in [self, hostedNavigation, hostedScreen, host] {
                 OathLayoutDirection.apply(language, to: controller)
@@ -211,19 +230,25 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
 
         func configureNavigation(_ configuration: OathSheetNavigationConfiguration?) {
             loadViewIfNeeded()
+            let previousLanguage = navigationConfiguration?.strings.language
             navigationConfiguration = configuration
             hostedNavigation.setNavigationBarHidden(configuration == nil, animated: false)
             guard let configuration else { return }
             let strings = configuration.strings
-            OathSheetNavigationControls.configure(hostedNavigation.navigationBar, strings: strings)
-            if opaqueBackground {
-                let appearance = hostedNavigation.navigationBar.standardAppearance.copy()
-                appearance.configureWithOpaqueBackground()
-                appearance.backgroundColor = OathSurfaceColors.groupedCanvas
-                appearance.shadowColor = .clear
-                hostedNavigation.navigationBar.standardAppearance = appearance
-                hostedNavigation.navigationBar.scrollEdgeAppearance = appearance
-                hostedNavigation.navigationBar.compactAppearance = appearance
+            // Replacing the appearance invalidates native layout. A Home tick
+            // can refresh callbacks without changing the backup bar's styling.
+            if !tracksIntrinsicHeight || installedOpaqueBar != opaqueBackground || previousLanguage != strings.language {
+                installedOpaqueBar = opaqueBackground
+                OathSheetNavigationControls.configure(hostedNavigation.navigationBar, strings: strings)
+                if opaqueBackground {
+                    let appearance = hostedNavigation.navigationBar.standardAppearance.copy()
+                    appearance.configureWithOpaqueBackground()
+                    appearance.backgroundColor = OathSurfaceColors.groupedCanvas
+                    appearance.shadowColor = .clear
+                    hostedNavigation.navigationBar.standardAppearance = appearance
+                    hostedNavigation.navigationBar.scrollEdgeAppearance = appearance
+                    hostedNavigation.navigationBar.compactAppearance = appearance
+                }
             }
             let item = hostedScreen.navigationItem
             item.title = strings.text(configuration.title)
@@ -325,17 +350,27 @@ struct OathContentSizedSheet<Content: View>: UIViewControllerRepresentable {
                 updateContentHeight(nativeController.fittingContentHeight)
                 return
             }
-            hostedNavigation.view.frame = view.bounds
-            hostedNavigation.view.layoutIfNeeded()
+            if hostedNavigation.view.frame != view.bounds { hostedNavigation.view.frame = view.bounds }
+            if !tracksIntrinsicHeight || fittedSize == nil || scrollView.bounds.width != view.bounds.width {
+                hostedNavigation.view.layoutIfNeeded()
+            }
             let inset = scrollView.adjustedContentInset
             let width = scrollView.bounds.width - inset.left - inset.right
             guard width.isFinite, width > 0 else { return }
-            let size = host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
-            guard size.height.isFinite, size.height > 0 else { return }
             let scale = max(traitCollection.displayScale, 1)
-            let height = ceil(size.height * scale) / scale
-            host.view.frame = CGRect(x: 0, y: 0, width: width, height: height)
-            scrollView.contentSize = CGSize(width: width, height: height)
+            let height: CGFloat
+            if tracksIntrinsicHeight, let fittedSize, fittedSize.width == width {
+                height = fittedSize.height
+            } else {
+                let size = host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
+                guard size.height.isFinite, size.height > 0 else { return }
+                height = ceil(size.height * scale) / scale
+                if tracksIntrinsicHeight { fittedSize = CGSize(width: width, height: height) }
+            }
+            let frame = CGRect(x: 0, y: 0, width: width, height: height)
+            if host.view.frame != frame { host.view.frame = frame }
+            if scrollView.contentSize != frame.size { scrollView.contentSize = frame.size }
+            // Insets and pinned actions can change independently of the content.
             updateContentHeight(height + inset.top + bottomActionHeight)
         }
 

@@ -57,7 +57,7 @@ struct OathSwapBudget: Sendable {
         return try EVMSendAmount.subtract(available, deductions)
     }
 
-    /// Gas-object chains expose the authorized budget in the unsigned transaction.
+    /// Sui and Stellar expose the authorized budget in the unsigned transaction.
     /// Max needs the affordable input before simulation can debit that budget.
     func checkGasBudget(_ amount: String, fee: String, extras: (native: String, asset: String), measuringMaximum: Bool) throws {
         if measuringMaximum, usesNativeBalance {
@@ -90,6 +90,8 @@ struct OathSwapBudget: Sendable {
 }
 
 enum OathSwapMaximum {
+    static let attemptLimit = 9
+
     enum Assessment {
         case requote(String)
         case reviewed(capacity: String)
@@ -108,7 +110,7 @@ enum OathSwapMaximum {
                        checkedFee: (String, OathLiFiQuote) async throws -> (fee: String, quote: OathLiFiQuote)) async throws -> String {
         let limit = OathSwapBudget.minimum(funds.asset, try ceiling.map(EVMSendAmount.checked) ?? funds.asset)
         var providerLimit = limit
-        return try await resolve(upTo: limit, canProbe: source.isNative) { amount, first in
+        return try await resolve(upTo: limit, canProbe: source.isNative) { amount, _ in
             let quote: OathLiFiQuote
             do {
                 quote = try await quoteFor(amount)
@@ -123,18 +125,11 @@ enum OathSwapMaximum {
                 return .requote(capacity)
             }
             let extra = try quote.extraSourceCosts(source)
-            let beforeGas = try funds.capacity(fee: "0", nativeExtra: extra.native, assetExtra: extra.asset)
+            // Reserve charges in the input asset first. For token Max, native costs
+            // belong to the candidate being checked, which can change during preflight.
+            // A provider gas hint alone must never shrink the input to dust.
+            let beforeGas = try funds.capacity(fee: "0", nativeExtra: funds.usesNativeBalance ? extra.native : "0", assetExtra: extra.asset)
             if EVMSendAmount.less(beforeGas, amount) { return .requote(beforeGas) }
-            // EVM can measure the actual payable call without charging gas during
-            // estimation. An advertised hint can consume almost the whole balance
-            // and produce an unusably small quote even when the real fee fits.
-            if first, source.isNative, source.network.family != "EVM" {
-                let hint = try quote.sourceGasHint(source.network)
-                if hint != "0", EVMSendAmount.less(hint, beforeGas) {
-                    let probe = try EVMSendAmount.subtract(beforeGas, hint)
-                    if EVMSendAmount.less(probe, amount) { return .requote(probe) }
-                }
-            }
             let checked: (fee: String, quote: OathLiFiQuote)
             do {
                 checked = try await checkedFee(amount, quote)
@@ -162,7 +157,7 @@ enum OathSwapMaximum {
         var reviewedLower: String?
         var failedUpper: String?
         var triedCapacity = false
-        for attempt in 0..<9 {
+        for attempt in 0..<attemptLimit {
             try Task.checkCancellation()
             do {
                 let observation = try await assess(candidate, attempt == 0)
@@ -182,10 +177,10 @@ enum OathSwapMaximum {
                         continue
                     }
                     reviewedLower = candidate
-                    guard EVMSendAmount.less(candidate, affordable), attempt < 8 else { return candidate }
+                    guard EVMSendAmount.less(candidate, affordable), attempt < attemptLimit - 1 else { return candidate }
                     if let upper = failedUpper, EVMSendAmount.less(candidate, upper), !EVMSendAmount.less(affordable, upper) {
                         // Keep the last attempt for rechecking a known affordable input if a larger probe fails.
-                        guard attempt < 7 else { return candidate }
+                        guard attempt < attemptLimit - 2 else { return candidate }
                         let next = try midpoint(candidate, upper)
                         guard next != candidate else { return candidate }
                         candidate = next
@@ -200,12 +195,12 @@ enum OathSwapMaximum {
                 // diagnostics: swap-maximum-probe. Only typed route/funding outcomes can trigger a new quote.
                 // Unrelated failures propagate and the last attempt must pass a fresh review.
                 try Task.checkCancellation()
-                guard canProbe, attempt < 8, allowsSmallerProbe(error) else { throw error }
+                guard canProbe, attempt < attemptLimit - 1, allowsSmallerProbe(error) else { throw error }
                 failedUpper = candidate
                 if let lower = reviewedLower, EVMSendAmount.less(lower, candidate) {
                     let reserved = try EVMSendAmount.subtract(ceiling, candidate)
                     let interval = try EVMSendAmount.subtract(candidate, lower)
-                    if attempt == 7 {
+                    if attempt == attemptLimit - 2 {
                         candidate = lower
                     } else if triedCapacity, reserved != "0", EVMSendAmount.less(reserved, halve(interval)),
                               error as? OathSwapFundingError == .amountNeedsFeeReserve ||

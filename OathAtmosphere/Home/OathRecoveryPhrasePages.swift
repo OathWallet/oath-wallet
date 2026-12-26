@@ -231,10 +231,8 @@ struct OathRecoveryWordsContent: View {
                                 .font(.body)
                                 .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                                 .animation(reduceMotion ? nil : .default, value: passphraseCopied)
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .oathGlassIconButton()
                         .foregroundStyle(.primary)
                         .disabled(!session.isUnlocked)
                         .oathInteractionBlocked()

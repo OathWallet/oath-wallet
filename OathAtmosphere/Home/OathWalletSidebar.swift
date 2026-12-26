@@ -144,6 +144,7 @@ struct OathWalletSidebar: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(strings.text(.walletChangeFailedDetail)).oathFont(.subheadline).foregroundStyle(.secondary)
                         OathButton(strings.text(.tryAgain), feedback: nil) { onSelect(failedID) }
+                            .buttonStyle(.borderless)
                     }
                     .listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
@@ -375,12 +376,10 @@ struct OathWalletSidebar: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .foregroundStyle(.primary)
-                    .frame(width: 30, height: 30)
-                    .background(Color(uiColor: .tertiarySystemFill), in: Circle())
-                    .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)
             }
             .menuOrder(.fixed)
-            .buttonStyle(.borderless)
+            .menuStyle(.button)
+            .oathGlassIconButton()
             .accessibilityLabel(strings.text(.moreOptions) + ", " + session.walletName(entry.wallet, strings: strings))
             .accessibilityIdentifier("sidebar.walletMenu." + entry.id)
         }
@@ -454,34 +453,38 @@ private struct OathSidebarPreferences: ViewModifier {
 
     func body(content: Content) -> some View {
         content.contextMenu {
-            Menu {
-                let codes = CurrencyCatalog.sections(availableCodes: rates.snapshot?.rates.keys.map { $0 } ?? [],
-                    selectedCode: settings.currency, query: "", displayLocale: strings.language.locale)
-                Picker(strings.text(.currency), selection: Binding(get: { settings.currency }, set: { code in
-                    guard !saving, settings.currency != code, code == "USD" || rates.snapshot?.rates[code] != nil else { return }
-                    model.changePreference { selectCurrency(code) }
-                })) {
-                    ForEach(codes.mostUsed + codes.others, id: \.self) { code in
-                        Text(CurrencyCatalog.name(code, locale: strings.language.locale) + " (" + strings.invariant(code) + ")")
-                            .tag(code)
-                            .disabled(code != "USD" && rates.snapshot?.rates[code] == nil)
+            // The drawer remains mounted behind Home. Build the localized
+            // currency and language pickers only while it is visible.
+            if model.isVisible {
+                Menu {
+                    let codes = CurrencyCatalog.sections(availableCodes: rates.snapshot?.rates.keys.map { $0 } ?? [],
+                        selectedCode: settings.currency, query: "", displayLocale: strings.language.locale)
+                    Picker(strings.text(.currency), selection: Binding(get: { settings.currency }, set: { code in
+                        guard !saving, settings.currency != code, code == "USD" || rates.snapshot?.rates[code] != nil else { return }
+                        model.changePreference { selectCurrency(code) }
+                    })) {
+                        ForEach(codes.mostUsed + codes.others, id: \.self) { code in
+                            Text(CurrencyCatalog.name(code, locale: strings.language.locale) + " (" + strings.invariant(code) + ")")
+                                .tag(code)
+                                .disabled(code != "USD" && rates.snapshot?.rates[code] == nil)
+                        }
                     }
-                }
-                .pickerStyle(.inline)
-            } label: { Label(strings.text(.currency), systemImage: "banknote") }
-            Menu {
-                Picker(strings.text(.language), selection: Binding(get: { settings.preference }, set: { preference in
-                    guard preference != settings.preference else { return }
-                    model.changePreference { [settings] in settings.select(preference) }
-                })) {
-                    Text(strings.text(.systemLanguage)).tag(OathLanguagePreference.system)
-                    ForEach(OathLanguage.matching("", strings: strings), id: \.self) { language in
-                        Text(language.nativeName).tag(OathLanguagePreference.language(language))
+                    .pickerStyle(.inline)
+                } label: { Label(strings.text(.currency), systemImage: "banknote") }
+                Menu {
+                    Picker(strings.text(.language), selection: Binding(get: { settings.preference }, set: { preference in
+                        guard preference != settings.preference else { return }
+                        model.changePreference { [settings] in settings.select(preference) }
+                    })) {
+                        Text(strings.text(.systemLanguage)).tag(OathLanguagePreference.system)
+                        ForEach(OathLanguage.matching("", strings: strings), id: \.self) { language in
+                            Text(language.nativeName).tag(OathLanguagePreference.language(language))
+                        }
                     }
-                }
-                .pickerStyle(.inline)
-            } label: { Label(strings.text(.language), systemImage: "globe") }
-            Button { model.navigate(.security) } label: { Label(strings.text(.sidebarSecurity), systemImage: "lock.shield") }
+                    .pickerStyle(.inline)
+                } label: { Label(strings.text(.language), systemImage: "globe") }
+                Button { model.navigate(.security) } label: { Label(strings.text(.sidebarSecurity), systemImage: "lock.shield") }
+            }
         }
         .task(id: model.isVisible) { if model.isVisible { await rates.observe() } }
     }

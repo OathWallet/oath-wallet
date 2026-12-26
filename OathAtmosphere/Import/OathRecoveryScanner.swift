@@ -439,9 +439,10 @@ struct OathScanner: View {
                 .oathFont(.footnote).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center)
             if model.status == .denied {
                 OathButton(strings.text(.openSettings)) { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) }
-                    .tint(.white).buttonStyle(.bordered)
+                    .oathGlassButton().controlSize(.large)
             } else if model.status == .failed || model.status == .interrupted {
-                OathButton(strings.text(.tryAgain)) { resumeScanning() }.tint(.white).buttonStyle(.bordered)
+                OathButton(strings.text(.tryAgain)) { resumeScanning() }
+                    .oathGlassButton().controlSize(.large)
             }
         }.padding(24)
     }

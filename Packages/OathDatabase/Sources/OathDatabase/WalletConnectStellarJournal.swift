@@ -63,13 +63,10 @@ extension OathDatabase {
                   account.networkID == "stellar", account.derivationPath != "stellar-multisig-v1",
                   try StellarIdentity.address(account.address) == plan.request.account,
                   try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM wallets WHERE id=? AND deletedAt IS NULL)", arguments: [walletID]) == true else { throw StellarSendError.wrongOwner }
-            // Reserve the account while exact signed bytes await execution.
-            guard try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectStellarSubmissions WHERE state IN ('signed','unknown','accepted')") ?? 0 < 32,
-                  try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectStellarSubmissions WHERE owner=? AND chain=? AND state IN ('signed','unknown','accepted')", arguments: [plan.request.account, plan.request.network.walletConnectChain]) == 0 else { throw StellarSendError.busy }
-            if plan.request.network == .mainnet {
-                let sends = try SendRecord.fetchAll(db, sql: "SELECT * FROM sends WHERE networkID='stellar' AND state IN ('queued','signed','broadcast')")
-                guard try !sends.contains(where: { try StellarIdentity.address($0.senderAddress) == plan.request.account }) else { throw StellarSendError.busy }
-            }
+            guard try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectStellarSubmissions WHERE state IN ('signed','unknown','accepted')") ?? 0 < 32 else { throw StellarSendError.busy }
+            let sequence = plan.details.source == plan.request.account ? plan.details.sequence : nil
+            try PendingSendChecks.stellar(db, sender: plan.request.account, chain: plan.request.network.walletConnectChain,
+                                          sequence: sequence)
             let record = WalletConnectStellarSubmission(id:id, walletID:walletID, accountID:accountID,
                 chain:plan.request.network.walletConnectChain, owner:plan.request.account, fingerprint:plan.request.fingerprint,
                 hash:signed.hash, planData:planData, signedData:signedData, createdAt:Date.now.timeIntervalSince1970, state:"signed")

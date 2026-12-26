@@ -47,6 +47,22 @@ enum CheckUniswap {
             do {
                 let quote = try bind(object), intent = initial.withMinimum(quote.estimate.toAmountMin)
                 let built = try OathLiFiEVMTransaction(quote: quote, intent: intent)
+                // Supply exactly enough for this recorded input and one measured
+                // fee envelope. Token balances stay independent of that reserve.
+                let balance = source.isNative ? try EVMSendAmount.add(amount, "17") : amount
+                let funds = OathSwapBudget(asset: balance, native: source.isNative ? balance : "17", usesNativeBalance: source.isNative)
+                let max = try await OathSwapMaximum.quoted(source: source, funds: funds) { requested in
+                    if requested != amount {
+                        try CheckSwapRoute.require(source.isNative && requested == balance, "Uniswap Max changed the token input")
+                        throw OathSwapFundingError.measuredCapacity(amount)
+                    }
+                    return quote
+                } fundingFee: { requested, reviewed in
+                    try CheckSwapRoute.require(requested == reviewed.action.fromAmount, "Uniswap stale Max quote")
+                    _ = try OathLiFiEVMTransaction(quote: reviewed, intent: intent)
+                    return "17"
+                }
+                try CheckSwapRoute.require(max == amount, "Uniswap Max lost the reviewed input")
                 let expectsApproval = !OathUniswapQuote.nativeValue(source) && quote.uniswap?.version != "unwrap"
                 try CheckSwapRoute.require((built.allowance != nil) == expectsApproval && (built.reset != nil) == expectsApproval, "Uniswap approval mismatch: " + file.lastPathComponent)
                 try CheckSwapRoute.require(quote.estimate.toAmount != "0", "missing payout")

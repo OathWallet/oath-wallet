@@ -15,8 +15,10 @@ with tempfile.TemporaryDirectory(prefix="oath-sidebar-check-") as temporary:
 # Integration contracts complement behavioral tests, not runtime UI evidence.
 home = (ROOT / "OathAtmosphere/Home/OathHomeScreen.swift").read_text()
 change = home.split('.onChange(of: profile?.id)', 1)[1].split('.sheet(item:', 1)[0]
-assert "selectedTab =" not in change, "Wallet switches must retain the main tab"
-for fragment in ['assetPath.removeAll()', 'historyQuery = ""', 'historyFilters = .init()', 'query = ""', 'searchScope = .all', 'tokenSearch.reset()']:
+customization = 'if session.pendingCustomizationID != nil, currentWallet?.pendingBackupOffer != nil {\n                selectedTab = .wallet\n            }'
+assert customization in change, 'Only a new wallet awaiting its editor returns to Home'
+assert "selectedTab =" not in change.replace(customization, ''), "Ordinary wallet switches must retain the main tab"
+for fragment in ['walletPath.removeAll()', 'historyQuery = ""', 'historyFilters = .init()', 'query = ""', 'searchScope = .all', 'tokenSearch.reset()']:
     assert fragment in change
 account_change = home.split('.onChange(of: session.selectedHomeAccount?.identity)', 1)[1].split('.onChange(of: profile?.id)', 1)[0]
 assert 'walletPath.removeAll()' in account_change, 'Account changes must clear pushed History and receipts'
@@ -31,11 +33,24 @@ assert 'OathWalletSidebarButton(accessibilityValue:' in toolbar.split('struct Oa
 history_root = home.split('case .history:', 1)[1].split('private var searchNavigation:', 1)[0]
 assert '.id(accountScopeIdentity)' in history_root
 assert '.searchable(text: $historyQuery' in history_root
-assert 'NavigationStack {' in history_root and '.toolbar(.visible, for: .tabBar)' in history_root
-assert 'Tab(value: .history)' in home and '.tag(OathHomeTab.history)' in home
-assert '.accessibilityIdentifier("home.history")' not in toolbar
-assert 'assetPath.isEmpty && !historyVisible' in home, 'Receipt back swipes must not open the sidebar'
+wallet = home.split('private var walletNavigation: some View {', 1)[1].split('private var swapNavigation:', 1)[0]
+root, stack = wallet.split('.navigationDestination(for: OathHomeRoute.self', 1)
+assert 'NavigationStack(path: $walletPath)' in root
+assert '.tabBar' not in stack, 'The stack must not override the destination’s tab bar visibility'
+assert '.toolbar(.visible, for: .tabBar)' in root
+asset = (ROOT / "OathAtmosphere/Assets/OathAssetDetailScreen.swift").read_text()
+detail, activity = asset.split('.navigationDestination(isPresented: $showsAllActivity)', 1)
+assert '.toolbar(.visible, for: .tabBar)' in detail and detail.count('.tabBar') == 1
+assert '.toolbar(.hidden, for: .tabBar)' in activity
+history, receipt = history_root.split('case .receipt(let order):', 1)
+assert all('.toolbar(.hidden, for: .tabBar)' in page for page in (history, receipt))
+assert 'Tab(value: .history)' not in home and 'OathHomeTab.history' not in home
+assert home.count('openHistory: openHistory') == 2 and '[.history, .receipt($0)]' in home
+assert 'order.walletID == profile?.id.uuidString' in history_root
+assert toolbar.index('"home.history"') < toolbar.index('ToolbarSpacer(.fixed, placement: .topBarTrailing)') < toolbar.index('"home.scanner"')
+assert '.badge(pendingHistoryCount)' in toolbar
+assert 'allowsOpeningSwipe: !session.changingWallet && walletPath.isEmpty' in home, 'Back swipes must not open the sidebar'
 assert sum(path.read_text().count('OathWalletSidebarButton(')
            for path in (ROOT / "OathAtmosphere").rglob("*.swift") if not path.name.startswith("._")) == 1, \
     'Show the wallet switcher only on Home'
-print("PASS: tab preservation, old-wallet routes/search clearing and existing-flow integration contracts")
+print("PASS: Home and Asset tabs, full-screen history and receipts, wallet switching and search clearing")

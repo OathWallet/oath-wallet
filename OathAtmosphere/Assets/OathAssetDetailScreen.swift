@@ -8,12 +8,15 @@ import OathMarketData
 struct OathAssetDetailScreen: View {
     let route: OathAssetRoute
     let session: OathWalletSession
+    let openSwap: @MainActor (Holding) async -> Bool
     @Environment(\.oathWalletSidebar) private var sidebar
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.scenePhase) private var scenePhase
     @State private var history: OathChainActivityModel
     @State private var model = OathAssetDetailModel()
     @State private var sheet: Sheet?
+    @State private var openingSwap = false
+    @State private var swapUnavailable = false
     @State private var showsScanner = false
     @State private var scannedRecipient: OathScannedRecipient?
     @State private var scanUsesCurrentAsset = true
@@ -31,9 +34,10 @@ struct OathAssetDetailScreen: View {
             }
         }
     }
-    init(route: OathAssetRoute, session: OathWalletSession) {
+    init(route: OathAssetRoute, session: OathWalletSession, openSwap: @escaping @MainActor (Holding) async -> Bool) {
         self.route = route
         self.session = session
+        self.openSwap = openSwap
         let current = Self.resolvedHolding(route, session)
         let seed = session.historyPage(for: .init(current), walletID: route.walletID,
                                         currency: session.portfolio?.currency ?? "USD")
@@ -140,8 +144,9 @@ struct OathAssetDetailScreen: View {
             }
         }
         .background(Color(uiColor: OathSurfaceColors.groupedCanvas).ignoresSafeArea())
+        .oathBottomActions { transferActions }
         .toolbar { assetToolbar }
-        .toolbar(.hidden, for: .bottomBar, .tabBar)
+        .toolbar(.visible, for: .tabBar)
         .navigationDestination(isPresented: Binding(get: { selectedTransaction != nil }, set: { if !$0 { selectedTransaction = nil } })) {
             if let selectedTransaction {
                 let item = history.items.first { $0.id == selectedTransaction.id } ?? selectedTransaction
@@ -317,22 +322,37 @@ struct OathAssetDetailScreen: View {
                 .foregroundStyle(.secondary)
                 .oathBalanceConcealed(session.balancesHidden, style: .detail)
                 .accessibilityIdentifier("asset.balance")
-        } send: {
-            send
-        } receive: {
-            receive
         }
     }
-    private var send: some View {
-        OathActionButton(title: strings.text(.send), icon: "paperplane", appearance: .wallet) {
-            scannedRecipient = nil; scanUsesCurrentAsset = true
-            sheet = .send
-        }.accessibilityIdentifier("asset.send")
+
+    private var canTransfer: Bool {
+        active && !session.changingWallet && !session.resetting
     }
-    private var receive: some View {
-        OathActionButton(title: strings.text(.receive), icon: "qrcode", appearance: .wallet) {
+
+    private var transferActions: some View {
+        OathWalletTransferActions(identifierPrefix: "asset", receiveEnabled: receiveAddress != nil, onSwap: {
+            guard canTransfer else { return }
+            openingSwap = true
+        }) {
+            guard canTransfer else { return }
+            scannedRecipient = nil
+            scanUsesCurrentAsset = true
+            sheet = .send
+        } onReceive: {
+            guard canTransfer, receiveAddress != nil else { return }
             sheet = .receive
-        }.disabled(receiveAddress == nil).accessibilityIdentifier("asset.receive")
+        }
+        .disabled(!canTransfer || openingSwap)
+        .task(id: openingSwap) {
+            guard openingSwap else { return }
+            defer { openingSwap = false }
+            let opened = await openSwap(holding)
+            if !opened, !Task.isCancelled, canTransfer { swapUnavailable = true }
+        }
+        .alert(strings.text(.historySwap), isPresented: $swapUnavailable) {
+        } message: {
+            Text(strings.text(.swapNoRoute))
+        }
     }
 
     private var canScan: Bool {
@@ -405,6 +425,7 @@ struct OathAssetDetailScreen: View {
             if history.items.isEmpty {
                 if history.failed {
                     OathButton(strings.text(.tryAgain)) { history.loadMoreOrRetry() }
+                        .buttonStyle(.borderless)
                 } else if !history.hasCurrentPage && !holding.isCatalogPreview {
                     OathActivityPlaceholders(count: 5, showsDate: true).padding(.horizontal, -20)
                 } else {
@@ -422,6 +443,7 @@ struct OathAssetDetailScreen: View {
                 }.padding(.horizontal, -20)
                 if history.failed {
                     OathButton(strings.text(.tryAgain)) { history.loadMoreOrRetry() }
+                        .buttonStyle(.borderless)
                 }
             }
             if history.items.count > 5 {
@@ -430,10 +452,10 @@ struct OathAssetDetailScreen: View {
                         .oathFont(.body, weight: .medium)
                         .multilineTextAlignment(.center)
                 }
-                .buttonStyle(.bordered)
+                .oathGlassButton()
                 .buttonBorderShape(.capsule)
                 .controlSize(.large)
-                .tint(.gray).foregroundStyle(.primary)
+                .foregroundStyle(.primary)
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("asset.activity.viewAll")
             }

@@ -15,6 +15,21 @@ public struct EVMSwapFeeShortfall: Error, Sendable, DiagnosticControlFlowError {
     public var isExpectedDiagnosticControlFlow: Bool { true }
 }
 
+/// Spendable call value in sun after the reviewed energy, bandwidth and memo caps.
+/// This is only a bound for a new quote, never a usable transaction review.
+public struct TronSwapFeeShortfall: Error, Sendable, DiagnosticControlFlowError {
+    public let maximumValue: UInt64
+    public var isExpectedDiagnosticControlFlow: Bool { true }
+
+    static func check(balance: UInt64, value: UInt64, fee: UInt64, measuringMaximum: Bool) throws {
+        if measuringMaximum, balance > fee, value > balance - fee {
+            throw Self(maximumValue: balance - fee)
+        }
+        guard value <= balance else { throw TronSendError.insufficientFunds }
+        guard fee <= balance - value else { throw SendFeeFundingError.insufficientNativeBalance }
+    }
+}
+
 // This is an expected funding prerequisite shown to the user, not an app
 // failure. Keep throwing it so quoting/signing stay blocked and the fee-funding
 // message survives every boundary. Only this typed outcome is excluded; RPC

@@ -10,6 +10,7 @@ import XCTest
         // Published Safe 1.4.1 artifact code must pass the production pinned hashes.
         let networks = EVMSendNetwork.allCases.filter { !$0.isTestnet && $0 != .cronos }
         XCTAssertEqual(networks.count, 31)
+        XCTAssertTrue(Set([EVMSendNetwork.worldchain, .plasma, .elysium]).isSubset(of: networks))
         for network in networks {
             for token in [false, true] {
                 let transport = SafePreparationFixture(network: network, policy: policy, runtime: runtime)

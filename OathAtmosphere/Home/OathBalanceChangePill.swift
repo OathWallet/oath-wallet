@@ -48,8 +48,7 @@ struct OathBalanceChangePill: View {
               history.hiddenAssetIDs == scope.context.hiddenAssetIDs else { return nil }
         return history
     }
-    private var series: BalanceChartSeries {
-        let history = matchingHistory
+    private func series(for history: BalanceChartHistory?) -> BalanceChartSeries {
         let end = max(liveUpdatedAt, history?.interval.end ?? liveUpdatedAt)
         let start = history?.interval.start ?? min(period.interval(containing: day.start).start, end)
         var points = history?.points.map { BalanceChartPoint(date: $0.date, value: $0.total) } ?? []
@@ -61,20 +60,17 @@ struct OathBalanceChangePill: View {
         }
         return BalanceChartSeries(points: points, interval: DateInterval(start: start, end: end))
     }
-    private var change: BalanceDayChange? {
+    private func change(in series: BalanceChartSeries) -> BalanceDayChange? {
         guard let opening = series.opening else { return nil }
         let current = selectedPoint == nil ? series.points.last?.value : selectedPoint?.value
         guard let current else { return nil }
         return BalanceDayChange(opening: opening, current: current)
     }
     private var displayCurrency: String {
-        context?.currency ?? Locale.autoupdatingCurrent.currency?.identifier ?? "USD"
+        session.portfolio?.currency ?? Locale.autoupdatingCurrent.currency?.identifier ?? "USD"
     }
-    private var hasNonzeroChange: Bool {
-        (change?.amount ?? .zero) != .zero
-    }
-    private var color: Color {
-        guard !session.balancesHidden, hasNonzeroChange, let change else { return .secondary }
+    private func color(for change: BalanceDayChange?) -> Color {
+        guard !session.balancesHidden, let change, change.amount != .zero else { return .secondary }
         if change.amount > 0 {
             return colorScheme == .dark ? Color(red: 0.61, green: 0.96, blue: 0.75)
                 : Color(red: 0.05, green: 0.52, blue: 0.36)
@@ -82,7 +78,7 @@ struct OathBalanceChangePill: View {
         return colorScheme == .dark ? Color(red: 1, green: 0.67, blue: 0.69)
             : Color(red: 0.84, green: 0.17, blue: 0.25)
     }
-    private var amount: String {
+    private func amount(for change: BalanceDayChange?) -> String {
         // Sub-cent changes use the shared nonzero bound; only exact zero is zero.
         // Every wallet starts with a neutral display while its first settled
         // comparison loads. This fallback never creates a zero history baseline.
@@ -90,36 +86,45 @@ struct OathBalanceChangePill: View {
         return OathAssetAmountFormat(locale: strings.language.locale, selectedCurrencyCode: displayCurrency)
             .money(value, signed: true)
     }
-    private var percentage: String? {
+    private func percentage(for change: BalanceDayChange?) -> String? {
         // A missing comparison starts at 0%. A real gain from a zero opening
         // still has no defined percentage and must not be presented as 0%.
         guard let value = change == nil ? Decimal.zero : change?.percentage else { return nil }
-        return ((hasNonzeroChange ? value : 0) / 100).formatted(.percent.precision(.fractionLength(2)).locale(strings.language.locale))
+        let fraction = change?.amount == .zero ? 0 : value / 100
+        return fraction.formatted(.percent.precision(.fractionLength(2)).locale(strings.language.locale))
     }
-    private var accessibilityValue: String {
+    private func accessibilityValue(amount: String, percentage: String?) -> String {
         if session.balancesHidden { return strings.text(.balanceHidden) }
         return [amount, percentage, strings.text(period.titleKey)]
             .compactMap { $0 }.joined(separator: ", ")
     }
 
     var body: some View {
+        // Build and sort the series once per render, including during a sheet transition.
+        let displayedHistory = matchingHistory
+        let series = series(for: displayedHistory)
+        let change = change(in: series)
+        let amount = amount(for: change)
+        let percentage = percentage(for: change)
+        let description = accessibilityValue(amount: amount, percentage: percentage)
         VStack(spacing: 4) {
             OathButton(action: showPeriods) {
-                content
+                label(change: change, amount: amount, percentage: percentage)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(strings.text(.balanceChangePeriodTitle))
-                    .accessibilityValue(accessibilityValue)
+                    .accessibilityValue(description)
                     .accessibilityIdentifier("home.balanceChange")
             }
-            .buttonStyle(.plain)
+            .oathGlassButton()
+            .controlSize(.large)
             BalanceChartView(series: series, concealed: session.balancesHidden, interactive: visible,
                 accessibilityLabel: strings.text(.balanceChangePeriodTitle),
-                accessibilityValue: chartAccessibilityValue,
+                accessibilityValue: chartAccessibilityValue(series: series, summary: description),
                 hapticsEnabled: { OathHaptics.shared.isEnabled },
                 onSelection: { selectedPoint = $0 })
                 .id(periodContext)
                 .accessibilityIdentifier("home.balanceChart")
-            chartCaption
+            chartCaption(history: displayedHistory)
         }
         .onChange(of: visible, initial: true) { _, active in
             if active { updateDay() }
@@ -127,13 +132,10 @@ struct OathBalanceChangePill: View {
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in updateDay() }
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in updateDay() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in updateDay() }
-        .task(id: context) {
-            guard context != nil else { return }
-            await session.refreshBalanceDay()
-        }
         .task(id: visitContext) {
-            guard visitContext != nil else { return }
+            guard !Task.isCancelled, visitContext != nil else { return }
             await session.recordBalanceSnapshot(.homeVisit)
+            guard !Task.isCancelled else { return }
             await session.refreshBalanceDay()
         }
         .onChange(of: context) { _, _ in selectedPoint = nil; liveUpdatedAt = Date() }
@@ -157,13 +159,13 @@ struct OathBalanceChangePill: View {
         }
     }
 
-    private var chartAccessibilityValue: String {
+    private func chartAccessibilityValue(series: BalanceChartSeries, summary: String) -> String {
         guard !session.balancesHidden else { return strings.text(.balanceHidden) }
         if let selectedPoint {
-            return [selectedPoint.value.map(formattedValue) ?? "—", timestamp(selectedPoint.date), accessibilityValue].joined(separator: ", ")
+            return [selectedPoint.value.map(formattedValue) ?? "—", timestamp(selectedPoint.date), summary].joined(separator: ", ")
         }
-        guard let point = series.points.last else { return accessibilityValue }
-        return [formattedValue(point.value), timestamp(point.date), accessibilityValue].joined(separator: ", ")
+        guard let point = series.points.last else { return summary }
+        return [formattedValue(point.value), timestamp(point.date), summary].joined(separator: ", ")
     }
     private func formattedValue(_ value: Decimal) -> String {
         OathAssetAmountFormat(locale: strings.language.locale, selectedCurrencyCode: displayCurrency).money(value)
@@ -172,16 +174,16 @@ struct OathBalanceChangePill: View {
         if period == .today { return date.formatted(.dateTime.hour().minute().locale(strings.language.locale)) }
         return date.formatted(.dateTime.month(.abbreviated).day().hour().minute().locale(strings.language.locale))
     }
-    private var chartCaption: some View {
+    private func chartCaption(history: BalanceChartHistory?) -> some View {
         HStack(spacing: 8) {
             if !session.balancesHidden {
                 if let point = selectedPoint {
                     Text(point.value.map(formattedValue) ?? "—").foregroundStyle(.primary)
                     Text(timestamp(point.date))
                 } else {
-                    Text(matchingHistory.map { timestamp($0.interval.start) } ?? " ")
+                    Text(history.map { timestamp($0.interval.start) } ?? " ")
                     Spacer(minLength: 8)
-                    Text(matchingHistory.map { timestamp($0.interval.end) } ?? " ")
+                    Text(history.map { timestamp($0.interval.end) } ?? " ")
                 }
             }
         }
@@ -197,13 +199,11 @@ struct OathBalanceChangePill: View {
         .accessibilityHidden(true)
     }
 
-    private var content: some View {
-        label.background(Color(uiColor: OathSurfaceColors.field), in: Capsule())
-    }
-    private var label: some View {
-        HStack(spacing: 6) {
+    private func label(change: BalanceDayChange?, amount: String, percentage: String?) -> some View {
+        let color = color(for: change)
+        return HStack(spacing: 6) {
             HStack(spacing: 6) {
-                if let change, hasNonzeroChange {
+                if let change, change.amount != .zero {
                     Image(systemName: change.amount > 0 ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
                         .font(.caption2).foregroundStyle(color)
                 }
@@ -217,9 +217,6 @@ struct OathBalanceChangePill: View {
         .monospacedDigit()
         .lineLimit(1)
         .minimumScaleFactor(0.65)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .contentShape(Capsule())
     }
     private func updateDay() {
         let current = BalanceDaySummary.interval(containing: Date())

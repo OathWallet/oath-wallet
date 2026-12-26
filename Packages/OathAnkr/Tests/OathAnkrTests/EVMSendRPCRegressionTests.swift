@@ -432,6 +432,64 @@ actor EVMSendFixtureTransport:AnkrTransport {
         }
     }
 
+    func testNativeTokenAliasesReserveTheSharedGasBalance() async throws {
+        for (network, token, expected) in [(EVMSendNetwork.celo, try XCTUnwrap(IndexedEVMChain.celo.nativeERC20), "123"),
+                                          (.arc, ArcIdentity.usdc, "123000000000000")] {
+            let (_, p) = try await quote(EVMSendFixtureTransport(network: network))
+            let plan = EVMSendPlan(network: network, sender: p.sender, recipient: p.recipient, reference: "native",
+                decimals: 18, requestedAmount: "0", amount: "0", assetBalance: p.nativeBalance, nativeBalance: p.nativeBalance,
+                nonce: p.nonce, gasLimit: 50000, maxFeePerGas: p.maxFeePerGas, maxPriorityFeePerGas: p.maxPriorityFeePerGas,
+                blockHeight: p.blockHeight, call: try EVMContractCall(hex: "0x12345678"),
+                swapSpend: .token(reference: token, amount: "123"))
+            let row = try EVMSendReservation(plan: plan, hash: "0x" + String(repeating: "a", count: 64))
+            XCTAssertEqual(row.nativeCost, try EVMSendAmount.add(String(plan.fee), expected))
+            let state = EVMSendPendingState(confirmedNonce: p.nonce, reservations: [row])
+            let funds = try state.balances(native: row.nativeCost, asset: "123456", reference: token, confirmed: p.nonce)
+            XCTAssertEqual(funds.native, "0")
+            XCTAssertEqual(funds.asset, "0")
+        }
+    }
+
+    func testReviewedSwapsQueueWhenPendingRPCStillShowsLatestOnEveryMainnet() async throws {
+        for network in EVMSendNetwork.allCases where !network.isTestnet {
+            let transport = EVMSendFixtureTransport(network: network)
+            let (client, first) = try await quote(transport, token: true)
+            let approval = "0x095ea7b3" + String(repeating: "0", count: 24) + String(first.recipient.dropFirst(2))
+                + String(repeating: "0", count: 62) + "7b"
+            let token = first.reference
+            var rows = [EVMSendReservation]()
+            // The signing adapter sees an ERC-20 swap as a native call carrying
+            // zero value. Only the reviewed token commitment carries the input.
+            for (index, spend) in [EVMSwapSpend.approval, .token(reference: token, amount: "123"), .native].enumerated() {
+                let value = spend == .native ? "1" : "0"
+                let raw = [["from": first.sender, "to": first.recipient, "value": "0x" + value,
+                            "data": index == 0 ? approval : "0x12345678"]]
+                let request = try WalletConnectEVMRequest(params: JSONEncoder().encode(raw), account: first.sender, chainID: network.chainID)
+                let plan = try await client.quote(sender: first.sender, recipient: first.recipient, reference: "native",
+                    decimals: 18, amount: value, request: request, reservations: rows, walletSwap: true, swapSpend: spend)
+                XCTAssertEqual(plan.nonce, 7 + UInt64(index), network.rawValue)
+                try await client.preflight(plan)
+                let restored = try JSONDecoder().decode(EVMSendPlan.self, from: JSONEncoder().encode(plan))
+                rows.append(try EVMSendReservation(plan: restored, hash: "0x" + String(repeating: String(index + 1), count: 64)))
+            }
+            let funds = try await client.swapBalances(sender: first.sender, reference: token, decimals: 6, reservations: rows)
+            XCTAssertEqual(funds.asset, "999877", network.rawValue)
+            let raw = [["from": first.sender, "to": first.recipient, "value": "0x0", "data": "0x12345678"]]
+            let request = try WalletConnectEVMRequest(params: JSONEncoder().encode(raw), account: first.sender, chainID: network.chainID)
+            do {
+                _ = try await client.quote(sender: first.sender, recipient: first.recipient, reference: "native",
+                    decimals: 18, amount: "0", request: request, reservations: rows, walletSwap: true,
+                    swapSpend: .token(reference: token, amount: "999878"))
+                XCTFail("Second swap spent reserved tokens on \(network.rawValue)")
+            } catch { XCTAssertEqual(error as? EVMSendError, .insufficientFunds) }
+            XCTAssertEqual(funds.native, try rows.reduce(first.nativeBalance) { try EVMSendAmount.subtract($0, $1.nativeCost) })
+            let (_, next) = try await quote(transport, token: true, max: true, reservations: rows)
+            XCTAssertEqual(next.amount, funds.asset)
+            XCTAssertEqual(next.nonce, 10)
+            try await client.preflight(next)
+        }
+    }
+
     func testContractEffectsRequirePendingVisibilityAndDelegationReservesTwoNonces() async throws {
         let (_,p)=try await quote(EVMSendFixtureTransport(network:.ethereum))
         let hash="0x"+String(repeating:"a",count:64)

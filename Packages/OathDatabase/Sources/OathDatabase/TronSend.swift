@@ -46,10 +46,11 @@ extension OathDatabase {
                   account.networkID == "tron", try TronIdentity.address(account.address) == plan.sender,
                   let asset = try AssetRecord.fetchOne(db,key:send.assetID), asset.networkID == "tron", asset.reference == plan.reference, asset.decimals == plan.decimals,
                   send.recipient == plan.recipient, send.amountAtomic == String(plan.amount) else { throw TronSendError.changed }
-            let others = try SendRecord.fetchAll(db,sql:"SELECT * FROM sends WHERE networkID='tron' AND state IN ('queued','signed','broadcast')")
+            let others = try SendRecord.fetchAll(db,sql:"SELECT * FROM sends WHERE networkID='tron' AND state='queued'")
             for other in others where try TronIdentity.address(other.senderAddress) == plan.sender {
                 guard try Self.releaseExpiredUnsignedTronSend(other, now: now, db: db) else { throw TronSendError.busy }
             }
+            try PendingSendChecks.tron(db, plan)
             try db.execute(sql:"INSERT INTO tronSendPlans(sendID,plan) VALUES(?,?)",arguments:[sendID,try JSONEncoder().encode(plan)])
             send.state = "queued"; send.updatedAt = Date.now.timeIntervalSince1970
             try send.update(db)
@@ -131,7 +132,7 @@ extension OathDatabase {
             try send.update(db)
         }
     }
-    /// Acceptance is durable but keeps the send pending and its sender reserved.
+    /// Acceptance keeps the debit reserved until settlement.
     /// Only validated execution or proven ledger-range expiry settles a send.
     /// A timeout or local quote expiration never releases a signed transaction.
     public func settleTronSend(sendID: String, receipt: TronSendReceipt) async throws {

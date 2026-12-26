@@ -61,13 +61,9 @@ extension OathDatabase {
                   account.networkID == "ton", account.derivationPath != "ton-multisig-v1",
                   try TonIdentity.raw(account.address) == plan.request.account,
                   try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM wallets WHERE id=? AND deletedAt IS NULL)", arguments: [walletID]) == true else { throw TonSendError.wrongOwner }
-            // One outstanding wallet sequence per network, including ordinary sends.
-            guard try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectTonSubmissions WHERE state IN ('signed','accepted','unknown')") ?? 0 < 32,
-                  try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectTonSubmissions WHERE owner=? AND chain=? AND state IN ('signed','accepted','unknown')", arguments: [plan.request.account, plan.request.network.walletConnectChain]) == 0 else { throw TonSendError.busy }
-            if plan.request.network == .mainnet {
-                let sends = try SendRecord.fetchAll(db, sql: "SELECT * FROM sends WHERE networkID='ton' AND state IN ('queued','signed','broadcast')")
-                guard try !sends.contains(where: { try TonIdentity.raw($0.senderAddress) == plan.request.account }) else { throw TonSendError.busy }
-            }
+            guard try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM walletConnectTonSubmissions WHERE state IN ('signed','accepted','unknown')") ?? 0 < 32 else { throw TonSendError.busy }
+            try PendingSendChecks.ton(db, sender: plan.request.account, chain: plan.request.network.walletConnectChain,
+                                      sequence: plan.sequence)
             let record = WalletConnectTonSubmission(id:id, walletID:walletID, accountID:accountID,
                 chain:plan.request.network.walletConnectChain, owner:plan.request.account, fingerprint:plan.request.fingerprint,
                 hash:signed.hash, planData:planData, signedData:signedData, createdAt:Date.now.timeIntervalSince1970, state:"signed")

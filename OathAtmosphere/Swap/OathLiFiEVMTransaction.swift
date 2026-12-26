@@ -4,6 +4,7 @@ import OathAnkr
 /// Build both calls exclusively from a validated LI.FI quote. The same paths are exercised by the host execution checks.
 struct OathLiFiEVMTransaction {
     let swap: WalletConnectEVMRequest
+    let spend: EVMSwapSpend
     let allowance: WalletConnectEVMRequest?
     let reset: WalletConnectEVMRequest?
 
@@ -22,6 +23,9 @@ struct OathLiFiEVMTransaction {
         guard !EVMSendAmount.less(cap, value), !EVMSendAmount.less(value, inputValue) else { throw OathSwapFailure.changed }
         let call = try Self.request(owner: owner, target: to, value: value, data: tx.data, chain: chain)
         swap = call
+        spend = includedNative ? .native : .token(
+            reference: try EVMSendIdentity.address(intent.source.token.address),
+            amount: try EVMSendAmount.add(intent.amount, extra.asset))
         if includedNative || quote.uniswap?.version == "unwrap" { allowance = nil; reset = nil; return }
         (allowance, reset) = try Self.approvals(quote: quote, intent: intent)
     }

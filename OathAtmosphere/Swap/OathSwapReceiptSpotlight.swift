@@ -80,10 +80,12 @@ struct OathSwapReceiptSpotlight: View {
                     .frame(maxWidth: OathActionMetrics.maximumWidth).frame(maxWidth: .infinity)
                 if let openHistory, action != .history {
                     Button(strings.text(.swapViewHistory), action: openHistory)
+                        .buttonStyle(.borderless)
                         .oathFont(.subheadline, weight: .medium).frame(maxWidth: .infinity, minHeight: 44)
                         .accessibilityIdentifier("swap.viewHistory")
                 } else if action == .history {
                     Button(strings.text(.done)) { dismiss() }
+                        .buttonStyle(.borderless)
                         .oathFont(.subheadline, weight: .medium).frame(maxWidth: .infinity, minHeight: 44)
                 }
             }
@@ -174,7 +176,7 @@ struct OathSwapReceiptSpotlight: View {
             totalFeeRow(fees, title: .transactionNetworkFee, paid: true)
         } else if !receipt.status.isTerminal, let maximum = OathSwapReceiptFeeTotal.maximum(receipt.details?.maximumFees) {
             totalFeeRow(maximum, title: .wcMaximumFee, paid: false)
-        } else {
+        } else if receipt.status != .notSubmitted {
             OathSwapReceiptRow(title: .transactionNetworkFee, value: "—")
         }
     }

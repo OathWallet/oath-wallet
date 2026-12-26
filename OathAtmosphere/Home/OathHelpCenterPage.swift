@@ -47,7 +47,9 @@ struct OathHelpCenterPage: View {
                 OathEmptyStateScrollView {
                     OathEmptyState(title: strings.text(.helpCenter), systemImage: "doc.text.magnifyingglass", isError: true) {
                         OathButton(strings.text(.tryAgain)) { retry += 1 }
+                            .buttonStyle(.borderless)
                         Link(strings.text(.helpCenter), destination: OathSupportLinks.help)
+                            .buttonStyle(.borderless)
                     }
                 }
             } else if loaded && sections.isEmpty {

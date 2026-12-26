@@ -133,7 +133,7 @@ struct OathSwapReceiptPresentation: Equatable, Sendable {
     func timing(now: Date) -> Timing {
         let start = startedAt.flatMap { $0.isFinite && $0 > 0 && $0 <= now.timeIntervalSince1970 ? $0 : nil }
         let end = settledAt.flatMap { $0.isFinite && $0 > 0 && $0 <= now.timeIntervalSince1970 ? $0 : nil }
-        if status.isTerminal || status == .paused {
+        if status.stopsClock {
             guard let start, let end, end >= start else { return .none }
             return [.confirmed, .delivered, .refunded].contains(status) ? .completed(end - start) : .elapsed(end - start)
         }
@@ -151,7 +151,10 @@ struct OathSwapReceiptPresentation: Equatable, Sendable {
     func action(hasHistory: Bool, canReceiveFee: Bool, canReview: Bool, canViewFunds: Bool) -> Action {
         switch status {
         case .unavailable, .delayed: return .checkStatus
-        case .feeRequired: return canReceiveFee ? .receiveFee : .checkStatus
+        case .feeRequired:
+            if canReceiveFee { return .receiveFee }
+            // An unsigned attempt has no network status to poll.
+            return canReview ? .review : .checkStatus
         case .readyForReview, .quoteChanged, .cancelled, .notSubmitted: return canReview ? .review : .close
         case .paused, .failed:
             if canReview { return .review }
