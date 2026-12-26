@@ -1,10 +1,10 @@
 # Oath public editorial documentation
 
-Current release: Oath Wallet 5.1.4, build 114.
-Release: https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114
+Current release: Oath Wallet 5.1.5, build 115.
+Release: https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115
 App Store availability: https://apps.apple.com/app/id6780187283
 Release metadata: https://oathwallet.org/release-status.json
-Guide source: 5.1.4 (114); https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114
+Guide source: 5.1.5 (115); https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115
 Published security review: https://github.com/OathWallet/oath-wallet-security-review
 Review scope: maintainer-commissioned, Codex-led security review. The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification or independently reproduced App Store binary match is established.
 Historical captures illustrate workflows; their dates do not establish current runtime coverage.
@@ -14,7 +14,7 @@ This bundle contains editorial and Help documents. Token catalog documents are p
 ---
 
 Canonical: https://news.oathwallet.org/
-Current Oath release: 5.1.4 (build 114).
+Current Oath release: 5.1.5 (build 115).
 Updated: 2026-12-02T13:31:00.000Z
 
 # Oath Notes — The Oath Wallet newsletter

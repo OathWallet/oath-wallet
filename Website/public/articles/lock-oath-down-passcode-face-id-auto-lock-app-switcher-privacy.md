@@ -8,11 +8,11 @@ Choose access controls deliberately and keep a separate recovery method.
 
 ## Guide source version
 
-Checked against [Oath 5.1.4 (114) source](https://github.com/OathWallet/oath-wallet/tree/9559732751426383e6caa11bfc43b1084108a212). Older screenshots are illustrative.
+Checked against [Oath 5.1.5 (115) source](https://github.com/OathWallet/oath-wallet/tree/6be48e0153e8e2fcc5daa625a14e9e629546aa89). Older screenshots are illustrative.
 
 ## App passcode
 
-The app passcode controls local access. In 5.1.4, enabled passcode protection derives a wrapping key using PBKDF2-HMAC-SHA256 with 600,000 rounds. It does not replace recovery words or decrypt an iCloud file protected with a different backup password.
+The app passcode controls local access. In 5.1.5, enabled passcode protection derives a wrapping key using PBKDF2-HMAC-SHA256 with 600,000 rounds. It does not replace recovery words or decrypt an iCloud file protected with a different backup password.
 
 ## Biometrics
 
@@ -26,4 +26,4 @@ Select the delay offered in Security settings: immediately, one minute, five min
 
 Use the app-switcher privacy setting where available, and protect the phone’s own passcode. Do not erase or reinstall as a way to fix a forgotten recovery credential: removal discards the installation key. Verify an independent supported backup first.
 
-Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114).
+Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115).

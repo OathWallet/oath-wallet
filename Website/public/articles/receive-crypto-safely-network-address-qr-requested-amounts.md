@@ -8,7 +8,7 @@ Use the address displayed for your selected wallet and exact asset network.
 
 ## Guide source version
 
-Checked against [Oath 5.1.4 (114) source](https://github.com/OathWallet/oath-wallet/tree/9559732751426383e6caa11bfc43b1084108a212). Older screenshots are illustrative.
+Checked against [Oath 5.1.5 (115) source](https://github.com/OathWallet/oath-wallet/tree/6be48e0153e8e2fcc5daa625a14e9e629546aa89). Older screenshots are illustrative.
 
 ## Select the wallet and network
 
@@ -20,10 +20,10 @@ Use the app’s copy action or QR code. Compare the complete destination on trus
 
 ## Understand address types
 
-Bitcoin formats depend on the imported material. A fresh receiving address can belong to the same wallet. Silent Payments receiving and discovery are not supported in 5.1.4; old sp1 examples are not current setup instructions.
+Bitcoin formats depend on the imported material. A fresh receiving address can belong to the same wallet. Silent Payments receiving and discovery are not supported in 5.1.5; old sp1 examples are not current setup instructions.
 
 ## Confirm the deposit
 
 Check the transaction on the correct network and allow the app to refresh. A QR code or successful address copy does not prove that a transfer occurred. Never send funds to an address shown only in a help screenshot.
 
-Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114).
+Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115).

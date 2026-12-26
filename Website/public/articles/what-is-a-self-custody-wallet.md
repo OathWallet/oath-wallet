@@ -106,7 +106,7 @@ Self-custody also does not guarantee an asset's price, liquidity or redemption. 
 
 ## How to start using self-custody with Oath Wallet
 
-The steps below follow Oath's published 5.1.4 help documentation. Labels and available options can vary with the installed version and wallet type; follow the matching Help Center instructions if your screen differs.
+The steps below follow Oath's published 5.1.5 help documentation. Labels and available options can vary with the installed version and wallet type; follow the matching Help Center instructions if your screen differs.
 
 ### 1. Choose whether you are creating or recovering a wallet
 
@@ -128,7 +128,7 @@ For a phrase-based wallet, privately review the recovery material through **Sett
 
 Oath supports several import formats, but they are not interchangeable. BIP39, Electrum and aezeed have different recovery requirements and supported account scopes. Follow the [import guide](https://help.oathwallet.org/articles/import-recovery-phrase) for the format you actually have. A successful import should reproduce the intended public addresses on the intended network.
 
-For optional encrypted iCloud recovery, use the wallet's **Back Up to iCloud** control or **Settings → Backup → Back Up All Wallets**. Keep the file password recoverable independently of this phone. In Oath 5.1.4, Electrum and aezeed wallets are excluded from iCloud backup, and the all-wallet operation covers eligible active wallets rather than Recently Deleted wallets. It creates separate files for eligible wallets. Read [Back up all wallets](https://help.oathwallet.org/articles/backup-all-wallets).
+For optional encrypted iCloud recovery, use the wallet's **Back Up to iCloud** control or **Settings → Backup → Back Up All Wallets**. Keep the file password recoverable independently of this phone. In Oath 5.1.5, Electrum and aezeed wallets are excluded from iCloud backup, and the all-wallet operation covers eligible active wallets rather than Recently Deleted wallets. It creates separate files for eligible wallets. Read [Back up all wallets](https://help.oathwallet.org/articles/backup-all-wallets).
 
 Check each result. Preparing, uploading and waiting states do not establish a completed backup. A completed upload also does not prove you remember the correct password. Oath's [backup status guide](https://help.oathwallet.org/articles/backup-status) explains what to verify.
 

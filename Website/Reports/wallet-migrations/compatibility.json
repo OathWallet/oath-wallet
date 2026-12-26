@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-22T14:45:07.853Z",
-  "version": "5.1.4",
-  "build": 114,
-  "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
+  "checkedAt": "2026-12-26T09:15:07.555Z",
+  "version": "5.1.5",
+  "build": 115,
+  "sourceCommit": "6be48e0153e8e2fcc5daa625a14e9e629546aa89",
   "walletCore": "4.8.4",
   "method": "Released-source path comparison plus upstream Wallet Core WASM public fixtures. This does not execute the iOS app importer.",
   "checks": [
@@ -48,7 +48,7 @@
     },
     {
       "path": "OathAtmosphere/Home/OathWalletSheets.swift",
-      "sha256": "8c3e368f9f69db4d947434ea877bc53e9765d8ce720f7a9165ee2542063ecfb7"
+      "sha256": "2bd9d5586c1fb8d35466fa83a5caac2fecfe5434f335678fa1bb9c2e269f3e8a"
     },
     {
       "path": "OathAtmosphere/Wallet/OathPassphraseWalletModel.swift",

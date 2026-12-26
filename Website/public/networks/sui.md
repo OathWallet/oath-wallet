@@ -45,7 +45,7 @@ Only send using the network the recipient explicitly supports. A matching addres
 
 Features depend on the app version, network, wallet type and the service you connect to. Check the available actions in your installed app before transferring.
 
-[Network catalog](https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Import/OathImportCatalog.swift) · Updated 2026-12-22. Source review is not confirmation of App Store availability.
+[Network catalog](https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/OathAtmosphere/Import/OathImportCatalog.swift) · Updated 2026-12-26. Source review is not confirmation of App Store availability.
 
 [Get Oath for iPhone and iPad](https://apps.apple.com/app/id6780187283) · [All networks](https://oathwallet.org/networks)
 
@@ -80,9 +80,9 @@ Ask the sender for the transaction digest and check the destination on Sui Mainn
 App steps checked against the linked release source; token identities and network requirements checked against the sources below. Screenshots show the actual app interface with mock data, not completed live transfers.
 
 - [Sui documentation on wallets and gas](https://www.docs.sui.io/onchain-finance/asset-custody/wallets/what-is-a-wallet)
-- [Oath 5.1.4 release source](https://github.com/OathWallet/oath-wallet/tree/9559732751426383e6caa11bfc43b1084108a212)
+- [Oath 5.1.5 release source](https://github.com/OathWallet/oath-wallet/tree/6be48e0153e8e2fcc5daa625a14e9e629546aa89)
 
-Guidance reviewed for Oath 5.1.4 (114); updated 2026-12-22. [How we review guides](https://oathwallet.org/about#editorial).
+Guidance reviewed for Oath 5.1.5 (115); updated 2026-12-26. [How we review guides](https://oathwallet.org/about#editorial).
 
 <!-- token-catalog:start -->
 ## Tokens on Sui Network

@@ -2,11 +2,11 @@
 
 > Official, source-attributed wallet documentation. Public content is available for search, user-requested reading and training; this does not guarantee indexing or citations.
 
-Current release: Oath Wallet 5.1.4, build 114.
-Release: https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114
+Current release: Oath Wallet 5.1.5, build 115.
+Release: https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115
 App Store availability: https://apps.apple.com/app/id6780187283
 Release metadata: https://oathwallet.org/release-status.json
-Guide source: 5.1.4 (114); https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114
+Guide source: 5.1.5 (115); https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115
 Published security review: https://github.com/OathWallet/oath-wallet-security-review
 Review scope: maintainer-commissioned, Codex-led security review. The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification or independently reproduced App Store binary match is established.
 Historical captures illustrate workflows; their dates do not establish current runtime coverage.
@@ -59,6 +59,7 @@ Historical captures illustrate workflows; their dates do not establish current r
 - [OKB price (OKB/USD) and chart](https://oathwallet.org/prices/okb.md): Explore OKB USD prices, historical charts, conversion and supported native networks in Oath.
 - [Plasma price (XPL/USD) and chart](https://oathwallet.org/prices/plasma.md): Explore Plasma USD prices, historical charts, conversion and supported native networks in Oath.
 - [Wallet Compatibility Lab: Import & Recovery Evidence | Oath](https://oathwallet.org/compatibility.md): Compare scoped Trust Wallet, MetaMask, Electrum, Rabby, Phantom and Sparrow account conventions with Oath. Inspect dated evidence, paths and recovery limits.
+- [Wallet Compatibility Results — Oath 5.1.5 (115) | Oath](https://oathwallet.org/compatibility/2026-12-26-build115.md): Dated Oath 5.1.5 (115) compatibility evidence, with exact source references, independent reference checks, Mac host execution and explicit limits.
 - [Wallet Compatibility Results — Oath 5.1.4 (114) | Oath](https://oathwallet.org/compatibility/2026-12-22-build114.md): Dated compatibility evidence for Oath 5.1.4 (114), with exact source references, independent reference checks, Mac host execution and explicit limits.
 - [Wallet Compatibility Results — December 2, 2026 | Oath](https://oathwallet.org/compatibility/2026-12-02-build113.md): Dated Oath 5.1.3 evidence for Rabby keyring accounts, Phantom Solana paths and Sparrow single-signature policy, with reproduction tools and clear limits.
 - [Wallet Compatibility Results — Oath 5.1.3 (113) | Oath](https://oathwallet.org/compatibility/2026-11-30-build113.md): Versioned compatibility evidence for Oath 5.1.3 (113), with exact source references, host checks and their limits.

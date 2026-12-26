@@ -1,24 +1,26 @@
 # Oath Wallet release history and current version
 
-Oath Wallet 5.1.4, build 114: account discovery, swap and bridge improvements, faster history, release notes and the official download link.
+Oath Wallet 5.1.5, build 115: swap preparation and Activity, pending-send checks, navigation refinements, release notes and the official download link.
 
-## Current release: 5.1.4 (114)
+## Current release: 5.1.5 (115)
 
-[Oath Wallet 5.1.4, build 114](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114) improves account discovery, swapping and bridging, transaction receipts and the way History loads account-specific activity.
+[Oath Wallet 5.1.5, build 115](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115) improves swap preparation, pending transaction handling and everyday navigation.
 
 ## What changed
 
-**Account discovery and Bitcoin-family accounts.** Find previously used accounts where discovery is supported, and manage additional Bitcoin, Bitcoin Cash, Litecoin and Dogecoin accounts. Account selection remains tied to the intended wallet and network.
+**Start from the asset you already opened.** Asset Detail can open Swap with the selected wallet, account, asset and network carried into the draft. Review the receive asset and route before continuing.
 
-**Swap and bridge preparation.** Asset selection follows the wallet's supported routes. Quote and fee estimates are clearer, temporary quote failures can recover automatically, and the first swap or bridge presents the feature terms before checkout.
+**Return to a preparation or transfer.** Swap Activity is available directly from the editor. Preparations, paused routes and submitted transfers retain their own state and receipts. An older transfer does not replace the primary action for a new draft.
 
-**Transaction history and delivery.** Account-specific activity and prepared receipts can be reused when opening History or an asset. Bridge receipts distinguish a confirmed source transaction from delivery on the receiving network.
+**Max accounts for more of the transaction.** Preparation reserves estimated fees, required account balances and supported bridge-account costs, including later route steps. A provisional full-balance estimate cannot become an executable order before those checks finish.
 
-**Send results.** Send records retain their broadcast start time. The result sheet has a more compact layout, with clearer fee-adjustment messages and links to the relevant transaction.
+**Review a usable quote.** Supported temporary quote and simulation failures can trigger a rebuild or a different route before signing. High price impact and insufficient network funds have clearer messages. Changed terms still require review.
 
-**Balance and provider handling.** The release improves Bitcoin discovery, Solana balance reads, bridge-payout matching and supported EVM history and token metadata recovery. Wallet refresh and balance-period selection have also been refined.
+**Coordinate pending transactions.** Supported send and WalletConnect journals check earlier commitments before accepting another transaction. The checks use the relevant nonce, sequence, balance, account or inputs; unsigned work and unsupported overlaps remain blocked.
 
-Read the [release notes and completed checks](https://github.com/OathWallet/oath-wallet/blob/main/releases/5.1.4.md) and the [exact source record](https://github.com/OathWallet/oath-wallet/releases/download/v5.1.4-build114/5.1.4-source.json). Both version tags identify the same app source revision.
+**Keep common actions within reach.** Send and receive controls remain available on Home and Asset Detail. Native buttons, full-screen activity navigation, backup-reminder timing and content-sized sheets have been refined.
+
+Read the [release notes and completed checks](https://github.com/OathWallet/oath-wallet/blob/main/releases/5.1.5.md) and the [exact source record](https://github.com/OathWallet/oath-wallet/releases/download/v5.1.5-build115/5.1.5-source.json). Both version tags identify the same app source revision.
 
 ## Download and availability
 
@@ -26,10 +28,10 @@ Use the [official App Store listing](https://apps.apple.com/app/id6780187283) to
 
 ## Guides and source evidence
 
-The website's current release references identify **5.1.4 (114)**. The [security page](https://oathwallet.org/security) pins its displayed source excerpts to this release. Historical app captures keep their original capture details.
+The website's current release references identify **5.1.5 (115)**. The [security page](https://oathwallet.org/security) pins its displayed source excerpts to this release. Historical app captures keep their original capture details.
 
 Read the [Swap guide](https://help.oathwallet.org/articles/swap-assets), [transaction status](https://help.oathwallet.org/articles/transaction-status), [network fee requirements](https://oathwallet.org/networks/fees), [encrypted iCloud backup](https://oathwallet.org/features/icloud-wallet-backup) and [WalletConnect scope](https://oathwallet.org/features/walletconnect) for practical guidance.
 
 [Earlier release records](https://github.com/OathWallet/oath-wallet/releases) retain their own changes and verification scope. Source checks, host tests, runtime tests and independent security reviews describe different evidence and should be read with their stated limits.
 
-Source references updated December 22, 2026. For corrections, send the page URL and a description through [Oath support](https://help.oathwallet.org/). Never send recovery words, keys or backup passwords.
+Source references updated December 26, 2026. For corrections, send the page URL and a description through [Oath support](https://help.oathwallet.org/). Never send recovery words, keys or backup passwords.

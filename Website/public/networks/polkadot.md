@@ -44,7 +44,7 @@ Only send using the network the recipient explicitly supports. A matching addres
 
 Features depend on the app version, network, wallet type and the service you connect to. Check the available actions in your installed app before transferring.
 
-[Network catalog](https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Import/OathImportCatalog.swift) · Updated 2026-12-22. Source review is not confirmation of App Store availability.
+[Network catalog](https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/OathAtmosphere/Import/OathImportCatalog.swift) · Updated 2026-12-26. Source review is not confirmation of App Store availability.
 
 [Get Oath for iPhone and iPad](https://apps.apple.com/app/id6780187283) · [All networks](https://oathwallet.org/networks)
 
@@ -68,10 +68,10 @@ Use the recipient’s Polkadot-format SS58 address for their account on Asset Hu
 - [What the Polkadot.js extension does](https://polkadot.js.org/extension/)
 - [Polkadot’s guide to Asset Hub](https://support.polkadot.network/support/solutions/articles/65000181800-what-is-statemint-and-statemine-and-how-do-i-use-them-)
 - [Polkadot account minimums](https://support.polkadot.network/support/solutions/articles/65000168651-what-is-the-existential-deposit-Info)
-- [How the released Oath app checks a DOT transfer](https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/Packages/OathAnkr/Sources/OathAnkr/PolkadotSendClient.swift)
+- [How the released Oath app checks a DOT transfer](https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/Packages/OathAnkr/Sources/OathAnkr/PolkadotSendClient.swift)
 - [Trace a missing transfer](https://help.oathwallet.org/articles/find-missing-transfer)
 
-Guidance reviewed for Oath 5.1.4 (114); updated 2026-12-22. [How we review guides](https://oathwallet.org/about#editorial).
+Guidance reviewed for Oath 5.1.5 (115); updated 2026-12-26. [How we review guides](https://oathwallet.org/about#editorial).
 
 <!-- token-catalog:start -->
 ## Tokens on Polkadot

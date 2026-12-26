@@ -2,14 +2,14 @@
   "schema_version": 1,
   "current_status": {
     "schema_version": 2,
-    "checked_on": "2026-12-22",
+    "checked_on": "2026-12-26",
     "name": "Oath Wallet",
-    "version": "5.1.4",
-    "build": 114,
+    "version": "5.1.5",
+    "build": 115,
     "distribution_status": "SOURCE_RELEASE_PUBLISHED",
-    "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114",
-    "source_commit": "9559732751426383e6caa11bfc43b1084108a212",
-    "distribution_evidence_url": "https://github.com/OathWallet/oath-wallet/releases/download/v5.1.4-build114/5.1.4-source.json",
+    "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115",
+    "source_commit": "6be48e0153e8e2fcc5daa625a14e9e629546aa89",
+    "distribution_evidence_url": "https://github.com/OathWallet/oath-wallet/releases/download/v5.1.5-build115/5.1.5-source.json",
     "app_store": {
       "version": null,
       "build": null,
@@ -22,20 +22,20 @@
       "scope": "Check the official App Store listing for availability in your storefront. Website version and build labels identify the published Oath release."
     },
     "published_source": {
-      "version": "5.1.4",
-      "build": 114,
-      "source_commit": "9559732751426383e6caa11bfc43b1084108a212",
-      "source_tag": "v5.1.4-build114",
-      "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114",
-      "published_at": "2026-12-22T14:43:44Z",
-      "checked_on": "2026-12-22",
-      "scope": "Oath Wallet 5.1.4, build 114 source release. App Store availability is recorded separately. Dated guides and reviews retain their original evidence scope."
+      "version": "5.1.5",
+      "build": 115,
+      "source_commit": "6be48e0153e8e2fcc5daa625a14e9e629546aa89",
+      "source_tag": "v5.1.5-build115",
+      "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115",
+      "published_at": "2026-12-26T11:15:00+02:00",
+      "checked_on": "2026-12-26",
+      "scope": "Oath Wallet 5.1.5, build 115 source release. App Store availability is recorded separately. Dated guides and reviews retain their original evidence scope."
     },
     "guide_source": {
-      "version": "5.1.4",
-      "build": 114,
-      "source_commit": "9559732751426383e6caa11bfc43b1084108a212",
-      "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114",
+      "version": "5.1.5",
+      "build": 115,
+      "source_commit": "6be48e0153e8e2fcc5daa625a14e9e629546aa89",
+      "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115",
       "scope": "Pinned source used by the existing product guides; not a verified match to the current App Store binary."
     },
     "security_review": {
@@ -59,10 +59,10 @@
       "limitations": "The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification or independently reproduced App Store binary match is established."
     },
     "source_evidence": {
-      "version": "5.1.4",
-      "build": 114,
-      "reviewed_on": "2026-12-22",
-      "source_url": "https://github.com/OathWallet/oath-wallet/tree/9559732751426383e6caa11bfc43b1084108a212",
+      "version": "5.1.5",
+      "build": 115,
+      "reviewed_on": "2026-12-26",
+      "source_url": "https://github.com/OathWallet/oath-wallet/tree/6be48e0153e8e2fcc5daa625a14e9e629546aa89",
       "scope": "Pinned source excerpts, not an independent audit or confirmation of the current App Store version.",
       "app_store_url": "https://apps.apple.com/app/id6780187283"
     },
@@ -76,10 +76,10 @@
     }
   },
   "source_evidence": {
-    "version": "5.1.4",
-    "build": 114,
-    "reviewed_on": "2026-12-22",
-    "source_url": "https://github.com/OathWallet/oath-wallet/tree/9559732751426383e6caa11bfc43b1084108a212",
+    "version": "5.1.5",
+    "build": 115,
+    "reviewed_on": "2026-12-26",
+    "source_url": "https://github.com/OathWallet/oath-wallet/tree/6be48e0153e8e2fcc5daa625a14e9e629546aa89",
     "scope": "Pinned source excerpts, not an independent audit or confirmation of the current App Store version.",
     "app_store_url": "https://apps.apple.com/app/id6780187283"
   },
@@ -421,7 +421,16 @@
       "title": "Wallet Compatibility Lab: Import & Recovery Evidence | Oath",
       "summary": "Compare scoped Trust Wallet, MetaMask, Electrum, Rabby, Phantom and Sparrow account conventions with Oath. Inspect dated evidence, paths and recovery limits.",
       "kind": "compatibility",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
+    },
+    {
+      "language": "en",
+      "url": "https://oathwallet.org/compatibility/2026-12-26-build115",
+      "markdown_url": "https://oathwallet.org/compatibility/2026-12-26-build115.md",
+      "title": "Wallet Compatibility Results — Oath 5.1.5 (115) | Oath",
+      "summary": "Dated Oath 5.1.5 (115) compatibility evidence, with exact source references, independent reference checks, Mac host execution and explicit limits.",
+      "kind": "compatibility",
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -475,7 +484,7 @@
       "title": "Wallet Compatibility Lab: Methods & Reproduction | Oath",
       "summary": "How Oath reviews wallet recovery: pinned versions, public fixtures, reproducible checks and clear boundaries between source, core tests and observed behavior.",
       "kind": "compatibility",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -502,9 +511,9 @@
       "title": "Check and revoke token approvals",
       "summary": "Check discovered token approvals in Oath for iPhone. Review supported EVM, TRON and Solana access, estimate network fees and verify supported revocations.",
       "kind": "feature",
-      "updated_at": "2026-12-22",
-      "app_version": "5.1.4",
-      "app_build": 114
+      "updated_at": "2026-12-26",
+      "app_version": "5.1.5",
+      "app_build": 115
     },
     {
       "language": "en",
@@ -513,9 +522,9 @@
       "title": "Encrypted iCloud wallet backup",
       "summary": "Back up eligible Oath wallets to iCloud Drive with password encryption. Learn what is supported, how to confirm uploads and what you need to restore.",
       "kind": "feature",
-      "updated_at": "2026-12-22",
-      "app_version": "5.1.4",
-      "app_build": 114
+      "updated_at": "2026-12-26",
+      "app_version": "5.1.5",
+      "app_build": 115
     },
     {
       "language": "en",
@@ -524,9 +533,9 @@
       "title": "Connect to dApps with WalletConnect",
       "summary": "Use WalletConnect with Oath on iPhone. Review the dApp, wallet, networks and permissions, then approve supported requests individually.",
       "kind": "feature",
-      "updated_at": "2026-12-22",
-      "app_version": "5.1.4",
-      "app_build": 114
+      "updated_at": "2026-12-26",
+      "app_version": "5.1.5",
+      "app_build": 115
     },
     {
       "language": "en",
@@ -535,7 +544,7 @@
       "title": "Bitcoin wallet: send, receive and dApp connections",
       "summary": "Receive native BTC with your Oath address and review your Bitcoin network fee before sending.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -544,7 +553,7 @@
       "title": "Ethereum wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Ethereum with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -553,7 +562,7 @@
       "title": "Solana wallet: send, receive and dApp connections",
       "summary": "Keep SOL and supported Solana tokens together, with receiving, sending and compatible dApp connections.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -562,7 +571,7 @@
       "title": "Gram wallet: send, receive and dApp connections",
       "summary": "Send and receive Gram on iPhone and iPad with Oath Wallet. Gram (GRAM) is the native coin of the TON blockchain, formerly called Toncoin.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -571,7 +580,7 @@
       "title": "THORChain wallet: send, receive and dApp connections",
       "summary": "Keep RUNE and supported THORChain assets in Oath, and connect to compatible THORChain dApps.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -580,7 +589,7 @@
       "title": "BNB Smart Chain wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on BNB Smart Chain with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -589,7 +598,7 @@
       "title": "Polygon wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Polygon with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -598,7 +607,7 @@
       "title": "Arbitrum wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Arbitrum with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -607,7 +616,7 @@
       "title": "Base wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Base with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -616,7 +625,7 @@
       "title": "Optimism wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Optimism with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -625,7 +634,7 @@
       "title": "Avalanche C-Chain wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Avalanche C-Chain with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -634,7 +643,7 @@
       "title": "TRON wallet: send, receive and dApp connections",
       "summary": "Manage TRX and supported TRC-20 assets with clear send and receive details.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -643,7 +652,7 @@
       "title": "XRP Ledger wallet: send, receive and dApp connections",
       "summary": "Receive XRP, manage supported XRP Ledger assets and review outgoing transfers in Oath.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -652,7 +661,7 @@
       "title": "NEAR Protocol wallet: send, receive and dApp connections",
       "summary": "Receive NEAR and supported tokens, send from Oath and review compatible dApp requests.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -661,7 +670,7 @@
       "title": "Sui Network wallet: send, receive and dApp connections",
       "summary": "Manage SUI and supported Sui assets, with local transaction review and compatible dApp connections.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -670,7 +679,7 @@
       "title": "Aptos wallet: send, receive and dApp connections",
       "summary": "Manage APT and supported Aptos assets in a native iPhone and iPad wallet.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -679,7 +688,7 @@
       "title": "Polkadot wallet: send, receive and dApp connections",
       "summary": "Manage DOT and supported Asset Hub assets in Oath on iPhone and iPad.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -688,7 +697,7 @@
       "title": "Stellar wallet: send, receive and dApp connections",
       "summary": "Receive and send XLM and supported Stellar assets from Oath.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -697,7 +706,7 @@
       "title": "Litecoin wallet: send, receive and dApp connections",
       "summary": "Receive LTC, review activity and send Litecoin from your iPhone or iPad.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -706,7 +715,7 @@
       "title": "Dogecoin wallet: send, receive and dApp connections",
       "summary": "Manage native DOGE with a clear receiving address and a fee review before you send.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -715,7 +724,7 @@
       "title": "Bitcoin Cash wallet: send, receive and dApp connections",
       "summary": "Send and receive BCH on Bitcoin Cash with a dedicated network account.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -724,7 +733,7 @@
       "title": "Arc wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Arc with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -733,7 +742,7 @@
       "title": "Fantom wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Fantom with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -742,7 +751,7 @@
       "title": "Flare wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Flare with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -751,7 +760,7 @@
       "title": "Gnosis wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Gnosis with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -760,7 +769,7 @@
       "title": "Linea wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Linea with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -769,7 +778,7 @@
       "title": "Chiliz wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Chiliz with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -778,7 +787,7 @@
       "title": "IoTeX wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on IoTeX with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -787,7 +796,7 @@
       "title": "0G wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on 0G with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -796,7 +805,7 @@
       "title": "Sei wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Sei with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -805,7 +814,7 @@
       "title": "Filecoin wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Filecoin with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -814,7 +823,7 @@
       "title": "Celo wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Celo with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -823,7 +832,7 @@
       "title": "Monad wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Monad with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -832,7 +841,7 @@
       "title": "Unichain wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Unichain with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -841,7 +850,7 @@
       "title": "HyperEVM wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on HyperEVM with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -850,7 +859,7 @@
       "title": "Robinhood Chain wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Robinhood Chain with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -859,7 +868,7 @@
       "title": "Scroll wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Scroll with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -868,7 +877,7 @@
       "title": "Somnia wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Somnia with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -877,7 +886,7 @@
       "title": "Story wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Story with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -886,7 +895,7 @@
       "title": "Taiko wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Taiko with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -895,7 +904,7 @@
       "title": "Telos wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on Telos with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -904,7 +913,7 @@
       "title": "X Layer wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage assets on X Layer with Oath for iPhone and iPad. Keep your network, address and fee details in view.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -913,7 +922,7 @@
       "title": "Plasma wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage supported Plasma assets in Oath. Match the selected account, network and asset before using its receiving details.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -922,7 +931,7 @@
       "title": "World Chain wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage supported World Chain assets in Oath. Match the selected account, network and asset before using its receiving details.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -931,7 +940,7 @@
       "title": "Elysium wallet: send, receive and dApp connections",
       "summary": "Receive, send and manage supported Elysium assets in Oath. Match the selected account, network and asset before using its receiving details.",
       "kind": "network",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-26"
     },
     {
       "language": "en",
@@ -1109,9 +1118,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/create-wallet.md",
       "title": "Create your first wallet",
       "summary": "Start with a new wallet, then give it a name and color you recognize.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1120,9 +1129,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/import-recovery-phrase.md",
       "title": "Import a recovery phrase",
       "summary": "Bring an existing wallet into Oath using supported BIP39, Electrum or aezeed recovery words and any required passphrase.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1131,9 +1140,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/scan-recovery-qr.md",
       "title": "Scan a recovery-phrase QR code",
       "summary": "Use the camera to import a compatible recovery phrase without typing every word.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1142,9 +1151,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/import-private-key.md",
       "title": "Import a private key",
       "summary": "Import the key for a particular network or the shared Ethereum & EVM group.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1153,9 +1162,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/private-key-formats.md",
       "title": "Which private-key formats can I import?",
       "summary": "Choose the correct network before entering key material. Oath validates both format and key structure.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1164,9 +1173,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/first-passcode.md",
       "title": "Set your first app passcode",
       "summary": "Protect entry to Oath with the same six-digit keypad used to unlock it.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1175,9 +1184,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/home-screen.md",
       "title": "Find your way around Home",
       "summary": "Use the Wallet, History and Search icons, and find the controls for your active wallet.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1186,9 +1195,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/add-another-wallet.md",
       "title": "Add another wallet",
       "summary": "Keep separate wallets in the same app without replacing the one you already use.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1197,9 +1206,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/switch-wallet.md",
       "title": "Switch wallets from Home",
       "summary": "Use the glass name capsule above your balance to select another wallet or add one.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1208,9 +1217,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/customize-wallet.md",
       "title": "Change a wallet’s name and color",
       "summary": "Give each wallet a visual identity that is easy to recognize.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1219,9 +1228,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/reorder-wallets.md",
       "title": "Reorder your wallets",
       "summary": "Put frequently used wallets where you want them in the list.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1230,9 +1239,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/remove-wallet.md",
       "title": "Move a wallet to Recently Deleted",
       "summary": "Remove a wallet from the active list while keeping a short recovery window.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1241,9 +1250,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/recover-deleted-wallet.md",
       "title": "Recover a recently deleted wallet",
       "summary": "Bring a wallet back before its retention window expires.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1252,9 +1261,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/permanently-delete-wallet.md",
       "title": "Permanently delete removed wallets",
       "summary": "Clear wallets from Recently Deleted when you no longer need their local copies.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1263,9 +1272,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/add-passphrase.md",
       "title": "Create a wallet with a BIP-39 passphrase",
       "summary": "Derive a separate wallet from the same recovery phrase plus an exact passphrase.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1274,9 +1283,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/backup-all-wallets.md",
       "title": "Back up all wallets to iCloud",
       "summary": "Start an encrypted backup for every active wallet from one screen.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1285,9 +1294,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/backup-one-wallet.md",
       "title": "Back up one wallet to iCloud",
       "summary": "Create an encrypted recovery file for a particular wallet.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1296,9 +1305,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/backup-password.md",
       "title": "Understand your backup password",
       "summary": "The password for an iCloud backup is separate from your app passcode and BIP-39 passphrase.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1307,9 +1316,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/restore-icloud.md",
       "title": "Restore from an iCloud backup",
       "summary": "Recover a wallet from an encrypted Oath backup file.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1318,9 +1327,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/backup-status.md",
       "title": "Check whether a backup has finished",
       "summary": "Read the per-wallet result instead of assuming a switched-on toggle means success.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1329,9 +1338,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/icloud-troubleshooting.md",
       "title": "Fix an iCloud backup or restore problem",
       "summary": "Check the Apple Account, storage and backup file before retrying.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1340,9 +1349,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/view-recovery-phrase.md",
       "title": "View your recovery phrase",
       "summary": "Open the recovery words for a phrase-based wallet when you need an offline backup.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1351,9 +1360,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/view-private-key.md",
       "title": "View or copy a private key",
       "summary": "Reveal the recovery key for a selected account only when you need it.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1362,9 +1371,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/move-to-new-phone.md",
       "title": "Restore your wallets on another iPhone",
       "summary": "Use recovery material or an encrypted iCloud backup before removing the old installation.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1373,9 +1382,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/unlock-wallet.md",
       "title": "Unlock Oath",
       "summary": "Use your app passcode or enabled biometrics to open the app.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1384,9 +1393,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/enable-passcode.md",
       "title": "Enable passcode protection",
       "summary": "Require authentication to enter Oath.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1395,9 +1404,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/change-passcode.md",
       "title": "Change your app passcode",
       "summary": "Replace your Oath unlock code without changing your wallet addresses.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1406,9 +1415,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/enable-face-id.md",
       "title": "Enable Face ID or Touch ID",
       "summary": "Use the device’s biometric authentication for faster access.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1417,9 +1426,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/disable-security.md",
       "title": "Turn off Face ID or passcode protection",
       "summary": "Change how Oath authenticates you from the security screen.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1428,9 +1437,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/auto-lock.md",
       "title": "Choose when Oath locks",
       "summary": "Control how long Oath stays unlocked after moving to the background.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1439,9 +1448,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/lock-now.md",
       "title": "Lock Oath immediately",
       "summary": "End the current unlocked session without waiting for the automatic delay.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1450,9 +1459,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/app-switcher-privacy.md",
       "title": "Hide the app preview in the app switcher",
       "summary": "Cover the app’s preview when switching between apps.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1461,9 +1470,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/hide-balances.md",
       "title": "Hide balances on screen",
       "summary": "Temporarily replace visible amounts with dots.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1472,9 +1481,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/forgot-passcode.md",
       "title": "What if I forget my app passcode?",
       "summary": "Keep recovery options separate from the app lock.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1483,9 +1492,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/reset-app.md",
       "title": "Reset Oath on this device",
       "summary": "Erase local app data and return to setup.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1494,9 +1503,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/asset-screen.md",
       "title": "Open an asset’s screen",
       "summary": "View one asset’s value, quantity, market information and activity.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1505,9 +1514,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/portfolio-values.md",
       "title": "Understand balances and portfolio value",
       "summary": "Oath shows token quantities and a local-currency valuation.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1516,9 +1525,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/refresh-balances.md",
       "title": "Refresh balances and activity",
       "summary": "Request updated data without leaving your wallet.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1527,9 +1536,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/search-assets.md",
       "title": "Search for a coin or token",
       "summary": "Find an asset by its name, symbol, network or saved token address.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1538,9 +1547,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/add-custom-token.md",
       "title": "Find and add a token by address",
       "summary": "Look up a supported contract or mint address and review its details before adding it.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1549,9 +1558,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/token-not-found.md",
       "title": "Why isn’t a token appearing?",
       "summary": "Check the wallet, network, address and lookup result before assuming funds are missing.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1560,9 +1569,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/asset-order.md",
       "title": "How assets are sorted",
       "summary": "The list prioritizes portfolio value instead of alphabetical order alone.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1571,9 +1580,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/prices-chart.md",
       "title": "Read an asset’s price and chart",
       "summary": "View the latest available market quote and its recent movement.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1582,9 +1591,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/asset-information.md",
       "title": "View an asset’s information",
       "summary": "Check the network, symbol, type and token identity.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1593,9 +1602,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/account-activation-and-reserves.md",
       "title": "Why does my address need funds to activate?",
       "summary": "Understand account activation, minimum balances and storage on Stellar, XRP Ledger, Solana, TRON, NEAR and Gram (TON). Oath does not charge an activation fee.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-21T13:29:43.572099+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1604,9 +1613,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/receive-crypto.md",
       "title": "Receive crypto with a QR code",
       "summary": "Share the receiving address for the wallet and network you intend to use.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1615,9 +1624,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/copy-share-address.md",
       "title": "Copy or share your receiving address",
       "summary": "Use Oath’s receive actions instead of retyping a long address.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1626,9 +1635,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/receive-network-tokens.md",
       "title": "What does “and more” mean on Receive?",
       "summary": "The example logos illustrate tokens on a network; they are not a limit on what its address can receive.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1637,9 +1646,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/bitcoin-address-types.md",
       "title": "Choose a Bitcoin address type",
       "summary": "Select the receiving format compatible with the service sending you BTC.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1648,9 +1657,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/bitcoin-gap-limit.md",
       "title": "Why can a Bitcoin receiving address change?",
       "summary": "HD wallets derive multiple addresses rather than reusing one address forever.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1659,9 +1668,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/solana-address-path.md",
       "title": "Choose Phantom or Trust Wallet’s Solana path",
       "summary": "Match the Solana account derived by the wallet you are recovering.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1670,9 +1679,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/wrong-network.md",
       "title": "Check the network before a transfer",
       "summary": "Prevent address and network mismatches before the sender broadcasts.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1681,9 +1690,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/transaction-list.md",
       "title": "Read your transaction activity",
       "summary": "See the direction, time and amount for an asset’s transactions.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1692,9 +1701,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/transaction-details.md",
       "title": "Open transaction details",
       "summary": "Review the useful details without navigating raw blockchain data.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1703,9 +1712,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/transaction-status.md",
       "title": "Understand pending, confirmed and failed activity",
       "summary": "Use status to distinguish a submitted transaction from a settled one.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1714,9 +1723,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/canceled-replaced.md",
       "title": "What do Canceled and Replaced mean?",
       "summary": "These labels are shown only when the app has evidence of the corresponding transaction state.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1725,9 +1734,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/network-fee.md",
       "title": "Read the network fee",
       "summary": "See a transaction’s available fee converted to your chosen currency.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1736,9 +1745,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/copy-transaction-id.md",
       "title": "Copy a transaction ID or address",
       "summary": "Use the small copy controls beside shortened identifiers.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1747,9 +1756,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/view-explorer.md",
       "title": "View a transaction on its explorer",
       "summary": "Open the public network record inside Oath’s native browser.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1758,9 +1767,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/share-transaction.md",
       "title": "Share a transaction image or link",
       "summary": "Export a receipt-style image or a link to the explorer.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1769,9 +1778,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/send-availability.md",
       "title": "Send coins and tokens",
       "summary": "Choose the right wallet, network, recipient and amount, then review and authorize a transfer.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1780,9 +1789,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/address-book.md",
       "title": "Create a contact in the address book",
       "summary": "Save a person’s name first, then add network-specific addresses.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1791,9 +1800,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/contact-address.md",
       "title": "Add an address to a contact",
       "summary": "Associate a public address with the correct network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1802,9 +1811,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/edit-contact.md",
       "title": "Edit a contact or saved address",
       "summary": "Keep contact names, address labels and network entries up to date.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1813,9 +1822,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/delete-contact.md",
       "title": "Delete a contact or remove an address",
       "summary": "Clear address-book entries you no longer need.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1824,9 +1833,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/search-contacts.md",
       "title": "Find a contact",
       "summary": "Search the saved address book before opening a contact’s details.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1835,9 +1844,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/currency.md",
       "title": "Change your display currency",
       "summary": "Show portfolio values, prices and available fees in your preferred local currency.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1846,9 +1855,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/language.md",
       "title": "Change the app language",
       "summary": "Choose an available language for Oath’s interface.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1857,9 +1866,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/appearance.md",
       "title": "Use Light, Dark or System appearance",
       "summary": "Choose a fixed appearance or follow the device’s setting.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1868,9 +1877,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/app-icon.md",
       "title": "Change the app icon",
       "summary": "Choose an Oath icon from the available alternatives.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1879,9 +1888,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/permissions.md",
       "title": "Review wallet permissions and connected apps",
       "summary": "Inspect token allowances, NFT access, connected apps and supported account-control permissions for the selected wallet.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1890,9 +1899,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/in-app-browser.md",
       "title": "Open links without leaving Oath",
       "summary": "Websites and explorer links open in a native iOS browser inside the app.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1901,9 +1910,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/request-feature.md",
       "title": "Request a feature",
       "summary": "Suggest a specific improvement and explain how it would help.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1912,9 +1921,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/report-bug.md",
       "title": "Report a bug",
       "summary": "Give enough detail for the problem to be reproduced without exposing secrets.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1923,9 +1932,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/contact-support.md",
       "title": "Contact Oath support",
       "summary": "Email the team at care@oathwallet.org.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1934,9 +1943,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/about-legal.md",
       "title": "Find articles, privacy and terms",
       "summary": "Open Oath’s published information from the About screen.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1945,9 +1954,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-bitcoin-cash.md",
       "title": "Use Bitcoin Cash in Oath",
       "summary": "Receive, send and inspect Bitcoin Cash assets using the correct account and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1956,9 +1965,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-dogecoin.md",
       "title": "Use Dogecoin in Oath",
       "summary": "Receive, send and inspect Dogecoin assets using the correct account and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1967,9 +1976,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-litecoin.md",
       "title": "Use Litecoin in Oath",
       "summary": "Receive, send and inspect Litecoin assets using the correct account and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1978,9 +1987,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-solana.md",
       "title": "Use Solana in Oath",
       "summary": "Receive, send and inspect Solana assets using the correct account and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -1989,9 +1998,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-tron.md",
       "title": "Use TRON in Oath",
       "summary": "Receive, send and inspect TRON assets using the correct account and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2000,9 +2009,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-gram.md",
       "title": "Use Gram in Oath",
       "summary": "Receive, send and inspect Gram assets using the correct account and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2011,9 +2020,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-aptos.md",
       "title": "Use Aptos in Oath",
       "summary": "Receive, send and inspect Aptos assets using the correct account and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2022,9 +2031,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-sui.md",
       "title": "Use Sui Network in Oath",
       "summary": "Receive, send and inspect Sui Network assets using the correct account and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2033,9 +2042,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-near.md",
       "title": "Use NEAR Protocol in Oath",
       "summary": "Receive, send and inspect NEAR Protocol assets using the correct account and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2044,9 +2053,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-xrp-ledger.md",
       "title": "Use XRP Ledger in Oath",
       "summary": "Receive, send and inspect XRP Ledger assets using the correct account and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2055,9 +2064,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-stellar.md",
       "title": "Use Stellar in Oath",
       "summary": "Receive, send and inspect Stellar assets using the correct account and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2066,9 +2075,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/evm-networks.md",
       "title": "Use Ethereum and EVM networks",
       "summary": "One wallet can show the same public address across EVM networks while tracking each network separately.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2077,9 +2086,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/arc-usdc.md",
       "title": "Understand USDC on Arc",
       "summary": "Arc uses USDC as its native asset in the app’s network integration.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2088,9 +2097,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/robinhood-chain.md",
       "title": "Use Robinhood Chain",
       "summary": "Find the Robinhood Chain account separately from an exchange account or other EVM networks.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2099,9 +2108,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/home-scanner.md",
       "title": "Scan a token address from Home",
       "summary": "Use the viewfinder button to bring QR text into asset search without typing it.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2110,9 +2119,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/wallet-settings-shortcut.md",
       "title": "Open the current wallet’s settings from Home",
       "summary": "Reach the active wallet’s management screen using the toolbar shortcut that appears after scrolling.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2121,9 +2130,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/wallet-balances.md",
       "title": "Read wallet balances and the active-wallet badge",
       "summary": "Recognize each wallet by its color and check its available value beside the disclosure arrow.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2132,9 +2141,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/full-transaction-history.md",
       "title": "View the active wallet’s full transaction history",
       "summary": "Review available coin and token activity together across the active wallet’s networks.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2143,9 +2152,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/search-transactions.md",
       "title": "Search transactions by ID, address or amount",
       "summary": "Find a transaction using information you already know, within the active wallet’s available history.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2154,9 +2163,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/filter-transactions.md",
       "title": "Filter transaction history",
       "summary": "Narrow activity by network, asset, direction, status, date and quantity without changing the underlying records.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2165,9 +2174,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/asset-transaction-history.md",
       "title": "View all transactions for one coin or token",
       "summary": "Move from an asset’s five-entry preview to a dedicated history for that exact asset and account.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2176,9 +2185,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/spam-history.md",
       "title": "How Oath hides spam and phishing activity",
       "summary": "Understand why suspicious or unverified token entries can be absent from your activity lists.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2187,9 +2196,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/zero-value-transactions.md",
       "title": "Why can a transaction show zero?",
       "summary": "Distinguish a rounded fiat amount, a zero-value contract action and a hidden spam transfer.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2198,9 +2207,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/unverified-tokens.md",
       "title": "Understand verified and manually added tokens",
       "summary": "Learn why automatic discovery can omit a token and what changes when you choose to track it.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2209,9 +2218,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/confirmation-checkmark.md",
       "title": "Use the checkmark to finish an action",
       "summary": "The native checkmark replaces text Done controls in supported screens and sheets.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2220,9 +2229,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/security-settings-access.md",
       "title": "Authenticate before opening Passcode & Face ID",
       "summary": "Protect changes to app security with a separate authentication step.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2231,9 +2240,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/help-center.md",
       "title": "Open and search the Help Center",
       "summary": "Find a feature’s instructions inside Oath and return to the app when you are finished.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-12T17:33:34.237657+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2242,9 +2251,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/send-max-and-fees.md",
       "title": "Use Max and understand spendable balance",
       "summary": "See why the maximum you can send may be lower than the total displayed on Home.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2253,9 +2262,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/send-tags-and-memos.md",
       "title": "Enter destination tags and memos",
       "summary": "Include the extra reference an exchange or shared receiving account needs to credit your transfer.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2264,9 +2273,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/bitcoin-transfer-options.md",
       "title": "Set Bitcoin transfer options",
       "summary": "Understand Replace by fee and the optional public on-chain message before sending.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2275,9 +2284,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/send-troubleshooting.md",
       "title": "Resolve a transfer that cannot be sent",
       "summary": "Work out whether the problem is validation, fees, authorization, provider access or an uncertain submission.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2286,9 +2295,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/connect-dapp.md",
       "title": "Connect a dApp with WalletConnect",
       "summary": "Approve the intended website, wallet and networks before responding to a dApp request.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2297,9 +2306,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/dapp-disconnect.md",
       "title": "Disconnect a dApp safely",
       "summary": "End a WalletConnect session and separately review any on-chain permissions you granted.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2308,9 +2317,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/dapp-swap.md",
       "title": "Review a token swap from a dApp",
       "summary": "Understand which asset you pay, which asset you expect, and the network and limits you are authorizing.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2319,9 +2328,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/dapp-transaction-data.md",
       "title": "Read human-readable transaction data",
       "summary": "Use the decoded details to understand a contract request while keeping the exact technical payload available.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2330,9 +2339,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/dapp-signatures.md",
       "title": "Review messages, sign-ins and token permits",
       "summary": "Tell a login challenge apart from a message, token approval or spending authorization.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2341,9 +2350,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/walletconnect-solana.md",
       "title": "Use Solana dApps and test networks",
       "summary": "Review Solana requests on the exact mainnet, Devnet or Testnet cluster approved for the session.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2352,9 +2361,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/walletconnect-thorchain.md",
       "title": "Review THORChain dApp requests",
       "summary": "Check RUNE transfers, deposits and readable cross-chain swap instructions separately.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2363,9 +2372,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/revoke-token-access.md",
       "title": "Revoke a token allowance or delegate",
       "summary": "Remove a supported permission and verify that access is actually gone on-chain.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2374,9 +2383,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/bulk-revoke-access.md",
       "title": "Revoke several permissions",
       "summary": "Select a group of permissions, review the batch and check each result independently.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2385,9 +2394,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/permission-coverage.md",
       "title": "Understand permission scan coverage",
       "summary": "Use scan status to distinguish checked, partial, unavailable and unindexed network results.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2396,9 +2405,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/check-contract-access.md",
       "title": "Check a contract and approved address",
       "summary": "Look up a specific supported permission when you know the exact contract and spender.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2407,9 +2416,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/permit2-access.md",
       "title": "Understand Permit2 and signed approvals",
       "summary": "Separate an existing allowance from a signature that may authorize future spending.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2418,9 +2427,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/permission-removal-history.md",
       "title": "Check revocation progress and failures",
       "summary": "Confirm each permission removal rather than assuming a completed queue means every item succeeded.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2429,9 +2438,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/account-control-permissions.md",
       "title": "Review account-control and permanent delegates",
       "summary": "Recognize permissions that affect more than a single token allowance.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2440,9 +2449,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/last-wallet-reset.md",
       "title": "Remove the last active wallet",
       "summary": "Understand the final-wallet reset and clear Recently Deleted only after protecting your recovery options.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2451,9 +2460,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/upgrade-existing-wallets.md",
       "title": "Open existing wallets after an Oath update",
       "summary": "Unlock normally and let Oath prepare compatible existing wallets without creating replacements.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2462,9 +2471,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/balance-change.md",
       "title": "Understand the balance-change capsule",
       "summary": "Read the observed change under the portfolio total without mistaking deposits for investment profit.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2473,9 +2482,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/asset-filters.md",
       "title": "Filter the Home assets list",
       "summary": "Narrow the portfolio by network and available asset filters without changing ownership.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2484,9 +2493,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/token-prices-and-logos.md",
       "title": "Understand token logos and missing prices",
       "summary": "Distinguish token identity, balance, artwork and market data when searching by contract or mint.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2495,9 +2504,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/haptic-feedback.md",
       "title": "Turn haptic feedback on or off",
       "summary": "Choose whether Oath provides tactile feedback for supported controls and outcomes.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2506,9 +2515,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-thorchain.md",
       "title": "Use THORChain and RUNE",
       "summary": "Receive RUNE, send on THORChain and distinguish a direct transfer from a dApp swap.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2517,9 +2526,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-hyperevm.md",
       "title": "Use HyperEVM in Oath",
       "summary": "Find the correct HyperEVM account, native fee asset and tokens without confusing other EVM deployments.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2528,9 +2537,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-monad.md",
       "title": "Use Monad in Oath",
       "summary": "Find the correct Monad account, native fee asset and tokens without confusing other EVM deployments.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2539,9 +2548,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/use-unichain.md",
       "title": "Use Unichain in Oath",
       "summary": "Find the correct Unichain account, native fee asset and tokens without confusing other EVM deployments.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-16T12:00:00+00:00",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2550,9 +2559,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/swap-assets.md",
       "title": "Swap assets and follow a cross-network route",
       "summary": "Choose what to pay and receive, review the minimum payout and network costs, then follow the actual settlement.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-11-30T00:00:00Z",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2561,9 +2570,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/find-missing-transfer.md",
       "title": "Find a missing crypto transfer",
       "summary": "Trace a withdrawal or payment from its sending service to the blockchain and the receiving wallet, then choose the next step.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-12-02T00:00:00Z",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2572,9 +2581,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/xrp-exchange-deposit-missing-tag.md",
       "title": "Check an XRP exchange deposit with a missing tag",
       "summary": "Read a confirmed XRP receipt, compare its destination tag with your exchange instructions and contact the receiving service about missing credit.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-12-02T00:00:00Z",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2583,9 +2592,9 @@
       "markdown_url": "https://help.oathwallet.org/articles/solana-token-account-owner.md",
       "title": "Identify the owner of a Solana token account",
       "summary": "Read a Solana token transfer by checking its mint, destination token account and wallet owner, then find the matching account in Oath.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-12-02T00:00:00Z",
-      "app_version": "Oath 5.1.4 (114)",
+      "app_version": "Oath 5.1.5 (115)",
       "kind": "help"
     },
     {
@@ -2602,7 +2611,7 @@
       "markdown_url": "https://articles.oathwallet.org/open-source-wallets-verifiable-builds.md",
       "title": "The Missing Link Between Open Source and the Wallet on Your Phone",
       "summary": "What connects public source code to the app you install? A practical guide to reproducible builds, signed releases, App Store approval, and Oath’s current evidence.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-10-19T00:52:50.213485+00:00",
       "kind": "article"
     },
@@ -2612,7 +2621,7 @@
       "markdown_url": "https://articles.oathwallet.org/bitcoin-settings-oath-address-types-indexes-complete-guide.md",
       "title": "Bitcoin Address Types: SegWit, Taproot and Address Indexes",
       "summary": "Compare bc1q, bc1p, 3 and 1 Bitcoin addresses. Learn which receiving format to choose in Oath and how account, change and address indexes affect recovery.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-09-11T05:44:15.57+00:00",
       "kind": "article"
     },
@@ -2622,7 +2631,7 @@
       "markdown_url": "https://articles.oathwallet.org/why-oath-has-no-swaps-perps-web3-walletconnect.md",
       "title": "WalletConnect in Oath: Review the Request, Control the Permission",
       "summary": "Oath now supports WalletConnect. Understand the difference between a session, a signature and an on-chain approval.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-09-04T17:44:21.264+00:00",
       "kind": "article"
     },
@@ -2652,7 +2661,7 @@
       "markdown_url": "https://articles.oathwallet.org/lock-oath-down-passcode-face-id-auto-lock-app-switcher-privacy.md",
       "title": "Lock Oath Down: Passcode, Biometrics and Auto-Lock",
       "summary": "Choose access controls deliberately and keep a separate recovery method.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-08-31T12:27:08.913+00:00",
       "kind": "article"
     },
@@ -2662,7 +2671,7 @@
       "markdown_url": "https://articles.oathwallet.org/what-never-leaves-iphone-oath-self-custody-security-model.md",
       "title": "Oath’s Current Security Model: Local Keys and Explicit Network Boundaries",
       "summary": "Understand the protected local vault, password-encrypted backups, and what public network requests reveal.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-08-31T12:01:39.484+00:00",
       "kind": "article"
     },
@@ -2672,7 +2681,7 @@
       "markdown_url": "https://articles.oathwallet.org/receive-crypto-safely-network-address-qr-requested-amounts.md",
       "title": "Receive Crypto Safely: Match the Network and Address",
       "summary": "Use the address displayed for your selected wallet and exact asset network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-08-31T11:37:15.61+00:00",
       "kind": "article"
     },
@@ -2682,7 +2691,7 @@
       "markdown_url": "https://articles.oathwallet.org/why-bitcoin-wallets-generate-fresh-receiving-addresses.md",
       "title": "Why Bitcoin Receiving Addresses Change",
       "summary": "A fresh address can belong to the same supported HD wallet; verify the wallet and network.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-08-30T23:43:31.639+00:00",
       "kind": "article"
     },
@@ -2702,7 +2711,7 @@
       "markdown_url": "https://articles.oathwallet.org/recovery-phrase-private-key-icloud-iphone-transfer-import.md",
       "title": "Recovery Phrase, Private Key or Encrypted Backup: Choose the Right Import",
       "summary": "Match the recovery format, network and required passphrase to the original wallet.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-08-30T23:17:38.457+00:00",
       "kind": "article"
     },
@@ -2721,8 +2730,8 @@
       "url": "https://articles.oathwallet.org/backup-restore-oath-wallet",
       "markdown_url": "https://articles.oathwallet.org/backup-restore-oath-wallet.md",
       "title": "Backup and Restore in Oath: Files, Passwords and Recovery Words",
-      "summary": "Choose a recovery method supported by 5.1.4 and verify it before replacing or erasing your phone.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "summary": "Choose a recovery method supported by 5.1.5 and verify it before replacing or erasing your phone.",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-08-30T22:33:18.253+00:00",
       "kind": "article"
     },
@@ -2732,7 +2741,7 @@
       "markdown_url": "https://articles.oathwallet.org/add-bip39-passphrase-oath-wallet.md",
       "title": "BIP39 Passphrases and Electrum Seed Extensions in Oath",
       "summary": "A passphrase derives another wallet; it is not an app lock or backup-file password.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-08-30T21:59:10.378+00:00",
       "kind": "article"
     },
@@ -2902,7 +2911,7 @@
       "markdown_url": "https://articles.oathwallet.org/swap-bridge-crypto-oath-wallet.md",
       "title": "Swap and Bridge Crypto Directly in Oath Wallet",
       "summary": "Oath Wallet supports token swaps and bridging. Learn how to compare routes, review fees and minimum receive, and follow a swap through to its destination.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-12-21T04:48:39Z",
       "kind": "article"
     },
@@ -2932,7 +2941,7 @@
       "markdown_url": "https://articles.oathwallet.org/how-to-store-recovery-phrase-safely.md",
       "title": "How to Store Your Recovery Phrase Safely: A Practical Guide",
       "summary": "Protect your seed phrase with offline storage, accurate backups and recovery checks. Learn about paper, metal, passphrases and encrypted Oath backups.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-12-03T01:12:33Z",
       "kind": "article"
     },
@@ -2972,7 +2981,7 @@
       "markdown_url": "https://articles.oathwallet.org/what-is-a-self-custody-wallet.md",
       "title": "What Is a Self-Custody Wallet? Keys, Recovery and Security",
       "summary": "Understand self-custody wallets, how they differ from exchanges, and how to protect your keys, plan recovery and get started safely with Oath Wallet.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-12-02T23:47:26Z",
       "kind": "article"
     },
@@ -2982,7 +2991,7 @@
       "markdown_url": "https://articles.oathwallet.org/what-is-walletconnect-oath-wallet-uniswap.md",
       "title": "What Is WalletConnect? How to Use It with Oath Wallet",
       "summary": "Learn how WalletConnect works and connect Oath Wallet to Uniswap with real app screenshots. Understand sessions, signatures, token approvals and disconnection.",
-      "updated_at": "2026-12-02T23:23:51Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-12-02T23:23:51Z",
       "kind": "article"
     },
@@ -2992,7 +3001,7 @@
       "markdown_url": "https://articles.oathwallet.org/what-is-thorchain-swap-oath-wallet.md",
       "title": "What Is THORChain? How to Swap Crypto with Oath Wallet",
       "summary": "Learn how THORChain swaps work and how to use Oath Wallet to review routes, fees, approvals, streaming swaps, refunds and destination payments.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-12-02T22:47:11Z",
       "kind": "article"
     },
@@ -3012,7 +3021,7 @@
       "markdown_url": "https://articles.oathwallet.org/withdraw-bitcoin-cash-kraken-to-oath.md",
       "title": "Withdraw Bitcoin Cash from Kraken to Oath",
       "summary": "Receive BCH from Kraken in Oath. Match the Bitcoin Cash network and CashAddr address, then trace the withdrawal to its on-chain payment.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-12-02T00:00:00Z",
       "kind": "article"
     },
@@ -3022,7 +3031,7 @@
       "markdown_url": "https://articles.oathwallet.org/send-usdc-coinbase-to-oath-base.md",
       "title": "Send USDC from Coinbase to Oath on Base",
       "summary": "Send native USDC from Coinbase to Oath on Base. Match the network, review the fee, check the transaction and troubleshoot a pending withdrawal.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-11-09T20:14:02Z",
       "kind": "article"
     },
@@ -3032,7 +3041,7 @@
       "markdown_url": "https://articles.oathwallet.org/withdraw-bitcoin-kraken-to-oath-iphone.md",
       "title": "Withdraw Bitcoin from Kraken to Oath on iPhone",
       "summary": "Withdraw BTC from Kraken to your Oath Bitcoin wallet on iPhone. Check the on-chain network, address, fee, confirmations and withdrawal holds.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-11-09T20:14:02Z",
       "kind": "article"
     },
@@ -3042,7 +3051,7 @@
       "markdown_url": "https://articles.oathwallet.org/withdraw-usdt-binance-to-oath-tron.md",
       "title": "Withdraw USDT from Binance to Oath on TRON",
       "summary": "Move USDT from the Binance app to Oath on TRON. Match TRC20, check the withdrawal fee and recipient amount, then follow the transaction if it is pending.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-11-09T20:14:02Z",
       "kind": "article"
     },
@@ -3051,8 +3060,8 @@
       "url": "https://articles.oathwallet.org/oath-wallet-release-history",
       "markdown_url": "https://articles.oathwallet.org/oath-wallet-release-history.md",
       "title": "Oath Wallet release history and current version",
-      "summary": "Oath Wallet 5.1.4, build 114: account discovery, swap and bridge improvements, faster history, release notes and the official download link.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "summary": "Oath Wallet 5.1.5, build 115: swap preparation and Activity, pending-send checks, navigation refinements, release notes and the official download link.",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-11-06T11:11:26Z",
       "kind": "article"
     },
@@ -3062,7 +3071,7 @@
       "markdown_url": "https://articles.oathwallet.org/move-from-trust-wallet-to-oath.md",
       "title": "Move from Trust Wallet to Oath",
       "summary": "Import compatible Trust Wallet accounts on iPhone. Check EVM, Bitcoin, TRON and Solana paths, supported assets and recovery limits before you switch.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-11-06T10:29:34Z",
       "kind": "article"
     },
@@ -3072,7 +3081,7 @@
       "markdown_url": "https://articles.oathwallet.org/restore-electrum-bitcoin-wallet-on-iphone.md",
       "title": "Restore an Electrum Bitcoin Wallet on iPhone",
       "summary": "Restore supported Electrum Bitcoin seeds in Oath. Check Standard, SegWit and old seed formats, extensions, change addresses and recovery limits.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-11-06T10:29:34Z",
       "kind": "article"
     },
@@ -3082,7 +3091,7 @@
       "markdown_url": "https://articles.oathwallet.org/use-metamask-wallet-in-oath.md",
       "title": "Use an Existing MetaMask Wallet in Oath",
       "summary": "Use a compatible MetaMask EVM account in Oath on iPhone. Compare phrase and private-key imports, additional accounts, networks and asset compatibility.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-11-06T10:29:34Z",
       "kind": "article"
     },
@@ -3092,7 +3101,7 @@
       "markdown_url": "https://articles.oathwallet.org/binance-withdrawals-who-signed.md",
       "title": "Binance Lost $6.3 Billion. Who Signed the Withdrawals?",
       "summary": "Most of the money moved in about twenty minutes. The blockchain recorded valid instructions. The harder question was who had the power to give them.",
-      "updated_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-26T00:00:00Z",
       "published_at": "2026-11-01T21:28:46Z",
       "kind": "article"
     }

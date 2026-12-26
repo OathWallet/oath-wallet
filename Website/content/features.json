@@ -1,9 +1,9 @@
 {
   "format": 1,
-  "version": "5.1.4",
-  "build": 114,
-  "sourceCommit": "9559732751426383e6caa11bfc43b1084108a212",
-  "reviewed": "2026-12-22",
+  "version": "5.1.5",
+  "build": 115,
+  "sourceCommit": "6be48e0153e8e2fcc5daa625a14e9e629546aa89",
+  "reviewed": "2026-12-26",
   "features": [
     {
       "slug": "revoke-token-approvals",
@@ -197,7 +197,7 @@
         }
       ],
       "scopeTitle": "Know what your backup covers.",
-      "scopeIntro": "Backup availability depends on the wallet type, app version and iCloud Drive access. This page describes Oath 5.1.4 (114).",
+      "scopeIntro": "Backup availability depends on the wallet type, app version and iCloud Drive access. This page describes Oath 5.1.5 (115).",
       "scope": [
         {
           "label": "Eligible active wallets",
@@ -485,7 +485,7 @@
         "LI.FI",
         "Uniswap"
       ],
-      "source_url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Swap/OathSwapEditor.swift"
+      "source_url": "https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/OathAtmosphere/Swap/OathSwapEditor.swift"
     },
     {
       "id": "own-entropy",
@@ -501,14 +501,14 @@
     {
       "id": "every-language",
       "name": "57 app localizations",
-      "summary": "Oath 5.1.4 offers 57 interface localization choices, including Arabic, English, Japanese, and Brazilian and European Portuguese. The release registry gives the name and code of every choice.",
+      "summary": "Oath 5.1.5 offers 57 interface localization choices, including Arabic, English, Japanese, and Brazilian and European Portuguese. The release registry gives the name and code of every choice.",
       "url": "https://help.oathwallet.org/articles/language",
       "lookupTerms": [
         "language",
         "languages",
         "localizations"
       ],
-      "source_url": "https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/Design/Localization/languages.json"
+      "source_url": "https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/Design/Localization/languages.json"
     },
     {
       "id": "open-source",
@@ -523,7 +523,7 @@
     {
       "id": "bitcoin-address-types",
       "name": "Bitcoin address options",
-      "summary": "Compatible Bitcoin wallets support Taproot, Native SegWit, nested SegWit and Legacy, depending on the imported material. Capabilities vary by network. Oath 5.1.4 does not support Silent Payments receiving or discovery; see the Silent Payments guide before relying on that feature.",
+      "summary": "Compatible Bitcoin wallets support Taproot, Native SegWit, nested SegWit and Legacy, depending on the imported material. Capabilities vary by network. Oath 5.1.5 does not support Silent Payments receiving or discovery; see the Silent Payments guide before relying on that feature.",
       "url": "https://help.oathwallet.org/articles/bitcoin-address-types",
       "lookupTerms": [
         "bitcoin address",

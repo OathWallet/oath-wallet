@@ -22,7 +22,7 @@ Check that each upload completed. Preparing, queued and uploading states are sti
 
 ## Know what your backup covers.
 
-Backup availability depends on the wallet type, app version and iCloud Drive access. This page describes Oath 5.1.4 (114).
+Backup availability depends on the wallet type, app version and iCloud Drive access. This page describes Oath 5.1.5 (115).
 
 ### Eligible active wallets
 
@@ -94,19 +94,19 @@ No. Check the supported scope above. Electrum and aezeed wallets are excluded in
 - [Check Electrum recovery compatibility](https://articles.oathwallet.org/restore-electrum-bitcoin-wallet-on-iphone)
 - [Import a compatible Trust Wallet account](https://articles.oathwallet.org/move-from-trust-wallet-to-oath)
 
-Guidance reviewed for Oath 5.1.4 (114); updated 2026-12-22. [How we review guides](https://oathwallet.org/about#editorial).
+Guidance reviewed for Oath 5.1.5 (115); updated 2026-12-26. [How we review guides](https://oathwallet.org/about#editorial).
 
 
 ## Release and source details
 
-Feature scope reviewed for Oath 5.1.4 (114) on 2026-12-22. Screens are historical app captures; appearance can differ from this release.
+Feature scope reviewed for Oath 5.1.5 (115) on 2026-12-26. Screens are historical app captures; appearance can differ from this release.
 
-[Release notes and checks](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114)
+[Release notes and checks](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115)
 
-- [OathCloudBackupService.swift](https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Wallet/OathCloudBackupService.swift)
-- [OathWalletVault.swift](https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Wallet/OathWalletVault.swift)
-- [OathVaultEnvelope.swift](https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/OathAtmosphere/Wallet/OathVaultEnvelope.swift)
-- [BackupDocument.swift](https://github.com/OathWallet/oath-wallet/blob/9559732751426383e6caa11bfc43b1084108a212/Packages/OathCloudBackup/Sources/OathCloudBackup/BackupDocument.swift)
+- [OathCloudBackupService.swift](https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/OathAtmosphere/Wallet/OathCloudBackupService.swift)
+- [OathWalletVault.swift](https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/OathAtmosphere/Wallet/OathWalletVault.swift)
+- [OathVaultEnvelope.swift](https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/OathAtmosphere/Wallet/OathVaultEnvelope.swift)
+- [BackupDocument.swift](https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/Packages/OathCloudBackup/Sources/OathCloudBackup/BackupDocument.swift)
 
 Source review and sample screens do not establish a completed live transaction or backup.
 

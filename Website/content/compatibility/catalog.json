@@ -1,6 +1,7 @@
 {
-  "latest": "2026-12-22-build114",
+  "latest": "2026-12-26-build115",
   "editions": [
+    "2026-12-26-build115",
     "2026-12-22-build114",
     "2026-12-02-build113",
     "2026-11-30-build113",
@@ -13,7 +14,14 @@
       "heading": "Same keys. Different accounts?",
       "title": "Wallet Compatibility Lab: Import & Recovery Evidence | Oath",
       "description": "Compare scoped Trust Wallet, MetaMask, Electrum, Rabby, Phantom and Sparrow account conventions with Oath. Inspect dated evidence, paths and recovery limits.",
-      "updated": "2026-12-22"
+      "updated": "2026-12-26"
+    },
+    {
+      "path": "/compatibility/2026-12-26-build115",
+      "heading": "Compatibility results for Oath 5.1.5 (115).",
+      "title": "Wallet Compatibility Results — Oath 5.1.5 (115) | Oath",
+      "description": "Dated Oath 5.1.5 (115) compatibility evidence, with exact source references, independent reference checks, Mac host execution and explicit limits.",
+      "updated": "2026-12-26"
     },
     {
       "path": "/compatibility/2026-12-22-build114",
@@ -55,7 +63,7 @@
       "heading": "A result is only as useful as its evidence.",
       "title": "Wallet Compatibility Lab: Methods & Reproduction | Oath",
       "description": "How Oath reviews wallet recovery: pinned versions, public fixtures, reproducible checks and clear boundaries between source, core tests and observed behavior.",
-      "updated": "2026-12-22"
+      "updated": "2026-12-26"
     }
   ]
 }

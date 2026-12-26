@@ -4,7 +4,7 @@ Learn how WalletConnect works and connect Oath Wallet to Uniswap with real app s
 
 WalletConnect lets a crypto wallet communicate with an application so you can connect an account, review requests and authorize supported actions from your wallet. With Oath, that can mean opening Uniswap in a browser, connecting your selected wallet, and reviewing a signature or transaction on your iPhone.
 
-Current Oath guide references use **5.1.4 (114)**. The captured screens retain the version described above; labels and available options can differ from the installed app.
+Current Oath guide references use **5.1.5 (115)**. The captured screens retain the version described above; labels and available options can differ from the installed app.
 
 The distinction that matters is permission. **Connecting an account, signing a message, approving a token and submitting a swap are different actions.** Understanding each one makes the whole experience easier to follow.
 

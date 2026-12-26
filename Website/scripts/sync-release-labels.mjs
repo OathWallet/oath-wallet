@@ -31,7 +31,7 @@ for(const name of ['index','features','about','privacy','security','support','te
  for(const ext of ['html','md']){
  const file=new URL(name+'.'+ext,root);let html=replace(await readFile(file,'utf8'));
  if(name==='security'){
-  html=html.replace(/(?:30 November 2026|November 30, 2026)/g,shortDate);
+  html=html.replace(/(?:\d{1,2} [A-Z][a-z]+ \d{4}|[A-Z][a-z]+ \d{1,2}, \d{4})(?= against (?:Oath Wallet )?)/g,shortDate);
   html=html.replace(/const FILES = (\[[\s\S]*?\]);/,()=> 'const FILES = '+JSON.stringify(evidence.files)+';');
   html=html.replace(/an? unsigned generic iOS Debug build/g,'unsigned generic iOS Debug and Release builds');
  }

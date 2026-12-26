@@ -4,11 +4,11 @@ Oath Editorial · Originally published 2026-08-30 · Updated November 2, 2026
 
 https://articles.oathwallet.org/backup-restore-oath-wallet
 
-Choose a recovery method supported by 5.1.4 and verify it before replacing or erasing your phone.
+Choose a recovery method supported by 5.1.5 and verify it before replacing or erasing your phone.
 
 ## Guide source version
 
-Checked against [Oath 5.1.4 (114) source](https://github.com/OathWallet/oath-wallet/tree/9559732751426383e6caa11bfc43b1084108a212). Older screenshots are illustrative.
+Checked against [Oath 5.1.5 (115) source](https://github.com/OathWallet/oath-wallet/tree/6be48e0153e8e2fcc5daa625a14e9e629546aa89). Older screenshots are illustrative.
 
 ## Choose the recovery material
 
@@ -30,4 +30,4 @@ Enable iCloud Drive for the Apple Account holding the file. Choose Restore from 
 
 Oath cannot reset a forgotten backup password. If the original wallet still opens, create a new supported backup and retain its password. Removing the app does not delete separate iCloud files. Do not erase the old phone until the replacement wallet and recovery material are verified.
 
-Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.4-build114).
+Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115).
