@@ -41,7 +41,7 @@ Oath is available in 57 app localizations, with right-to-left layouts, local num
 
 ## 04. Open source, with a documented review scope
 
-The full source code is public on GitHub at https://github.com/OathWallet/oath-wallet. The published release includes its security model, verification record and reporting policy. Public source does not establish an independent audit.
+The full source code is public on GitHub at https://github.com/OathWallet/oath-wallet. The published release includes its security model, verification record and reporting policy.
 
 ## 05. Bitcoin address options
 

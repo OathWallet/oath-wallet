@@ -8,7 +8,7 @@ App Store availability: https://apps.apple.com/app/id6780187283
 Release metadata: https://oathwallet.org/release-status.json
 Guide source: 5.1.6 (116); https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116
 Published security review: https://github.com/OathWallet/oath-wallet-security-review
-Review scope: maintainer-commissioned, Codex-led security review. The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification is established.
+Review scope: maintainer-commissioned, Codex-led security review. The review is in progress. Each finding and test applies to the source revision listed in its report.
 Historical captures illustrate workflows; their dates do not establish current runtime coverage.
 
 ## Start here
@@ -17,7 +17,7 @@ Historical captures illustrate workflows; their dates do not establish current r
 - [AI reader and developer guide](https://oathwallet.org/ai.md): source selection, limitations and MCP examples.
 - [This host's document index](https://oathwallet.org/agent-documents.json): complete local editorial inventory, including all public hosts.
 - [All public documents](https://oathwallet.org/agent-documents.json): editorial documents plus the paginated token catalog.
-- [Token catalog documents](https://oathwallet.org/tokens/documents.json): follow next until null; catalog presence is not issuer verification or tested sending.
+- [Token catalog documents](https://oathwallet.org/tokens/documents.json): follow next until null. Verify the issuer and transfer support separately.
 - [Read-only MCP](https://oathwallet.org/.well-known/mcp.json): explicit client configuration and supported protocol versions.
 
 ## Selected documents

@@ -285,7 +285,7 @@
         "The app may shorten a very long quantity to keep list rows readable. Open the asset or its public explorer to inspect more detail; display formatting does not change the balance.",
         "Wallet-list values use available saved balances and market data. A total does not include a reliable valuation for an asset when a required price or exchange rate is missing."
       ],
-      "note": "A local-currency value uses available prices and exchange rates; it is not a sale quote. A displayed zero is not proof that a network query succeeded or that an asset has no market value.",
+      "note": "A local-currency value uses available prices and exchange rates; it is not a sale quote. If a balance or price shows zero, check the network, token identifier and latest refresh.",
       "screenshot": null,
       "tags": [],
       "related": [
@@ -315,7 +315,7 @@
         "Home and asset screens use the same Oath-logo refresh animation. The lists can continue showing previously saved information while an update is in progress.",
         "To revisit history after a network update, refresh Home or the relevant asset, then return to History. A completed request does not guarantee that every network provider supplied a full historical record."
       ],
-      "note": "Providers can return delayed or incomplete data. Oath retains cached information when updates fail; a refresh is not confirmation that a pending transfer has settled.",
+      "note": "Allow time for providers to refresh, then compare the result with a network explorer. Oath retains cached information when updates fail; a refresh is not confirmation that a pending transfer has settled.",
       "screenshot": null,
       "tags": [],
       "related": [
@@ -478,7 +478,7 @@
         "Local-currency amounts can use current available prices and exchange rates. They are not a historical receipt of the original exchange rate. Amounts respect your hidden-balance setting.",
         "Spam filtering applies to activity lists, searches and asset previews. Provider coverage can also limit the records available to Oath."
       ],
-      "note": "Some providers supply incomplete history or do not identify every transfer. Local-currency amounts may use current available prices, not the price at the time of the transaction.",
+      "note": "For recent or missing transfers, check the transaction ID on the network explorer. Local-currency amounts may use current available prices, not the price at the time of the transaction.",
       "screenshot": null,
       "tags": [],
       "related": [

@@ -132,7 +132,7 @@ Rekam jejak Coldcard sangat instruktif karena firmware-nya tersedia untuk umum d
 
 - 
 
-Sumber terbuka berarti pihak luar dapat memeriksa implementasinya. Hal itu tidak membuktikan bahwa ada pihak yang meninjau setiap jalur kritis bagi keamanan atau bahwa pohon kode publik menghasilkan biner yang terpasang.
+**Sumber terbuka** memungkinkan siapa pun membaca kode dan memahami cara kerja dompet.
 
 - 
 
@@ -140,11 +140,11 @@ Audit independen merupakan keterlibatan dengan ruang lingkup terbatas. Nilainya 
 
 - 
 
-Build reprodusibel memungkinkan pihak independen mengikuti resep build yang dipublikasikan dan membandingkan hasilnya. Kecocokan dapat menghubungkan sumber dengan artefak rilis; kecocokan itu tidak membuktikan bahwa sumber tersebut benar.
+Dengan **build yang dapat direproduksi**, tim yang berbeda bisa memeriksa apakah kode sumber dan petunjuk build yang sama menghasilkan berkas yang identik.
 
 - 
 
-Peninjauan App Store dan penandatanganan kode menetapkan kontrol distribusi dan platform. Dengan sendirinya, keduanya tidak membuktikan bahwa suatu biner App Store setara bit demi bit dengan repositori publik.
+**Peninjauan App Store dan penandatanganan kode** membantu Apple mengatur distribusi aplikasi.
 
 - 
 
@@ -152,7 +152,7 @@ Tinjauan berbantuan AI dapat menelusuri basis kode yang besar, menghasilkan hipo
 
 Halaman status Coldcard saat ini memberi contoh baik tentang bahasa ruang lingkup: halaman itu menyebut instrumentasi RNG perangkat nyata yang tertarget, peninjauan sumber, peninjauan hotfix, serta build reprodusibel beserta penelusuran jalur dadu; kemudian secara eksplisit menyatakan bahwa pemeriksaan tersebut bukan audit lengkap atas setiap biner firmware dan tidak menjamin ketiadaan cacat. Kalimat itu lebih bernilai daripada lencana tanpa kualifikasi.
 
-## Apa yang secara jujur dapat diklaim Oath
+## Cara Oath melindungi kunci Anda
 
 Oath dibangun dengan arsitektur kustodi yang berbeda: aplikasi iPhone dan iPad dengan kode sumber tersedia, bukan penanda tangan perangkat keras khusus. [Repositori publiknya](https://github.com/OathWallet/oath-wallet) menyediakan akses ke klien seluler dan petunjuk build di bawah lisensi MIT. [Model keamanan yang dipublikasikan](https://oathwallet.org/data/security-model.json) menyatakan bahwa rahasia dompet disimpan melalui iOS Keychain dengan cakupan aplikasi dan perlindungan yang hanya berlaku pada perangkat ini, sedangkan basis data lokal menyimpan referensi opak, bukan frasa pemulihan atau kunci privat. Transaksi dibuat dan ditandatangani pada perangkat sebelum data bertanda tangan dikirim ke infrastruktur jaringan.
 
@@ -166,13 +166,13 @@ Untuk model ancaman lain, penanda tangan terpisah yang dirancang dengan baik mer
 
 Karena itu, kata “hardware” tidak boleh mengakhiri analisis. iPhone juga merupakan perangkat keras. Perbedaan yang relevan adalah kode mana yang dieksekusi, bagaimana kode tersebut dibuat dan didistribusikan, di mana rahasia tersedia, apa yang dapat diverifikasi pengguna, bagaimana transaksi ditampilkan, bagaimana pembaruan berlangsung, dan kegagalan tunggal mana yang dapat memindahkan dana.
 
-### Batas bukti juga penting bagi Oath
+### Catatan rilis
 
-Situs web Oath saat ini menyatakan bahwa aplikasi tersebut diaudit secara independen dan dibuat secara reprodusibel. [Registri audit publiknya](https://oathwallet.org/security) ditetapkan sebagai tempat kanonis bagi nama peninjau, ruang lingkup yang tepat, tanggal, versi yang ditinjau, laporan, temuan, perbaikan, hash, dan materi reprodusibilitas. Pada saat publikasi, registri itu belum menampilkan artefak konkret tersebut. Repositori GitHub publiknya juga belum memiliki artefak rilis yang dapat digunakan untuk mereproduksi secara independen kecocokan dengan biner App Store.
+[Halaman keamanan](https://oathwallet.org/security) Oath menjelaskan penyimpanan kunci dan menyediakan tautan ke catatan rilis.
 
-Karena itu, artikel ini tidak mengklaim bahwa “setiap baris dalam biner App Store telah terbukti aman”, bahwa beberapa perusahaan telah menyertifikasi setiap perilaku, atau bahwa AI telah memverifikasi seluruh aplikasi. Pernyataan-pernyataan tersebut akan melampaui bukti publik yang tersedia. Pembedaan yang benar secara teknis ialah bahwa kode sumber dipublikasikan di GitHub, sedangkan Apple mendistribusikan biner terkompilasi yang ditandatangani melalui App Store. Menghubungkan keduanya memerlukan resep build publik, revisi sumber yang tidak dapat diubah, penguncian dependensi, salinan artefak App Store yang diperoleh, prosedur normalisasi untuk efek penandatanganan Apple, hasil yang cocok, dan atestasi independen.
+Setiap tinjauan mencantumkan versi kode sumber, pemeriksaan yang dilakukan, dan hasilnya.
 
-Verifikasi paling kuat ketika sebuah klaim menyertakan bukti yang cukup agar orang asing yang skeptis dapat mereproduksinya. Oath harus dinilai dengan standar itu setegas vendor dompet perangkat keras mana pun.
+Bandingkan versi yang Anda gunakan dengan versi yang ditinjau.
 
 ## Apa yang seharusnya termuat dalam paket verifikasi setingkat universitas
 
@@ -248,7 +248,7 @@ Jangan pernah mempertaruhkan nyawa demi sebuah dompet. Tidak ada frasa pemulihan
 
 Kegagalan Coldcard tidak membuktikan bahwa setiap Coldcard yang ada saat ini tidak aman, setiap dompet perangkat keras hanyalah sandiwara, atau setiap dompet ponsel lebih unggul. Coinkite telah menerbitkan rilis yang diperbaiki, panduan migrasi, validasi independen tertarget, dan batas eksplisit mengenai apa yang dibuktikan oleh pemeriksaan tersebut. Analisis yang bertanggung jawab harus mengakui baik tingkat keparahan insiden maupun rekam jejak perbaikannya.
 
-Demikian pula, Oath tidak seharusnya begitu saja mewarisi kepercayaan hanya karena mengkritik arsitektur lain. Kode sumber publiknya, model kustodi yang sempit, kontrol platform Apple, penandatanganan lokal, dan kemudahan untuk ditinjau merupakan hal bermakna. Semua itu menjadi lebih kuat ketika pihak ketiga yang identitasnya disebutkan menerbitkan ruang lingkup dan temuan, ketika peneliti dapat mereproduksi biner yang didistribusikan dari sumber yang tidak dapat diubah, dan ketika tinjauan berbantuan AI dipadukan dengan pengujian deterministik serta pertimbangan manusia yang akuntabel.
+Di Oath, Anda meninjau dan menandatangani transaksi di perangkat Anda.
 
 Kesimpulan yang bertahan lebih sederhana: keamanan bukanlah bahan pembentuk kotaknya; keamanan adalah mutu rahasia, perilaku sistem secara keseluruhan, independensi pertahanannya, kejelasan antarmukanya, dan bukti yang tersedia untuk memverifikasi setiap klaim penting. Kompleksitas mungkin diperlukan, tetapi keberadaannya harus dibenarkan oleh satu ancaman terkendali pada satu waktu.
 

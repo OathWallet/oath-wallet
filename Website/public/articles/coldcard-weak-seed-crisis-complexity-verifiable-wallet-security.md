@@ -132,7 +132,7 @@ The Coldcard record is unusually instructive because its firmware was public and
 
 - 
 
-Open source means outsiders can inspect the implementation. It does not establish that anyone reviewed every security-critical path.
+**Open source** lets anyone read the code and see how the wallet works.
 
 - 
 
@@ -140,11 +140,11 @@ An independent audit is a bounded engagement. Its value depends on the named rev
 
 - 
 
-A reproducible build lets independent builders follow a published recipe and compare outputs. A match can connect source to a release artifact; it does not prove the source is correct.
+**Reproducible builds** let separate teams check whether the same source and build instructions produce identical files.
 
 - 
 
-App-store review and code signing establish distribution and platform controls.
+**App Store review and code signing** help Apple control how apps are distributed.
 
 - 
 
@@ -152,7 +152,7 @@ AI-assisted review can search large codebases, generate adversarial hypotheses, 
 
 Coldcard’s current status page models good scope language: it names targeted real-device RNG instrumentation, source reviews, a hotfix review, and a reproducible build plus dice-path trace, then explicitly says those checks are not a complete audit of every firmware binary and do not guarantee the absence of defects. That sentence is more valuable than an unqualified badge.
 
-## What Oath can honestly claim
+## How Oath protects your keys
 
 Oath is built around a different custody architecture: a source-available iPhone and iPad application rather than a dedicated hardware signer. The [public repository](https://github.com/OathWallet/oath-wallet) exposes the mobile client and build instructions under the MIT license. The [published security model](https://oathwallet.org/data/security-model.json) states that wallet secrets are stored through the app-scoped iOS Keychain using this-device-only protection, while the local database keeps opaque references rather than recovery phrases or private keys. Transactions are constructed and signed on the device before signed data is sent to network infrastructure.
 
@@ -166,13 +166,13 @@ For other threat models, a well-designed separate signer is an important boundar
 
 The word “hardware” should therefore never end the analysis. An iPhone is hardware too. The relevant differences are which code executes, how it was built and distributed, where secrets are available, what the user can verify, how transactions are displayed, how updates occur, and which single failures can move funds.
 
-### The evidence boundary matters for Oath too
+### Release records
 
-Oath’s [public audit registry](https://oathwallet.org/security) describes the security model and links to release records. Check the version, scope and date of each review.
+Oath’s [security page](https://oathwallet.org/security) explains key storage and links to release records.
 
-The public source lets researchers inspect the code and report specific findings. An independent security audit has its own scope, methodology and results.
+Each review identifies the source version, the checks performed and the results.
 
-Verification is strongest when a claim includes enough evidence for a skeptical stranger to reproduce it. Oath should be judged by that standard as firmly as any hardware-wallet vendor.
+Compare the version you use with the one listed in the review.
 
 ## What a university-grade verification package should contain
 
@@ -248,7 +248,7 @@ Never risk a life for a wallet. No recovery phrase, device, transaction, or amou
 
 Coldcard’s failure does not prove that every current Coldcard is unsafe, every hardware wallet is theater, or every phone wallet is superior. Coinkite has published fixed releases, migration guidance, targeted independent validation, and explicit limits on what those checks establish. Responsible analysis should acknowledge both the severity of the incident and the remediation record.
 
-Likewise, Oath should not inherit trust merely by criticizing another architecture. Its public source, narrow custody model, Apple platform controls, local signing, and reviewability are meaningful. They become stronger when a named third party publishes scope and findings, when researchers can reproduce the distributed binary from immutable source, and when AI-assisted review is paired with deterministic tests and accountable human judgment.
+In Oath, you review and sign transactions on your device.
 
 The durable conclusion is simpler: security is not the material of the box; it is the quality of the secret, the behavior of the complete system, the independence of its defenses, the clarity of its interface, and the evidence available to verify every important claim. Complexity may be necessary, but it must earn its place one controlled threat at a time.
 

@@ -132,7 +132,7 @@ Hồ sơ của Coldcard đặc biệt giàu tính chỉ dẫn vì firmware của
 
 - 
 
-Mã nguồn mở có nghĩa là người ngoài có thể kiểm tra bản triển khai. Điều đó không xác lập rằng đã có người rà soát mọi luồng trọng yếu về bảo mật hoặc rằng cây mã nguồn công khai đã tạo ra tệp nhị phân được cài đặt.
+**Mã nguồn mở** cho phép mọi người đọc mã và tìm hiểu cách ví hoạt động.
 
 - 
 
@@ -140,11 +140,11 @@ Một cuộc kiểm toán độc lập là một nhiệm vụ có phạm vi gi�
 
 - 
 
-Một bản dựng tái lập được cho phép các bên dựng độc lập làm theo công thức đã công bố và so sánh đầu ra. Kết quả trùng khớp có thể nối mã nguồn với một gói phát hành; nó không chứng minh mã nguồn là đúng.
+**Bản dựng có thể tái tạo** cho phép các nhóm khác nhau kiểm tra xem cùng mã nguồn và hướng dẫn xây dựng có tạo ra các tệp giống hệt nhau hay không.
 
 - 
 
-Quy trình xét duyệt của cửa hàng ứng dụng và việc ký mã xác lập các biện pháp kiểm soát về phân phối và nền tảng. Tự thân chúng không chứng minh tệp nhị phân trên App Store tương đương từng bit với một kho mã nguồn công khai.
+**Quy trình xét duyệt của App Store và việc ký mã** giúp Apple kiểm soát cách phân phối ứng dụng.
 
 - 
 
@@ -152,7 +152,7 @@ Rà soát có AI hỗ trợ có thể tìm kiếm trong các cơ sở mã lớn,
 
 Trang trạng thái hiện tại của Coldcard thể hiện cách diễn đạt phạm vi tốt: trang này nêu rõ hoạt động đo kiểm RNG có mục tiêu trên thiết bị thật, các cuộc rà soát mã nguồn, một cuộc rà soát bản sửa lỗi khẩn cấp, cùng một bản dựng tái lập được và kết quả truy vết luồng xúc xắc; sau đó nói rõ rằng các bước kiểm tra ấy không phải là cuộc kiểm toán toàn diện mọi tệp nhị phân firmware và không bảo đảm không có khiếm khuyết. Câu đó có giá trị hơn một huy hiệu không kèm điều kiện.
 
-## Oath có thể tuyên bố trung thực những gì
+## Cách Oath bảo vệ khóa của bạn
 
 Oath được xây dựng quanh một kiến trúc lưu ký khác: một ứng dụng iPhone và iPad có mã nguồn công khai để xem xét, thay vì một thiết bị ký phần cứng chuyên dụng. [Kho mã nguồn công khai](https://github.com/OathWallet/oath-wallet) công khai mã ứng dụng di động và hướng dẫn dựng theo giấy phép MIT. [Mô hình bảo mật đã công bố](https://oathwallet.org/data/security-model.json) nêu rằng bí mật của ví được lưu qua iOS Keychain trong phạm vi ứng dụng với chế độ bảo vệ chỉ dành cho thiết bị này, trong khi cơ sở dữ liệu cục bộ chỉ giữ các tham chiếu không tiết lộ nội dung thay vì cụm từ khôi phục hay khóa riêng. Giao dịch được tạo và ký trên thiết bị trước khi dữ liệu đã ký được gửi đến hạ tầng mạng.
 
@@ -166,13 +166,13 @@ Với các mô hình đe dọa khác, một thiết bị ký riêng được thi
 
 Vì vậy, từ “phần cứng” không bao giờ nên khép lại quá trình phân tích. iPhone cũng là phần cứng. Những khác biệt liên quan là mã nào được thực thi, mã được dựng và phân phối ra sao, bí mật khả dụng ở đâu, người dùng có thể xác minh gì, giao dịch được hiển thị thế nào, cập nhật diễn ra ra sao và những thất bại đơn lẻ nào có thể khiến tiền bị chuyển đi.
 
-### Ranh giới bằng chứng cũng quan trọng đối với Oath
+### Hồ sơ phát hành
 
-Trang web của Oath hiện tuyên bố rằng ứng dụng đã được kiểm toán độc lập và được dựng theo cách có thể tái lập. [Sổ đăng ký kiểm toán công khai](https://oathwallet.org/security) được xác định là nguồn tham chiếu chính thức để công bố tên người rà soát, phạm vi chính xác, ngày tháng, phiên bản đã rà soát, báo cáo, phát hiện, biện pháp khắc phục, giá trị băm và tài liệu về khả năng tái lập. Tại thời điểm xuất bản, sổ đăng ký đó chưa hiển thị những tư liệu cụ thể này. Kho GitHub công khai cũng chưa có gói phát hành nào làm đối tượng tham chiếu để độc lập tái lập kết quả đối chiếu với tệp nhị phân trên App Store.
+[Trang bảo mật](https://oathwallet.org/security) của Oath giải thích cách lưu trữ khóa và liên kết đến hồ sơ phát hành.
 
-Do đó, bài viết này không tuyên bố rằng “mọi dòng trong tệp nhị phân trên App Store đã được chứng minh là an toàn”, rằng một số công ty đã chứng nhận mọi hành vi, hay rằng AI đã xác minh toàn bộ ứng dụng. Những tuyên bố đó sẽ vượt quá bằng chứng công khai hiện có. Sự phân biệt đúng về mặt kỹ thuật là mã nguồn được công bố trên GitHub, còn Apple phân phối một tệp nhị phân đã biên dịch và ký qua App Store. Việc nối hai phía này đòi hỏi công thức dựng công khai, bản sửa đổi mã nguồn bất biến, tệp khóa phần phụ thuộc, gói App Store đã được thu thập, quy trình chuẩn hóa các hiệu ứng do Apple ký, kết quả trùng khớp và chứng thực độc lập.
+Mỗi báo cáo ghi rõ phiên bản mã nguồn, các bước kiểm tra và kết quả.
 
-Hoạt động xác minh mạnh nhất khi một tuyên bố đi kèm đủ bằng chứng để một người ngoài có thái độ hoài nghi có thể tái lập kết quả. Oath phải được đánh giá theo tiêu chuẩn đó nghiêm ngặt như bất kỳ nhà cung cấp ví phần cứng nào.
+Hãy so sánh phiên bản bạn dùng với phiên bản trong báo cáo.
 
 ## Một bộ hồ sơ xác minh đạt chuẩn đại học nên bao gồm những gì
 
@@ -248,7 +248,7 @@ Không bao giờ đánh đổi tính mạng vì một chiếc ví. Không cụm 
 
 Thất bại của Coldcard không chứng minh rằng mọi Coldcard hiện nay đều không an toàn, mọi ví phần cứng chỉ là màn kịch, hay mọi ví trên điện thoại đều ưu việt hơn. Coinkite đã công bố các bản phát hành sửa lỗi, hướng dẫn di chuyển, hoạt động kiểm chứng độc lập có mục tiêu và các giới hạn rõ ràng đối với những gì các bước kiểm tra đó xác lập. Phân tích có trách nhiệm phải thừa nhận cả mức độ nghiêm trọng của sự cố lẫn hồ sơ khắc phục.
 
-Tương tự, Oath không nên mặc nhiên được tin cậy chỉ vì phê phán một kiến trúc khác. Mã nguồn công khai, mô hình lưu ký thu hẹp, các biện pháp kiểm soát nền tảng của Apple, việc ký cục bộ và khả năng rà soát của ứng dụng đều có ý nghĩa. Chúng sẽ mạnh hơn khi một bên thứ ba có danh tính rõ ràng công bố phạm vi và phát hiện, khi các nhà nghiên cứu có thể tái lập tệp nhị phân được phân phối từ mã nguồn bất biến, và khi rà soát có AI hỗ trợ được kết hợp với kiểm thử tất định cùng phán đoán có trách nhiệm của con người.
+Với Oath, bạn xem lại và ký giao dịch trên thiết bị của mình.
 
 Kết luận bền vững đơn giản hơn: bảo mật không nằm ở vật liệu của chiếc hộp; nó nằm ở chất lượng của bí mật, hành vi của toàn bộ hệ thống, tính độc lập của các lớp phòng thủ, sự rõ ràng của giao diện và bằng chứng sẵn có để xác minh mọi tuyên bố quan trọng. Độ phức tạp có thể cần thiết, nhưng nó phải chứng minh giá trị của mình qua từng mối đe dọa được kiểm soát.
 

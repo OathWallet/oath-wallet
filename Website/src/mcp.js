@@ -21,7 +21,7 @@ const tools = [
   tool('list_documents', 'Documentation index', 'List official pages, help articles and editorial articles with canonical URLs and version scope.'),
   tool('read_document', 'Read an official document', 'Read a document from list_documents by exact canonical or Markdown URL. No arbitrary URL fetching.', {url:{type:'string'}}, ['url']),
   tool('get_release_status', 'Current Oath release', 'Dated current version, build, distribution evidence, exact source and review scope.'),
-  tool('get_security_review', 'Published security review', 'Published maintainer-commissioned Codex-led review, findings, coverage and explicit limitations.'),
+  tool('get_security_review', 'Published security review', 'Follow the ongoing Codex-led review commissioned by Oath’s maintainers, including tested revisions, findings and fixes.'),
   tool('get_overview', 'What is Oath?', 'Overview of the Oath self-custody iPhone wallet and key facts.'),
   tool('list_features', 'List features', 'List core features with short descriptions.'),
   tool('get_feature', 'Get a feature', 'Details about a feature by id or keywords.', { feature: { type: 'string' } }, ['feature']),
@@ -95,7 +95,7 @@ async function callTool(name, args, env) {
     return d ? structured({...publicDocument(d),text:await documentText(d,env)}, 'Official document.') : toolError('Unknown document. Use list_documents.');
   }
   if (name === 'get_release_status') return structured(currentStatus, 'Current release facts with separate review scope.');
-  if (name === 'get_security_review') return structured(currentStatus.review, 'Published review evidence and limitations.');
+  if (name === 'get_security_review') return structured(currentStatus.review, 'Published review findings and scope.');
   if (name === 'get_overview') return text(statusText()+'\n'+await readAsset(env, 'index.md'));
   if (name === 'get_policy') return text(await readAsset(env, `${args.document}.md`));
   const data = JSON.parse(await readAsset(env, 'oath-data.json'));

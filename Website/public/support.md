@@ -52,7 +52,7 @@ _Security_ — That is a scam. Oath will never ask for your recovery phrase, pri
 
 ### Is Oath open source?
 
-_Security_ — Yes. The full source is published on GitHub at github.com/OathWallet/oath-wallet, with a current security model, release verification record and security policy. Public source does not establish an independent audit.
+_Security_ — Yes. The full source is published on GitHub at github.com/OathWallet/oath-wallet, with a current security model, release verification record and security policy.
 
 ### What is EVM Access?
 

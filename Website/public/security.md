@@ -4,23 +4,21 @@ Oath Wallet keeps recovery input and signing credentials in its protected local 
 
 ## Open source and App Store builds
 
-The technical descriptions and source excerpts on this page were checked on 27 December 2026 against Oath Wallet **5.1.6 (116)**, source tag **v5.1.6-build116**. The GitHub release records the source checks, host tests and unsigned iOS build.
+The technical descriptions and source excerpts on this page were checked on 27 December 2026 against Oath Wallet **5.1.6 (116)**, source tag **v5.1.6-build116**. The GitHub release lists the checks for this version.
 
 Read the [5.1.6 release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116), [current security model](https://github.com/OathWallet/oath-wallet/blob/main/Documentation/SecurityModel.md), and [security reporting policy](https://github.com/OathWallet/oath-wallet/security/policy). Provider configuration and Apple signing are supplied through encrypted GitHub deployment secrets and excluded from public source.
 
-Public source does not establish an independent security audit.
-
 ## What the checks establish
 
-The 5.1.6 (116) release record includes source checks, Mac host tests and unsigned generic iOS Debug and Release builds. Simulator and physical-device checks were not run for this release.
+For 5.1.6 (116), the team checked the source, ran Mac host tests and compiled unsigned iOS Debug and Release builds. Testing did not include a simulator or physical device.
 
-The [published security review](https://github.com/OathWallet/oath-wallet-security-review) records findings, repairs, tests and outstanding coverage. It is a maintainer-commissioned, Codex-led review and remains in progress. Each result identifies its tested source revision; this is not independent certification.
+The [published security review](https://github.com/OathWallet/oath-wallet-security-review) is in progress. Oath’s maintainers commissioned this Codex-led review. Each finding, fix and test lists the source revision it covers. The review does not provide independent certification.
 
 ## Recovery formats and local signing
 
 New standard wallets use a 12-word BIP39 recovery phrase. BIP39 imports validate supported word lists and checksums locally. Electrum and aezeed imports use their own formats and restore supported Bitcoin accounts; they are not reinterpreted as BIP39. Preserve any required original passphrase and compare known public addresses after import.
 
-Private-key imports retain their network scope. Multisignature wallets retain their signer material and policy locally; support and required setup differ by chain. Keeping several signing keys on one device does not provide independent-device security. A wallet name or successful import does not establish that every previous account has been recovered.
+Private-key imports retain their network scope. Multisignature wallets retain their signer material and policy locally; support and required setup differ by chain. For independent signers, keep their keys on separate devices. Compare your receiving and change addresses with known addresses from each account before retiring the original wallet.
 
 Source: [mnemonic validation](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Import/OathMnemonicValidator.swift), [wallet engine](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Wallet/OathWalletEngine.swift), [private-key import](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Wallet/OathPrivateKeyImport.swift), and [multisignature creation](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Wallet/OathMultisigCreation.swift).
 
@@ -28,7 +26,7 @@ Source: [mnemonic validation](https://github.com/OathWallet/oath-wallet/blob/fbd
 
 Wallet secrets are sealed in an authenticated AES-GCM vault, stored through non-synchronizing, device-only Keychain storage. An additional installation key is kept in a protected, backup-excluded app-container file. When enabled, the app passcode protects the vault key using PBKDF2-HMAC-SHA256 with 600,000 rounds. Biometrics and the selected auto-lock delay control access. Disabling the app passcode changes that protection; device compromise remains a risk.
 
-Public wallet records, balances and history are stored separately in the local database. Removing the app also removes its installation key; do not treat reinstalling as a recovery method.
+Public wallet records, balances and history are stored separately in the local database. Verify your recovery backup before removing the app. Uninstalling removes its installation key.
 
 Source: [vault envelope](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Wallet/OathVaultEnvelope.swift), [vault storage](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Wallet/OathInstallationVaultStorage.swift), [installation protection](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Wallet/OathInstallationSecurity.swift), and [lock policy](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Security/OathSecurityPolicy.swift).
 
@@ -36,7 +34,7 @@ Source: [vault envelope](https://github.com/OathWallet/oath-wallet/blob/fbd404de
 
 For supported wallets, Oath creates a .oathbackup file encrypted on the device with AES-256-GCM. A separate backup password derives its key using PBKDF2-HMAC-SHA256 with 600,000 rounds and a fresh 32-byte salt. Restore needs both that encrypted file and its password. The app passcode, a passkey, or Apple Account access alone cannot decrypt it.
 
-Each eligible wallet has its own file. Electrum and aezeed wallets are excluded from iCloud backup in 5.1.6; preserve their original recovery words and required passphrase. Back Up All Wallets covers eligible active wallets, not Recently Deleted wallets. Verify each upload result. Existing iCloud files remain outside the local app-reset boundary.
+Each eligible wallet has its own file. For Electrum and aezeed wallets, keep the original recovery words and any required passphrase. Version 5.1.6 does not back up these wallets to iCloud. Back Up All Wallets covers eligible active wallets, not Recently Deleted wallets. Verify each upload result. Existing iCloud files remain outside the local app-reset boundary.
 
 Source: [backup format](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/Packages/OathCloudBackup/Sources/OathCloudBackup/BackupDocument.swift), [backup eligibility](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Wallet/OathWalletVault.swift), and [restore flow](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Wallet/OathCloudRestoreModel.swift). See the [backup guide](https://help.oathwallet.org/articles/backup-password).
 

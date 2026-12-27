@@ -1,20 +1,14 @@
-# The Missing Link Between Open Source and the Wallet on Your Phone
+# How to Read a Wallet’s Build Record
 
 Oath Wallet · October 19, 2026 · 9 min read
 
 https://articles.oathwallet.org/open-source-wallets-verifiable-builds
 
-What connects public source code to the app you install? A practical guide to reproducible builds, signed releases, App Store approval, and Oath’s current evidence.
+Use a release tag, source revision and test results to see how a wallet was built. Follow an example from Oath Wallet.
 
-You find a wallet with a public GitHub repository. The code is there. The license is there. People can inspect it, discuss it, and build it themselves. That is a meaningful reason to pay attention.
+Open a wallet’s release page on GitHub and you’ll see a version number, a source tag and a list of changes. Each tells you something different about the app on your phone.
 
-Then you open the App Store and tap Download.
-
-One question still needs an answer: **was the app you just installed actually built from the code you were shown?**
-
-For a wallet, that question reaches all the way to your money. The software on your phone helps generate or import credentials, displays the transaction you are about to authorize, and signs it. Being able to inspect the source is valuable. Being able to connect that source to the distributed app adds another layer of assurance.
-
-Here is what that extra layer means, what it can prove, and how Oath describes the relationship between its public source and its App Store release.
+Start with the version and build number in the app. Find the matching release, follow its source tag, then look at the checks the publisher ran. If someone has reproduced the build, their report will identify the files they compared and the result.
 
 ## What open source gives you
 
@@ -94,13 +88,11 @@ The [Reproducible Builds guidance on build environments](https://reproducible-bu
 
 You should never need to share a recovery phrase or private key to investigate a public build-verification claim.
 
-## Better evidence, with honest limits
+## What to check next
 
-A reproducible build can faithfully reproduce vulnerable code. It cannot, by itself, establish that the design is sound, that a remote service is trustworthy, or that your phone is uncompromised. Source review, security testing, careful dependency management, and responsible release practices still matter. Reproducibility addresses a particular gap in that larger system. [Read more about its purpose and limits.](https://reproducible-builds.org/docs/which-problems-do-reproducible-builds-solve/)
+A reproducible build lets another person compare the output of the same source and build instructions. Code review and security tests examine how the software behaves. [Learn how reproducible builds work.](https://reproducible-builds.org/docs/which-problems-do-reproducible-builds-solve/)
 
-Open source makes inspection possible. Reproducible builds make a specified source-to-artifact relationship testable. Verification of the distributed app brings that evidence closer to the software you actually use.
+When you update your wallet, use the new version number to find the corresponding release notes and test results.
 
-For self-custody, those distinctions deserve plain language. A wallet should make it easy to see what has been checked, what the result proves, and what remains unproven. Confidence is more useful when you can trace where it comes from.
-
-*Published October 19, 2026. Oath release evidence updated November 5, 2026. Oath’s source-correspondence statement is supplied by its maintainers. The technical explanations cite public documentation; this article is not an independent wallet audit.*
+*Oath Editorial · Published October 19, 2026 · Updated December 27, 2026.*
 

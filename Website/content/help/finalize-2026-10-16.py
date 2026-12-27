@@ -106,7 +106,7 @@ CAP={
  'wc-approve':('dApp token approval review','Review the spender and allowance limit. This unsigned example does not grant permission on-chain.'),
  'wc-signin':('Readable dApp sign-in message','Compare the account, domain, network and message purpose before signing. This is a demonstration sign-in request.'),
  'wc-permit2':('Permit2 signature review','Read the token, spender, amount, expiry and other displayed limits. A signature can authorize later token spending.'),
- 'wc-crossSwap':('THORChain cross-chain swap request','Check the source and destination networks, asset and memo. A source confirmation is not proof of the destination payout.'),
+ 'wc-crossSwap':('THORChain cross-chain swap request','Check the source and destination networks, asset and memo. After source confirmation, verify the payout on the destination network.'),
  'wc-thor':('THORChain dApp transaction review','Review the THORChain account, RUNE amount, recipient or deposit instruction and memo before authorizing.'),
  'wc-gas':('Network-fee balance guidance','Use the exact required network and native fee asset. The example guidance is not a request to fund a help-center address.'),
  'wc-pending':('Illustrative pending transaction state','Pending is not confirmed. Check the same transaction identifier before submitting another request.'),

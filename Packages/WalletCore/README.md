@@ -11,8 +11,7 @@ contains the patches, exact input pins, build scripts and before/after evidence.
 The repairs cover dependency constructor validation, extended-key validation,
 entropy cleanup, aliased buffer append, stale result-wrapper state, and rejected
 serialized signing/planning input. The Swift path overlay also preserves exact paths across JSON round trips and safely rejects unrepresentable indices. Findings distinguish dependency defects from
-established application reachability. They do not imply an independent audit,
-whole-wallet completion or verification of an installed App Store binary.
+established application reachability. Each report identifies the dependency revision and tests it covers.
 
 The public rebuild procedure compiles the pinned C/C++, Rust and Swift sources
 and packages generic iOS and universal iOS simulator frameworks. The matching

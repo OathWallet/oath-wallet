@@ -11,7 +11,7 @@ Oath is a self-custody Bitcoin and crypto wallet for iPhone and iPad. You contro
 
 ## Why Oath
 
-- **You hold the keys.** Most crypto apps want you to trade. Oath wants you to own. No tickers shouting, no casino lights, no one holding your coins for you. Just your money, kept.
+- **You hold the keys.** Manage your assets in one place and sign transactions on your device.
 - **Private keys stay protected.** Oath encrypts your wallet keys on your device. You unlock your wallet to use them when you need to sign.
 - **You choose what to approve.** Review the accounts and networks a dApp requests before connecting. When it asks you to sign, you can review the request and decline it.
 - **Trace a release to its source.** Match the version and build number to the release record on GitHub, then inspect the linked source. [View the release record](https://github.com/OathWallet/oath-wallet/blob/main/releases/5.1.6.md).
@@ -119,7 +119,7 @@ A self-custody, or non-custodial, wallet lets you authorize transactions with yo
 
 ### How is a wallet different from an exchange account?
 
-With a custodial exchange account, the provider controls the withdrawal keys. With self-custody, you manage the signing credentials. This removes reliance on an exchange to approve a withdrawal, but it also means a forgotten recovery phrase, a malicious approval or a mistaken transfer can cause permanent loss.
+With a custodial exchange account, the provider controls the withdrawal keys. With self-custody, you manage the signing credentials. You approve your own transfers. Back up your recovery phrase and check each approval and destination carefully. Lost access and mistaken transfers can be permanent.
 
 [Explore Oath Wallet features](https://oathwallet.org/features)
 

@@ -139,7 +139,7 @@ We assess one root cause as one issue and use the first actionable submission. I
 
 ### Does a bounty mean Oath has been independently audited?
 
-No. This program invites vulnerability research; it is not an independent security audit, a certification, or a guarantee that software has no vulnerabilities.
+No. The bounty rewards eligible vulnerability reports. An independent audit is a separate engagement.
 
 ### What if the program changes?
 

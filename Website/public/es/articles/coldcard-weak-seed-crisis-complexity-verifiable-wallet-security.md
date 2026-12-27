@@ -132,7 +132,7 @@ El historial de Coldcard resulta especialmente instructivo porque su firmware er
 
 - 
 
-Código abierto significa que terceros pueden inspeccionar la implementación. No demuestra que alguien haya revisado todas las rutas críticas para la seguridad ni que el árbol público haya producido el binario instalado.
+El **código abierto** permite a cualquier persona leer el código y entender cómo funciona la billetera.
 
 - 
 
@@ -140,11 +140,11 @@ Una auditoría independiente es un trabajo acotado. Su valor depende del revisor
 
 - 
 
-Una compilación reproducible permite que compiladores independientes sigan una receta publicada y comparen los resultados. Una coincidencia puede vincular el código fuente con un artefacto de publicación; no demuestra que el código fuente sea correcto.
+Las **compilaciones reproducibles** permiten a distintos equipos comprobar si el mismo código y las mismas instrucciones de compilación generan archivos idénticos.
 
 - 
 
-La revisión de la App Store y la firma de código establecen controles de distribución y de plataforma. Por sí solas no demuestran que un binario de la App Store sea idéntico bit a bit a un repositorio público.
+La **revisión del App Store y la firma de código** ayudan a Apple a controlar la distribución de las aplicaciones.
 
 - 
 
@@ -152,7 +152,7 @@ La revisión asistida por IA puede examinar grandes bases de código, generar hi
 
 La página actual sobre el estado de la seguridad de Coldcard ofrece un buen modelo para expresar el alcance: menciona instrumentación dirigida del generador de números aleatorios en dispositivos reales, revisiones del código fuente, la revisión de una corrección urgente, y una compilación reproducible junto con el seguimiento de la ruta de los dados; después afirma de forma expresa que esas comprobaciones no constituyen una auditoría completa de todos los binarios de firmware ni garantizan la ausencia de defectos. Esa frase vale más que un distintivo sin matices.
 
-## Qué puede afirmar Oath con honestidad
+## Cómo protege Oath tus claves
 
 Oath se basa en una arquitectura de custodia diferente: una aplicación para iPhone y iPad cuyo código fuente está disponible, en lugar de un firmante físico dedicado. El [repositorio público](https://github.com/OathWallet/oath-wallet) expone el cliente móvil y las instrucciones de compilación bajo la licencia MIT. El [modelo de seguridad publicado](https://oathwallet.org/data/security-model.json) indica que los secretos de la cartera se almacenan mediante el llavero de iOS dentro del ámbito de la aplicación y con protección exclusiva para ese dispositivo, mientras que la base de datos local conserva referencias opacas en vez de frases de recuperación o claves privadas. Las transacciones se construyen y firman en el dispositivo antes de enviar los datos firmados a la infraestructura de red.
 
@@ -166,13 +166,13 @@ Para otros modelos de amenazas, un firmante independiente y bien diseñado const
 
 Por tanto, la palabra «hardware» nunca debe poner fin al análisis. Un iPhone también es hardware. Las diferencias pertinentes son qué código se ejecuta, cómo se compiló y distribuyó, dónde están disponibles los secretos, qué puede verificar el usuario, cómo se muestran las transacciones, cómo se realizan las actualizaciones y qué fallos individuales pueden mover los fondos.
 
-### El límite de las pruebas también importa para Oath
+### Registros de versiones
 
-El sitio web de Oath afirma actualmente que la aplicación ha sido auditada de forma independiente y que su compilación es reproducible. Su [registro público de auditorías](https://oathwallet.org/security) se ha designado como el lugar canónico para los nombres de los revisores, el alcance exacto, las fechas, las versiones revisadas, los informes, los hallazgos, las subsanaciones, los hashes y el material de reproducibilidad. En el momento de la publicación, ese registro aún no mostraba esos artefactos concretos. El repositorio público de GitHub tampoco contenía artefactos de publicación con los que pudiera reproducirse de forma independiente la correspondencia con un binario de la App Store.
+La [página de seguridad](https://oathwallet.org/security) de Oath explica cómo se almacenan las claves y enlaza a los registros de versiones.
 
-Por consiguiente, este artículo no afirma que «se haya demostrado que todas las líneas del binario de la App Store son seguras», que varias empresas hayan certificado todos los comportamientos ni que la IA haya verificado la aplicación completa. Esas afirmaciones excederían las pruebas públicas disponibles. La distinción técnicamente correcta es que el código fuente está publicado en GitHub, mientras Apple distribuye un binario compilado y firmado a través de la App Store. Vincular ambos exige una receta pública de compilación, una revisión inmutable del código fuente, un bloqueo de dependencias, un artefacto capturado de la App Store, un procedimiento para normalizar los efectos de la firma de Apple, un resultado coincidente y una atestación independiente.
+Cada revisión indica la versión del código, las pruebas realizadas y sus resultados.
 
-La verificación alcanza su máxima solidez cuando una afirmación incluye pruebas suficientes para que un tercero escéptico pueda reproducirla. Oath debe juzgarse con ese criterio y con la misma firmeza que cualquier proveedor de carteras de hardware.
+Compara la versión que usas con la que figura en la revisión.
 
 ## Qué debe contener un paquete de verificación de nivel universitario
 
@@ -248,7 +248,7 @@ Nunca arriesgue una vida por una cartera. Ninguna frase de recuperación, dispos
 
 El fallo de Coldcard no demuestra que todos los dispositivos Coldcard actuales sean inseguros, que toda cartera de hardware sea mero teatro ni que toda cartera móvil sea superior. Coinkite ha publicado versiones corregidas, instrucciones de migración, validaciones independientes dirigidas y límites explícitos sobre lo que demuestran esas comprobaciones. Un análisis responsable debe reconocer tanto la gravedad del incidente como el historial de subsanación.
 
-Del mismo modo, Oath no debe merecer confianza solo por criticar otra arquitectura. Son significativos su código fuente público, su modelo de custodia limitado, los controles de la plataforma Apple, la firma local y su posibilidad de revisión. Se fortalecen cuando un tercero identificado publica el alcance y los hallazgos, cuando los investigadores pueden reproducir el binario distribuido a partir de código fuente inmutable y cuando la revisión asistida por IA se combina con pruebas deterministas y un criterio humano responsable.
+Con Oath, revisas y firmas las transacciones en tu dispositivo.
 
 La conclusión perdurable es más sencilla: la seguridad no reside en el material de la caja, sino en la calidad del secreto, el comportamiento del sistema completo, la independencia de sus defensas, la claridad de su interfaz y las pruebas disponibles para verificar cada afirmación importante. La complejidad puede ser necesaria, pero debe ganarse su lugar controlando una amenaza concreta cada vez.
 

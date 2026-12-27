@@ -122,9 +122,9 @@ Most of the money moved in about twenty minutes. The blockchain recorded valid i
 
 English · Published 2026-11-01 · Updated 2026-12-27
 
-## [The Missing Link Between Open Source and the Wallet on Your Phone](https://articles.oathwallet.org/open-source-wallets-verifiable-builds)
+## [How to Read a Wallet’s Build Record](https://articles.oathwallet.org/open-source-wallets-verifiable-builds)
 
-What connects public source code to the app you install? A practical guide to reproducible builds, signed releases, App Store approval, and Oath’s current evidence.
+Use a release tag, source revision and test results to see how a wallet was built. Follow an example from Oath Wallet.
 
 English · Published 2026-10-19 · Updated 2026-12-27
 
@@ -132,7 +132,7 @@ English · Published 2026-10-19 · Updated 2026-12-27
 
 Bitget’s $388 million breach exposes the difference between a protected balance and control of your money. A sourced examination of exchange failures, self-custody, and the responsibilities that come with your keys.
 
-English · Published 2026-09-28 · Updated 2026-09-28
+English · Published 2026-09-28 · Updated 2026-12-27
 
 ## [Bitcoin Address Types: SegWit, Taproot and Address Indexes](https://oathwallet.org/articles/bitcoin-settings-oath-address-types-indexes-complete-guide)
 
@@ -150,97 +150,97 @@ English · Published 2026-09-04 · Updated 2026-12-27
 
 The 2026 Coldcard incident did not remotely compromise the devices. It exposed something more fundamental: a sophisticated enclosure cannot protect a seed that was predictable at birth.
 
-English · Published 2026-09-03 · Updated 2026-09-03
+English · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard-এর দুর্বল-সিড সংকট: জটিলতা নিরাপত্তার সমার্থক নয়](https://oathwallet.org/bn/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026 সালের Coldcard ঘটনায় ডিভাইসগুলো দূর থেকে আপসকৃত হয়নি। ঘটনাটি আরও মৌলিক এক সত্য উন্মোচন করেছে: জন্মমুহূর্তেই অনুমানযোগ্য ছিল—এমন সিডকে পরিশীলিত আবরণও সুরক্ষিত রাখতে পারে না।
 
-বাংলা · Published 2026-09-03 · Updated 2026-09-03
+বাংলা · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Кризис слабых сид-фраз Coldcard: сложность не равнозначна безопасности](https://oathwallet.org/ru/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 Инцидент с Coldcard в 2026 году не был удалённым взломом устройств. Он выявил более фундаментальную проблему: сложный корпус не способен защитить сид-фразу, которая была предсказуема с момента создания.
 
-Русский · Published 2026-09-03 · Updated 2026-09-03
+Русский · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Crisis de las semillas débiles de Coldcard: complejidad no equivale a seguridad](https://oathwallet.org/es/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 El incidente de Coldcard de 2026 no comprometió los dispositivos de forma remota. Reveló algo más fundamental: una carcasa sofisticada no puede proteger una semilla que era predecible desde su creación.
 
-Español · Published 2026-09-03 · Updated 2026-09-03
+Español · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcardの脆弱シード危機――複雑さはセキュリティと同義ではない](https://oathwallet.org/ja/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026年のColdcard事件で、デバイスがリモートから侵害されたわけではない。この事件が露呈させたのは、より根本的な問題だ。どれほど高度な筐体でも、生成時点から予測可能だったシードは守れない。
 
-日本語 · Published 2026-09-03 · Updated 2026-09-03
+日本語 · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard کے کمزور سیڈ کا بحران: پیچیدگی سکیورٹی کے مترادف نہیں](https://oathwallet.org/ur/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026 کے Coldcard واقعے میں آلات کو دور سے قابو نہیں کیا گیا۔ اس نے ایک زیادہ بنیادی حقیقت آشکار کی: نفیس غلاف ایسے سیڈ کی حفاظت نہیں کر سکتا جو پیدائش ہی سے قابلِ پیش گوئی ہو۔
 
-اردو · Published 2026-09-03 · Updated 2026-09-03
+اردو · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard 弱种子危机：复杂性不等于安全性](https://oathwallet.org/zh-Hans/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026 年 Coldcard 事件并非设备遭远程攻破。它揭示了更根本的问题：再精密的外壳，也保护不了一个从诞生之初便可预测的种子。
 
-简体中文 · Published 2026-09-03 · Updated 2026-09-03
+简体中文 · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Krisis Seed Lemah Coldcard: Kompleksitas Tidak Sama dengan Keamanan](https://oathwallet.org/id/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 Insiden Coldcard 2026 tidak membobol perangkat dari jarak jauh. Insiden itu mengungkap persoalan yang lebih mendasar: selubung canggih tidak dapat melindungi seed yang sudah dapat diprediksi sejak dibuat.
 
-Bahasa Indonesia · Published 2026-09-03 · Updated 2026-09-03
+Bahasa Indonesia · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcards Krise um schwache Seeds: Komplexität ist nicht gleich Sicherheit](https://oathwallet.org/de/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 Beim Coldcard-Vorfall von 2026 wurden die Geräte keineswegs aus der Ferne kompromittiert. Er legte etwas Grundlegenderes offen: Ein ausgeklügeltes Gehäuse kann keinen Seed schützen, der schon bei seiner Entstehung vorhersehbar war.
 
-Deutsch · Published 2026-09-03 · Updated 2026-09-03
+Deutsch · Published 2026-09-03 · Updated 2026-12-27
 
 ## [La crise des graines faibles de Coldcard : la complexité n’est pas synonyme de sécurité](https://oathwallet.org/fr/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 L’incident Coldcard de 2026 n’a entraîné aucune compromission à distance des appareils. Il a mis au jour une réalité plus fondamentale : un boîtier sophistiqué ne peut protéger une graine qui était prévisible dès sa création.
 
-Français · Published 2026-09-03 · Updated 2026-09-03
+Français · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard का कमजोर-सीड संकट: जटिलता और सुरक्षा एक ही बात नहीं हैं](https://oathwallet.org/hi/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026 की Coldcard घटना में उपकरणों को दूर से अपने नियंत्रण में नहीं लिया गया था। उसने कहीं अधिक मूलभूत समस्या उजागर की: परिष्कृत आवरण भी उस सीड की रक्षा नहीं कर सकता जिसका जन्म के समय ही अनुमान लगाया जा सकता था।
 
-हिन्दी · Published 2026-09-03 · Updated 2026-09-03
+हिन्दी · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard 취약 시드 위기: 복잡성이 곧 보안은 아니다](https://oathwallet.org/ko/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026년 Coldcard 사건은 기기가 원격으로 침해된 사건이 아니었다. 오히려 더 근본적인 사실을 드러냈다. 아무리 정교한 외장이라도 생성 순간부터 예측 가능했던 시드는 보호할 수 없다.
 
-한국어 · Published 2026-09-03 · Updated 2026-09-03
+한국어 · Published 2026-09-03 · Updated 2026-12-27
 
 ## [A crise das sementes fracas da Coldcard: complexidade não é o mesmo que segurança](https://oathwallet.org/pt-BR/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 O incidente da Coldcard em 2026 não comprometeu remotamente os dispositivos. Ele expôs algo mais fundamental: um invólucro sofisticado não pode proteger uma semente que era previsível desde sua criação.
 
-Português (Brasil) · Published 2026-09-03 · Updated 2026-09-03
+Português (Brasil) · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard’ın Zayıf Tohum Krizi: Karmaşıklık Güvenlikle Aynı Şey Değildir](https://oathwallet.org/tr/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026’daki Coldcard vakasında cihazlar uzaktan ele geçirilmedi. Vaka, daha temel bir gerçeği açığa çıkardı: Gelişmiş bir muhafaza, oluşturulduğu anda öngörülebilir olan bir tohumu koruyamaz.
 
-Türkçe · Published 2026-09-03 · Updated 2026-09-03
+Türkçe · Published 2026-09-03 · Updated 2026-12-27
 
 ## [أزمة البذور الضعيفة في Coldcard: التعقيد ليس مرادفًا للأمن](https://oathwallet.org/ar/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 لم تتعرض أجهزة Coldcard للاختراق عن بُعد في حادثة عام 2026. بل كشفت الحادثة عن أمر أكثر جوهرية: لا يستطيع غلاف متطور حماية بذرة كان من الممكن التنبؤ بها منذ لحظة إنشائها.
 
-العربية · Published 2026-09-03 · Updated 2026-09-03
+العربية · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Khủng hoảng seed yếu của Coldcard: Phức tạp không đồng nghĩa với bảo mật](https://oathwallet.org/vi/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 Trong sự cố Coldcard năm 2026, các thiết bị không hề bị xâm nhập từ xa. Sự cố ấy phơi bày một vấn đề căn bản hơn: lớp vỏ tinh vi không thể bảo vệ một seed vốn đã có thể dự đoán ngay từ khi ra đời.
 
-Tiếng Việt · Published 2026-09-03 · Updated 2026-09-03
+Tiếng Việt · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Add a Custom Token Without Trusting Its Name or Symbol](https://oathwallet.org/articles/add-custom-token-without-trusting-name-symbol)
 

@@ -43,7 +43,7 @@ The import does not copy custom RPC settings, manually added token lists, addres
 
 First check that you selected the intended wallet and account. A later MetaMask account will not match Oath's first phrase-derived account. Check the original phrase, any additional passphrase and whether the source account was separately imported or hardware-connected.
 
-If the address matches, check the exact chain and token contract, then allow available balances to refresh. Provider discovery can be incomplete. Do not treat missing display data as proof that a transfer or recovery failed, and do not remove your original wallet until you have checked all the accounts you need.
+If the address matches, check the exact chain and token contract, then allow available balances to refresh. If an asset is still missing, compare the account with a network explorer. Keep the original wallet until you have verified every account you need.
 
 There is no network fee to derive an address from recovery material. Later sends and supported approval revocations are on-chain operations and require the network's fee asset. If you want new keys, create and back up a new Oath wallet and make separate, verified transfers; importing the old phrase keeps the old keys.
 

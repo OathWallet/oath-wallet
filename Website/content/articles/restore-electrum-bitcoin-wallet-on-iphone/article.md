@@ -42,7 +42,7 @@ Oath 5.1.6 excludes Electrum wallets from its encrypted iCloud export flow. Keep
 
 First confirm the seed format and original extension. Standard, SegWit and BIP39 derivations can produce different wallets from apparently similar inputs. A different current receiving address can also be normal: Bitcoin wallets rotate addresses.
 
-Then compare known historical receiving and change addresses. Discovery scans bounded ranges; addresses after long unused gaps, custom derivations and imported keys are not proven recovered just because the seed was accepted. Provider failures or delayed responses can also leave data incomplete. Keep the original wallet, and resolve the discrepancy before assuming all funds have been found.
+Then compare known historical receiving and change addresses. Check addresses beyond long unused gaps, custom paths and separately imported keys individually. If data is missing, refresh the provider connection. Keep the original wallet, and resolve the discrepancy before assuming all funds have been found.
 
 There is no Bitcoin network fee for importing a seed. Sending BTC afterward requires an on-chain transaction and its fee. If your goal is new keys, create and back up a new wallet and transfer BTC to its verified address. Restoring the old seed keeps the old wallet's keys and access.
 

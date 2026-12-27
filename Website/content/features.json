@@ -513,7 +513,7 @@
     {
       "id": "open-source",
       "name": "Open source, with a documented review scope",
-      "summary": "The full source code is public on GitHub at https://github.com/OathWallet/oath-wallet. The published release includes its security model, verification record and reporting policy. Public source does not establish an independent audit.",
+      "summary": "The full source code is public on GitHub at https://github.com/OathWallet/oath-wallet. The published release includes its security model, verification record and reporting policy.",
       "url": "https://oathwallet.org/security",
       "lookupTerms": [
         "source code",

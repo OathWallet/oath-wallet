@@ -52,16 +52,16 @@ Follow the [official Oath Wallet account](https://x.com/OathWallet) and [Marco V
 
 ## Open source and review scope
 
-The [public source repository](https://github.com/OathWallet/oath-wallet) includes the code, license, review scope and security policy. The current source references were checked on December 27, 2026 against version 5.1.6 (116), tag v5.1.6-build116. The GitHub release records the source checks, host tests and unsigned iOS build.
+The [public source repository](https://github.com/OathWallet/oath-wallet) includes the code, license, review scope and security policy. The current source references were checked on December 27, 2026 against version 5.1.6 (116), tag v5.1.6-build116. The GitHub release lists the checks for this version.
 
-Public source does not establish an independent security audit. [Read the security evidence and limitations](/security), including the release-specific Silent Payments restrictions.
+[Read the security model and release checks](/security), including the release-specific Silent Payments restrictions.
 
 
 
 
 ## Product guides and corrections
 
-Oath Editorial is the team byline for Oath’s product documentation, not an independent product review or security certification.
+The Oath team writes and maintains these product guides under the Oath Editorial byline.
 
 ### What a reviewed guide means
 

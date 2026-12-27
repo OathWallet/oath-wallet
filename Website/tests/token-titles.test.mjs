@@ -86,7 +86,7 @@ test('page titles, social previews and structured metadata agree across networks
     assert.ok(html.includes(`<h1>${escapeHTML(heading)}</h1>`),path+' visible heading changed');
     assert.ok(html.includes(escapeHTML(asset.name)),path+' full token name');
     if(network)assert.ok(html.includes(escapeHTML(network.symbol)),path+' fee asset');
-    assert.ok(html.includes('does not mean issuer verification, safety approval or individually tested sending'));
+    assert.ok(html.includes('does not verify the issuer, certify safety or confirm transfer support'));
   }
 });
 

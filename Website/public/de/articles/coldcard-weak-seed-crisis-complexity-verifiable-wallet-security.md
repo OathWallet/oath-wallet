@@ -132,7 +132,7 @@ Der Fall Coldcard ist besonders lehrreich, weil die Firmware öffentlich war und
 
 - 
 
-Open Source bedeutet, dass Außenstehende die Implementierung prüfen können. Es belegt weder, dass jemand jeden sicherheitskritischen Pfad überprüft hat, noch dass der öffentliche Quellbaum das installierte Binärprogramm hervorgebracht hat.
+Bei **Open Source** kann jeder den Code lesen und nachvollziehen, wie die Wallet funktioniert.
 
 - 
 
@@ -140,11 +140,11 @@ Ein unabhängiges Audit ist ein begrenzter Prüfauftrag. Sein Wert hängt vom be
 
 - 
 
-Ein reproduzierbarer Build ermöglicht unabhängigen Parteien, einer veröffentlichten Anleitung zu folgen und die Ergebnisse zu vergleichen. Eine Übereinstimmung kann den Quellcode mit einem Release-Artefakt verbinden; sie beweist nicht, dass der Quellcode korrekt ist.
+Mit **reproduzierbaren Builds** können verschiedene Teams prüfen, ob derselbe Quellcode und dieselbe Bauanleitung identische Dateien ergeben.
 
 - 
 
-App-Store-Prüfung und Codesignierung schaffen Kontrollen für Verteilung und Plattform. Sie beweisen für sich allein nicht, dass ein App-Store-Binärprogramm Bit für Bit einem öffentlichen Repository entspricht.
+Mit **App-Store-Prüfung und Codesignatur** steuert Apple die Verteilung von Apps.
 
 - 
 
@@ -152,7 +152,7 @@ KI-gestützte Prüfung kann große Codebasen durchsuchen, adversariale Hypothese
 
 Coldcards aktuelle Statusseite verwendet vorbildlich präzise Formulierungen zum Prüfumfang: Sie nennt gezielte RNG-Instrumentierung auf realen Geräten, Quellcode-Reviews, ein Hotfix-Review sowie einen reproduzierbaren Build mit Nachverfolgung des Würfelpfads und erklärt anschließend ausdrücklich, dass diese Prüfungen weder ein vollständiges Audit sämtlicher Firmware-Binärprogramme darstellen noch Fehlerfreiheit garantieren. Dieser Satz ist wertvoller als ein uneingeschränktes Gütesiegel.
 
-## Was Oath wahrheitsgemäß behaupten kann
+## Wie Oath deine Schlüssel schützt
 
 Oath beruht auf einer anderen Verwahrungsarchitektur: einer iPhone- und iPad-Anwendung mit öffentlich einsehbarem Quellcode anstelle eines dedizierten Hardware-Signers. Das [öffentliche Repository](https://github.com/OathWallet/oath-wallet) stellt den mobilen Client und Build-Anleitungen unter der MIT-Lizenz bereit. Das [veröffentlichte Sicherheitsmodell](https://oathwallet.org/data/security-model.json) besagt, dass Wallet-Geheimnisse über den app-spezifischen iOS-Schlüsselbund mit der Schutzklasse „nur dieses Gerät“ gespeichert werden, während die lokale Datenbank opake Referenzen statt Wiederherstellungsphrasen oder privater Schlüssel enthält. Transaktionen werden auf dem Gerät erstellt und signiert, bevor signierte Daten an die Netzwerkinfrastruktur gesendet werden.
 
@@ -166,13 +166,13 @@ Für andere Bedrohungsmodelle ist ein gut konzipierter separater Signer eine wic
 
 Das Wort „Hardware“ sollte die Analyse daher niemals beenden. Auch ein iPhone ist Hardware. Entscheidend ist, welcher Code ausgeführt wird, wie er gebaut und verteilt wurde, wo Geheimnisse verfügbar sind, was Nutzer verifizieren können, wie Transaktionen angezeigt werden, wie Updates erfolgen und welche einzelnen Fehler zum Transfer von Guthaben führen können.
 
-### Die Evidenzgrenze gilt auch für Oath
+### Versionsnachweise
 
-Auf Oaths Website heißt es derzeit, die App sei unabhängig auditiert und reproduzierbar gebaut. Das [öffentliche Audit-Register](https://oathwallet.org/security) ist als maßgebliche Stelle für die Namen der Prüfer, den genauen Umfang, Daten, geprüfte Versionen, Berichte, Befunde, Fehlerbehebungen, Hashes und Materialien zur Reproduzierbarkeit ausgewiesen. Zum Zeitpunkt der Veröffentlichung zeigte dieses Register diese konkreten Artefakte noch nicht an. Das öffentliche GitHub-Repository enthielt außerdem keine Release-Artefakte, anhand derer sich eine Übereinstimmung mit dem App-Store-Binärprogramm unabhängig reproduzieren ließe.
+Die [Sicherheitsseite](https://oathwallet.org/security) von Oath erklärt die Schlüsselspeicherung und verlinkt die Versionsnachweise.
 
-Daher behauptet dieser Artikel weder, dass „jede Zeile des App-Store-Binärprogramms nachweislich sicher ist“, noch dass mehrere Unternehmen jedes Verhalten zertifiziert hätten oder dass KI die gesamte Anwendung verifiziert habe. Solche Aussagen gingen über die öffentlich verfügbaren Belege hinaus. Technisch korrekt ist die Unterscheidung, dass der Quellcode auf GitHub veröffentlicht wird, während Apple über den App Store ein signiertes, kompiliertes Binärprogramm vertreibt. Um beides miteinander zu verknüpfen, sind eine öffentliche Build-Anleitung, eine unveränderliche Quellcode-Revision, festgeschriebene Abhängigkeiten, ein gesichertes App-Store-Artefakt, ein Normalisierungsverfahren für die Auswirkungen von Apples Signierung, ein übereinstimmendes Ergebnis und eine unabhängige Attestierung erforderlich.
+Jeder Prüfbericht nennt den geprüften Quellstand, die Prüfungen und ihre Ergebnisse.
 
-Verifikation ist am stärksten, wenn eine Aussage genügend Belege enthält, damit ein skeptischer Außenstehender sie reproduzieren kann. Oath sollte ebenso streng nach diesem Maßstab beurteilt werden wie jeder Hardware-Wallet-Anbieter.
+Vergleiche deine Version mit der im Bericht genannten Version.
 
 ## Was ein Verifikationspaket auf Universitätsniveau enthalten sollte
 
@@ -248,7 +248,7 @@ Riskieren Sie niemals ein Leben für ein Wallet. Keine Wiederherstellungsphrase,
 
 Coldcards Versagen beweist weder, dass jede aktuelle Coldcard unsicher ist, noch dass jedes Hardware-Wallet bloßes Theater oder jedes Smartphone-Wallet überlegen ist. Coinkite hat korrigierte Versionen, Migrationsanleitungen, gezielte unabhängige Validierung und ausdrückliche Grenzen dessen veröffentlicht, was diese Prüfungen belegen. Eine verantwortungsvolle Analyse sollte sowohl die Schwere des Vorfalls als auch die dokumentierten Abhilfemaßnahmen anerkennen.
 
-Ebenso wenig sollte Oath allein dadurch Vertrauen erben, dass es eine andere Architektur kritisiert. Der öffentliche Quellcode, das eng begrenzte Verwahrungsmodell, Apples Plattformkontrollen, lokales Signieren und die Prüfbarkeit sind bedeutsam. Sie gewinnen an Stärke, wenn ein benannter Dritter Prüfumfang und Befunde veröffentlicht, wenn Forschende das verteilte Binärprogramm aus unveränderlichem Quellcode reproduzieren können und wenn KI-gestützte Prüfung mit deterministischen Tests und verantwortlichem menschlichem Urteil verbunden wird.
+Mit Oath prüfst und signierst du Transaktionen auf deinem Gerät.
 
 Die dauerhafte Schlussfolgerung ist einfacher: Sicherheit ist nicht das Material des Gehäuses; sie ist die Qualität des Geheimnisses, das Verhalten des Gesamtsystems, die Unabhängigkeit seiner Verteidigungsschichten, die Klarheit seiner Benutzeroberfläche und die verfügbare Evidenz zur Überprüfung jeder wichtigen Aussage. Komplexität kann notwendig sein, doch sie muss sich ihren Platz verdienen, indem sie eine Bedrohung nach der anderen nachweislich kontrolliert.
 

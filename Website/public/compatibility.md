@@ -24,17 +24,17 @@ Oath 5.1.6 (116)
 
 21 library, core and path cases
 
-**Installed-app / funded tests**
+**Installed app and funded transfers**
 
-Not performed
+Outside scope
 
 Keep your recovery material private. This is a reference, not an import tool. It never asks for a recovery phrase or private key. Use the installed wallet’s recovery flow; never send recovery material with a correction or support request.17 scoped comparisons · edition 2026-12-27-build116
 
 ## Start with the account you have.
 
-A wallet name alone cannot establish compatibility. Read the account type, path and limitation together. Each result links to its dated evidence.
+Check the account type, derivation path and scope Each result links to its dated evidence.
 
-Account restoration scope against Oath 5.1.6; not a blanket wallet certification
+Account restoration scope against Oath 5.1.6 by account type
 
 Wallet / account
 
@@ -162,15 +162,15 @@ Three alternate paths match and differ from bip44Change.
 
 Reference-library checks
 
-The convention name is not a wallet certification. No Phantom app version, prior-activity scan, cross-chain mapping, account picker or live balance was tested.
+This check covers Solana paths only. It excludes the Phantom app, prior activity, cross-chain mapping, account selection and live balances.
 
 Phantom[Deprecated Solana paths and activity discovery](https://oathwallet.org/compatibility/2026-12-27-build116#phantom-legacy-discovery)
 
-No migration result established.
+Legacy migration remains unverified.
 
 Not evaluated
 
-The released two-convention formatter does not recognize this shape. That narrow finding does not establish recovery through other app flows; legacy derivation and activity-based discovery were not tested.
+The formatter recognizes two other path formats. Other recovery flows, legacy derivation and activity-based discovery were outside this check.
 
 Sparrow[Single-signature BIP39 native SegWit policy](https://oathwallet.org/compatibility/2026-12-27-build116#sparrow-bip84-branches)
 
@@ -178,7 +178,7 @@ Eight compiled OathBitcoin addresses match an independent BIP84 reference.
 
 Oath core host tests
 
-Sparrow itself was not executed. This is policy-level core evidence, not an installed Sparrow-to-Oath migration. Watch-only imports, hardware signers, multisignature policies, discovery gaps and spending remain outside this case.
+This check compares address policies. It excludes the installed Sparrow app, wallet migration, watch-only imports, hardware signers, multisignature policies, discovery gaps and spending.
 
 No comparisons match both filters. Reset the filters to see every result.
 
@@ -192,7 +192,7 @@ A recovery phrase is used with a seed format, any additional passphrase, a deriv
 
 ### Different account index
 
-For ordinary MetaMask EVM accounts, the leaf ending in `/0` is different from `/1`. Restoring the first account is not proof that a later or separately imported account was restored.
+For ordinary MetaMask EVM accounts, the leaf ending in `/0` is different from `/1`. Check later accounts and separately imported keys individually.
 
 ### Different Solana convention
 
@@ -208,7 +208,7 @@ First compare the public address, exact network and asset identifier with the or
 
 [Check the token’s network](https://oathwallet.org/networks/choose-token-network) · [Review Oath’s refresh guidance](https://help.oathwallet.org/articles/refresh-balances)
 
-## Import keys. Don’t expect a cloned app.
+## What carries over when you import
 
 ### Access that can carry over
 

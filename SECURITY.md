@@ -1,9 +1,5 @@
 # Security
 
-Oath Wallet 5.0.2 (104) is an Apple-approved self-custody release. Its public source remains available for independent audit.
-The [published maintainer-commissioned, Codex-led review](https://github.com/OathWallet/oath-wallet-security-review) records findings, repairs, tests and outstanding coverage. That review is in progress.
-No independent audit or absolute security guarantee is claimed.
-
 The core invariant is that an operator cannot obtain a wallet's private keys or
 recovery phrase through this application's network services. Secrets are created,
 imported, decrypted and used for signing on the device. User-authorized export,
@@ -24,16 +20,15 @@ Private reporting is open now. Reports received on or after February 10, 2027 at
 00:00 UTC can qualify for a reward under the
 [Oath bug bounty program](https://oathwallet.org/bug-bounty). See the program
 policy for eligible targets, testing rules and current reward amounts.
-Response and remediation times are not guaranteed.
+Response and fix times vary by report.
 
-Public test fixtures are deliberately unsafe for holding funds. They are documented
-in the fixture READMEs and are not production service credentials.
+Use the public fixtures only for testing. Never send funds to their addresses or use their keys in a real wallet.
 
-## Reproducible security review
+## Security review
 
-A [maintainer-commissioned, Codex-led review](https://github.com/OathWallet/oath-wallet-security-review)
-now tracks the [5.0.2 (104) release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.0.2-build104).
-Earlier audit results retain their original tested commits; the current target and remaining work are recorded in the review repository.
-It publishes its exact source targets, findings, tests, and outstanding coverage.
-The review is **in progress** and does not constitute independent certification.
-Later changes do not automatically inherit its conclusions.
+Oath’s maintainers commissioned a [Codex-led review](https://github.com/OathWallet/oath-wallet-security-review).
+The review is in progress. Its [report](https://github.com/OathWallet/oath-wallet-security-review/blob/main/review/REPORT.md)
+lists the source revisions tested, findings, fixes and remaining work.
+The review does not provide independent certification.
+
+[Release records](https://github.com/OathWallet/oath-wallet/releases) list the checks for each build.

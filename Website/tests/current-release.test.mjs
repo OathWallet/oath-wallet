@@ -110,3 +110,21 @@ test('Bitcoin search and sharing copy agree with the article and released receiv
   assert.doesNotMatch(text,/use Silent Payments|5\.0\.0/);
  }
 });
+
+test('every Coldcard localization links to the security record and uses a consistent release section', async () => {
+  const slug = 'coldcard-weak-seed-crisis-complexity-verifiable-wallet-security';
+  const articles = data.articles.filter(a => a.url.endsWith('/' + slug));
+  assert.ok(articles.some(a => a.locale === 'ar'));
+  assert.ok(articles.some(a => a.locale === 'en'));
+  for (const {locale} of articles) {
+    const path = 'public/' + (locale === 'en' ? '' : locale + '/') + 'articles/' + slug;
+    const [html, md] = await Promise.all([read(path + '.html'), read(path + '.md')]);
+    const section = html.split('<h2 id="section-7">')[1].split('<h2')[0];
+    const title = section.split('</h2>')[0];
+    assert.ok(html.includes('href="#section-7">' + title + '</a>'), locale);
+    assert.ok(md.includes('## ' + title + '\n'), locale);
+    const paragraph = section.match(/<p>([^<]*<a href="https:\/\/oathwallet\.org\/security">[^<]+<\/a>[^<]*)<\/p>/);
+    assert.ok(paragraph, locale);
+    assert.ok(md.includes(paragraph[1].replace(/<a href="([^"]+)">([^<]+)<\/a>/, '[$2]($1)')), locale);
+  }
+});

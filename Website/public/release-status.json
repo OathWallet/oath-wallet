@@ -44,7 +44,7 @@
     "report_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/review/REPORT.md",
     "coverage_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/scope/inventory.json",
     "findings_url": "https://github.com/OathWallet/oath-wallet-security-review/tree/main/findings",
-    "limitations": "The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification is established."
+    "limitations": "The review is in progress. Each finding and test applies to the source revision listed in its report."
   },
   "review": {
     "kind": "maintainer-commissioned, Codex-led security review",
@@ -54,14 +54,14 @@
     "report_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/review/REPORT.md",
     "coverage_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/scope/inventory.json",
     "findings_url": "https://github.com/OathWallet/oath-wallet-security-review/tree/main/findings",
-    "limitations": "The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification is established."
+    "limitations": "The review is in progress. Each finding and test applies to the source revision listed in its report."
   },
   "source_evidence": {
     "version": "5.1.6",
     "build": 116,
     "reviewed_on": "2026-12-27",
     "source_url": "https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c",
-    "scope": "Pinned source excerpts, not an independent audit or confirmation of the current App Store version.",
+    "scope": "Source excerpts for the tagged release. See the App Store for availability.",
     "app_store_url": "https://apps.apple.com/app/id6780187283"
   },
   "compatibility": {

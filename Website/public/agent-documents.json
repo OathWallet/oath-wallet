@@ -46,7 +46,7 @@
       "report_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/review/REPORT.md",
       "coverage_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/scope/inventory.json",
       "findings_url": "https://github.com/OathWallet/oath-wallet-security-review/tree/main/findings",
-      "limitations": "The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification is established."
+      "limitations": "The review is in progress. Each finding and test applies to the source revision listed in its report."
     },
     "review": {
       "kind": "maintainer-commissioned, Codex-led security review",
@@ -56,14 +56,14 @@
       "report_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/review/REPORT.md",
       "coverage_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/scope/inventory.json",
       "findings_url": "https://github.com/OathWallet/oath-wallet-security-review/tree/main/findings",
-      "limitations": "The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification is established."
+      "limitations": "The review is in progress. Each finding and test applies to the source revision listed in its report."
     },
     "source_evidence": {
       "version": "5.1.6",
       "build": 116,
       "reviewed_on": "2026-12-27",
       "source_url": "https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c",
-      "scope": "Pinned source excerpts, not an independent audit or confirmation of the current App Store version.",
+      "scope": "Source excerpts for the tagged release. See the App Store for availability.",
       "app_store_url": "https://apps.apple.com/app/id6780187283"
     },
     "compatibility": {
@@ -80,14 +80,14 @@
     "build": 116,
     "reviewed_on": "2026-12-27",
     "source_url": "https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c",
-    "scope": "Pinned source excerpts, not an independent audit or confirmation of the current App Store version.",
+    "scope": "Source excerpts for the tagged release. See the App Store for availability.",
     "app_store_url": "https://apps.apple.com/app/id6780187283"
   },
   "token_catalog": {
     "url": "https://oathwallet.org/tokens",
     "documents": "https://oathwallet.org/tokens/documents.json",
     "page_size": 100,
-    "scope": "Released discovery catalog; inclusion is not issuer verification or tested sending."
+    "scope": "Token discovery only. Check issuer and transfer support separately."
   },
   "documents": [
     {
@@ -966,7 +966,7 @@
       "title": "Oath Wallet: official guide for AI readers and developers",
       "summary": "Official AI reader guide: accurate Oath facts, complete document discovery, Markdown, read-only MCP, provider policies and search indexing.",
       "kind": "page",
-      "updated_at": "2026-12-01"
+      "updated_at": "2026-12-27"
     },
     {
       "language": "en",
@@ -2618,8 +2618,8 @@
       "language": "en",
       "url": "https://articles.oathwallet.org/open-source-wallets-verifiable-builds",
       "markdown_url": "https://articles.oathwallet.org/open-source-wallets-verifiable-builds.md",
-      "title": "The Missing Link Between Open Source and the Wallet on Your Phone",
-      "summary": "What connects public source code to the app you install? A practical guide to reproducible builds, signed releases, App Store approval, and Oath’s current evidence.",
+      "title": "How to Read a Wallet’s Build Record",
+      "summary": "Use a release tag, source revision and test results to see how a wallet was built. Follow an example from Oath Wallet.",
       "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-10-19T00:52:50.213485+00:00",
       "kind": "article"
@@ -2650,7 +2650,7 @@
       "markdown_url": "https://articles.oathwallet.org/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Coldcard’s Weak-Seed Crisis: Complexity Is Not the Same as Security",
       "summary": "The 2026 Coldcard incident did not remotely compromise the devices. It exposed something more fundamental: a sophisticated enclosure cannot protect a seed that was predictable at birth.",
-      "updated_at": "2026-09-03T10:58:48.685141+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2760,7 +2760,7 @@
       "markdown_url": "https://articles.oathwallet.org/bn/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Coldcard-এর দুর্বল-সিড সংকট: জটিলতা নিরাপত্তার সমার্থক নয়",
       "summary": "2026 সালের Coldcard ঘটনায় ডিভাইসগুলো দূর থেকে আপসকৃত হয়নি। ঘটনাটি আরও মৌলিক এক সত্য উন্মোচন করেছে: জন্মমুহূর্তেই অনুমানযোগ্য ছিল—এমন সিডকে পরিশীলিত আবরণও সুরক্ষিত রাখতে পারে না।",
-      "updated_at": "2026-09-03T12:01:05.016484+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2770,7 +2770,7 @@
       "markdown_url": "https://articles.oathwallet.org/ru/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Кризис слабых сид-фраз Coldcard: сложность не равнозначна безопасности",
       "summary": "Инцидент с Coldcard в 2026 году не был удалённым взломом устройств. Он выявил более фундаментальную проблему: сложный корпус не способен защитить сид-фразу, которая была предсказуема с момента создания.",
-      "updated_at": "2026-09-03T12:01:12.692389+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2780,7 +2780,7 @@
       "markdown_url": "https://articles.oathwallet.org/es/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Crisis de las semillas débiles de Coldcard: complejidad no equivale a seguridad",
       "summary": "El incidente de Coldcard de 2026 no comprometió los dispositivos de forma remota. Reveló algo más fundamental: una carcasa sofisticada no puede proteger una semilla que era predecible desde su creación.",
-      "updated_at": "2026-09-03T12:01:07.08046+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2790,7 +2790,7 @@
       "markdown_url": "https://articles.oathwallet.org/ja/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Coldcardの脆弱シード危機――複雑さはセキュリティと同義ではない",
       "summary": "2026年のColdcard事件で、デバイスがリモートから侵害されたわけではない。この事件が露呈させたのは、より根本的な問題だ。どれほど高度な筐体でも、生成時点から予測可能だったシードは守れない。",
-      "updated_at": "2026-09-03T12:01:10.0059+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2800,7 +2800,7 @@
       "markdown_url": "https://articles.oathwallet.org/ur/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Coldcard کے کمزور سیڈ کا بحران: پیچیدگی سکیورٹی کے مترادف نہیں",
       "summary": "2026 کے Coldcard واقعے میں آلات کو دور سے قابو نہیں کیا گیا۔ اس نے ایک زیادہ بنیادی حقیقت آشکار کی: نفیس غلاف ایسے سیڈ کی حفاظت نہیں کر سکتا جو پیدائش ہی سے قابلِ پیش گوئی ہو۔",
-      "updated_at": "2026-09-03T12:01:14.066592+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2810,7 +2810,7 @@
       "markdown_url": "https://articles.oathwallet.org/zh-Hans/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Coldcard 弱种子危机：复杂性不等于安全性",
       "summary": "2026 年 Coldcard 事件并非设备遭远程攻破。它揭示了更根本的问题：再精密的外壳，也保护不了一个从诞生之初便可预测的种子。",
-      "updated_at": "2026-09-03T12:01:15.342517+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2820,7 +2820,7 @@
       "markdown_url": "https://articles.oathwallet.org/id/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Krisis Seed Lemah Coldcard: Kompleksitas Tidak Sama dengan Keamanan",
       "summary": "Insiden Coldcard 2026 tidak membobol perangkat dari jarak jauh. Insiden itu mengungkap persoalan yang lebih mendasar: selubung canggih tidak dapat melindungi seed yang sudah dapat diprediksi sejak dibuat.",
-      "updated_at": "2026-09-03T12:01:09.195389+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2830,7 +2830,7 @@
       "markdown_url": "https://articles.oathwallet.org/de/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Coldcards Krise um schwache Seeds: Komplexität ist nicht gleich Sicherheit",
       "summary": "Beim Coldcard-Vorfall von 2026 wurden die Geräte keineswegs aus der Ferne kompromittiert. Er legte etwas Grundlegenderes offen: Ein ausgeklügeltes Gehäuse kann keinen Seed schützen, der schon bei seiner Entstehung vorhersehbar war.",
-      "updated_at": "2026-09-03T12:01:06.42525+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2840,7 +2840,7 @@
       "markdown_url": "https://articles.oathwallet.org/fr/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "La crise des graines faibles de Coldcard : la complexité n’est pas synonyme de sécurité",
       "summary": "L’incident Coldcard de 2026 n’a entraîné aucune compromission à distance des appareils. Il a mis au jour une réalité plus fondamentale : un boîtier sophistiqué ne peut protéger une graine qui était prévisible dès sa création.",
-      "updated_at": "2026-09-03T12:01:07.82832+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2850,7 +2850,7 @@
       "markdown_url": "https://articles.oathwallet.org/hi/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Coldcard का कमजोर-सीड संकट: जटिलता और सुरक्षा एक ही बात नहीं हैं",
       "summary": "2026 की Coldcard घटना में उपकरणों को दूर से अपने नियंत्रण में नहीं लिया गया था। उसने कहीं अधिक मूलभूत समस्या उजागर की: परिष्कृत आवरण भी उस सीड की रक्षा नहीं कर सकता जिसका जन्म के समय ही अनुमान लगाया जा सकता था।",
-      "updated_at": "2026-09-03T12:01:08.564067+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2860,7 +2860,7 @@
       "markdown_url": "https://articles.oathwallet.org/ko/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Coldcard 취약 시드 위기: 복잡성이 곧 보안은 아니다",
       "summary": "2026년 Coldcard 사건은 기기가 원격으로 침해된 사건이 아니었다. 오히려 더 근본적인 사실을 드러냈다. 아무리 정교한 외장이라도 생성 순간부터 예측 가능했던 시드는 보호할 수 없다.",
-      "updated_at": "2026-09-03T12:01:10.626037+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2870,7 +2870,7 @@
       "markdown_url": "https://articles.oathwallet.org/pt-BR/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "A crise das sementes fracas da Coldcard: complexidade não é o mesmo que segurança",
       "summary": "O incidente da Coldcard em 2026 não comprometeu remotamente os dispositivos. Ele expôs algo mais fundamental: um invólucro sofisticado não pode proteger uma semente que era previsível desde sua criação.",
-      "updated_at": "2026-09-03T12:01:12.006831+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2880,7 +2880,7 @@
       "markdown_url": "https://articles.oathwallet.org/tr/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Coldcard’ın Zayıf Tohum Krizi: Karmaşıklık Güvenlikle Aynı Şey Değildir",
       "summary": "2026’daki Coldcard vakasında cihazlar uzaktan ele geçirilmedi. Vaka, daha temel bir gerçeği açığa çıkardı: Gelişmiş bir muhafaza, oluşturulduğu anda öngörülebilir olan bir tohumu koruyamaz.",
-      "updated_at": "2026-09-03T12:01:13.324423+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2890,7 +2890,7 @@
       "markdown_url": "https://articles.oathwallet.org/ar/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "أزمة البذور الضعيفة في Coldcard: التعقيد ليس مرادفًا للأمن",
       "summary": "لم تتعرض أجهزة Coldcard للاختراق عن بُعد في حادثة عام 2026. بل كشفت الحادثة عن أمر أكثر جوهرية: لا يستطيع غلاف متطور حماية بذرة كان من الممكن التنبؤ بها منذ لحظة إنشائها.",
-      "updated_at": "2026-09-03T12:01:03.489863+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2900,7 +2900,7 @@
       "markdown_url": "https://articles.oathwallet.org/vi/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.md",
       "title": "Khủng hoảng seed yếu của Coldcard: Phức tạp không đồng nghĩa với bảo mật",
       "summary": "Trong sự cố Coldcard năm 2026, các thiết bị không hề bị xâm nhập từ xa. Sự cố ấy phơi bày một vấn đề căn bản hơn: lớp vỏ tinh vi không thể bảo vệ một seed vốn đã có thể dự đoán ngay từ khi ra đời.",
-      "updated_at": "2026-09-03T12:01:14.734021+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-03T10:58:31.215+00:00",
       "kind": "article"
     },
@@ -2910,7 +2910,7 @@
       "markdown_url": "https://articles.oathwallet.org/bitget-388-million-hack-self-custody.md",
       "title": "Your Crypto, Their Permission: The $388 Million Bitget Wake-Up Call",
       "summary": "Bitget’s $388 million breach exposes the difference between a protected balance and control of your money. A sourced examination of exchange failures, self-custody, and the responsibilities that come with your keys.",
-      "updated_at": "2026-09-28T16:43:23.113114+00:00",
+      "updated_at": "2026-12-27T00:00:00Z",
       "published_at": "2026-09-28T16:43:23.113114+00:00",
       "kind": "article"
     },

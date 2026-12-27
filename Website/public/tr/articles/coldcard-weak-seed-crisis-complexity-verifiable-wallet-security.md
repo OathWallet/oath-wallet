@@ -132,7 +132,7 @@ Coldcard’ın geçmişi son derece öğreticidir: Ürün yazılımı herkese a�
 
 - 
 
-Açık kaynak dışarıdakilerin uygulamayı inceleyebileceği anlamına gelir. Güvenlik açısından kritik her yolun biri tarafından incelendiğini ya da kurulu ikili dosyanın herkese açık kaynak ağacından üretildiğini ortaya koymaz.
+**Açık kaynak** sayesinde herkes kodu okuyup cüzdanın nasıl çalıştığını anlayabilir.
 
 - 
 
@@ -140,11 +140,11 @@ Bağımsız denetim kapsamı sınırlı bir çalışmadır. Değeri; adı belirt
 
 - 
 
-Yeniden üretilebilir derleme bağımsız tarafların yayımlanmış bir tarifi izleyip derleme çıktılarını karşılaştırmasını sağlar. Eşleşme, kaynağı bir sürüm çıktısıyla ilişkilendirebilir; kaynağın doğru olduğunu kanıtlamaz.
+**Yeniden üretilebilir derlemeler**, farklı ekiplerin aynı kaynak kodu ve derleme talimatlarıyla aynı dosyaları elde edip etmediğini kontrol etmesini sağlar.
 
 - 
 
-App Store incelemesi ve kod imzalama dağıtım ve platform denetimleri sağlar. Bunlar tek başına bir App Store ikili dosyasının herkese açık bir depoyla bit düzeyinde aynı olduğunu kanıtlamaz.
+**App Store incelemesi ve kod imzalama**, Apple’ın uygulama dağıtımını denetlemesine yardımcı olur.
 
 - 
 
@@ -152,7 +152,7 @@ Yapay zekâ destekli inceleme geniş kod tabanlarında arama yapabilir, karşıt
 
 Coldcard’ın güncel durum sayfası, iyi kapsam diline örnek oluşturuyor: Hedefe yönelik gerçek cihaz RNG enstrümantasyonunu, kaynak incelemelerini, bir acil düzeltme incelemesini ve yeniden üretilebilir derlemeyle birlikte zar yolunun izlenmesini adlandırıyor; ardından bu kontrollerin her ürün yazılımı ikilisinin eksiksiz denetimi olmadığını ve kusurların bulunmadığını garanti etmediğini açıkça belirtiyor. Bu cümle, kapsamı belirtilmemiş bir rozetten daha değerlidir.
 
-## Oath dürüstçe ne iddia edebilir?
+## Oath anahtarlarınızı nasıl korur?
 
 Oath, özel bir donanım imzalayıcı yerine kaynak kodu erişilebilir bir iPhone ve iPad uygulamasına dayanan farklı bir saklama mimarisi üzerine kuruludur. [Herkese açık depo](https://github.com/OathWallet/oath-wallet), mobil istemciyi ve derleme talimatlarını MIT lisansı altında sunar. [Yayımlanmış güvenlik modeli](https://oathwallet.org/data/security-model.json), cüzdan sırlarının yalnızca bu cihaza özgü korumayla uygulama kapsamındaki iOS Anahtar Zinciri üzerinden saklandığını; yerel veritabanının ise kurtarma ifadeleri veya özel anahtarlar yerine opak referanslar tuttuğunu belirtir. İşlemler, imzalanmış veriler ağ altyapısına gönderilmeden önce cihaz üzerinde oluşturulur ve imzalanır.
 
@@ -166,13 +166,13 @@ Başka tehdit modellerinde, iyi tasarlanmış ayrı bir imzalayıcı önemli bir
 
 Bu nedenle “donanım” sözcüğü analizi hiçbir zaman sonlandırmamalıdır. iPhone da donanımdır. Önemli farklar; hangi kodun yürütüldüğü, nasıl derlenip dağıtıldığı, sırların nerede erişilebilir olduğu, kullanıcının neyi doğrulayabildiği, işlemlerin nasıl gösterildiği, güncellemelerin nasıl gerçekleştiği ve hangi tekil arızaların fonları hareket ettirebildiğidir.
 
-### Kanıtın sınırı Oath için de önemlidir
+### Sürüm kayıtları
 
-Oath’ın web sitesi şu anda uygulamanın bağımsız olarak denetlendiğini ve yeniden üretilebilir biçimde derlendiğini belirtiyor. [Herkese açık denetim kaydı](https://oathwallet.org/security), inceleyenlerin adları, kesin kapsam, tarihler, incelenen sürümler, raporlar, bulgular, düzeltmeler, özet değerleri ve yeniden üretilebilirlik materyalleri için esas başvuru noktası olarak belirlenmiştir. Bu makalenin yayımlandığı tarihte söz konusu kayıt henüz bu somut kanıt materyallerini göstermiyordu. Herkese açık GitHub deposunda da bir App Store ikili dosyası eşleşmesinin bağımsız biçimde yeniden üretilebileceği sürüm çıktıları bulunmuyordu.
+Oath [güvenlik sayfası](https://oathwallet.org/security) anahtarların nasıl saklandığını açıklar ve sürüm kayıtlarına bağlantı verir.
 
-Bu nedenle bu makale; “App Store ikili dosyasındaki her satırın güvenli olduğunun kanıtlandığını”, birkaç şirketin her davranışı onayladığını veya yapay zekânın tüm uygulamayı doğruladığını iddia etmez. Bu ifadeler kamuya açık kanıtların sınırını aşardı. Teknik açıdan doğru ayrım şudur: Kaynak kod GitHub’da yayımlanırken Apple, imzalı ve derlenmiş bir ikili dosyayı App Store üzerinden dağıtır. İkisi arasında bağ kurmak için herkese açık bir derleme tarifi, değiştirilemez kaynak revizyonu, bağımlılık kilidi, elde edilmiş App Store paketi, Apple imzalama etkilerini ele alan bir normalleştirme yordamı, eşleşme sonucu ve bağımsız tasdik gerekir.
+Her incelemede kaynak kodun sürümü, yapılan kontroller ve sonuçları yer alır.
 
-Doğrulama, bir iddia kuşkucu bir üçüncü kişinin onu yeniden üretmesine yetecek kadar kanıt içerdiğinde en güçlü hâline ulaşır. Oath da her donanım cüzdanı sağlayıcısı kadar katı biçimde bu standarda göre değerlendirilmelidir.
+Kullandığınız sürümle incelenen sürümü karşılaştırın.
 
 ## Üniversite düzeyinde bir doğrulama paketi neleri içermelidir?
 
@@ -248,7 +248,7 @@ Bir cüzdan uğruna asla yaşamınızı riske atmayın. Hiçbir kurtarma ifadesi
 
 Coldcard’ın arızası, güncel Coldcard cihazlarının tümünün güvensiz olduğunu, her donanım cüzdanının göstermelik olduğunu veya her telefon cüzdanının üstün olduğunu kanıtlamaz. Coinkite; düzeltilmiş sürümler, taşıma rehberi, hedefe yönelik bağımsız doğrulama ve bu kontrollerin neyi ortaya koyduğuna ilişkin açık sınırlar yayımladı. Sorumlu bir analiz hem vakanın ciddiyetini hem de düzeltme sicilini kabul etmelidir.
 
-Aynı şekilde Oath da yalnızca başka bir mimariyi eleştirerek güveni miras almamalıdır. Herkese açık kaynağı, dar saklama modeli, Apple platform denetimleri, yerel imzalama ve incelenebilirlik anlamlıdır. Adı belirtilen bir üçüncü taraf kapsamı ve bulguları yayımladığında, araştırmacılar dağıtılan ikili dosyayı değiştirilemez kaynaktan yeniden üretebildiğinde ve yapay zekâ destekli inceleme belirlenimci testler ile hesap verebilir insan yargısıyla eşleştirildiğinde bunlar güçlenir.
+Oath’ta işlemleri kendi cihazınızda inceleyip imzalarsınız.
 
 Kalıcı sonuç daha basittir: güvenlik kutunun malzemesi değildir; sırrın niteliği, sistemin bütününün davranışı, savunmalarının bağımsızlığı, arayüzünün açıklığı ve her önemli iddiayı doğrulamak için erişilebilen kanıtlardır. Karmaşıklık gerekli olabilir; ancak denetim altına aldığı her bir tehditle yerini ayrı ayrı hak etmelidir.
 

@@ -1,7 +1,8 @@
-# Security model — 4.1.14 (98)
+# Oath Wallet security model
 
-Latest release source: [5.1.6 (116)](../releases/5.1.6.md). The sections below record the scope of the original 4.1.14 source review.
+[Current security model](https://oathwallet.org/security) · [Source releases](https://github.com/OathWallet/oath-wallet/releases)
 
+This document records the source review of version 4.1.14 (98).
 
 Oath Wallet keeps recovery input and signing credentials in its protected local vault. Optional encrypted iCloud backups, deliberate exports and WalletConnect requests have separate user-controlled boundaries.
 
@@ -9,11 +10,11 @@ Oath Wallet keeps recovery input and signing credentials in its protected local 
 
 The technical descriptions and source excerpts on this page were checked on 30 October 2026 against Oath Wallet **4.1.14 (98)**, source tag **v4.1.14**. Version 4.1.14 (98) is a public source release. No App Store Connect upload or review submission was started for this source release. See its release record for the completed checks.
 
-Read the [4.1.14 release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v4.1.14), [current security model](https://github.com/OathWallet/oath-wallet/blob/main/Documentation/SecurityModel.md), and [security reporting policy](https://github.com/OathWallet/oath-wallet/security/policy). Provider configuration and Apple signing are supplied through encrypted GitHub deployment secrets and excluded from public source.
+Read the [4.1.14 release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v4.1.14), [current security model](https://oathwallet.org/security), and [security reporting policy](https://github.com/OathWallet/oath-wallet/security/policy). Provider configuration and Apple signing are supplied through encrypted GitHub deployment secrets and excluded from public source.
 
 ## What the checks establish
 
-The release record covers source inspection, secret scanning, compilation and focused host tests. No simulator or physical-device checks were run for build 98. It does not establish an independent security audit.
+The release record covers source inspection, secret scanning, compilation and focused host tests. No simulator or physical-device checks were run for build 98.
 
 ## Recovery formats and local signing
 

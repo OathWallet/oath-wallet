@@ -6,7 +6,7 @@ App Store availability: https://apps.apple.com/app/id6780187283
 Release metadata: https://oathwallet.org/release-status.json
 Guide source: 5.1.6 (116); https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116
 Published security review: https://github.com/OathWallet/oath-wallet-security-review
-Review scope: maintainer-commissioned, Codex-led security review. The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification is established.
+Review scope: maintainer-commissioned, Codex-led security review. The review is in progress. Each finding and test applies to the source revision listed in its report.
 Historical captures illustrate workflows; their dates do not establish current runtime coverage.
 
 This bundle contains editorial and Help documents. Token catalog documents are paginated at https://oathwallet.org/tokens/documents.json.
@@ -1476,7 +1476,7 @@ Wallet-list values use available saved balances and market data. A total does no
 3. Open an asset for a closer view.
 4. If a value looks stale, refresh and compare the exact account and network in an explorer.
 
-A local-currency value uses available prices and exchange rates; it is not a sale quote. A displayed zero is not proof that a network query succeeded or that an asset has no market value.
+A local-currency value uses available prices and exchange rates; it is not a sale quote. If a balance or price shows zero, check the network, token identifier and latest refresh.
 
 ## Related
 
@@ -1508,7 +1508,7 @@ If refresh fails, retain the transaction ID and compare the same network in its 
 3. Wait for the Oath refresh animation to complete.
 4. If data has not changed, check your connection and try again later.
 
-Providers can return delayed or incomplete data. Oath retains cached information when updates fail; a refresh is not confirmation that a pending transfer has settled.
+Allow time for providers to refresh, then compare the result with a network explorer. Oath retains cached information when updates fail; a refresh is not confirmation that a pending transfer has settled.
 
 ## Related
 
@@ -2044,7 +2044,7 @@ Receiving shares a public destination; it does not sign a transfer. The sender m
 3. If the sender asks for a memo or tag, verify its requirements for the actual destination instead of inventing one.
 4. If a transfer already used the wrong network, keep the transaction ID and contact support with public details only.
 
-A matching symbol or 0x address does not mean funds will appear on the network you expected. Recovery is not guaranteed, and another transfer does not reverse the first one.
+A matching symbol or 0x address does not mean funds will appear on the network you expected. Recovery depends on the recipient or service. Sending again cannot reverse the first transfer.
 
 ## Related
 
@@ -2077,7 +2077,7 @@ Spam filtering applies to activity lists, searches and asset previews. Provider 
 4. Read the time beneath the action label. Date headings group entries; the local-currency value is on the opposite side with the native quantity underneath.
 5. Tap an entry for status, network, available fee information, addresses and the transaction ID.
 
-Some providers supply incomplete history or do not identify every transfer. Local-currency amounts may use current available prices, not the price at the time of the transaction.
+For recent or missing transfers, check the transaction ID on the network explorer. Local-currency amounts may use current available prices, not the price at the time of the transaction.
 
 ## Related
 
@@ -2352,7 +2352,7 @@ Applies to app version: Oath 5.1.6 (116)
 
 Choose the right wallet, network, recipient and amount, then review and authorize a transfer.
 
-Sending is available for supported assets on Bitcoin-family networks, EVM networks, TRON, Solana, Gram, Aptos, Sui, NEAR, XRP Ledger, Stellar and THORChain. The selected asset’s flow determines what is supported; a discoverable token is not a guarantee that every unusual token standard can be sent.
+Sending is available for supported assets on Bitcoin-family networks, EVM networks, TRON, Solana, Gram, Aptos, Sui, NEAR, XRP Ledger, Stellar and THORChain. Open the asset on the intended network to check whether Oath supports sending its token standard.
 
 The displayed local-currency amount is an estimate. The quantity in asset units is what the transfer spends. Fee estimates and spendable balances may change during review, so Oath can require you to review again.
 
@@ -2679,7 +2679,7 @@ EVM standard allowances and NFT approvals, TRON TRC-20 approvals and Solana SPL/
 
 An asset name or logo helps you recognize a row, but it is not evidence that the contract is safe. Compare the full network and addresses. Some contracts have no reliable name and remain identified by their address.
 
-Unknown off-chain signatures, custom contracts and some account-level privileges cannot be comprehensively discovered. A blank list is not a certificate that the wallet has no permissions.
+Unknown off-chain signatures, custom contracts and some account-level privileges cannot be comprehensively discovered. An empty list covers only the permissions this check can detect. Review off-chain permissions separately.
 
 ## Steps
 
@@ -4092,7 +4092,7 @@ Some complex or unsupported contracts cannot be completely decoded. Reject or in
 5. Use the technical/raw-data section when you need the exact selector or calldata. Do not approve simply because a method name looks familiar.
 6. Return to the review and confirm only after the decoded operation agrees with your intended action.
 
-Simulation is an estimate and can be incomplete. Always compare the exact network and contract with the dApp action you initiated.
+Simulation estimates the outcome. Check the requested action and amounts before signing. Always compare the exact network and contract with the dApp action you initiated.
 
 ## Related
 
@@ -4191,7 +4191,7 @@ Unknown or unsupported instructions may not provide a complete readable preview.
 3. For a transaction request, inspect the input asset, amount, destination and memo/deposit instructions.
 4. For a recognized cross-chain swap, compare the receive asset and destination chain as well as the input chain.
 5. Review the fee and any output bounds or deadline shown, then authenticate if you want to proceed.
-6. Follow the transaction result and the dApp’s swap progress. A source-chain confirmation alone does not establish delivery on a different destination chain.
+6. Follow the transaction result and the dApp’s swap progress. After source-chain confirmation, verify delivery on the destination chain.
 
 A direct RUNE send is different from a deposit or cross-chain swap. Review the action name and both sides of a swap.
 
@@ -4662,7 +4662,7 @@ Keep enough RUNE for applicable fees and review any memo carefully.
 5. After submission, check History and the public explorer record.
 6. For a dApp deposit or cross-chain swap, review that separate WalletConnect request and its destination chain.
 
-A source-chain confirmation alone does not prove a cross-chain destination payment is complete.
+After source-chain confirmation, check that the destination payment arrived.
 
 ## Related
 
@@ -4797,7 +4797,7 @@ Max waits for fee and funding checks, including supported account-rent and later
 3. Enter the amount. Max reserves the estimated network costs and required account balances instead of committing the full displayed balance.
 4. Compare the available quote and review the minimum receive amount, approval limit, recipient and fees. A route may need several steps.
 5. Confirm and authenticate only the terms you intend to authorize. A changed route or payout limit requires a new review.
-6. Open Swap Activity from the editor to return to a preparation, paused route or submitted transfer. Follow progress and History. A source-chain confirmation alone is not proof that funds arrived on the receiving network.
+6. Open Swap Activity from the editor to return to a preparation, paused route or submitted transfer. Follow progress and History. After source-chain confirmation, check the receiving network for the payout.
 
 On first use, opening Review presents the Swap and Bridge terms. Read and accept them to continue to transaction review. Check both networks and the minimum receive amount. Keep the required native asset for fees and follow the actual payout rather than treating a quote as a completed transfer.
 

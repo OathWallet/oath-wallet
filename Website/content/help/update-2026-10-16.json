@@ -1334,7 +1334,7 @@
         "The app may shorten a very long quantity to keep list rows readable. Open the asset or its public explorer to inspect more detail; display formatting does not change the balance.",
         "Wallet-list values use available saved balances and market data. A total does not include a reliable valuation for an asset when a required price or exchange rate is missing."
       ],
-      "note": "A local-currency value uses available prices and exchange rates; it is not a sale quote. A displayed zero is not proof that a network query succeeded or that an asset has no market value.",
+      "note": "A local-currency value uses available prices and exchange rates; it is not a sale quote. If a balance or price shows zero, check the network, token identifier and latest refresh.",
       "screenshot": "guide-01-portfolio",
       "tags": [
         "4.0.3",
@@ -1368,7 +1368,7 @@
         "Refresh requests updated balances and available activity; it does not send funds or guarantee a provider has indexed a just-broadcast transaction. An unchanged result can be correct.",
         "If refresh fails, retain the transaction ID and compare the same network in its explorer. Check the active wallet, any asset/history filters and connectivity before repeating."
       ],
-      "note": "Providers can return delayed or incomplete data. Oath retains cached information when updates fail; a refresh is not confirmation that a pending transfer has settled.",
+      "note": "Allow time for providers to refresh, then compare the result with a network explorer. Oath retains cached information when updates fail; a refresh is not confirmation that a pending transfer has settled.",
       "screenshot": "guide-01-portfolio",
       "tags": [
         "4.0.3",
@@ -1826,7 +1826,7 @@
         "If already sent, retain the transaction ID and contact the receiving service using official channels. Do not pay an unsolicited recovery service or disclose keys.",
         "Receiving shares a public destination; it does not sign a transfer. The sender must select the same network and asset deployment as the address you are showing."
       ],
-      "note": "A matching symbol or 0x address does not mean funds will appear on the network you expected. Recovery is not guaranteed, and another transfer does not reverse the first one.",
+      "note": "A matching symbol or 0x address does not mean funds will appear on the network you expected. Recovery depends on the recipient or service. Sending again cannot reverse the first transfer.",
       "screenshot": "guide-05-receive",
       "tags": [
         "4.0.3",
@@ -1861,7 +1861,7 @@
         "Local-currency amounts can use current available prices and exchange rates. They are not a historical receipt of the original exchange rate. Amounts respect your hidden-balance setting.",
         "Spam filtering applies to activity lists, searches and asset previews. Provider coverage can also limit the records available to Oath."
       ],
-      "note": "Some providers supply incomplete history or do not identify every transfer. Local-currency amounts may use current available prices, not the price at the time of the transaction.",
+      "note": "For recent or missing transfers, check the transaction ID on the network explorer. Local-currency amounts may use current available prices, not the price at the time of the transaction.",
       "screenshot": "guide-03-activity",
       "tags": [
         "4.0.3",
@@ -2139,7 +2139,7 @@
         "Open the resulting transaction in History. Use its status and explorer record to distinguish pending from confirmed. If a response is uncertain, check the existing transaction before trying another transfer."
       ],
       "body": [
-        "Sending is available for supported assets on Bitcoin-family networks, EVM networks, TRON, Solana, Gram, Aptos, Sui, NEAR, XRP Ledger, Stellar and THORChain. The selected asset’s flow determines what is supported; a discoverable token is not a guarantee that every unusual token standard can be sent.",
+        "Sending is available for supported assets on Bitcoin-family networks, EVM networks, TRON, Solana, Gram, Aptos, Sui, NEAR, XRP Ledger, Stellar and THORChain. Open the asset on the intended network to check whether Oath supports sending its token standard.",
         "The displayed local-currency amount is an estimate. The quantity in asset units is what the transfer spends. Fee estimates and spendable balances may change during review, so Oath can require you to review again.",
         "Insufficient gas, an invalid recipient, a locked wallet or a failed network check can prevent submission. Correct the specific issue and review again. Never treat an error as proof that an earlier uncertain submission cannot have reached the network."
       ],
@@ -2483,7 +2483,7 @@
       "body": [
         "EVM standard allowances and NFT approvals, TRON TRC-20 approvals and Solana SPL/Token-2022 delegates have different removal instructions. Oath prepares the supported action for each permission rather than treating every chain alike.",
         "An asset name or logo helps you recognize a row, but it is not evidence that the contract is safe. Compare the full network and addresses. Some contracts have no reliable name and remain identified by their address.",
-        "Unknown off-chain signatures, custom contracts and some account-level privileges cannot be comprehensively discovered. A blank list is not a certificate that the wallet has no permissions."
+        "Unknown off-chain signatures, custom contracts and some account-level privileges cannot be comprehensively discovered. An empty list covers only the permissions this check can detect. Review off-chain permissions separately."
       ],
       "note": "Revocations are network transactions and require fees. Removing a token from view, deleting a local wallet or disconnecting a dApp does not revoke its on-chain allowance.",
       "screenshot": "guide-help-permissions",
@@ -3975,7 +3975,7 @@
         "Token decimals are resolved for the exact asset. When reliable metadata is missing, exact raw units or addresses are safer than an invented name or amount.",
         "Some complex or unsupported contracts cannot be completely decoded. Reject or independently verify those requests rather than assuming a generic label means a harmless transfer."
       ],
-      "note": "Simulation is an estimate and can be incomplete. Always compare the exact network and contract with the dApp action you initiated.",
+      "note": "Simulation estimates the outcome. Check the requested action and amounts before signing. Always compare the exact network and contract with the dApp action you initiated.",
       "screenshot": "guide-call-details",
       "tags": [
         "4.0.3",
@@ -4075,7 +4075,7 @@
         "For a transaction request, inspect the input asset, amount, destination and memo/deposit instructions.",
         "For a recognized cross-chain swap, compare the receive asset and destination chain as well as the input chain.",
         "Review the fee and any output bounds or deadline shown, then authenticate if you want to proceed.",
-        "Follow the transaction result and the dApp’s swap progress. A source-chain confirmation alone does not establish delivery on a different destination chain."
+        "Follow the transaction result and the dApp’s swap progress. After source-chain confirmation, verify delivery on the destination chain."
       ],
       "body": [
         "THORChain transactions can use memos to describe actions. A memo is operational data, not just a label for your records.",
@@ -4577,7 +4577,7 @@
         "A direct send does not automatically execute a cross-chain swap. The dApp request must specify its deposit and swap instructions.",
         "Keep enough RUNE for applicable fees and review any memo carefully."
       ],
-      "note": "A source-chain confirmation alone does not prove a cross-chain destination payment is complete.",
+      "note": "After source-chain confirmation, check that the destination payment arrived.",
       "screenshot": "guide-chain-thorchain",
       "tags": [
         "4.0.3",

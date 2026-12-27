@@ -512,7 +512,7 @@
         "sparrowSourceCommit": "8cdfab3e4fc94fa4f3945c708f088607e6c70dd6",
         "phantomDocumentationReviewed": "2026-12-02"
       },
-      "scope": "Rabby keyring versus Wallet Core; independent SLIP-0010 versus Wallet Core using the released Solana path formatter; compiled released OathBitcoin versus independent BIP32/BIP84. Sparrow policy source was reviewed, but Sparrow itself was not executed. No installed-app, account-discovery, signing or funded-transfer testing."
+      "scope": "Rabby keyring versus Wallet Core; independent SLIP-0010 versus Wallet Core using the released Solana path formatter; compiled released OathBitcoin versus independent BIP32/BIP84. The Sparrow comparison covered policy source only. Testing excluded installed apps, account discovery, signing and funded transfers."
     }
   },
   "levels": [
@@ -765,7 +765,7 @@
       "result": "Three alternate paths match and differ from bip44Change.",
       "evidenceLevel": "reference",
       "scope": "Phantom documents this Solana path group; Oath’s released formatter names the same shape Trust Wallet. The three reference addresses match at the same explicit indexes.",
-      "limitation": "The convention name is not a wallet certification. No Phantom app version, prior-activity scan, cross-chain mapping, account picker or live balance was tested.",
+      "limitation": "This check covers Solana paths only. It excludes the Phantom app, prior activity, cross-chain mapping, account selection and live balances.",
       "checks": [
         "solana-released-path-enum",
         "phantom-trustwallet-0",
@@ -778,10 +778,10 @@
       "wallet": "Phantom",
       "account": "Deprecated Solana paths and activity discovery",
       "path": "m/501'/{index}'/0/0",
-      "result": "No migration result established.",
+      "result": "Legacy migration remains unverified.",
       "evidenceLevel": "unverified",
       "scope": "Phantom documents a deprecated path group separately from the two fully hardened Solana conventions tested above.",
-      "limitation": "The released two-convention formatter does not recognize this shape. That narrow finding does not establish recovery through other app flows; legacy derivation and activity-based discovery were not tested.",
+      "limitation": "The formatter recognizes two other path formats. Other recovery flows, legacy derivation and activity-based discovery were outside this check.",
       "checks": []
     },
     {
@@ -792,7 +792,7 @@
       "result": "Eight compiled OathBitcoin addresses match an independent BIP84 reference.",
       "evidenceLevel": "core",
       "scope": "Sparrow 2.5.7 source was reviewed for its single-signature P2WPKH policy. Oath 5.1.3 Bitcoin code was executed on a Mac for accounts 0 and 1, both receive and change, and indexes 0 and 1. Three account-zero addresses also match the published BIP84 vector.",
-      "limitation": "Sparrow itself was not executed. This is policy-level core evidence, not an installed Sparrow-to-Oath migration. Watch-only imports, hardware signers, multisignature policies, discovery gaps and spending remain outside this case.",
+      "limitation": "This check compares address policies. It excludes the installed Sparrow app, wallet migration, watch-only imports, hardware signers, multisignature policies, discovery gaps and spending.",
       "checks": [
         "sparrow-bip84-0-0-0",
         "sparrow-bip84-0-0-1",

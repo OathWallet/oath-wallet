@@ -16,7 +16,7 @@ The 5.1.6 source keeps recovery input and signing material in an authenticated A
 
 ## What network services receive
 
-Blockchain and price providers receive the public queries needed for balances, history and fees. Signed transactions are broadcast after review. Providers can observe request metadata and public addresses; self-custody does not make network use anonymous.
+To show balances, history and fees, Oath sends queries to blockchain and price providers. Providers can see public addresses and request metadata. Network activity is not anonymous. Oath broadcasts a signed transaction after you review it.
 
 ## Explicit backup and export
 
@@ -24,10 +24,10 @@ An eligible iCloud backup is encrypted locally with a separate password before u
 
 ## WalletConnect
 
-User-approved dApp connections can share public accounts and signatures through encrypted relay sessions. A request can still authorize an unsafe on-chain action. Review the network, destination and permissions; disconnecting a session does not revoke existing on-chain approvals.
+A dApp connection can share public accounts and signatures through an encrypted relay. Before signing, check the network, destination and permissions. Disconnecting a session leaves existing on-chain approvals in place. Revoke unwanted approvals separately.
 
-## Release evidence and limits
+## Release checks
 
-The public release has no operator upload path for wallet credentials, recovery typing, wallet records or diagnostics. Its source, archive and upload checks are documented. They are not an independent audit or a proof that compromised devices cannot expose secrets.
+Oath has no operator upload path for credentials, recovery input, wallet records or diagnostics. The release record lists the checks on the source, archive and upload. Keep your device updated and protect access to it.
 
 Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116).

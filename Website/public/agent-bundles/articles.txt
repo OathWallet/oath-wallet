@@ -6,7 +6,7 @@ App Store availability: https://apps.apple.com/app/id6780187283
 Release metadata: https://oathwallet.org/release-status.json
 Guide source: 5.1.6 (116); https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116
 Published security review: https://github.com/OathWallet/oath-wallet-security-review
-Review scope: maintainer-commissioned, Codex-led security review. The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification is established.
+Review scope: maintainer-commissioned, Codex-led security review. The review is in progress. Each finding and test applies to the source revision listed in its report.
 Historical captures illustrate workflows; their dates do not establish current runtime coverage.
 
 This bundle contains editorial and Help documents. Token catalog documents are paginated at https://oathwallet.org/tokens/documents.json.
@@ -140,9 +140,9 @@ Most of the money moved in about twenty minutes. The blockchain recorded valid i
 
 English · Published 2026-11-01 · Updated 2026-12-27
 
-## [The Missing Link Between Open Source and the Wallet on Your Phone](https://articles.oathwallet.org/open-source-wallets-verifiable-builds)
+## [How to Read a Wallet’s Build Record](https://articles.oathwallet.org/open-source-wallets-verifiable-builds)
 
-What connects public source code to the app you install? A practical guide to reproducible builds, signed releases, App Store approval, and Oath’s current evidence.
+Use a release tag, source revision and test results to see how a wallet was built. Follow an example from Oath Wallet.
 
 English · Published 2026-10-19 · Updated 2026-12-27
 
@@ -150,7 +150,7 @@ English · Published 2026-10-19 · Updated 2026-12-27
 
 Bitget’s $388 million breach exposes the difference between a protected balance and control of your money. A sourced examination of exchange failures, self-custody, and the responsibilities that come with your keys.
 
-English · Published 2026-09-28 · Updated 2026-09-28
+English · Published 2026-09-28 · Updated 2026-12-27
 
 ## [Bitcoin Address Types: SegWit, Taproot and Address Indexes](https://articles.oathwallet.org/bitcoin-settings-oath-address-types-indexes-complete-guide)
 
@@ -168,97 +168,97 @@ English · Published 2026-09-04 · Updated 2026-12-27
 
 The 2026 Coldcard incident did not remotely compromise the devices. It exposed something more fundamental: a sophisticated enclosure cannot protect a seed that was predictable at birth.
 
-English · Published 2026-09-03 · Updated 2026-09-03
+English · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard-এর দুর্বল-সিড সংকট: জটিলতা নিরাপত্তার সমার্থক নয়](https://articles.oathwallet.org/bn/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026 সালের Coldcard ঘটনায় ডিভাইসগুলো দূর থেকে আপসকৃত হয়নি। ঘটনাটি আরও মৌলিক এক সত্য উন্মোচন করেছে: জন্মমুহূর্তেই অনুমানযোগ্য ছিল—এমন সিডকে পরিশীলিত আবরণও সুরক্ষিত রাখতে পারে না।
 
-বাংলা · Published 2026-09-03 · Updated 2026-09-03
+বাংলা · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Кризис слабых сид-фраз Coldcard: сложность не равнозначна безопасности](https://articles.oathwallet.org/ru/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 Инцидент с Coldcard в 2026 году не был удалённым взломом устройств. Он выявил более фундаментальную проблему: сложный корпус не способен защитить сид-фразу, которая была предсказуема с момента создания.
 
-Русский · Published 2026-09-03 · Updated 2026-09-03
+Русский · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Crisis de las semillas débiles de Coldcard: complejidad no equivale a seguridad](https://articles.oathwallet.org/es/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 El incidente de Coldcard de 2026 no comprometió los dispositivos de forma remota. Reveló algo más fundamental: una carcasa sofisticada no puede proteger una semilla que era predecible desde su creación.
 
-Español · Published 2026-09-03 · Updated 2026-09-03
+Español · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcardの脆弱シード危機――複雑さはセキュリティと同義ではない](https://articles.oathwallet.org/ja/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026年のColdcard事件で、デバイスがリモートから侵害されたわけではない。この事件が露呈させたのは、より根本的な問題だ。どれほど高度な筐体でも、生成時点から予測可能だったシードは守れない。
 
-日本語 · Published 2026-09-03 · Updated 2026-09-03
+日本語 · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard کے کمزور سیڈ کا بحران: پیچیدگی سکیورٹی کے مترادف نہیں](https://articles.oathwallet.org/ur/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026 کے Coldcard واقعے میں آلات کو دور سے قابو نہیں کیا گیا۔ اس نے ایک زیادہ بنیادی حقیقت آشکار کی: نفیس غلاف ایسے سیڈ کی حفاظت نہیں کر سکتا جو پیدائش ہی سے قابلِ پیش گوئی ہو۔
 
-اردو · Published 2026-09-03 · Updated 2026-09-03
+اردو · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard 弱种子危机：复杂性不等于安全性](https://articles.oathwallet.org/zh-Hans/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026 年 Coldcard 事件并非设备遭远程攻破。它揭示了更根本的问题：再精密的外壳，也保护不了一个从诞生之初便可预测的种子。
 
-简体中文 · Published 2026-09-03 · Updated 2026-09-03
+简体中文 · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Krisis Seed Lemah Coldcard: Kompleksitas Tidak Sama dengan Keamanan](https://articles.oathwallet.org/id/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 Insiden Coldcard 2026 tidak membobol perangkat dari jarak jauh. Insiden itu mengungkap persoalan yang lebih mendasar: selubung canggih tidak dapat melindungi seed yang sudah dapat diprediksi sejak dibuat.
 
-Bahasa Indonesia · Published 2026-09-03 · Updated 2026-09-03
+Bahasa Indonesia · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcards Krise um schwache Seeds: Komplexität ist nicht gleich Sicherheit](https://articles.oathwallet.org/de/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 Beim Coldcard-Vorfall von 2026 wurden die Geräte keineswegs aus der Ferne kompromittiert. Er legte etwas Grundlegenderes offen: Ein ausgeklügeltes Gehäuse kann keinen Seed schützen, der schon bei seiner Entstehung vorhersehbar war.
 
-Deutsch · Published 2026-09-03 · Updated 2026-09-03
+Deutsch · Published 2026-09-03 · Updated 2026-12-27
 
 ## [La crise des graines faibles de Coldcard : la complexité n’est pas synonyme de sécurité](https://articles.oathwallet.org/fr/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 L’incident Coldcard de 2026 n’a entraîné aucune compromission à distance des appareils. Il a mis au jour une réalité plus fondamentale : un boîtier sophistiqué ne peut protéger une graine qui était prévisible dès sa création.
 
-Français · Published 2026-09-03 · Updated 2026-09-03
+Français · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard का कमजोर-सीड संकट: जटिलता और सुरक्षा एक ही बात नहीं हैं](https://articles.oathwallet.org/hi/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026 की Coldcard घटना में उपकरणों को दूर से अपने नियंत्रण में नहीं लिया गया था। उसने कहीं अधिक मूलभूत समस्या उजागर की: परिष्कृत आवरण भी उस सीड की रक्षा नहीं कर सकता जिसका जन्म के समय ही अनुमान लगाया जा सकता था।
 
-हिन्दी · Published 2026-09-03 · Updated 2026-09-03
+हिन्दी · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard 취약 시드 위기: 복잡성이 곧 보안은 아니다](https://articles.oathwallet.org/ko/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026년 Coldcard 사건은 기기가 원격으로 침해된 사건이 아니었다. 오히려 더 근본적인 사실을 드러냈다. 아무리 정교한 외장이라도 생성 순간부터 예측 가능했던 시드는 보호할 수 없다.
 
-한국어 · Published 2026-09-03 · Updated 2026-09-03
+한국어 · Published 2026-09-03 · Updated 2026-12-27
 
 ## [A crise das sementes fracas da Coldcard: complexidade não é o mesmo que segurança](https://articles.oathwallet.org/pt-BR/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 O incidente da Coldcard em 2026 não comprometeu remotamente os dispositivos. Ele expôs algo mais fundamental: um invólucro sofisticado não pode proteger uma semente que era previsível desde sua criação.
 
-Português (Brasil) · Published 2026-09-03 · Updated 2026-09-03
+Português (Brasil) · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Coldcard’ın Zayıf Tohum Krizi: Karmaşıklık Güvenlikle Aynı Şey Değildir](https://articles.oathwallet.org/tr/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 2026’daki Coldcard vakasında cihazlar uzaktan ele geçirilmedi. Vaka, daha temel bir gerçeği açığa çıkardı: Gelişmiş bir muhafaza, oluşturulduğu anda öngörülebilir olan bir tohumu koruyamaz.
 
-Türkçe · Published 2026-09-03 · Updated 2026-09-03
+Türkçe · Published 2026-09-03 · Updated 2026-12-27
 
 ## [أزمة البذور الضعيفة في Coldcard: التعقيد ليس مرادفًا للأمن](https://articles.oathwallet.org/ar/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 لم تتعرض أجهزة Coldcard للاختراق عن بُعد في حادثة عام 2026. بل كشفت الحادثة عن أمر أكثر جوهرية: لا يستطيع غلاف متطور حماية بذرة كان من الممكن التنبؤ بها منذ لحظة إنشائها.
 
-العربية · Published 2026-09-03 · Updated 2026-09-03
+العربية · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Khủng hoảng seed yếu của Coldcard: Phức tạp không đồng nghĩa với bảo mật](https://articles.oathwallet.org/vi/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
 Trong sự cố Coldcard năm 2026, các thiết bị không hề bị xâm nhập từ xa. Sự cố ấy phơi bày một vấn đề căn bản hơn: lớp vỏ tinh vi không thể bảo vệ một seed vốn đã có thể dự đoán ngay từ khi ra đời.
 
-Tiếng Việt · Published 2026-09-03 · Updated 2026-09-03
+Tiếng Việt · Published 2026-09-03 · Updated 2026-12-27
 
 ## [Add a Custom Token Without Trusting Its Name or Symbol](https://articles.oathwallet.org/add-custom-token-without-trusting-name-symbol)
 
@@ -326,23 +326,17 @@ Canonical: https://articles.oathwallet.org/open-source-wallets-verifiable-builds
 Current Oath release: 5.1.6 (build 116).
 Updated: 2026-12-27T00:00:00Z
 
-# The Missing Link Between Open Source and the Wallet on Your Phone
+# How to Read a Wallet’s Build Record
 
 Oath Wallet · October 19, 2026 · 9 min read
 
 https://articles.oathwallet.org/open-source-wallets-verifiable-builds
 
-What connects public source code to the app you install? A practical guide to reproducible builds, signed releases, App Store approval, and Oath’s current evidence.
+Use a release tag, source revision and test results to see how a wallet was built. Follow an example from Oath Wallet.
 
-You find a wallet with a public GitHub repository. The code is there. The license is there. People can inspect it, discuss it, and build it themselves. That is a meaningful reason to pay attention.
+Open a wallet’s release page on GitHub and you’ll see a version number, a source tag and a list of changes. Each tells you something different about the app on your phone.
 
-Then you open the App Store and tap Download.
-
-One question still needs an answer: **was the app you just installed actually built from the code you were shown?**
-
-For a wallet, that question reaches all the way to your money. The software on your phone helps generate or import credentials, displays the transaction you are about to authorize, and signs it. Being able to inspect the source is valuable. Being able to connect that source to the distributed app adds another layer of assurance.
-
-Here is what that extra layer means, what it can prove, and how Oath describes the relationship between its public source and its App Store release.
+Start with the version and build number in the app. Find the matching release, follow its source tag, then look at the checks the publisher ran. If someone has reproduced the build, their report will identify the files they compared and the result.
 
 ## What open source gives you
 
@@ -422,15 +416,13 @@ The [Reproducible Builds guidance on build environments](https://reproducible-bu
 
 You should never need to share a recovery phrase or private key to investigate a public build-verification claim.
 
-## Better evidence, with honest limits
+## What to check next
 
-A reproducible build can faithfully reproduce vulnerable code. It cannot, by itself, establish that the design is sound, that a remote service is trustworthy, or that your phone is uncompromised. Source review, security testing, careful dependency management, and responsible release practices still matter. Reproducibility addresses a particular gap in that larger system. [Read more about its purpose and limits.](https://reproducible-builds.org/docs/which-problems-do-reproducible-builds-solve/)
+A reproducible build lets another person compare the output of the same source and build instructions. Code review and security tests examine how the software behaves. [Learn how reproducible builds work.](https://reproducible-builds.org/docs/which-problems-do-reproducible-builds-solve/)
 
-Open source makes inspection possible. Reproducible builds make a specified source-to-artifact relationship testable. Verification of the distributed app brings that evidence closer to the software you actually use.
+When you update your wallet, use the new version number to find the corresponding release notes and test results.
 
-For self-custody, those distinctions deserve plain language. A wallet should make it easy to see what has been checked, what the result proves, and what remains unproven. Confidence is more useful when you can trace where it comes from.
-
-*Published October 19, 2026. Oath release evidence updated November 5, 2026. Oath’s source-correspondence statement is supplied by its maintainers. The technical explanations cite public documentation; this article is not an independent wallet audit.*
+*Oath Editorial · Published October 19, 2026 · Updated December 27, 2026.*
 
 ---
 
@@ -555,7 +547,7 @@ Read the [security model](https://oathwallet.org/security), [Help Center](https:
 
 Canonical: https://articles.oathwallet.org/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T10:58:48.685141+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Coldcard’s Weak-Seed Crisis: Complexity Is Not the Same as Security
 
@@ -667,19 +659,19 @@ Defense in depth is valuable when layers are independent. Repetition of the same
 
 The Coldcard record is unusually instructive because its firmware was public and reproducible-build documentation existed while the vulnerable path remained in releases for years. That does not make openness useless. It shows that availability of evidence and actual examination of the right property are different things.
 
-- Open source means outsiders can inspect the implementation. It does not establish that anyone reviewed every security-critical path.
+- **Open source** lets anyone read the code and see how the wallet works.
 
 - An independent audit is a bounded engagement. Its value depends on the named reviewer, exact commit or version, threat model, tested properties, exclusions, findings, and remediation evidence. “Audited” without scope is a slogan.
 
-- A reproducible build lets independent builders follow a published recipe and compare outputs. A match can connect source to a release artifact; it does not prove the source is correct.
+- **Reproducible builds** let separate teams check whether the same source and build instructions produce identical files.
 
-- App-store review and code signing establish distribution and platform controls.
+- **App Store review and code signing** help Apple control how apps are distributed.
 
 - AI-assisted review can search large codebases, generate adversarial hypotheses, compare invariants, and accelerate human analysis. A model can also miss context, accept a false premise, or produce a plausible but incorrect finding. AI review is another lens, not a certification authority.
 
 Coldcard’s current status page models good scope language: it names targeted real-device RNG instrumentation, source reviews, a hotfix review, and a reproducible build plus dice-path trace, then explicitly says those checks are not a complete audit of every firmware binary and do not guarantee the absence of defects. That sentence is more valuable than an unqualified badge.
 
-## What Oath can honestly claim
+## How Oath protects your keys
 
 Oath is built around a different custody architecture: a source-available iPhone and iPad application rather than a dedicated hardware signer. The [public repository](https://github.com/OathWallet/oath-wallet) exposes the mobile client and build instructions under the MIT license. The [published security model](https://oathwallet.org/data/security-model.json) states that wallet secrets are stored through the app-scoped iOS Keychain using this-device-only protection, while the local database keeps opaque references rather than recovery phrases or private keys. Transactions are constructed and signed on the device before signed data is sent to network infrastructure.
 
@@ -693,13 +685,13 @@ For other threat models, a well-designed separate signer is an important boundar
 
 The word “hardware” should therefore never end the analysis. An iPhone is hardware too. The relevant differences are which code executes, how it was built and distributed, where secrets are available, what the user can verify, how transactions are displayed, how updates occur, and which single failures can move funds.
 
-### The evidence boundary matters for Oath too
+### Release records
 
-Oath’s [public audit registry](https://oathwallet.org/security) describes the security model and links to release records. Check the version, scope and date of each review.
+Oath’s [security page](https://oathwallet.org/security) explains key storage and links to release records.
 
-The public source lets researchers inspect the code and report specific findings. An independent security audit has its own scope, methodology and results.
+Each review identifies the source version, the checks performed and the results.
 
-Verification is strongest when a claim includes enough evidence for a skeptical stranger to reproduce it. Oath should be judged by that standard as firmly as any hardware-wallet vendor.
+Compare the version you use with the one listed in the review.
 
 ## What a university-grade verification package should contain
 
@@ -747,7 +739,7 @@ The danger is not theoretical. In 2024, the [United States Department of Justice
 
 Coldcard’s failure does not prove that every current Coldcard is unsafe, every hardware wallet is theater, or every phone wallet is superior. Coinkite has published fixed releases, migration guidance, targeted independent validation, and explicit limits on what those checks establish. Responsible analysis should acknowledge both the severity of the incident and the remediation record.
 
-Likewise, Oath should not inherit trust merely by criticizing another architecture. Its public source, narrow custody model, Apple platform controls, local signing, and reviewability are meaningful. They become stronger when a named third party publishes scope and findings, when researchers can reproduce the distributed binary from immutable source, and when AI-assisted review is paired with deterministic tests and accountable human judgment.
+In Oath, you review and sign transactions on your device.
 
 The durable conclusion is simpler: security is not the material of the box; it is the quality of the secret, the behavior of the complete system, the independence of its defenses, the clarity of its interface, and the evidence available to verify every important claim. Complexity may be necessary, but it must earn its place one controlled threat at a time.
 
@@ -1036,7 +1028,7 @@ The 5.1.6 source keeps recovery input and signing material in an authenticated A
 
 ## What network services receive
 
-Blockchain and price providers receive the public queries needed for balances, history and fees. Signed transactions are broadcast after review. Providers can observe request metadata and public addresses; self-custody does not make network use anonymous.
+To show balances, history and fees, Oath sends queries to blockchain and price providers. Providers can see public addresses and request metadata. Network activity is not anonymous. Oath broadcasts a signed transaction after you review it.
 
 ## Explicit backup and export
 
@@ -1044,11 +1036,11 @@ An eligible iCloud backup is encrypted locally with a separate password before u
 
 ## WalletConnect
 
-User-approved dApp connections can share public accounts and signatures through encrypted relay sessions. A request can still authorize an unsafe on-chain action. Review the network, destination and permissions; disconnecting a session does not revoke existing on-chain approvals.
+A dApp connection can share public accounts and signatures through an encrypted relay. Before signing, check the network, destination and permissions. Disconnecting a session leaves existing on-chain approvals in place. Revoke unwanted approvals separately.
 
-## Release evidence and limits
+## Release checks
 
-The public release has no operator upload path for wallet credentials, recovery typing, wallet records or diagnostics. Its source, archive and upload checks are documented. They are not an independent audit or a proof that compromised devices cannot expose secrets.
+Oath has no operator upload path for credentials, recovery input, wallet records or diagnostics. The release record lists the checks on the source, archive and upload. Keep your device updated and protect access to it.
 
 Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116).
 
@@ -1628,7 +1620,7 @@ Read the [security model](https://oathwallet.org/security), [Help Center](https:
 
 Canonical: https://articles.oathwallet.org/bn/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:05.016484+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Coldcard-এর দুর্বল-সিড সংকট: জটিলতা নিরাপত্তার সমার্থক নয়
 
@@ -1740,19 +1732,19 @@ Saltzer ও Schroeder-এর ধ্রুপদি [কার্যপদ্ধ�
 
 Coldcard-এর নথি বিশেষভাবে শিক্ষণীয়, কারণ এর ফার্মওয়্যার প্রকাশ্য ছিল এবং পুনরুৎপাদনযোগ্য বিল্ডের নথি বিদ্যমান ছিল, অথচ ঝুঁকিপূর্ণ পথটি বছরের পর বছর রিলিজে রয়ে যায়। এতে উন্মুক্ততা অকেজো প্রমাণিত হয় না। বরং প্রমাণের প্রাপ্যতা এবং সঠিক বৈশিষ্ট্যটি বাস্তবে পরীক্ষা করা যে দুটি ভিন্ন বিষয়, তা দেখায়।
 
-- ওপেন সোর্স মানে বহিরাগতরা বাস্তবায়নটি পরীক্ষা করতে পারেন। কিন্তু তা প্রতিষ্ঠা করে না যে কেউ নিরাপত্তার জন্য গুরুত্বপূর্ণ প্রতিটি পথ পর্যালোচনা করেছেন, অথবা প্রকাশ্য সোর্স ট্রি থেকেই ইনস্টল করা বাইনারিটি তৈরি হয়েছে।
+- **ওপেন সোর্স** হলে যে কেউ কোড পড়ে বুঝতে পারেন ওয়ালেট কীভাবে কাজ করে।
 
 - স্বাধীন নিরীক্ষা একটি নির্দিষ্ট সীমার কাজ। এর মূল্য নির্ভর করে নামোল্লেখিত পর্যালোচক, সুনির্দিষ্ট কমিট বা সংস্করণ, হুমকি-মডেল, পরীক্ষিত বৈশিষ্ট্য, বাদ দেওয়া ক্ষেত্র, অনুসন্ধানলব্ধ ফল এবং প্রতিকারের প্রমাণের ওপর। পরিধি উল্লেখ না করে “নিরীক্ষিত” বলা কেবল স্লোগান।
 
-- পুনরুৎপাদনযোগ্য বিল্ড স্বাধীন বিল্ডারদের প্রকাশিত প্রণালি অনুসরণ করে আউটপুট তুলনা করতে দেয়। মিল পাওয়া গেলে সোর্সকে একটি রিলিজ আর্টিফ্যাক্টের সঙ্গে যুক্ত করা যায়; কিন্তু তাতে সোর্সটি সঠিক বলে প্রমাণিত হয় না।
+- **পুনরুৎপাদনযোগ্য বিল্ড** দিয়ে বিভিন্ন দল যাচাই করতে পারে একই সোর্স কোড ও বিল্ডের নির্দেশনা থেকে অভিন্ন ফাইল তৈরি হয় কি না।
 
-- App Store পর্যালোচনা ও কোড সাইনিং বিতরণ ও প্ল্যাটফর্ম নিয়ন্ত্রণ প্রতিষ্ঠা করে। কিন্তু এগুলো নিজেরাই প্রমাণ করে না যে App Store-এর কোনো বাইনারি একটি প্রকাশ্য রিপোজিটরির সঙ্গে বিটে-বিটে অভিন্ন।
+- **App Store পর্যালোচনা ও কোড সাইনিং** অ্যাপ বিতরণ নিয়ন্ত্রণে Apple-কে সাহায্য করে।
 
 - AI-সহায়িত পর্যালোচনা বৃহৎ কোডভান্ডার অনুসন্ধান, প্রতিপক্ষীয় অনুমান সৃষ্টি, অপরিবর্তনীয় শর্তের তুলনা এবং মানবীয় বিশ্লেষণ ত্বরান্বিত করতে পারে। একটি মডেল আবার প্রাসঙ্গিকতা উপেক্ষা করতে, ভুল ভিত্তি মেনে নিতে বা বিশ্বাসযোগ্য শোনালেও ভুল ফল দিতে পারে। AI পর্যালোচনা আরেকটি দৃষ্টিকোণ, প্রত্যয়নকারী কর্তৃপক্ষ নয়।
 
 Coldcard-এর বর্তমান স্থিতি পাতা ভালো পরিধি-বিবৃতির দৃষ্টান্ত দেয়: সেখানে লক্ষ্যভিত্তিক বাস্তব-ডিভাইস RNG ইনস্ট্রুমেন্টেশন, সোর্স পর্যালোচনা, একটি হটফিক্স পর্যালোচনা এবং পুনরুৎপাদনযোগ্য বিল্ডের সঙ্গে পাশা-পথের ট্রেস সুনির্দিষ্টভাবে উল্লেখ করা হয়েছে; তারপর স্পষ্টভাবে বলা হয়েছে, এসব পরীক্ষা প্রতিটি ফার্মওয়্যার বাইনারির পূর্ণাঙ্গ নিরীক্ষা নয় এবং ত্রুটির অনুপস্থিতির নিশ্চয়তা দেয় না। কোনো শর্তহীন ব্যাজের চেয়ে এই বাক্যটি বেশি মূল্যবান।
 
-## Oath সততার সঙ্গে কী দাবি করতে পারে
+## Oath কীভাবে আপনার কী সুরক্ষিত রাখে
 
 Oath-এর ভিত্তি একটি ভিন্ন হেফাজত-স্থাপত্য: নিবেদিত হার্ডওয়্যার স্বাক্ষরকারীর বদলে সোর্স-উপলভ্য iPhone ও iPad অ্যাপ্লিকেশন। এর [প্রকাশ্য রিপোজিটরি](https://github.com/OathWallet/oath-wallet) MIT লাইসেন্সের অধীনে মোবাইল ক্লায়েন্ট ও বিল্ড নির্দেশনা উন্মুক্ত করে। [প্রকাশিত নিরাপত্তা-মডেলে](https://oathwallet.org/data/security-model.json) বলা হয়েছে, ওয়ালেটের গোপন তথ্য অ্যাপ-সীমাবদ্ধ iOS Keychain-এর মাধ্যমে শুধু এই ডিভাইসে প্রযোজ্য সুরক্ষা ব্যবহার করে সংরক্ষিত হয়; আর স্থানীয় ডেটাবেস পুনরুদ্ধার বাক্যাংশ বা প্রাইভেট কী-এর বদলে অস্বচ্ছ রেফারেন্স রাখে। স্বাক্ষরিত ডেটা নেটওয়ার্ক অবকাঠামোতে পাঠানোর আগে ডিভাইসেই লেনদেন তৈরি ও স্বাক্ষর করা হয়।
 
@@ -1766,13 +1758,13 @@ Apple-এর [প্ল্যাটফর্ম-নিরাপত্তা ন�
 
 সুতরাং “হার্ডওয়্যার” শব্দটি কখনোই বিশ্লেষণের সমাপ্তি টানবে না। iPhone-ও হার্ডওয়্যার। প্রাসঙ্গিক পার্থক্যগুলো হলো: কোন কোড চলে, কীভাবে তা বিল্ড ও বিতরণ করা হয়েছে, কোথায় গোপন তথ্য উপলভ্য, ব্যবহারকারী কী যাচাই করতে পারেন, লেনদেন কীভাবে দেখানো হয়, হালনাগাদ কীভাবে ঘটে এবং কোন কোন একক ব্যর্থতা তহবিল সরাতে পারে।
 
-### Oath-এর ক্ষেত্রেও প্রমাণের সীমানা গুরুত্বপূর্ণ
+### রিলিজের তথ্য
 
-Oath-এর ওয়েবসাইটে বর্তমানে বলা হয়েছে, অ্যাপটি স্বাধীনভাবে নিরীক্ষিত এবং পুনরুৎপাদনযোগ্যভাবে নির্মিত। এর [প্রকাশ্য নিরীক্ষা রেজিস্ট্রিকে](https://oathwallet.org/security) পর্যালোচকের নাম, সুনির্দিষ্ট পরিধি, তারিখ, পর্যালোচিত সংস্করণ, প্রতিবেদন, ফলাফল, প্রতিকার, হ্যাশ ও পুনরুৎপাদনযোগ্যতার উপকরণের প্রামাণ্য স্থান হিসেবে নির্ধারণ করা হয়েছে। প্রকাশের সময় ওই রেজিস্ট্রিতে এই সুনির্দিষ্ট আর্টিফ্যাক্টগুলো তখনও দেখানো হয়নি। প্রকাশ্য GitHub রিপোজিটরিতেও এমন কোনো রিলিজ আর্টিফ্যাক্ট ছিল না, যার সঙ্গে App Store বাইনারির মিল স্বাধীনভাবে পুনরুৎপাদন করা যেত।
+Oath-এর [নিরাপত্তা পৃষ্ঠায়](https://oathwallet.org/security) কী সংরক্ষণের পদ্ধতি ও রিলিজের তথ্যের লিঙ্ক রয়েছে।
 
-তাই এই নিবন্ধ দাবি করে না যে “App Store বাইনারির প্রতিটি লাইন নিরাপদ বলে প্রমাণিত”, কয়েকটি কোম্পানি প্রতিটি আচরণ প্রত্যয়িত করেছে, বা AI পুরো অ্যাপ্লিকেশন যাচাই করেছে। এসব বক্তব্য উপলভ্য প্রকাশ্য প্রমাণের সীমা ছাড়িয়ে যাবে। কারিগরিভাবে সঠিক পার্থক্যটি হলো, সোর্স কোড GitHub-এ প্রকাশিত; অন্যদিকে Apple একটি স্বাক্ষরিত সংকলিত বাইনারি App Store-এর মাধ্যমে বিতরণ করে। দুটিকে যুক্ত করতে প্রয়োজন প্রকাশ্য বিল্ড প্রণালি, অপরিবর্তনীয় সোর্স রিভিশন, নির্ভরতা-লক, সংরক্ষিত App Store আর্টিফ্যাক্ট, Apple-এর সাইনিং প্রভাবের স্বাভাবিকীকরণ পদ্ধতি, মিলে যাওয়া ফল এবং স্বাধীন প্রত্যয়ন।
+প্রতিটি পর্যালোচনায় সোর্স কোডের সংস্করণ, পরীক্ষা ও ফলাফল উল্লেখ থাকে।
 
-কোনো সংশয়ী অপরিচিত ব্যক্তি যাতে দাবিটি পুনরুৎপাদন করতে পারেন, সে জন্য যথেষ্ট প্রমাণ যুক্ত থাকলেই যাচাই সবচেয়ে শক্তিশালী হয়। Oath-কেও যেকোনো হার্ডওয়্যার-ওয়ালেট বিক্রেতার মতো একই দৃঢ় মানদণ্ডে বিচার করা উচিত।
+আপনার সংস্করণটির সঙ্গে পর্যালোচিত সংস্করণটি মিলিয়ে দেখুন।
 
 ## বিশ্ববিদ্যালয়-মানের যাচাইকরণ প্যাকেজে যা থাকা উচিত
 
@@ -1820,7 +1812,7 @@ Oath-এর ওয়েবসাইটে বর্তমানে বলা �
 
 Coldcard-এর ব্যর্থতা প্রমাণ করে না যে বর্তমান প্রতিটি Coldcard অনিরাপদ, প্রতিটি হার্ডওয়্যার ওয়ালেট প্রহসন, অথবা প্রতিটি ফোন ওয়ালেট শ্রেষ্ঠ। Coinkite সংশোধিত রিলিজ, স্থানান্তর নির্দেশনা, লক্ষ্যভিত্তিক স্বাধীন যাচাই এবং সেই পরীক্ষাগুলো যা প্রতিষ্ঠা করে তার স্পষ্ট সীমা প্রকাশ করেছে। দায়িত্বশীল বিশ্লেষণে ঘটনার তীব্রতা ও প্রতিকারমূলক কর্মকাণ্ডের নথি—উভয়ই স্বীকার করা উচিত।
 
-একইভাবে, শুধু অন্য স্থাপত্যের সমালোচনা করেই Oath আস্থা পেয়ে যাবে—এমন নয়। এর প্রকাশ্য সোর্স, সীমিত হেফাজত-মডেল, Apple প্ল্যাটফর্ম নিয়ন্ত্রণ, স্থানীয় স্বাক্ষরকরণ ও পর্যালোচনাযোগ্যতা তাৎপর্যপূর্ণ। এগুলো আরও শক্তিশালী হয়, যখন নামোল্লেখিত তৃতীয় পক্ষ পরিধি ও ফলাফল প্রকাশ করে, গবেষকেরা অপরিবর্তনীয় সোর্স থেকে বিতরণকৃত বাইনারি পুনরুৎপাদন করতে পারেন, এবং AI-সহায়িত পর্যালোচনার সঙ্গে নির্ধারক পরীক্ষা ও জবাবদিহিমূলক মানবীয় বিচার যুক্ত হয়।
+Oath-এ আপনার নিজের ডিভাইসেই লেনদেন পর্যালোচনা ও সই করেন।
 
 দীর্ঘস্থায়ী উপসংহারটি আরও সরল: নিরাপত্তা বাক্সের উপাদানে নয়; তা নিহিত গোপন তথ্যের গুণমানে, সম্পূর্ণ ব্যবস্থার আচরণে, প্রতিরক্ষা স্তরগুলোর স্বাধীনতায়, ইন্টারফেসের স্বচ্ছতায় এবং প্রতিটি গুরুত্বপূর্ণ দাবি যাচাইয়ের জন্য উপলভ্য প্রমাণে। জটিলতা প্রয়োজনীয় হতে পারে, তবে প্রতিবার একটি সুনির্দিষ্ট হুমকি নিয়ন্ত্রণের মাধ্যমে তাকে নিজের স্থান ন্যায্য প্রমাণ করতে হবে।
 
@@ -1852,7 +1844,7 @@ Coldcard, Coinkite, Trezor, Kraken, Ledger, Block বা উদ্ধৃত গ�
 
 Canonical: https://articles.oathwallet.org/ru/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:12.692389+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Кризис слабых сид-фраз Coldcard: сложность не равнозначна безопасности
 
@@ -1964,19 +1956,19 @@ https://articles.oathwallet.org/ru/coldcard-weak-seed-crisis-complexity-verifiab
 
 История Coldcard особенно показательна: прошивка была публичной и существовала документация по воспроизводимой сборке, однако уязвимый путь годами оставался в выпусках. Это не делает открытость бесполезной. Это показывает, что доступность доказательств и фактическая проверка нужного свойства — разные вещи.
 
-- Открытый исходный код позволяет независимым сторонам изучать реализацию. Он не доказывает, что кто-либо проверил каждый критичный для безопасности путь или что именно из публичного дерева исходного кода был получен установленный бинарный файл.
+- **Открытый исходный код** позволяет каждому изучить код и понять, как работает кошелёк.
 
 - Независимый аудит представляет собой ограниченную по объёму работу. Его ценность зависит от названного проверяющего, точного коммита или версии, модели угроз, проверенных свойств, исключений, обнаруженных проблем и доказательств их устранения. Слово «аудировано» без указания охвата — лишь лозунг.
 
-- Воспроизводимая сборка позволяет независимым сборщикам следовать опубликованной процедуре и сравнивать результаты. Совпадение может связать исходный код с артефактом выпуска, но не доказывает корректность исходного кода.
+- **Воспроизводимые сборки** позволяют разным командам проверить, получаются ли одинаковые файлы из одного и того же исходного кода по одним и тем же инструкциям.
 
-- Проверка в магазине приложений и подпись кода обеспечивают контроль распространения и платформы. Сами по себе они не доказывают, что бинарный файл из App Store побитово идентичен результату сборки публичного репозитория.
+- **Проверка в App Store и подпись кода** помогают Apple контролировать распространение приложений.
 
 - Анализ с помощью ИИ может исследовать большие кодовые базы, выдвигать гипотезы о действиях противника, сопоставлять инварианты и ускорять работу специалистов. Но модель может упустить контекст, принять ложную предпосылку или выдать правдоподобный, но ошибочный результат. Анализ с помощью ИИ — ещё один метод исследования, а не сертифицирующий орган.
 
 Текущая страница состояния Coldcard служит примером корректной формулировки границ проверки: на ней перечислены целевые инструментальные измерения ГСЧ на реальных устройствах, анализы исходного кода, анализ экстренного исправления и воспроизводимая сборка с трассировкой пути обработки бросков костей, после чего прямо указано, что эти проверки не являются полным аудитом каждого бинарного образа прошивки и не гарантируют отсутствия дефектов. Такая оговорка ценнее безусловного знака качества.
 
-## Что Oath вправе утверждать
+## Как Oath защищает ваши ключи
 
 В основе Oath лежит другая архитектура самостоятельного хранения: приложение для iPhone и iPad с доступным для изучения исходным кодом, а не специализированное аппаратное подписывающее устройство. [Публичный репозиторий](https://github.com/OathWallet/oath-wallet) предоставляет мобильный клиент и инструкции по сборке по лицензии MIT. В [опубликованной модели безопасности](https://oathwallet.org/data/security-model.json) указано, что секреты кошелька хранятся в Связке ключей iOS в области доступа приложения с защитой «только для этого устройства», тогда как локальная база данных содержит непрозрачные ссылки, а не фразы восстановления или закрытые ключи. Транзакции формируются и подписываются на устройстве; лишь после этого подписанные данные отправляются сетевой инфраструктуре.
 
@@ -1990,13 +1982,13 @@ https://articles.oathwallet.org/ru/coldcard-weak-seed-crisis-complexity-verifiab
 
 Поэтому слово «аппаратный» никогда не должно завершать анализ. iPhone — тоже аппаратное устройство. Значимые различия заключаются в том, какой код исполняется, как он был собран и распространён, где доступны секреты, что может проверить пользователь, как отображаются транзакции, как происходят обновления и какие единичные отказы способны привести к перемещению средств.
 
-### Граница доказательств важна и для Oath
+### Сведения о выпусках
 
-На сайте Oath сейчас заявлено, что приложение прошло независимый аудит и собирается воспроизводимо. [Публичный реестр аудитов](https://oathwallet.org/security) обозначен как каноническое место для имён проверяющих, точного охвата, дат, проверенных версий, отчётов, обнаруженных проблем, сведений об устранении, хешей и материалов о воспроизводимости. На момент публикации в реестре ещё не были представлены эти конкретные артефакты. В публичном репозитории GitHub также отсутствовали артефакты выпусков, относительно которых можно было бы независимо воспроизвести совпадение с бинарным файлом из App Store.
+На [странице безопасности](https://oathwallet.org/security) Oath описано хранение ключей и даны ссылки на сведения о выпусках.
 
-Поэтому в статье не утверждается, что «безопасность каждой строки бинарного файла из App Store доказана», что несколько компаний сертифицировали каждое поведение или что ИИ проверил всё приложение. Такие заявления выходили бы за пределы доступных публичных доказательств. Технически корректное различие состоит в том, что исходный код опубликован на GitHub, а Apple распространяет через App Store подписанный скомпилированный бинарный файл. Чтобы связать их между собой, необходимы публичная процедура сборки, неизменяемая ревизия исходного кода, зафиксированные зависимости, сохранённый артефакт из App Store, процедура нормализации изменений, внесённых подписью Apple, результат сопоставления и независимая аттестация.
+В каждом отчёте указаны версия исходного кода, проведённые проверки и их результаты.
 
-Проверка наиболее убедительна, когда заявление сопровождается достаточными доказательствами, чтобы скептически настроенный посторонний мог воспроизвести результат. Oath следует оценивать по этому стандарту столь же строго, как любого производителя аппаратных кошельков.
+Сравните свою версию с указанной в отчёте.
 
 ## Что должен содержать комплект материалов для проверки университетского уровня
 
@@ -2044,7 +2036,7 @@ https://articles.oathwallet.org/ru/coldcard-weak-seed-crisis-complexity-verifiab
 
 Ошибка Coldcard не доказывает, что каждая современная модель Coldcard небезопасна, что любой аппаратный кошелёк — фикция или что любой кошелёк на телефоне лучше. Coinkite опубликовала исправленные версии, руководство по миграции, результаты целевой независимой проверки и явные ограничения того, что именно устанавливают эти проверки. Ответственный анализ должен учитывать и серьёзность инцидента, и принятые меры по исправлению.
 
-Равным образом Oath не должна автоматически получать доверие лишь потому, что критикует другую архитектуру. Публичный исходный код Oath, узкая модель самостоятельного хранения, средства контроля платформы Apple, локальная подпись и возможность анализа имеют реальное значение. Их убедительность возрастает, когда независимая третья сторона, названная по имени, публикует охват и результаты, исследователи могут воспроизвести распространяемый бинарный файл из неизменяемого исходного кода, а анализ с помощью ИИ сочетается с детерминированными тестами и ответственными заключениями специалистов.
+В Oath вы проверяете и подписываете транзакции на своём устройстве.
 
 Итоговый вывод проще: безопасность определяется не материалом корпуса, а качеством секрета, поведением всей системы, независимостью её средств защиты, ясностью интерфейса и доступными доказательствами каждого значимого утверждения. Сложность может быть необходима, но каждый раз она должна оправдывать своё место тем, что контролирует конкретную угрозу.
 
@@ -2076,7 +2068,7 @@ Oath не связана с Coldcard, Coinkite, Trezor, Kraken, Ledger, Block и
 
 Canonical: https://articles.oathwallet.org/es/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:07.08046+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Crisis de las semillas débiles de Coldcard: complejidad no equivale a seguridad
 
@@ -2188,19 +2180,19 @@ La defensa en profundidad es valiosa cuando las capas son independientes. Repeti
 
 El historial de Coldcard resulta especialmente instructivo porque su firmware era público y existía documentación sobre compilaciones reproducibles, mientras la ruta vulnerable permanecía durante años en las versiones publicadas. Esto no vuelve inútil la apertura. Muestra que disponer de pruebas y examinar realmente la propiedad correcta son cosas distintas.
 
-- Código abierto significa que terceros pueden inspeccionar la implementación. No demuestra que alguien haya revisado todas las rutas críticas para la seguridad ni que el árbol público haya producido el binario instalado.
+- El **código abierto** permite a cualquier persona leer el código y entender cómo funciona la billetera.
 
 - Una auditoría independiente es un trabajo acotado. Su valor depende del revisor identificado, el commit o la versión exactos, el modelo de amenazas, las propiedades comprobadas, las exclusiones, los hallazgos y las pruebas de subsanación. «Auditado» sin alcance no es más que un eslogan.
 
-- Una compilación reproducible permite que compiladores independientes sigan una receta publicada y comparen los resultados. Una coincidencia puede vincular el código fuente con un artefacto de publicación; no demuestra que el código fuente sea correcto.
+- Las **compilaciones reproducibles** permiten a distintos equipos comprobar si el mismo código y las mismas instrucciones de compilación generan archivos idénticos.
 
-- La revisión de la App Store y la firma de código establecen controles de distribución y de plataforma. Por sí solas no demuestran que un binario de la App Store sea idéntico bit a bit a un repositorio público.
+- La **revisión del App Store y la firma de código** ayudan a Apple a controlar la distribución de las aplicaciones.
 
 - La revisión asistida por IA puede examinar grandes bases de código, generar hipótesis adversarias, comparar invariantes y acelerar el análisis humano. Un modelo también puede pasar por alto el contexto, aceptar una premisa falsa o producir un hallazgo verosímil pero incorrecto. La revisión mediante IA es otra perspectiva, no una autoridad de certificación.
 
 La página actual sobre el estado de la seguridad de Coldcard ofrece un buen modelo para expresar el alcance: menciona instrumentación dirigida del generador de números aleatorios en dispositivos reales, revisiones del código fuente, la revisión de una corrección urgente, y una compilación reproducible junto con el seguimiento de la ruta de los dados; después afirma de forma expresa que esas comprobaciones no constituyen una auditoría completa de todos los binarios de firmware ni garantizan la ausencia de defectos. Esa frase vale más que un distintivo sin matices.
 
-## Qué puede afirmar Oath con honestidad
+## Cómo protege Oath tus claves
 
 Oath se basa en una arquitectura de custodia diferente: una aplicación para iPhone y iPad cuyo código fuente está disponible, en lugar de un firmante físico dedicado. El [repositorio público](https://github.com/OathWallet/oath-wallet) expone el cliente móvil y las instrucciones de compilación bajo la licencia MIT. El [modelo de seguridad publicado](https://oathwallet.org/data/security-model.json) indica que los secretos de la cartera se almacenan mediante el llavero de iOS dentro del ámbito de la aplicación y con protección exclusiva para ese dispositivo, mientras que la base de datos local conserva referencias opacas en vez de frases de recuperación o claves privadas. Las transacciones se construyen y firman en el dispositivo antes de enviar los datos firmados a la infraestructura de red.
 
@@ -2214,13 +2206,13 @@ Para otros modelos de amenazas, un firmante independiente y bien diseñado const
 
 Por tanto, la palabra «hardware» nunca debe poner fin al análisis. Un iPhone también es hardware. Las diferencias pertinentes son qué código se ejecuta, cómo se compiló y distribuyó, dónde están disponibles los secretos, qué puede verificar el usuario, cómo se muestran las transacciones, cómo se realizan las actualizaciones y qué fallos individuales pueden mover los fondos.
 
-### El límite de las pruebas también importa para Oath
+### Registros de versiones
 
-El sitio web de Oath afirma actualmente que la aplicación ha sido auditada de forma independiente y que su compilación es reproducible. Su [registro público de auditorías](https://oathwallet.org/security) se ha designado como el lugar canónico para los nombres de los revisores, el alcance exacto, las fechas, las versiones revisadas, los informes, los hallazgos, las subsanaciones, los hashes y el material de reproducibilidad. En el momento de la publicación, ese registro aún no mostraba esos artefactos concretos. El repositorio público de GitHub tampoco contenía artefactos de publicación con los que pudiera reproducirse de forma independiente la correspondencia con un binario de la App Store.
+La [página de seguridad](https://oathwallet.org/security) de Oath explica cómo se almacenan las claves y enlaza a los registros de versiones.
 
-Por consiguiente, este artículo no afirma que «se haya demostrado que todas las líneas del binario de la App Store son seguras», que varias empresas hayan certificado todos los comportamientos ni que la IA haya verificado la aplicación completa. Esas afirmaciones excederían las pruebas públicas disponibles. La distinción técnicamente correcta es que el código fuente está publicado en GitHub, mientras Apple distribuye un binario compilado y firmado a través de la App Store. Vincular ambos exige una receta pública de compilación, una revisión inmutable del código fuente, un bloqueo de dependencias, un artefacto capturado de la App Store, un procedimiento para normalizar los efectos de la firma de Apple, un resultado coincidente y una atestación independiente.
+Cada revisión indica la versión del código, las pruebas realizadas y sus resultados.
 
-La verificación alcanza su máxima solidez cuando una afirmación incluye pruebas suficientes para que un tercero escéptico pueda reproducirla. Oath debe juzgarse con ese criterio y con la misma firmeza que cualquier proveedor de carteras de hardware.
+Compara la versión que usas con la que figura en la revisión.
 
 ## Qué debe contener un paquete de verificación de nivel universitario
 
@@ -2268,7 +2260,7 @@ El peligro no es teórico. En 2024, el [Departamento de Justicia de Estados Unid
 
 El fallo de Coldcard no demuestra que todos los dispositivos Coldcard actuales sean inseguros, que toda cartera de hardware sea mero teatro ni que toda cartera móvil sea superior. Coinkite ha publicado versiones corregidas, instrucciones de migración, validaciones independientes dirigidas y límites explícitos sobre lo que demuestran esas comprobaciones. Un análisis responsable debe reconocer tanto la gravedad del incidente como el historial de subsanación.
 
-Del mismo modo, Oath no debe merecer confianza solo por criticar otra arquitectura. Son significativos su código fuente público, su modelo de custodia limitado, los controles de la plataforma Apple, la firma local y su posibilidad de revisión. Se fortalecen cuando un tercero identificado publica el alcance y los hallazgos, cuando los investigadores pueden reproducir el binario distribuido a partir de código fuente inmutable y cuando la revisión asistida por IA se combina con pruebas deterministas y un criterio humano responsable.
+Con Oath, revisas y firmas las transacciones en tu dispositivo.
 
 La conclusión perdurable es más sencilla: la seguridad no reside en el material de la caja, sino en la calidad del secreto, el comportamiento del sistema completo, la independencia de sus defensas, la claridad de su interfaz y las pruebas disponibles para verificar cada afirmación importante. La complejidad puede ser necesaria, pero debe ganarse su lugar controlando una amenaza concreta cada vez.
 
@@ -2300,7 +2292,7 @@ Oath no está afiliada a Coldcard, Coinkite, Trezor, Kraken, Ledger, Block ni a 
 
 Canonical: https://articles.oathwallet.org/ja/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:10.0059+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Coldcardの脆弱シード危機――複雑さはセキュリティと同義ではない
 
@@ -2412,19 +2404,19 @@ SaltzerとSchroederによる古典的原則である[機構の簡潔性（econom
 
 Coldcardの事例は、とりわけ示唆に富む。ファームウェアが公開され、再現可能ビルドの文書も存在していた一方で、脆弱な経路が何年にもわたりリリースに残存したからである。これは、公開性が無益だという意味ではない。証拠を入手できることと、検証すべき性質を実際に調査することは別だと示している。
 
-- オープンソースとは、外部者が実装を調査できるという意味である。誰かがセキュリティ上重要なすべての経路をレビューしたことも、公開ソースツリーからインストール済みバイナリが生成されたことも、それだけでは立証されない。
+- **オープンソース**なら、誰でもコードを読んでウォレットの仕組みを確認できます。
 
 - 独立監査は、範囲を限定した業務である。その価値は、明示されたレビュー担当者、正確なコミットまたはバージョン、脅威モデル、検証した性質、除外事項、所見、是正の証拠に依存する。範囲の提示を伴わない「監査済み」は標語にすぎない。
 
-- 再現可能ビルドでは、独立したビルダーが公開済みの手順に従い、出力を比較できる。一致すれば、ソースとリリース成果物を結び付けられるが、ソースが正しいことまでは証明しない。
+- **再現可能なビルド**により、別々のチームが同じソースコードとビルド手順で同一のファイルが生成されるかを確認できます。
 
-- App Storeの審査とコード署名は、配布とプラットフォームの統制を確立する。それだけで、App Storeのバイナリが公開リポジトリとビット単位で同一であることを証明するものではない。
+- Apple は **App Store の審査とコード署名**を通じてアプリの配布を管理します。
 
 - AI支援レビューでは、大規模なコードベースを探索し、敵対的な仮説を生成し、不変条件を比較して、人間の分析を加速できる。一方、モデルは文脈を見落とし、誤った前提を受け入れ、もっともらしいが不正確な所見を示すこともある。AIレビューは、認証機関ではなく、もう1つの観点である。
 
 Coldcardの現行ステータスページは、適切な範囲記述の模範を示している。実機上で対象を絞ったRNG計測、ソースレビュー、ホットフィックスのレビュー、再現可能ビルドとサイコロ入力経路のトレースを挙げたうえで、それらの検査はすべてのファームウェアバイナリに対する完全な監査ではなく、欠陥が存在しないことも保証しないと明記している。この一文には、条件を付さない認証バッジより大きな価値がある。
 
-## Oathが誠実に主張できること
+## Oath が鍵を保護する仕組み
 
 Oathは、専用ハードウェア署名器ではなく、ソースコード公開型のiPhone/iPadアプリという異なるカストディ設計を採用している。[公開リポジトリ](https://github.com/OathWallet/oath-wallet)では、MITライセンスの下でモバイルクライアントとビルド手順を公開している。また、[公開済みのセキュリティモデル](https://oathwallet.org/data/security-model.json)には、ウォレットの秘密がアプリ専用のiOS Keychainを通じて、このデバイスのみ（this-device-only）の保護を用いて保存される一方、ローカルデータベースにはリカバリーフレーズや秘密鍵ではなく、不透明な参照のみを保持すると記載されている。トランザクションはデバイス上で構築・署名され、その後、署名済みデータがネットワーク基盤へ送信される。
 
@@ -2438,13 +2430,13 @@ Appleの[プラットフォームセキュリティ文書](https://support.apple
 
 したがって、「ハードウェア」という語で分析を終えてはならない。iPhoneもハードウェアである。重要な違いは、どのコードが実行されるか、どのようにビルド・配布されたか、どこで秘密が利用可能になるか、利用者は何を検証できるか、トランザクションがどのように表示されるか、更新がどのように行われるか、そしてどの単一障害によって資金が移動し得るかである。
 
-### Oathにも証拠の境界がある
+### リリース記録
 
-OathのWebサイトは現在、アプリが独立監査を受け、再現可能な方法でビルドされていると記載している。その[公開監査レジストリ](https://oathwallet.org/security)は、レビュー担当者名、正確な対象範囲、日付、レビュー対象バージョン、報告書、所見、是正、ハッシュ、再現性資料を掲載する正式な場所と位置付けられている。公開時点で、そのレジストリには、これらの具体的な成果物がまだ表示されていなかった。公開GitHubリポジトリにも、App Storeバイナリとの一致を独立に再現検証する際の比較対象となるリリース成果物はなかった。
+Oath の[セキュリティページ](https://oathwallet.org/security)では鍵の保管方法を説明し、リリース記録へのリンクを掲載しています。
 
-したがって本稿は、「App Storeバイナリの全行が安全であると証明済みである」とも、複数の企業があらゆる挙動を認証したとも、AIがアプリケーション全体を検証したとも主張しない。そのような主張は、公開されている証拠の範囲を超える。技術的に正確な区別は、ソースコードがGitHubで公開される一方、Appleは署名済みのコンパイル済みバイナリをApp Storeから配布しているという点にある。両者を結び付けるには、公開ビルド手順、変更不能なソースリビジョン、依存関係のロック、取得済みのApp Store成果物、Appleの署名による影響を正規化する手順、一致結果、独立した証明が必要である。
+各レビューには対象のソースコードのバージョン、確認項目、結果が記載されています。
 
-検証は、懐疑的な第三者が再現するのに十分な証拠を主張に伴わせたとき、最も強力になる。Oathも、あらゆるハードウェアウォレットベンダーと同じ厳格さで、この基準に照らして評価されるべきである。
+お使いのバージョンとレビューの対象バージョンを比較してください。
 
 ## 大学水準の検証パッケージに含めるべきもの
 
@@ -2492,7 +2484,7 @@ OathのWebサイトは現在、アプリが独立監査を受け、再現可能�
 
 Coldcardの障害は、現行のColdcardがすべて安全でないこと、あらゆるハードウェアウォレットが見せかけにすぎないこと、またはすべての電話ウォレットが優れていることを証明しない。Coinkiteは修正版リリース、移行ガイダンス、対象を絞った独立検証、そして、それらの検査で何を立証できるかについての明示的な限界を公表している。責任ある分析では、事件の重大性と是正の実績の双方を認めるべきである。
 
-同様に、Oathも、別のアーキテクチャを批判するだけで信頼を得られるわけではない。公開ソース、限定的なカストディモデル、Appleのプラットフォーム制御、ローカル署名、レビュー可能性には意味がある。その信頼性は、明示された第三者が対象範囲と所見を公開し、研究者が変更不能なソースから配布済みバイナリを再現でき、AI支援レビューが決定論的テストおよび説明責任を負う人間の判断と組み合わされたとき、さらに強くなる。
+Oath では、お使いの端末で取引を確認し、署名します。
 
 長期にわたって有効な結論は、より単純である。すなわち、セキュリティを決めるのは箱の材質ではなく、秘密の質、システム全体の挙動、防御の独立性、インターフェースの明瞭さ、そして重要な主張の一つひとつを検証するために利用できる証拠である。複雑さが必要な場合もあるが、制御する脅威ごとに、その複雑さを採用する価値があることを示さなければならない。
 
@@ -2524,7 +2516,7 @@ Oathは、Coldcard、Coinkite、Trezor、Kraken、Ledger、Block、または引�
 
 Canonical: https://articles.oathwallet.org/ur/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:14.066592+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Coldcard کے کمزور سیڈ کا بحران: پیچیدگی سکیورٹی کے مترادف نہیں
 
@@ -2636,19 +2628,19 @@ Saltzer اور Schroeder کا کلاسیکی اصول، [طریقۂ کار کی 
 
 Coldcard کا ریکارڈ غیر معمولی طور پر سبق آموز ہے، کیونکہ اس کا فرم ویئر عوامی تھا اور قابلِ تکرار بلڈ کی دستاویزات موجود تھیں، پھر بھی کمزور راستہ برسوں تک ریلیزز میں رہا۔ اس سے شفافیت بے فائدہ ثابت نہیں ہوتی۔ یہ دکھاتا ہے کہ شواہد کی دستیابی اور درست خاصیت کا واقعی معائنہ دو الگ چیزیں ہیں۔
 
-- اوپن سورس کا مطلب ہے کہ بیرونی افراد نفاذ کا معائنہ کر سکتے ہیں۔ اس سے یہ ثابت نہیں ہوتا کہ کسی نے سکیورٹی کے ہر اہم راستے کا جائزہ لیا، یا یہ کہ عوامی سورس ٹری ہی سے نصب شدہ بائنری تیار ہوئی۔
+- **اوپن سورس** کی بدولت ہر شخص کوڈ پڑھ کر سمجھ سکتا ہے کہ والیٹ کیسے کام کرتا ہے۔
 
 - ایک آزاد آڈٹ محدود دائرے کی سرگرمی ہے۔ اس کی قدر نام زد جائزہ کار، عین کمٹ یا ورژن، خطراتی نمونے، آزمودہ خصوصیات، مستثنیات، نتائج اور اصلاحی شواہد پر منحصر ہے۔ دائرۂ کار کے بغیر ”آڈٹ شدہ“ محض ایک نعرہ ہے۔
 
-- ایک قابلِ تکرار بلڈ آزاد بلڈرز کو شائع شدہ طریقہ اپنانے اور نتائج کا موازنہ کرنے دیتا ہے۔ مماثلت ماخذ کو ریلیز آرٹی فیکٹ سے جوڑ سکتی ہے؛ یہ ماخذ کے درست ہونے کو ثابت نہیں کرتی۔
+- **دوبارہ تیار کی جانے والی بلڈز** کی مدد سے مختلف ٹیمیں جانچ سکتی ہیں کہ یکساں سورس کوڈ اور ہدایات سے ایک جیسی فائلیں بنتی ہیں یا نہیں۔
 
-- App Store جائزہ اور کوڈ سائننگ تقسیم اور پلیٹ فارم کے کنٹرول قائم کرتے ہیں۔ بذاتِ خود یہ ثابت نہیں کرتے کہ App Store کی بائنری عوامی ریپوزٹری کے ساتھ بٹ بہ بٹ مساوی ہے۔
+- **App Store کا جائزہ اور کوڈ پر دستخط** ایپس کی تقسیم کو منظم کرنے میں Apple کی مدد کرتے ہیں۔
 
 - AI کی معاونت سے کیا گیا جائزہ بڑے کوڈ بیسز میں تلاش، حریفانہ مفروضوں کی تشکیل، مستقل خواص کا موازنہ اور انسانی تجزیے کی رفتار بڑھا سکتا ہے۔ کوئی ماڈل سیاق کھو بھی سکتا ہے، غلط مقدمہ قبول کر سکتا ہے، یا بظاہر معقول مگر غلط نتیجہ پیش کر سکتا ہے۔ AI جائزہ ایک اور زاویۂ نگاہ ہے، کوئی تصدیقی اتھارٹی نہیں۔
 
 Coldcard کا موجودہ اسٹیٹس صفحہ دائرۂ کار بیان کرنے کی اچھی مثال پیش کرتا ہے: یہ حقیقی آلے پر RNG کی ہدف بند پیمائشی نگرانی، ماخذ کے جائزوں، ہاٹ فکس کے جائزے، اور قابلِ تکرار بلڈ کے ساتھ ڈائس راستے کی ٹریس کا نام لیتا ہے؛ پھر واضح طور پر کہتا ہے کہ یہ جانچیں ہر فرم ویئر بائنری کا مکمل آڈٹ نہیں اور نقائص کی عدم موجودگی کی ضمانت نہیں دیتیں۔ یہ جملہ کسی غیر مشروط تمغے سے زیادہ قیمتی ہے۔
 
-## Oath دیانت داری سے کیا دعویٰ کر سکتا ہے
+## Oath آپ کی کلیدوں کی حفاظت کیسے کرتا ہے
 
 Oath ایک مختلف تحویلی معماری کے گرد بنایا گیا ہے: مختص ہارڈویئر دستخط کنندہ کے بجائے iPhone اور iPad کی ایسی ایپ جس کا ماخذ دستیاب ہے۔ [عوامی ریپوزٹری](https://github.com/OathWallet/oath-wallet) MIT لائسنس کے تحت موبائل کلائنٹ اور بلڈ کی ہدایات سامنے رکھتی ہے۔ [شائع شدہ سکیورٹی ماڈل](https://oathwallet.org/data/security-model.json) کے مطابق والیٹ کے راز ایپ کے دائرے والے iOS Keychain میں صرف اسی آلے کے لیے تحفظ کے ساتھ محفوظ ہوتے ہیں، جب کہ مقامی ڈیٹابیس ریکوری فریز یا نجی کلیدوں کے بجائے مبہم حوالہ جات رکھتا ہے۔ لین دین آلے ہی پر تشکیل پاتے اور دستخط ہوتے ہیں، اس سے پہلے کہ دستخط شدہ ڈیٹا نیٹ ورک انفراسٹرکچر کو بھیجا جائے۔
 
@@ -2662,13 +2654,13 @@ Apple کی [پلیٹ فارم سکیورٹی دستاویزات](https://support
 
 اس لیے لفظ ”ہارڈویئر“ کو کبھی تجزیے کا اختتام نہیں بننا چاہیے۔ iPhone بھی ہارڈویئر ہے۔ متعلقہ فرق یہ ہیں کہ کون سا کوڈ چلتا ہے، اسے کیسے بنایا اور تقسیم کیا گیا، راز کہاں دستیاب ہوتے ہیں، صارف کس چیز کی تصدیق کر سکتا ہے، لین دین کیسے دکھائے جاتے ہیں، اپ ڈیٹس کیسے ہوتی ہیں، اور کون سی واحد ناکامیاں رقوم منتقل کر سکتی ہیں۔
 
-### شواہد کی حد Oath کے لیے بھی اہم ہے
+### ریلیز کا ریکارڈ
 
-Oath کی ویب سائٹ اس وقت کہتی ہے کہ ایپ کا آزادانہ آڈٹ ہوا ہے اور اسے قابلِ تکرار انداز میں بلڈ کیا جاتا ہے۔ اس کی [عوامی آڈٹ رجسٹری](https://oathwallet.org/security) کو جائزہ کاروں کے نام، عین دائرۂ کار، تاریخوں، زیرِ جائزہ ورژنز، رپورٹس، نتائج، اصلاحات، ہیشز اور قابلِ تکراریت کے مواد کے لیے حتمی مستند مقام قرار دیا گیا ہے۔ اشاعت کے وقت اس رجسٹری پر یہ ٹھوس آرٹی فیکٹس ابھی دکھائی نہیں دیتے تھے۔ عوامی GitHub ریپوزٹری میں بھی ایسے ریلیز آرٹی فیکٹس موجود نہیں تھے جن کے مقابل App Store بائنری کی مماثلت آزادانہ طور پر دوبارہ ثابت کی جا سکتی۔
+Oath کے [سیکیورٹی صفحے](https://oathwallet.org/security) پر کلیدوں کو محفوظ رکھنے کا طریقہ اور ریلیز کے ریکارڈ کے لنکس موجود ہیں۔
 
-لہٰذا یہ مضمون یہ دعویٰ نہیں کرتا کہ ”App Store بائنری کی ہر سطر کا محفوظ ہونا ثابت ہو چکا ہے“، کہ کئی کمپنیوں نے ہر رویے کی تصدیق کی ہے، یا یہ کہ AI نے پوری ایپلی کیشن کی توثیق کر دی ہے۔ ایسے بیانات دستیاب عوامی شواہد سے تجاوز کریں گے۔ تکنیکی طور پر درست امتیاز یہ ہے کہ سورس کوڈ GitHub پر شائع ہے، جب کہ Apple ایک دستخط شدہ، مرتب شدہ بائنری App Store کے ذریعے تقسیم کرتا ہے۔ دونوں کو جوڑنے کے لیے عوامی بلڈ نسخہ، ناقابلِ تغیر سورس ریویژن، انحصارات کا لاک، محفوظ کیا گیا App Store آرٹی فیکٹ، Apple سائننگ کے اثرات کو معمول پر لانے کا طریقہ، مماثلت کا نتیجہ اور آزادانہ تصدیقی بیان درکار ہیں۔
+ہر جائزے میں سورس کوڈ کا ورژن، جانچ کی تفصیل اور نتائج درج ہیں۔
 
-تصدیق سب سے مضبوط تب ہوتی ہے جب دعوے کے ساتھ اتنے شواہد ہوں کہ کوئی شکی اجنبی اسے دوبارہ ثابت کر سکے۔ Oath کو بھی اسی معیار پر اتنی ہی سختی سے پرکھا جانا چاہیے جتنی کسی ہارڈویئر والیٹ فراہم کنندہ کو۔
+اپنے ورژن کا موازنہ جائزے میں درج ورژن سے کریں۔
 
 ## جامعاتی معیار کے تصدیقی مجموعے میں کیا ہونا چاہیے
 
@@ -2716,7 +2708,7 @@ Oath کی ویب سائٹ اس وقت کہتی ہے کہ ایپ کا آزادا�
 
 Coldcard کی ناکامی یہ ثابت نہیں کرتی کہ ہر موجودہ Coldcard غیر محفوظ، ہر ہارڈویئر والیٹ محض دکھاوا، یا ہر فون والیٹ برتر ہے۔ Coinkite نے اصلاح شدہ ریلیزز، منتقلی کی رہنمائی، ہدف بند آزاد توثیق، اور ان جانچوں سے ثابت ہونے والی باتوں کی واضح حدود شائع کی ہیں۔ ذمہ دارانہ تجزیے کو واقعے کی سنگینی اور اصلاحی ریکارڈ دونوں تسلیم کرنے چاہییں۔
 
-اسی طرح Oath کو محض کسی دوسری معماری پر تنقید کرنے سے اعتماد وراثت میں نہیں ملنا چاہیے۔ اس کا عوامی ماخذ، محدود تحویلی ماڈل، Apple پلیٹ فارم کنٹرولز، مقامی دستخط اور قابلِ جائزہ ہونا بامعنی ہیں۔ یہ اس وقت مزید مضبوط ہوتے ہیں جب کوئی نام زد تیسرا فریق دائرۂ کار اور نتائج شائع کرے، جب محققین ناقابلِ تغیر ماخذ سے تقسیم شدہ بائنری دوبارہ بنا سکیں، اور جب AI کی معاونت والا جائزہ تعینی ٹیسٹس اور جواب دہ انسانی فیصلے کے ساتھ ہو۔
+Oath میں آپ اپنے آلے پر ہی لین دین کا جائزہ لیتے اور دستخط کرتے ہیں۔
 
 پائیدار نتیجہ زیادہ سادہ ہے: سکیورٹی ڈبے کے مادے کا نام نہیں؛ یہ راز کا معیار، پورے نظام کا رویہ، اس کے دفاع کی آزادی، انٹرفیس کی وضاحت، اور ہر اہم دعوے کی تصدیق کے لیے دستیاب شواہد ہیں۔ پیچیدگی ضروری ہو سکتی ہے، مگر اسے ہر قابو یافتہ خطرے کے مقابل اپنی جگہ کا جواز الگ سے ثابت کرنا چاہیے۔
 
@@ -2748,7 +2740,7 @@ Oath کا Coldcard، Coinkite، Trezor، Kraken، Ledger، Block یا حوالہ
 
 Canonical: https://articles.oathwallet.org/zh-Hans/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:15.342517+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Coldcard 弱种子危机：复杂性不等于安全性
 
@@ -2860,19 +2852,19 @@ Saltzer 和 Schroeder 提出的经典[机制经济性](https://www.ojp.gov/ncjrs
 
 Coldcard 的记录格外值得借鉴：其固件公开，也已有可复现构建文档，但易受攻击的路径仍在发布版本中存在多年。这并不意味着开放毫无用处；它表明，证据是否可得，与是否确实检验了正确的安全属性，是两件不同的事。
 
-- 开源意味着外部人员可以检查实现，但不能由此证明有人审查过每一条安全关键路径，也不能证明公开代码树生成了设备上安装的二进制文件。
+- **开源**让每个人都能阅读代码，了解钱包的运行方式。
 
 - 独立审计是一项边界明确的工作。其价值取决于具名审查者、确切提交或版本、威胁模型、受测属性、排除项、发现结果以及修复证据。“已审计”若没有范围，只是一句口号。
 
-- 可复现构建允许独立构建者遵循公开方案并比较输出。结果匹配可以把源代码关联到发布制品，却不能证明源代码本身正确。
+- **可复现构建**让不同团队可以检查相同的源代码和构建步骤能否生成完全一致的文件。
 
-- 应用商店审查与代码签名建立了分发和平台控制，但它们本身不能证明 App Store 二进制文件与公开代码库逐位相同。
+- Apple 通过 **App Store 审核与代码签名**管理应用分发。
 
 - AI 辅助审查可以搜索大型代码库、提出对抗性假设、比较不变量，并加速人工分析。模型也可能遗漏上下文、接受错误前提，或给出貌似可信却并不正确的发现。AI 审查只是另一种观察视角，而非认证机构。
 
 Coldcard 当前的状态页面示范了良好的范围表述：它列出针对真机 RNG 的仪器化检测、源代码审查、热修复审查，以及可复现构建连同骰子路径追踪，随后明确说明，这些检查并不是对每个固件二进制文件的完整审计，也不保证不存在缺陷。这样的句子，比一个毫无限定的认证徽章更有价值。
 
-## Oath 可以如实声称什么
+## Oath 如何保护你的密钥
 
 Oath 采用不同的资产保管架构：它是一款源代码公开的 iPhone 与 iPad 应用，而不是专用硬件签名器。其[公开代码库](https://github.com/OathWallet/oath-wallet)依据 MIT 许可证公开移动客户端与构建说明。其[已发布的安全模型](https://oathwallet.org/data/security-model.json)说明，钱包秘密通过应用作用域内的 iOS Keychain 存储，并采用仅限本机的保护方式；本地数据库保存的是不透明引用，而非恢复短语或私钥。交易在设备上构建并签名，随后才把已签名数据发送给网络基础设施。
 
@@ -2886,13 +2878,13 @@ Apple 的[平台安全文档](https://support.apple.com/guide/security/intro-app
 
 因此，“硬件”二字绝不应终结分析。iPhone 同样是硬件。真正相关的差异在于：哪些代码在执行，它如何构建和分发，秘密可在何处被访问，用户能验证什么，交易如何显示，更新如何发生，以及哪些单点故障可以导致资金被转移。
 
-### 证据边界同样适用于 Oath
+### 发布记录
 
-Oath 网站目前声称，该应用经过独立审计并采用可复现构建。其[公开审计登记页](https://oathwallet.org/security)被指定为记录审查者姓名、确切范围、日期、受审版本、报告、发现、修复情况、哈希值与可复现性材料的权威位置。本文发布时，该登记页尚未展示这些具体材料。公开 GitHub 代码库也没有发布制品可供独立复现其与 App Store 二进制文件的匹配关系。
+Oath 的[安全页面](https://oathwallet.org/security)介绍密钥的存储方式，并提供发布记录的链接。
 
-因此，本文并不声称“App Store 二进制文件中的每一行都已被证明安全”，也不声称多家公司已认证其每一项行为，或 AI 已验证整个应用。此类表述会超出现有公开证据所能支持的范围。技术上准确的区分是：源代码发布在 GitHub 上，而 Apple 通过 App Store 分发经签名的编译后二进制文件。要把两者关联起来，需要公开的构建方案、不可变的源代码修订版本、锁定的依赖项、捕获的 App Store 制品、针对 Apple 签名影响的规范化流程、匹配结果以及独立证明。
+每份审查报告都列明源代码版本、检查项目和结果。
 
-当一项声明附带了足够证据，连持怀疑态度的陌生人都能复现时，验证才最有力。评判 Oath 时，应当像评判任何硬件钱包厂商一样严格遵循这一标准。
+请将你使用的版本与报告中的版本进行比较。
 
 ## 大学研究水准的验证材料包应包含什么
 
@@ -2940,7 +2932,7 @@ Oath 网站目前声称，该应用经过独立审计并采用可复现构建。
 
 Coldcard 的失误并不能证明目前每一台 Coldcard 都不安全、每一种硬件钱包都不过是安全表演，或每一种手机钱包都更优越。Coinkite 已发布修复版本、迁移指引、有针对性的独立验证，以及这些检查能够证明之事项的明确边界。负责任的分析，应同时承认事件的严重性与补救记录。
 
-同样，Oath 也不应仅凭批评另一种架构就自动获得信任。它公开的源代码、收窄的资产保管模型、Apple 平台控制、本地签名与可审查性，都具有实质意义。当具名第三方发布审查范围和发现结果，当研究人员能够从不可变的源代码复现已分发二进制文件，以及当 AI 辅助审查与确定性测试及可问责的人为判断相结合时，这些优势会更坚实。
+使用 Oath 时，你可以在自己的设备上核对交易并签名。
 
 历久不衰的结论更为简单：安全不取决于盒子的材质；它取决于秘密的质量、完整系统的行为、防御措施的独立性、界面的清晰度，以及可用于验证每一项重要声明的证据。复杂性或许必不可少，但它必须针对每一种所要控制的威胁，逐一证明自身存在的价值。
 
@@ -2972,7 +2964,7 @@ Oath 与 Coldcard、Coinkite、Trezor、Kraken、Ledger、Block 及文中引用�
 
 Canonical: https://articles.oathwallet.org/id/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:09.195389+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Krisis Seed Lemah Coldcard: Kompleksitas Tidak Sama dengan Keamanan
 
@@ -3084,19 +3076,19 @@ Pertahanan berlapis bernilai ketika lapisan-lapisannya independen. Pengulangan i
 
 Rekam jejak Coldcard sangat instruktif karena firmware-nya tersedia untuk umum dan dokumentasi build reprodusibel telah ada, sementara jalur rentan tetap berada dalam rilis selama bertahun-tahun. Hal itu tidak menjadikan keterbukaan sia-sia. Hal itu menunjukkan bahwa ketersediaan bukti dan pemeriksaan nyata atas properti yang tepat merupakan dua hal berbeda.
 
-- Sumber terbuka berarti pihak luar dapat memeriksa implementasinya. Hal itu tidak membuktikan bahwa ada pihak yang meninjau setiap jalur kritis bagi keamanan atau bahwa pohon kode publik menghasilkan biner yang terpasang.
+- **Sumber terbuka** memungkinkan siapa pun membaca kode dan memahami cara kerja dompet.
 
 - Audit independen merupakan keterlibatan dengan ruang lingkup terbatas. Nilainya bergantung pada peninjau yang disebutkan, commit atau versi yang tepat, model ancaman, properti yang diuji, pengecualian, temuan, dan bukti perbaikan. “Telah diaudit” tanpa ruang lingkup hanyalah slogan.
 
-- Build reprodusibel memungkinkan pihak independen mengikuti resep build yang dipublikasikan dan membandingkan hasilnya. Kecocokan dapat menghubungkan sumber dengan artefak rilis; kecocokan itu tidak membuktikan bahwa sumber tersebut benar.
+- Dengan **build yang dapat direproduksi**, tim yang berbeda bisa memeriksa apakah kode sumber dan petunjuk build yang sama menghasilkan berkas yang identik.
 
-- Peninjauan App Store dan penandatanganan kode menetapkan kontrol distribusi dan platform. Dengan sendirinya, keduanya tidak membuktikan bahwa suatu biner App Store setara bit demi bit dengan repositori publik.
+- **Peninjauan App Store dan penandatanganan kode** membantu Apple mengatur distribusi aplikasi.
 
 - Tinjauan berbantuan AI dapat menelusuri basis kode yang besar, menghasilkan hipotesis adversarial, membandingkan invarian, dan mempercepat analisis manusia. Model juga dapat melewatkan konteks, menerima premis yang salah, atau menghasilkan temuan yang tampak masuk akal tetapi keliru. Tinjauan AI merupakan sudut pandang tambahan, bukan otoritas sertifikasi.
 
 Halaman status Coldcard saat ini memberi contoh baik tentang bahasa ruang lingkup: halaman itu menyebut instrumentasi RNG perangkat nyata yang tertarget, peninjauan sumber, peninjauan hotfix, serta build reprodusibel beserta penelusuran jalur dadu; kemudian secara eksplisit menyatakan bahwa pemeriksaan tersebut bukan audit lengkap atas setiap biner firmware dan tidak menjamin ketiadaan cacat. Kalimat itu lebih bernilai daripada lencana tanpa kualifikasi.
 
-## Apa yang secara jujur dapat diklaim Oath
+## Cara Oath melindungi kunci Anda
 
 Oath dibangun dengan arsitektur kustodi yang berbeda: aplikasi iPhone dan iPad dengan kode sumber tersedia, bukan penanda tangan perangkat keras khusus. [Repositori publiknya](https://github.com/OathWallet/oath-wallet) menyediakan akses ke klien seluler dan petunjuk build di bawah lisensi MIT. [Model keamanan yang dipublikasikan](https://oathwallet.org/data/security-model.json) menyatakan bahwa rahasia dompet disimpan melalui iOS Keychain dengan cakupan aplikasi dan perlindungan yang hanya berlaku pada perangkat ini, sedangkan basis data lokal menyimpan referensi opak, bukan frasa pemulihan atau kunci privat. Transaksi dibuat dan ditandatangani pada perangkat sebelum data bertanda tangan dikirim ke infrastruktur jaringan.
 
@@ -3110,13 +3102,13 @@ Untuk model ancaman lain, penanda tangan terpisah yang dirancang dengan baik mer
 
 Karena itu, kata “hardware” tidak boleh mengakhiri analisis. iPhone juga merupakan perangkat keras. Perbedaan yang relevan adalah kode mana yang dieksekusi, bagaimana kode tersebut dibuat dan didistribusikan, di mana rahasia tersedia, apa yang dapat diverifikasi pengguna, bagaimana transaksi ditampilkan, bagaimana pembaruan berlangsung, dan kegagalan tunggal mana yang dapat memindahkan dana.
 
-### Batas bukti juga penting bagi Oath
+### Catatan rilis
 
-Situs web Oath saat ini menyatakan bahwa aplikasi tersebut diaudit secara independen dan dibuat secara reprodusibel. [Registri audit publiknya](https://oathwallet.org/security) ditetapkan sebagai tempat kanonis bagi nama peninjau, ruang lingkup yang tepat, tanggal, versi yang ditinjau, laporan, temuan, perbaikan, hash, dan materi reprodusibilitas. Pada saat publikasi, registri itu belum menampilkan artefak konkret tersebut. Repositori GitHub publiknya juga belum memiliki artefak rilis yang dapat digunakan untuk mereproduksi secara independen kecocokan dengan biner App Store.
+[Halaman keamanan](https://oathwallet.org/security) Oath menjelaskan penyimpanan kunci dan menyediakan tautan ke catatan rilis.
 
-Karena itu, artikel ini tidak mengklaim bahwa “setiap baris dalam biner App Store telah terbukti aman”, bahwa beberapa perusahaan telah menyertifikasi setiap perilaku, atau bahwa AI telah memverifikasi seluruh aplikasi. Pernyataan-pernyataan tersebut akan melampaui bukti publik yang tersedia. Pembedaan yang benar secara teknis ialah bahwa kode sumber dipublikasikan di GitHub, sedangkan Apple mendistribusikan biner terkompilasi yang ditandatangani melalui App Store. Menghubungkan keduanya memerlukan resep build publik, revisi sumber yang tidak dapat diubah, penguncian dependensi, salinan artefak App Store yang diperoleh, prosedur normalisasi untuk efek penandatanganan Apple, hasil yang cocok, dan atestasi independen.
+Setiap tinjauan mencantumkan versi kode sumber, pemeriksaan yang dilakukan, dan hasilnya.
 
-Verifikasi paling kuat ketika sebuah klaim menyertakan bukti yang cukup agar orang asing yang skeptis dapat mereproduksinya. Oath harus dinilai dengan standar itu setegas vendor dompet perangkat keras mana pun.
+Bandingkan versi yang Anda gunakan dengan versi yang ditinjau.
 
 ## Apa yang seharusnya termuat dalam paket verifikasi setingkat universitas
 
@@ -3164,7 +3156,7 @@ Bahaya tersebut bukan sekadar teori. Pada 2024, [Departemen Kehakiman Amerika Se
 
 Kegagalan Coldcard tidak membuktikan bahwa setiap Coldcard yang ada saat ini tidak aman, setiap dompet perangkat keras hanyalah sandiwara, atau setiap dompet ponsel lebih unggul. Coinkite telah menerbitkan rilis yang diperbaiki, panduan migrasi, validasi independen tertarget, dan batas eksplisit mengenai apa yang dibuktikan oleh pemeriksaan tersebut. Analisis yang bertanggung jawab harus mengakui baik tingkat keparahan insiden maupun rekam jejak perbaikannya.
 
-Demikian pula, Oath tidak seharusnya begitu saja mewarisi kepercayaan hanya karena mengkritik arsitektur lain. Kode sumber publiknya, model kustodi yang sempit, kontrol platform Apple, penandatanganan lokal, dan kemudahan untuk ditinjau merupakan hal bermakna. Semua itu menjadi lebih kuat ketika pihak ketiga yang identitasnya disebutkan menerbitkan ruang lingkup dan temuan, ketika peneliti dapat mereproduksi biner yang didistribusikan dari sumber yang tidak dapat diubah, dan ketika tinjauan berbantuan AI dipadukan dengan pengujian deterministik serta pertimbangan manusia yang akuntabel.
+Di Oath, Anda meninjau dan menandatangani transaksi di perangkat Anda.
 
 Kesimpulan yang bertahan lebih sederhana: keamanan bukanlah bahan pembentuk kotaknya; keamanan adalah mutu rahasia, perilaku sistem secara keseluruhan, independensi pertahanannya, kejelasan antarmukanya, dan bukti yang tersedia untuk memverifikasi setiap klaim penting. Kompleksitas mungkin diperlukan, tetapi keberadaannya harus dibenarkan oleh satu ancaman terkendali pada satu waktu.
 
@@ -3196,7 +3188,7 @@ Oath tidak berafiliasi dengan dan tidak mendapat dukungan dari Coldcard, Coinkit
 
 Canonical: https://articles.oathwallet.org/de/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:06.42525+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Coldcards Krise um schwache Seeds: Komplexität ist nicht gleich Sicherheit
 
@@ -3308,19 +3300,19 @@ Tiefenverteidigung ist wertvoll, wenn die Schichten unabhängig sind. Die Wieder
 
 Der Fall Coldcard ist besonders lehrreich, weil die Firmware öffentlich war und eine Dokumentation zu reproduzierbaren Builds existierte, während der anfällige Pfad jahrelang Bestandteil veröffentlichter Versionen blieb. Daraus folgt nicht, dass Offenheit nutzlos wäre. Es zeigt vielmehr, dass die Verfügbarkeit von Belegen und die tatsächliche Untersuchung der richtigen Eigenschaft zwei verschiedene Dinge sind.
 
-- Open Source bedeutet, dass Außenstehende die Implementierung prüfen können. Es belegt weder, dass jemand jeden sicherheitskritischen Pfad überprüft hat, noch dass der öffentliche Quellbaum das installierte Binärprogramm hervorgebracht hat.
+- Bei **Open Source** kann jeder den Code lesen und nachvollziehen, wie die Wallet funktioniert.
 
 - Ein unabhängiges Audit ist ein begrenzter Prüfauftrag. Sein Wert hängt vom benannten Prüfer, dem genauen Commit oder der Version, dem Bedrohungsmodell, den geprüften Eigenschaften, Ausschlüssen, Befunden und Nachweisen der Fehlerbehebung ab. „Auditiert“ ohne Geltungsbereich ist ein Slogan.
 
-- Ein reproduzierbarer Build ermöglicht unabhängigen Parteien, einer veröffentlichten Anleitung zu folgen und die Ergebnisse zu vergleichen. Eine Übereinstimmung kann den Quellcode mit einem Release-Artefakt verbinden; sie beweist nicht, dass der Quellcode korrekt ist.
+- Mit **reproduzierbaren Builds** können verschiedene Teams prüfen, ob derselbe Quellcode und dieselbe Bauanleitung identische Dateien ergeben.
 
-- App-Store-Prüfung und Codesignierung schaffen Kontrollen für Verteilung und Plattform. Sie beweisen für sich allein nicht, dass ein App-Store-Binärprogramm Bit für Bit einem öffentlichen Repository entspricht.
+- Mit **App-Store-Prüfung und Codesignatur** steuert Apple die Verteilung von Apps.
 
 - KI-gestützte Prüfung kann große Codebasen durchsuchen, adversariale Hypothesen erzeugen, Invarianten vergleichen und menschliche Analysen beschleunigen. Ein Modell kann jedoch auch Kontext übersehen, eine falsche Prämisse akzeptieren oder einen plausiblen, aber unzutreffenden Befund erzeugen. KI-Prüfung ist eine weitere Perspektive, keine Zertifizierungsinstanz.
 
 Coldcards aktuelle Statusseite verwendet vorbildlich präzise Formulierungen zum Prüfumfang: Sie nennt gezielte RNG-Instrumentierung auf realen Geräten, Quellcode-Reviews, ein Hotfix-Review sowie einen reproduzierbaren Build mit Nachverfolgung des Würfelpfads und erklärt anschließend ausdrücklich, dass diese Prüfungen weder ein vollständiges Audit sämtlicher Firmware-Binärprogramme darstellen noch Fehlerfreiheit garantieren. Dieser Satz ist wertvoller als ein uneingeschränktes Gütesiegel.
 
-## Was Oath wahrheitsgemäß behaupten kann
+## Wie Oath deine Schlüssel schützt
 
 Oath beruht auf einer anderen Verwahrungsarchitektur: einer iPhone- und iPad-Anwendung mit öffentlich einsehbarem Quellcode anstelle eines dedizierten Hardware-Signers. Das [öffentliche Repository](https://github.com/OathWallet/oath-wallet) stellt den mobilen Client und Build-Anleitungen unter der MIT-Lizenz bereit. Das [veröffentlichte Sicherheitsmodell](https://oathwallet.org/data/security-model.json) besagt, dass Wallet-Geheimnisse über den app-spezifischen iOS-Schlüsselbund mit der Schutzklasse „nur dieses Gerät“ gespeichert werden, während die lokale Datenbank opake Referenzen statt Wiederherstellungsphrasen oder privater Schlüssel enthält. Transaktionen werden auf dem Gerät erstellt und signiert, bevor signierte Daten an die Netzwerkinfrastruktur gesendet werden.
 
@@ -3334,13 +3326,13 @@ Für andere Bedrohungsmodelle ist ein gut konzipierter separater Signer eine wic
 
 Das Wort „Hardware“ sollte die Analyse daher niemals beenden. Auch ein iPhone ist Hardware. Entscheidend ist, welcher Code ausgeführt wird, wie er gebaut und verteilt wurde, wo Geheimnisse verfügbar sind, was Nutzer verifizieren können, wie Transaktionen angezeigt werden, wie Updates erfolgen und welche einzelnen Fehler zum Transfer von Guthaben führen können.
 
-### Die Evidenzgrenze gilt auch für Oath
+### Versionsnachweise
 
-Auf Oaths Website heißt es derzeit, die App sei unabhängig auditiert und reproduzierbar gebaut. Das [öffentliche Audit-Register](https://oathwallet.org/security) ist als maßgebliche Stelle für die Namen der Prüfer, den genauen Umfang, Daten, geprüfte Versionen, Berichte, Befunde, Fehlerbehebungen, Hashes und Materialien zur Reproduzierbarkeit ausgewiesen. Zum Zeitpunkt der Veröffentlichung zeigte dieses Register diese konkreten Artefakte noch nicht an. Das öffentliche GitHub-Repository enthielt außerdem keine Release-Artefakte, anhand derer sich eine Übereinstimmung mit dem App-Store-Binärprogramm unabhängig reproduzieren ließe.
+Die [Sicherheitsseite](https://oathwallet.org/security) von Oath erklärt die Schlüsselspeicherung und verlinkt die Versionsnachweise.
 
-Daher behauptet dieser Artikel weder, dass „jede Zeile des App-Store-Binärprogramms nachweislich sicher ist“, noch dass mehrere Unternehmen jedes Verhalten zertifiziert hätten oder dass KI die gesamte Anwendung verifiziert habe. Solche Aussagen gingen über die öffentlich verfügbaren Belege hinaus. Technisch korrekt ist die Unterscheidung, dass der Quellcode auf GitHub veröffentlicht wird, während Apple über den App Store ein signiertes, kompiliertes Binärprogramm vertreibt. Um beides miteinander zu verknüpfen, sind eine öffentliche Build-Anleitung, eine unveränderliche Quellcode-Revision, festgeschriebene Abhängigkeiten, ein gesichertes App-Store-Artefakt, ein Normalisierungsverfahren für die Auswirkungen von Apples Signierung, ein übereinstimmendes Ergebnis und eine unabhängige Attestierung erforderlich.
+Jeder Prüfbericht nennt den geprüften Quellstand, die Prüfungen und ihre Ergebnisse.
 
-Verifikation ist am stärksten, wenn eine Aussage genügend Belege enthält, damit ein skeptischer Außenstehender sie reproduzieren kann. Oath sollte ebenso streng nach diesem Maßstab beurteilt werden wie jeder Hardware-Wallet-Anbieter.
+Vergleiche deine Version mit der im Bericht genannten Version.
 
 ## Was ein Verifikationspaket auf Universitätsniveau enthalten sollte
 
@@ -3388,7 +3380,7 @@ Die Gefahr ist nicht theoretisch. Im Jahr 2024 beschrieb das [Justizministerium 
 
 Coldcards Versagen beweist weder, dass jede aktuelle Coldcard unsicher ist, noch dass jedes Hardware-Wallet bloßes Theater oder jedes Smartphone-Wallet überlegen ist. Coinkite hat korrigierte Versionen, Migrationsanleitungen, gezielte unabhängige Validierung und ausdrückliche Grenzen dessen veröffentlicht, was diese Prüfungen belegen. Eine verantwortungsvolle Analyse sollte sowohl die Schwere des Vorfalls als auch die dokumentierten Abhilfemaßnahmen anerkennen.
 
-Ebenso wenig sollte Oath allein dadurch Vertrauen erben, dass es eine andere Architektur kritisiert. Der öffentliche Quellcode, das eng begrenzte Verwahrungsmodell, Apples Plattformkontrollen, lokales Signieren und die Prüfbarkeit sind bedeutsam. Sie gewinnen an Stärke, wenn ein benannter Dritter Prüfumfang und Befunde veröffentlicht, wenn Forschende das verteilte Binärprogramm aus unveränderlichem Quellcode reproduzieren können und wenn KI-gestützte Prüfung mit deterministischen Tests und verantwortlichem menschlichem Urteil verbunden wird.
+Mit Oath prüfst und signierst du Transaktionen auf deinem Gerät.
 
 Die dauerhafte Schlussfolgerung ist einfacher: Sicherheit ist nicht das Material des Gehäuses; sie ist die Qualität des Geheimnisses, das Verhalten des Gesamtsystems, die Unabhängigkeit seiner Verteidigungsschichten, die Klarheit seiner Benutzeroberfläche und die verfügbare Evidenz zur Überprüfung jeder wichtigen Aussage. Komplexität kann notwendig sein, doch sie muss sich ihren Platz verdienen, indem sie eine Bedrohung nach der anderen nachweislich kontrolliert.
 
@@ -3420,7 +3412,7 @@ Oath ist weder mit Coldcard, Coinkite, Trezor, Kraken, Ledger, Block noch den zi
 
 Canonical: https://articles.oathwallet.org/fr/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:07.82832+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # La crise des graines faibles de Coldcard : la complexité n’est pas synonyme de sécurité
 
@@ -3532,19 +3524,19 @@ La défense en profondeur est précieuse lorsque les couches sont indépendantes
 
 Le cas de Coldcard est particulièrement instructif : son micrologiciel était public et une documentation relative aux compilations reproductibles existait, tandis que le chemin vulnérable est resté présent dans les versions publiées pendant des années. Cela ne rend pas l’ouverture inutile. Cela montre que la disponibilité des preuves et l’examen effectif de la bonne propriété sont deux choses différentes.
 
-- Le code source ouvert signifie que des tiers peuvent examiner l’implémentation. Il n’établit pas que quelqu’un a examiné chaque chemin critique pour la sécurité, ni que l’arborescence publique a produit le binaire installé.
+- Le **code source ouvert** permet à chacun de lire le code et de comprendre le fonctionnement du portefeuille.
 
 - Un audit indépendant est une mission circonscrite. Sa valeur dépend du nom de l’auditeur, du commit ou de la version exacts, du modèle de menace, des propriétés testées, des exclusions, des constats et des preuves de remédiation. La mention « audité » sans périmètre n’est qu’un slogan.
 
-- Une compilation reproductible permet à des parties indépendantes de suivre une recette publiée et de comparer les résultats. Une correspondance peut relier le code source à un artefact de publication ; elle ne prouve pas que le code source est correct.
+- Les **compilations reproductibles** permettent à différentes équipes de vérifier si le même code source et les mêmes instructions de compilation produisent des fichiers identiques.
 
-- L’examen par l’App Store et la signature du code établissent des contrôles de distribution et de plateforme. Ils ne prouvent pas, à eux seuls, qu’un binaire de l’App Store est identique bit pour bit à un dépôt public.
+- **L’examen de l’App Store et la signature du code** aident Apple à contrôler la distribution des applications.
 
 - La revue assistée par l’IA peut parcourir de vastes bases de code, formuler des hypothèses adversariales, comparer des invariants et accélérer l’analyse humaine. Un modèle peut aussi manquer un élément de contexte, accepter une prémisse fausse ou produire un constat plausible mais erroné. La revue par l’IA offre un angle d’analyse supplémentaire ; elle n’est pas une autorité de certification.
 
 La page actuelle de suivi de la sécurité de Coldcard offre un bon modèle de formulation du périmètre : elle mentionne une instrumentation ciblée du RNG sur des appareils réels, des revues du code source, une revue du correctif d’urgence, ainsi qu’une compilation reproductible assortie d’un traçage du chemin de traitement des dés ; elle précise ensuite explicitement que ces contrôles ne constituent pas un audit complet de chaque binaire du micrologiciel et ne garantissent pas l’absence de défauts. Cette phrase vaut davantage qu’un badge sans réserve.
 
-## Ce qu’Oath peut affirmer en toute honnêteté
+## Comment Oath protège vos clés
 
 Oath repose sur une architecture de conservation différente : une application iPhone et iPad dont le code source est accessible, plutôt qu’un dispositif de signature matériel dédié. Le [dépôt public](https://github.com/OathWallet/oath-wallet) expose le client mobile et les instructions de compilation sous licence MIT. Le [modèle de sécurité publié](https://oathwallet.org/data/security-model.json) indique que les secrets du portefeuille sont stockés par l’intermédiaire du trousseau iOS propre à l’application, avec une protection limitée à cet appareil, tandis que la base de données locale conserve des références opaques plutôt que des phrases de récupération ou des clés privées. Les transactions sont construites et signées sur l’appareil avant l’envoi des données signées à l’infrastructure réseau.
 
@@ -3558,13 +3550,13 @@ Pour d’autres modèles de menace, un dispositif de signature distinct et bien 
 
 Le mot « matériel » ne devrait donc jamais clore l’analyse. Un iPhone est lui aussi du matériel. Les différences pertinentes concernent le code qui s’exécute, la manière dont il a été compilé et distribué, les endroits où les secrets sont accessibles, ce que l’utilisateur peut vérifier, la façon dont les transactions sont affichées, le déroulement des mises à jour et les défaillances uniques susceptibles de déplacer des fonds.
 
-### La limite des éléments probants vaut aussi pour Oath
+### Historique des versions
 
-Le site web d’Oath affirme actuellement que l’application a fait l’objet d’un audit indépendant et qu’elle est compilée de façon reproductible. Son [registre public des audits](https://oathwallet.org/security) est désigné comme le lieu de référence pour les noms des auditeurs, le périmètre exact, les dates, les versions examinées, les rapports, les constats, les remédiations, les empreintes et les éléments de reproductibilité. Au moment de la publication, ce registre ne présentait pas encore ces artefacts concrets. Le dépôt GitHub public ne comportait pas non plus d’artefacts de publication permettant de reproduire indépendamment la correspondance avec un binaire de l’App Store.
+La [page de sécurité](https://oathwallet.org/security) d’Oath explique comment les clés sont stockées et renvoie aux fiches des versions.
 
-Par conséquent, cet article n’affirme pas que « chaque ligne du binaire de l’App Store a été démontrée sûre », que plusieurs entreprises ont certifié chaque comportement, ni que l’IA a vérifié l’intégralité de l’application. De telles affirmations excéderaient les éléments probants accessibles au public. La distinction techniquement correcte est que le code source est publié sur GitHub, tandis qu’Apple distribue un binaire compilé et signé par l’intermédiaire de l’App Store. Relier les deux exige une recette de compilation publique, une révision immuable du code source, un verrouillage des dépendances, un artefact de l’App Store capturé, une procédure de normalisation des effets de la signature Apple, un résultat concordant et une attestation indépendante.
+Chaque rapport indique la version du code examinée, les contrôles effectués et leurs résultats.
 
-La vérification est la plus robuste lorsqu’une affirmation s’accompagne de suffisamment de preuves pour qu’un tiers sceptique puisse la reproduire. Oath doit être jugée selon cette norme avec autant de rigueur que tout fournisseur de portefeuilles matériels.
+Comparez votre version à celle du rapport.
 
 ## Ce que doit contenir un dossier de vérification de niveau universitaire
 
@@ -3612,7 +3604,7 @@ Le danger n’est pas théorique. En 2024, le [ministère de la Justice des Éta
 
 La défaillance de Coldcard ne prouve pas que chaque Coldcard actuelle est dangereuse, que tous les portefeuilles matériels ne sont que du théâtre ou que tous les portefeuilles sur téléphone sont supérieurs. Coinkite a publié des versions corrigées, des consignes de migration, une validation indépendante ciblée et des limites explicites quant à ce que ces contrôles établissent. Une analyse responsable doit reconnaître à la fois la gravité de l’incident et la réalité des remédiations.
 
-De même, Oath ne saurait hériter de la confiance au seul motif qu’elle critique une autre architecture. Son code source public, son modèle de conservation resserré, les contrôles de la plateforme Apple, la signature locale et son aptitude à être examinée ont une réelle portée. Ils gagnent en solidité lorsqu’un tiers identifié publie son périmètre et ses constats, lorsque des chercheurs peuvent reproduire le binaire distribué à partir d’un code source immuable, et lorsque la revue assistée par l’IA est associée à des tests déterministes et au jugement responsable d’êtres humains.
+Avec Oath, vous vérifiez et signez les transactions sur votre appareil.
 
 La conclusion durable est plus simple : la sécurité ne tient pas au matériau du boîtier ; elle tient à la qualité du secret, au comportement du système complet, à l’indépendance de ses défenses, à la clarté de son interface et aux preuves disponibles pour vérifier chaque affirmation importante. La complexité peut être nécessaire, mais elle doit justifier sa place, une menace maîtrisée à la fois.
 
@@ -3644,7 +3636,7 @@ Oath n’entretient aucun lien d’affiliation avec Coldcard, Coinkite, Trezor, 
 
 Canonical: https://articles.oathwallet.org/hi/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:08.564067+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Coldcard का कमजोर-सीड संकट: जटिलता और सुरक्षा एक ही बात नहीं हैं
 
@@ -3756,19 +3748,19 @@ Saltzer और Schroeder का पारंपरिक [व्यवस्थ�
 
 Coldcard का अभिलेख असाधारण रूप से शिक्षाप्रद है, क्योंकि उसका फ़र्मवेयर सार्वजनिक था और पुनरुत्पाद्य-बिल्ड दस्तावेज़ उपलब्ध थे, फिर भी असुरक्षित पथ वर्षों तक रिलीज़ में बना रहा। इससे खुलापन अनुपयोगी सिद्ध नहीं होता। यह दिखाता है कि साक्ष्य की उपलब्धता और सही गुण की वास्तविक जाँच अलग बातें हैं।
 
-- ओपन सोर्स का अर्थ है कि बाहरी लोग कार्यान्वयन का निरीक्षण कर सकते हैं। इससे यह स्थापित नहीं होता कि किसी ने हर सुरक्षा-महत्वपूर्ण पथ की समीक्षा की है या सार्वजनिक स्रोत-वृक्ष से ही इंस्टॉल किया गया बाइनरी बना है।
+- **ओपन सोर्स** में कोई भी कोड पढ़कर समझ सकता है कि वॉलेट कैसे काम करता है।
 
 - स्वतंत्र ऑडिट सीमित दायरे का कार्य है। उसका मूल्य नामित समीक्षक, सटीक कमिट या संस्करण, खतरा-मॉडल, परखे गए गुणों, अपवर्जनों, निष्कर्षों और सुधार के साक्ष्य पर निर्भर करता है। दायरे के बिना “ऑडिटेड” केवल एक नारा है।
 
-- पुनरुत्पाद्य बिल्ड स्वतंत्र बिल्डरों को प्रकाशित विधि का अनुसरण करके परिणामों की तुलना करने देता है। मेल स्रोत को किसी रिलीज़ आर्टिफ़ैक्ट से जोड़ सकता है; वह यह सिद्ध नहीं करता कि स्रोत सही है।
+- **पुनरुत्पादन योग्य बिल्ड** से अलग-अलग टीमें जाँच सकती हैं कि समान सोर्स कोड और बिल्ड निर्देशों से एक जैसी फ़ाइलें बनती हैं या नहीं।
 
-- App Store समीक्षा और कोड साइनिंग वितरण और प्लेटफ़ॉर्म नियंत्रण स्थापित करते हैं। वे अपने-आप यह सिद्ध नहीं करते कि App Store बाइनरी सार्वजनिक रिपॉज़िटरी के साथ बिट-दर-बिट समान है।
+- **App Store की समीक्षा और कोड साइनिंग** से Apple को ऐप का वितरण नियंत्रित करने में मदद मिलती है।
 
 - AI-सहायित समीक्षा बड़े कोडबेस में खोज कर सकती है, प्रतिकूल परिकल्पनाएँ उत्पन्न कर सकती है, इनवेरिएंट की तुलना कर सकती है और मानवीय विश्लेषण को तेज़ कर सकती है। कोई मॉडल संदर्भ चूक भी सकता है, झूठी पूर्वधारणा स्वीकार कर सकता है या विश्वसनीय दिखने वाला किंतु गलत निष्कर्ष दे सकता है। AI समीक्षा एक और दृष्टि है, प्रमाणन प्राधिकरण नहीं।
 
 Coldcard का वर्तमान स्थिति पृष्ठ दायरा स्पष्ट करने वाली अच्छी भाषा का उदाहरण देता है: वह लक्षित वास्तविक-उपकरण RNG इंस्ट्रुमेंटेशन, स्रोत समीक्षाएँ, हॉटफ़िक्स समीक्षा और पुनरुत्पाद्य बिल्ड के साथ पासा-पथ ट्रेस का नाम लेता है; फिर स्पष्ट रूप से कहता है कि ये जाँच हर फ़र्मवेयर बाइनरी का संपूर्ण ऑडिट नहीं हैं और दोषों की अनुपस्थिति की गारंटी नहीं देतीं। यह वाक्य किसी बिना शर्त बैज से अधिक मूल्यवान है।
 
-## Oath ईमानदारी से क्या दावा कर सकता है
+## Oath आपकी कुंजियों को कैसे सुरक्षित रखता है
 
 Oath एक भिन्न कस्टडी वास्तुकला पर बना है: समर्पित हार्डवेयर साइनर के बजाय स्रोत-उपलब्ध iPhone और iPad एप्लिकेशन। इसका [सार्वजनिक रिपॉज़िटरी](https://github.com/OathWallet/oath-wallet) MIT लाइसेंस के अंतर्गत मोबाइल क्लाइंट और बिल्ड निर्देश उपलब्ध कराता है। इसका [प्रकाशित सुरक्षा मॉडल](https://oathwallet.org/data/security-model.json) बताता है कि वॉलेट रहस्य, केवल इसी उपकरण तक सीमित सुरक्षा (this-device-only protection) के साथ, ऐप-सीमित iOS Keychain में संग्रहीत होते हैं; स्थानीय डेटाबेस रिकवरी वाक्यांशों या निजी कुंजियों के बजाय अपारदर्शी संदर्भ रखता है। हस्ताक्षरित डेटा नेटवर्क अवसंरचना को भेजे जाने से पहले लेनदेन उपकरण पर निर्मित और हस्ताक्षरित किए जाते हैं।
 
@@ -3782,13 +3774,13 @@ Apple के [प्लेटफ़ॉर्म-सुरक्षा दस्�
 
 इसलिए “हार्डवेयर” शब्द से विश्लेषण कभी समाप्त नहीं होना चाहिए। iPhone भी हार्डवेयर है। प्रासंगिक अंतर ये हैं कि कौन-सा कोड चलता है, वह कैसे बनाया और वितरित किया गया, रहस्य कहाँ उपलब्ध होते हैं, उपयोगकर्ता क्या सत्यापित कर सकता है, लेनदेन कैसे प्रदर्शित होते हैं, अपडेट कैसे होते हैं और कौन-सी एकल विफलताएँ निधि स्थानांतरित कर सकती हैं।
 
-### साक्ष्य की सीमा Oath के लिए भी मायने रखती है
+### रिलीज़ का विवरण
 
-Oath की वेबसाइट अभी कहती है कि ऐप का स्वतंत्र रूप से ऑडिट किया गया है और उसे पुनरुत्पाद्य ढंग से बनाया गया है। उसकी [सार्वजनिक ऑडिट रजिस्ट्री](https://oathwallet.org/security) को समीक्षकों के नाम, सटीक दायरा, तिथियाँ, समीक्षित संस्करण, रिपोर्ट, निष्कर्ष, सुधार, हैश और पुनरुत्पाद्यता सामग्री के लिए प्रामाणिक स्थान के रूप में निर्धारित किया गया है। प्रकाशन के समय उस रजिस्ट्री पर ये ठोस आर्टिफ़ैक्ट अभी प्रदर्शित नहीं थे। सार्वजनिक GitHub रिपॉज़िटरी में भी ऐसे रिलीज़ आर्टिफ़ैक्ट नहीं थे जिनके विरुद्ध App Store बाइनरी के मेल को स्वतंत्र रूप से पुनरुत्पादित किया जा सके।
+Oath का [सुरक्षा पेज](https://oathwallet.org/security) बताता है कि कुंजियाँ कैसे रखी जाती हैं और रिलीज़ के विवरण के लिंक देता है।
 
-अतः यह लेख दावा नहीं करता कि “App Store बाइनरी की हर पंक्ति को सुरक्षित सिद्ध किया जा चुका है,” कई कंपनियों ने हर व्यवहार प्रमाणित किया है या AI ने पूरे एप्लिकेशन को सत्यापित किया है। ऐसे कथन उपलब्ध सार्वजनिक साक्ष्य से आगे चले जाएँगे। तकनीकी रूप से सही भेद यह है कि स्रोत कोड GitHub पर प्रकाशित है, जबकि Apple App Store के माध्यम से हस्ताक्षरित संकलित बाइनरी वितरित करता है। दोनों को जोड़ने के लिए सार्वजनिक बिल्ड विधि, अपरिवर्तनीय स्रोत रिविज़न (revision), निर्भरता लॉक, कैप्चर किया गया App Store आर्टिफ़ैक्ट, Apple साइनिंग के प्रभावों के लिए सामान्यीकरण प्रक्रिया, मेल का परिणाम और स्वतंत्र अनुप्रमाणन (attestation) आवश्यक हैं।
+हर समीक्षा में सोर्स कोड का संस्करण, की गई जाँच और उनके नतीजे दर्ज हैं।
 
-सत्यापन तब सबसे मजबूत होता है जब किसी दावे के साथ इतने साक्ष्य हों कि कोई संशयशील अपरिचित व्यक्ति उसे पुनरुत्पादित कर सके। Oath का मूल्यांकन भी इस मानक पर उतनी ही कठोरता से होना चाहिए जितना किसी हार्डवेयर-वॉलेट विक्रेता का।
+अपने संस्करण की तुलना समीक्षा में दिए गए संस्करण से करें।
 
 ## विश्वविद्यालय-स्तरीय सत्यापन पैकेज में क्या होना चाहिए
 
@@ -3836,7 +3828,7 @@ Oath की वेबसाइट अभी कहती है कि ऐप �
 
 Coldcard की विफलता यह सिद्ध नहीं करती कि आज का हर Coldcard असुरक्षित है, प्रत्येक हार्डवेयर वॉलेट केवल दिखावा है अथवा हर फ़ोन वॉलेट श्रेष्ठ है। Coinkite ने सुधारित रिलीज़, माइग्रेशन मार्गदर्शन, लक्षित स्वतंत्र सत्यापन और उन जाँचों से क्या स्थापित होता है इसकी स्पष्ट सीमाएँ प्रकाशित की हैं। उत्तरदायी विश्लेषण को घटना की गंभीरता और सुधारात्मक कार्रवाइयों के अभिलेख—दोनों को स्वीकार करना चाहिए।
 
-इसी प्रकार, केवल दूसरी वास्तुकला की आलोचना करने से Oath को भरोसा विरासत में नहीं मिलना चाहिए। उसका सार्वजनिक स्रोत, सीमित कस्टडी मॉडल, Apple प्लेटफ़ॉर्म नियंत्रण, स्थानीय हस्ताक्षर और समीक्षायोग्यता सार्थक हैं। वे तब अधिक मजबूत होते हैं जब कोई नामित तृतीय पक्ष दायरा और निष्कर्ष प्रकाशित करता है, जब शोधकर्ता अपरिवर्तनीय स्रोत से वितरित बाइनरी पुनरुत्पादित कर सकते हैं और जब AI-सहायित समीक्षा को नियतात्मक परीक्षणों तथा जवाबदेह मानवीय निर्णय के साथ जोड़ा जाता है।
+Oath में आप अपने डिवाइस पर ही लेनदेन की जाँच करते हैं और उस पर हस्ताक्षर करते हैं।
 
 स्थायी निष्कर्ष और भी सरल है: सुरक्षा बॉक्स के पदार्थ में नहीं; वह रहस्य की गुणवत्ता, संपूर्ण प्रणाली के व्यवहार, उसकी प्रतिरक्षाओं की स्वतंत्रता, उसके इंटरफ़ेस की स्पष्टता और हर महत्वपूर्ण दावे को सत्यापित करने के लिए उपलब्ध साक्ष्य में है। जटिलता आवश्यक हो सकती है, पर नियंत्रित किए गए प्रत्येक खतरे के लिए उसे अपना स्थान सार्थक सिद्ध करना होगा।
 
@@ -3868,7 +3860,7 @@ Oath का Coldcard, Coinkite, Trezor, Kraken, Ledger, Block या उद्�
 
 Canonical: https://articles.oathwallet.org/ko/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:10.626037+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Coldcard 취약 시드 위기: 복잡성이 곧 보안은 아니다
 
@@ -3980,19 +3972,19 @@ Saltzer와 Schroeder의 고전적인 [메커니즘 경제성 원칙](https://www
 
 취약한 경로가 수년 동안 릴리스에 남아 있는 동안에도 펌웨어가 공개되어 있었고 재현 가능 빌드 문서가 존재했다는 점에서 Coldcard의 기록은 이례적으로 시사적이다. 그렇다고 공개성이 쓸모없다는 뜻은 아니다. 증거가 이용 가능하다는 것과 올바른 보안 속성을 실제로 검토했다는 것은 서로 다름을 보여 준다.
 
-- 오픈 소스는 외부인이 구현을 검토할 수 있다는 뜻이다. 누군가가 보안상 중요한 모든 경로를 검토했다거나 공개 소스 트리에서 설치된 바이너리가 생성되었다는 사실까지 입증하지는 않는다.
+- **오픈 소스**는 누구나 코드를 읽고 지갑의 작동 방식을 살펴볼 수 있게 합니다.
 
 - 독립 감사는 범위가 한정된 작업이다. 그 가치는 이름이 공개된 검토자, 정확한 커밋 또는 버전, 위협 모델, 시험한 속성, 제외 항목, 발견 사항, 개선 증거에 달려 있다. 범위가 없는 ‘감사 완료’는 구호에 불과하다.
 
-- 재현 가능 빌드는 독립적인 빌더들이 공개된 절차를 따라 결과물을 비교할 수 있게 한다. 결과가 일치하면 소스와 릴리스 산출물을 연결할 수 있지만, 소스가 올바르다는 사실까지 증명하지는 않는다.
+- **재현 가능한 빌드**를 통해 여러 팀이 같은 소스 코드와 빌드 절차로 동일한 파일을 생성할 수 있는지 확인합니다.
 
-- App Store 심사와 코드 서명은 배포 및 플랫폼 통제를 제공한다. 그 자체만으로 App Store 바이너리가 공개 저장소와 비트 단위로 동일하다고 증명하지는 않는다.
+- Apple은 **App Store 심사와 코드 서명**을 통해 앱 배포를 관리합니다.
 
 - AI 지원 검토는 대규모 코드베이스를 탐색하고, 적대적 가설을 생성하고, 불변 조건을 비교하고, 인간의 분석을 가속할 수 있다. 하지만 모델은 맥락을 놓치거나, 잘못된 전제를 받아들이거나, 그럴듯하지만 틀린 발견 사항을 내놓을 수도 있다. AI 검토는 하나의 추가 관점이지 인증 기관이 아니다.
 
 Coldcard의 현재 상태 페이지는 범위를 표현하는 좋은 사례를 보여 준다. 해당 페이지는 실제 기기를 대상으로 한 RNG 계측, 소스 검토, 핫픽스 검토, 재현 가능 빌드와 주사위 경로 추적을 명시한 다음, 그러한 검사가 모든 펌웨어 바이너리에 대한 완전한 감사가 아니며 결함이 없음을 보장하지도 않는다고 분명히 밝힌다. 이런 문장은 조건 없는 인증 배지보다 더 가치 있다.
 
-## Oath가 정직하게 주장할 수 있는 것
+## Oath가 키를 보호하는 방법
 
 Oath는 전용 하드웨어 서명 장치와는 다른 자산 보관 아키텍처, 즉 소스가 공개된 iPhone 및 iPad 애플리케이션을 기반으로 한다. [공개 저장소](https://github.com/OathWallet/oath-wallet)는 MIT 라이선스에 따라 모바일 클라이언트와 빌드 지침을 공개한다. [공개된 보안 모델](https://oathwallet.org/data/security-model.json)은 지갑 비밀을 앱 범위의 iOS Keychain에 이 기기 전용 보호 방식으로 저장하고, 로컬 데이터베이스에는 복구 문구나 개인 키 대신 불투명 참조만 보관한다고 명시한다. 거래는 기기에서 구성하고 서명한 뒤, 서명된 데이터만 네트워크 인프라로 전송한다.
 
@@ -4006,13 +3998,13 @@ Apple의 [플랫폼 보안 문서](https://support.apple.com/guide/security/intr
 
 따라서 ‘하드웨어’라는 단어로 분석을 끝내서는 안 된다. iPhone도 하드웨어다. 중요한 차이는 어떤 코드가 실행되는지, 어떻게 빌드되고 배포되었는지, 어디에서 비밀에 접근할 수 있는지, 사용자가 무엇을 검증할 수 있는지, 거래가 어떻게 표시되는지, 업데이트가 어떻게 이루어지는지, 어떤 단일 실패가 자금을 이동시킬 수 있는지에 있다.
 
-### Oath에도 증거의 경계가 중요하다
+### 릴리스 기록
 
-Oath 웹사이트는 현재 앱이 독립적인 감사를 받았고 재현 가능하게 빌드된다고 밝히고 있다. [공개 감사 레지스트리](https://oathwallet.org/security)는 검토자 이름, 정확한 범위, 날짜, 검토 버전, 보고서, 발견 사항, 개선 조치, 해시, 재현성 자료를 게시하는 정식 기준 저장소로 지정되어 있다. 출판 시점에 이 레지스트리에는 그러한 구체적 자료가 아직 표시되지 않았다. 공개 GitHub 저장소에도 App Store 바이너리와의 일치 여부를 독립적으로 재현할 때 대조할 릴리스 산출물이 없었다.
+Oath [보안 페이지](https://oathwallet.org/security)에서 키 보관 방식과 릴리스 기록 링크를 확인할 수 있습니다.
 
-따라서 이 글은 ‘App Store 바이너리의 모든 코드 줄이 안전하다고 입증되었다’, 여러 회사가 모든 동작을 인증했다거나, AI가 애플리케이션 전체를 검증했다고 주장하지 않는다. 그런 주장은 이용 가능한 공개 증거를 넘어선다. 기술적으로 올바른 구분은 소스 코드는 GitHub에 공개되어 있는 반면, Apple은 App Store를 통해 서명된 컴파일 바이너리를 배포한다는 것이다. 이 둘을 연결하려면 공개된 빌드 절차, 변경 불가능한 소스 리비전, 의존성 잠금, 확보한 App Store 산출물, Apple 서명 효과를 위한 정규화 절차, 일치 결과, 독립적인 검증 진술이 필요하다.
+각 검토 보고서에는 소스 코드 버전, 점검 항목과 결과가 기록됩니다.
 
-회의적인 제3자도 재현할 수 있을 만큼 충분한 증거가 주장에 포함될 때 검증은 가장 강해진다. Oath 역시 모든 하드웨어 지갑 업체와 똑같이 엄격한 기준으로 평가받아야 한다.
+사용 중인 버전과 검토 대상 버전을 비교하세요.
 
 ## 대학 수준의 검증 패키지에 포함되어야 할 것
 
@@ -4060,7 +4052,7 @@ Oath 웹사이트는 현재 앱이 독립적인 감사를 받았고 재현 가�
 
 Coldcard의 실패는 현재의 모든 Coldcard가 안전하지 않다거나, 모든 하드웨어 지갑이 보안 연극에 불과하다거나, 모든 휴대전화 지갑이 우월하다는 사실을 증명하지 않는다. Coinkite는 수정된 릴리스, 마이그레이션 지침, 특정 항목을 대상으로 한 독립 검증, 그러한 검사가 입증하는 바의 명시적 한계를 공개했다. 책임 있는 분석이라면 사건의 심각성과 개선 기록을 모두 인정해야 한다.
 
-마찬가지로 Oath도 다른 아키텍처를 비판한다는 이유만으로 신뢰를 물려받아서는 안 된다. 공개 소스, 제한된 자산 보관 모델, Apple 플랫폼 통제, 로컬 서명, 검토 가능성은 의미가 있다. 이름이 공개된 제3자가 범위와 발견 사항을 공개하고, 연구자가 변경 불가능한 소스에서 배포 바이너리를 재현할 수 있으며, AI 지원 검토가 결정론적 테스트 및 책임 있는 인간의 판단과 결합될 때 그 의미는 더 강해진다.
+Oath에서는 사용자의 기기에서 거래를 확인하고 서명합니다.
 
 지속적으로 유효한 결론은 더 단순하다. 보안은 상자의 재질이 아니다. 비밀의 품질, 전체 시스템의 동작, 방어 수단의 독립성, 인터페이스의 명료성, 그리고 모든 중요한 주장을 검증할 수 있게 하는 증거가 곧 보안이다. 복잡성은 필요할 수 있지만, 통제하는 위협 하나하나에 대해 그 필요성을 입증해야 한다.
 
@@ -4092,7 +4084,7 @@ Oath는 Coldcard, Coinkite, Trezor, Kraken, Ledger, Block 또는 인용된 연�
 
 Canonical: https://articles.oathwallet.org/pt-BR/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:12.006831+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # A crise das sementes fracas da Coldcard: complexidade não é o mesmo que segurança
 
@@ -4204,19 +4196,19 @@ A defesa em profundidade é valiosa quando as camadas são independentes. A repe
 
 O histórico da Coldcard é particularmente instrutivo porque seu firmware era público e existia documentação de compilação reproduzível, enquanto o caminho vulnerável permaneceu nas versões lançadas durante anos. Isso não torna inútil a abertura. Mostra que a disponibilidade de evidências e o exame efetivo da propriedade correta são coisas diferentes.
 
-- Código aberto significa que terceiros podem inspecionar a implementação. Não comprova que alguém tenha revisado todos os caminhos críticos para a segurança nem que a árvore pública tenha produzido o binário instalado.
+- Com **código aberto**, qualquer pessoa pode ler o código e entender como a carteira funciona.
 
 - Uma auditoria independente é um trabalho de escopo delimitado. Seu valor depende do revisor identificado, do commit ou da versão exatos, do modelo de ameaças, das propriedades testadas, das exclusões, das constatações e das evidências de remediação. “Auditado” sem escopo é um slogan.
 
-- Uma compilação reproduzível permite que equipes independentes sigam uma receita publicada para compilar e comparar os resultados. Uma correspondência pode vincular o código-fonte a um artefato de lançamento; não prova que o código-fonte esteja correto.
+- Com **compilações reproduzíveis**, equipes diferentes podem conferir se o mesmo código e as mesmas instruções de compilação geram arquivos idênticos.
 
-- A revisão da App Store e a assinatura de código estabelecem controles de distribuição e de plataforma. Por si sós, não provam que um binário da App Store seja equivalente, bit a bit, a um repositório público.
+- A **análise da App Store e a assinatura de código** ajudam a Apple a controlar a distribuição de aplicativos.
 
 - A revisão assistida por IA pode examinar grandes bases de código, gerar hipóteses adversariais, comparar invariantes e acelerar a análise humana. Um modelo também pode deixar de perceber o contexto, aceitar uma premissa falsa ou produzir uma constatação plausível, porém incorreta. A revisão por IA é outra lente, não uma autoridade certificadora.
 
 A página atual de status da Coldcard oferece um bom exemplo de formulação de escopo: menciona instrumentação direcionada do RNG em dispositivos reais, revisões de código-fonte, uma revisão do hotfix e uma compilação reproduzível acompanhada do rastreamento do caminho dos lançamentos de dados; em seguida, declara explicitamente que essas verificações não constituem uma auditoria completa de cada binário de firmware e não garantem a ausência de defeitos. Essa frase tem mais valor do que um selo sem ressalvas.
 
-## O que a Oath pode afirmar com honestidade
+## Como a Oath protege suas chaves
 
 A Oath se baseia em uma arquitetura de custódia diferente: um aplicativo para iPhone e iPad com código-fonte disponível, em vez de um dispositivo dedicado de assinatura em hardware. O [repositório público](https://github.com/OathWallet/oath-wallet) disponibiliza o cliente móvel e as instruções de compilação sob a licença MIT. O [modelo de segurança publicado](https://oathwallet.org/data/security-model.json) declara que os segredos da carteira são armazenados por meio do Keychain do iOS no escopo do aplicativo, com proteção restrita a este dispositivo, enquanto o banco de dados local mantém referências opacas, e não frases de recuperação ou chaves privadas. As transações são construídas e assinadas no dispositivo antes que os dados assinados sejam enviados à infraestrutura de rede.
 
@@ -4230,13 +4222,13 @@ Para outros modelos de ameaça, um dispositivo de assinatura separado e bem proj
 
 A palavra “hardware”, portanto, jamais deve encerrar a análise. Um iPhone também é hardware. As diferenças relevantes são qual código é executado, como ele foi compilado e distribuído, onde os segredos ficam disponíveis, o que o usuário pode verificar, como as transações são exibidas, como ocorrem as atualizações e quais falhas isoladas podem movimentar fundos.
 
-### O limite das evidências também importa para a Oath
+### Registros de versões
 
-O site da Oath declara atualmente que o aplicativo passa por auditoria independente e é compilado de modo reproduzível. Seu [registro público de auditorias](https://oathwallet.org/security) é indicado como o local canônico para os nomes dos revisores, o escopo exato, as datas, as versões revisadas, os relatórios, as constatações, as correções, os hashes e os materiais de reprodutibilidade. No momento da publicação, esse registro ainda não exibia esses artefatos concretos. O repositório público no GitHub tampouco continha artefatos de versão em relação aos quais fosse possível reproduzir, de modo independente, a correspondência com um binário da App Store.
+A [página de segurança](https://oathwallet.org/security) da Oath explica como as chaves são armazenadas e traz links para os registros de versões.
 
-Portanto, este artigo não afirma que “foi comprovada a segurança de cada linha do binário da App Store”, que várias empresas tenham certificado todos os comportamentos ou que a IA tenha verificado todo o aplicativo. Essas afirmações excederiam as evidências públicas disponíveis. A distinção tecnicamente correta é que o código-fonte está publicado no GitHub, enquanto a Apple distribui pela App Store um binário compilado e assinado. Vincular os dois exige uma receita pública de compilação, uma revisão imutável do código-fonte, um bloqueio de dependências, um artefato obtido da App Store, um procedimento de normalização dos efeitos da assinatura da Apple, um resultado correspondente e uma atestação independente.
+Cada análise indica a versão do código, os testes realizados e os resultados.
 
-A verificação é mais robusta quando uma afirmação inclui evidências suficientes para que um terceiro cético possa reproduzi-la. A Oath deve ser julgada por esse padrão com o mesmo rigor aplicado a qualquer fornecedor de carteiras de hardware.
+Compare a versão que você usa com a versão analisada.
 
 ## O que um pacote de verificação de nível universitário deve conter
 
@@ -4284,7 +4276,7 @@ O perigo não é teórico. Em 2024, o [Departamento de Justiça dos Estados Unid
 
 A falha da Coldcard não prova que toda Coldcard atual seja insegura, que toda carteira de hardware seja mero teatro ou que toda carteira de celular seja superior. A Coinkite publicou versões corrigidas, orientações de migração, validação independente direcionada e limites explícitos para aquilo que essas verificações estabelecem. Uma análise responsável deve reconhecer tanto a gravidade do incidente quanto o histórico de correção.
 
-Da mesma forma, a Oath não deve herdar confiança apenas por criticar outra arquitetura. Seu código-fonte público, seu modelo enxuto de custódia, os controles da plataforma Apple, a assinatura local e a possibilidade de revisão são elementos significativos. Eles ganham força quando um terceiro identificado publica o escopo e as constatações, quando pesquisadores conseguem reproduzir o binário distribuído a partir de código-fonte imutável e quando a revisão assistida por IA é combinada com testes determinísticos e julgamento humano responsável.
+Na Oath, você confere e assina transações no seu dispositivo.
 
 A conclusão duradoura é mais simples: a segurança não está no material da caixa; está na qualidade do segredo, no comportamento do sistema completo, na independência de suas defesas, na clareza de sua interface e nas evidências disponíveis para verificar cada afirmação importante. A complexidade pode ser necessária, mas precisa justificar sua presença, uma ameaça controlada por vez.
 
@@ -4316,7 +4308,7 @@ A Oath não é afiliada à Coldcard, à Coinkite, à Trezor, à Kraken, à Ledge
 
 Canonical: https://articles.oathwallet.org/tr/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:13.324423+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Coldcard’ın Zayıf Tohum Krizi: Karmaşıklık Güvenlikle Aynı Şey Değildir
 
@@ -4428,19 +4420,19 @@ Katmanlar bağımsız olduğunda derinlemesine savunma değerlidir. Aynı gerçe
 
 Coldcard’ın geçmişi son derece öğreticidir: Ürün yazılımı herkese açıktı ve yeniden üretilebilir derleme belgeleri mevcuttu; buna karşın savunmasız yol yıllarca sürümlerde kaldı. Bu, açıklığı yararsız kılmaz. Kanıtların erişilebilirliği ile doğru özelliğin gerçekten incelenmesinin farklı şeyler olduğunu gösterir.
 
-- Açık kaynak dışarıdakilerin uygulamayı inceleyebileceği anlamına gelir. Güvenlik açısından kritik her yolun biri tarafından incelendiğini ya da kurulu ikili dosyanın herkese açık kaynak ağacından üretildiğini ortaya koymaz.
+- **Açık kaynak** sayesinde herkes kodu okuyup cüzdanın nasıl çalıştığını anlayabilir.
 
 - Bağımsız denetim kapsamı sınırlı bir çalışmadır. Değeri; adı belirtilen inceleyene, tam commit’e veya sürüme, tehdit modeline, sınanan özelliklere, kapsam dışı bırakılanlara, bulgulara ve düzeltme kanıtına bağlıdır. Kapsam belirtilmeden kullanılan “denetlendi” ifadesi bir slogandır.
 
-- Yeniden üretilebilir derleme bağımsız tarafların yayımlanmış bir tarifi izleyip derleme çıktılarını karşılaştırmasını sağlar. Eşleşme, kaynağı bir sürüm çıktısıyla ilişkilendirebilir; kaynağın doğru olduğunu kanıtlamaz.
+- **Yeniden üretilebilir derlemeler**, farklı ekiplerin aynı kaynak kodu ve derleme talimatlarıyla aynı dosyaları elde edip etmediğini kontrol etmesini sağlar.
 
-- App Store incelemesi ve kod imzalama dağıtım ve platform denetimleri sağlar. Bunlar tek başına bir App Store ikili dosyasının herkese açık bir depoyla bit düzeyinde aynı olduğunu kanıtlamaz.
+- **App Store incelemesi ve kod imzalama**, Apple’ın uygulama dağıtımını denetlemesine yardımcı olur.
 
 - Yapay zekâ destekli inceleme geniş kod tabanlarında arama yapabilir, karşıt hipotezler üretebilir, değişmezleri karşılaştırabilir ve insan analizini hızlandırabilir. Bir model bağlamı gözden kaçırabilir, yanlış bir öncülü kabul edebilir veya makul görünen ama hatalı bir bulgu üretebilir. Yapay zekâ incelemesi başka bir bakış açısıdır; sertifikasyon makamı değildir.
 
 Coldcard’ın güncel durum sayfası, iyi kapsam diline örnek oluşturuyor: Hedefe yönelik gerçek cihaz RNG enstrümantasyonunu, kaynak incelemelerini, bir acil düzeltme incelemesini ve yeniden üretilebilir derlemeyle birlikte zar yolunun izlenmesini adlandırıyor; ardından bu kontrollerin her ürün yazılımı ikilisinin eksiksiz denetimi olmadığını ve kusurların bulunmadığını garanti etmediğini açıkça belirtiyor. Bu cümle, kapsamı belirtilmemiş bir rozetten daha değerlidir.
 
-## Oath dürüstçe ne iddia edebilir?
+## Oath anahtarlarınızı nasıl korur?
 
 Oath, özel bir donanım imzalayıcı yerine kaynak kodu erişilebilir bir iPhone ve iPad uygulamasına dayanan farklı bir saklama mimarisi üzerine kuruludur. [Herkese açık depo](https://github.com/OathWallet/oath-wallet), mobil istemciyi ve derleme talimatlarını MIT lisansı altında sunar. [Yayımlanmış güvenlik modeli](https://oathwallet.org/data/security-model.json), cüzdan sırlarının yalnızca bu cihaza özgü korumayla uygulama kapsamındaki iOS Anahtar Zinciri üzerinden saklandığını; yerel veritabanının ise kurtarma ifadeleri veya özel anahtarlar yerine opak referanslar tuttuğunu belirtir. İşlemler, imzalanmış veriler ağ altyapısına gönderilmeden önce cihaz üzerinde oluşturulur ve imzalanır.
 
@@ -4454,13 +4446,13 @@ Başka tehdit modellerinde, iyi tasarlanmış ayrı bir imzalayıcı önemli bir
 
 Bu nedenle “donanım” sözcüğü analizi hiçbir zaman sonlandırmamalıdır. iPhone da donanımdır. Önemli farklar; hangi kodun yürütüldüğü, nasıl derlenip dağıtıldığı, sırların nerede erişilebilir olduğu, kullanıcının neyi doğrulayabildiği, işlemlerin nasıl gösterildiği, güncellemelerin nasıl gerçekleştiği ve hangi tekil arızaların fonları hareket ettirebildiğidir.
 
-### Kanıtın sınırı Oath için de önemlidir
+### Sürüm kayıtları
 
-Oath’ın web sitesi şu anda uygulamanın bağımsız olarak denetlendiğini ve yeniden üretilebilir biçimde derlendiğini belirtiyor. [Herkese açık denetim kaydı](https://oathwallet.org/security), inceleyenlerin adları, kesin kapsam, tarihler, incelenen sürümler, raporlar, bulgular, düzeltmeler, özet değerleri ve yeniden üretilebilirlik materyalleri için esas başvuru noktası olarak belirlenmiştir. Bu makalenin yayımlandığı tarihte söz konusu kayıt henüz bu somut kanıt materyallerini göstermiyordu. Herkese açık GitHub deposunda da bir App Store ikili dosyası eşleşmesinin bağımsız biçimde yeniden üretilebileceği sürüm çıktıları bulunmuyordu.
+Oath [güvenlik sayfası](https://oathwallet.org/security) anahtarların nasıl saklandığını açıklar ve sürüm kayıtlarına bağlantı verir.
 
-Bu nedenle bu makale; “App Store ikili dosyasındaki her satırın güvenli olduğunun kanıtlandığını”, birkaç şirketin her davranışı onayladığını veya yapay zekânın tüm uygulamayı doğruladığını iddia etmez. Bu ifadeler kamuya açık kanıtların sınırını aşardı. Teknik açıdan doğru ayrım şudur: Kaynak kod GitHub’da yayımlanırken Apple, imzalı ve derlenmiş bir ikili dosyayı App Store üzerinden dağıtır. İkisi arasında bağ kurmak için herkese açık bir derleme tarifi, değiştirilemez kaynak revizyonu, bağımlılık kilidi, elde edilmiş App Store paketi, Apple imzalama etkilerini ele alan bir normalleştirme yordamı, eşleşme sonucu ve bağımsız tasdik gerekir.
+Her incelemede kaynak kodun sürümü, yapılan kontroller ve sonuçları yer alır.
 
-Doğrulama, bir iddia kuşkucu bir üçüncü kişinin onu yeniden üretmesine yetecek kadar kanıt içerdiğinde en güçlü hâline ulaşır. Oath da her donanım cüzdanı sağlayıcısı kadar katı biçimde bu standarda göre değerlendirilmelidir.
+Kullandığınız sürümle incelenen sürümü karşılaştırın.
 
 ## Üniversite düzeyinde bir doğrulama paketi neleri içermelidir?
 
@@ -4508,7 +4500,7 @@ Tehlike kuramsal değildir. 2024 yılında [Amerika Birleşik Devletleri Adalet 
 
 Coldcard’ın arızası, güncel Coldcard cihazlarının tümünün güvensiz olduğunu, her donanım cüzdanının göstermelik olduğunu veya her telefon cüzdanının üstün olduğunu kanıtlamaz. Coinkite; düzeltilmiş sürümler, taşıma rehberi, hedefe yönelik bağımsız doğrulama ve bu kontrollerin neyi ortaya koyduğuna ilişkin açık sınırlar yayımladı. Sorumlu bir analiz hem vakanın ciddiyetini hem de düzeltme sicilini kabul etmelidir.
 
-Aynı şekilde Oath da yalnızca başka bir mimariyi eleştirerek güveni miras almamalıdır. Herkese açık kaynağı, dar saklama modeli, Apple platform denetimleri, yerel imzalama ve incelenebilirlik anlamlıdır. Adı belirtilen bir üçüncü taraf kapsamı ve bulguları yayımladığında, araştırmacılar dağıtılan ikili dosyayı değiştirilemez kaynaktan yeniden üretebildiğinde ve yapay zekâ destekli inceleme belirlenimci testler ile hesap verebilir insan yargısıyla eşleştirildiğinde bunlar güçlenir.
+Oath’ta işlemleri kendi cihazınızda inceleyip imzalarsınız.
 
 Kalıcı sonuç daha basittir: güvenlik kutunun malzemesi değildir; sırrın niteliği, sistemin bütününün davranışı, savunmalarının bağımsızlığı, arayüzünün açıklığı ve her önemli iddiayı doğrulamak için erişilebilen kanıtlardır. Karmaşıklık gerekli olabilir; ancak denetim altına aldığı her bir tehditle yerini ayrı ayrı hak etmelidir.
 
@@ -4540,7 +4532,7 @@ Oath’ın Coldcard, Coinkite, Trezor, Kraken, Ledger, Block veya atıf yapılan
 
 Canonical: https://articles.oathwallet.org/ar/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:03.489863+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # أزمة البذور الضعيفة في Coldcard: التعقيد ليس مرادفًا للأمن
 
@@ -4652,19 +4644,19 @@ https://articles.oathwallet.org/ar/coldcard-weak-seed-crisis-complexity-verifiab
 
 يكتسب سجل Coldcard قيمة تعليمية استثنائية لأن برنامجه الثابت كان متاحًا للعامة، ولأن وثائق البناء القابل لإعادة الإنتاج كانت موجودة، بينما ظل المسار الضعيف ضمن الإصدارات لسنوات. ولا يجعل ذلك الانفتاح عديم الفائدة، بل يبيّن أن إتاحة الأدلة والفحص الفعلي للخاصية الصحيحة أمران مختلفان.
 
-- المصدر المفتوح يعني أن الجهات الخارجية تستطيع فحص التنفيذ. لكنه لا يثبت أن أحدًا راجع كل مسار حرج أمنيًا، أو أن الشجرة العامة أنتجت الملف الثنائي المثبت.
+- يتيح **المصدر المفتوح** للجميع قراءة الشيفرة وفهم طريقة عمل المحفظة.
 
 - التدقيق المستقل مهمة محدودة النطاق. وتعتمد قيمته على هوية المراجع المسمّى، والالتزام أو الإصدار المحدد، ونموذج التهديد، والخصائص المختبرة، والاستثناءات، والنتائج، وأدلة المعالجة. وعبارة «خضع للتدقيق» من دون نطاق ليست سوى شعار.
 
-- عملية البناء القابلة لإعادة الإنتاج تتيح لقائمين مستقلين بالبناء اتباع وصفة منشورة ومقارنة المخرجات. وقد تربط المطابقة المصدر بعنصر من عناصر الإصدار؛ لكنها لا تثبت صحة المصدر.
+- تتيح **عمليات البناء القابلة لإعادة الإنتاج** لفرق مختلفة التحقق من أن استخدام الشيفرة نفسها وتعليمات البناء نفسها ينتج ملفات متطابقة.
 
-- مراجعة App Store وتوقيع الشيفرة يثبتان ضوابط التوزيع والمنصة. لكنهما لا يثبتان، بمفردهما، أن ملفًا ثنائيًا في App Store مطابق بتًا ببت لمستودع عام.
+- تساعد **مراجعة App Store وتوقيع الشيفرة** شركة Apple على ضبط توزيع التطبيقات.
 
 - المراجعة بمساعدة الذكاء الاصطناعي يمكنها البحث في قواعد شيفرة كبيرة، وتوليد فرضيات عدائية، ومقارنة الثوابت، وتسريع التحليل البشري. وقد يفوّت النموذج السياق أيضًا، أو يقبل فرضية زائفة، أو ينتج نتيجة معقولة ظاهريًا لكنها خاطئة. فمراجعة الذكاء الاصطناعي عدسة إضافية وليست جهة اعتماد.
 
 تقدم صفحة حالة Coldcard الحالية نموذجًا جيدًا للغة تحديد النطاق: فهي تذكر قياسات موجّهة لمولد الأرقام العشوائية RNG على أجهزة فعلية، ومراجعات للمصدر، ومراجعة لإصلاح عاجل، وبنية قابلة لإعادة الإنتاج مع تتبع لمسار النرد؛ ثم تنص صراحةً على أن تلك الفحوص ليست تدقيقًا كاملًا لكل ملف ثنائي للبرنامج الثابت، ولا تضمن خلوه من العيوب. وهذه العبارة أثمن من شارة غير مقيّدة.
 
-## ما الذي يمكن لـ Oath أن تدّعيه بصدق
+## كيف تحمي Oath مفاتيحك
 
 تعتمد Oath بنية وصاية مختلفة: تطبيقًا متاح المصدر لأجهزة iPhone وiPad بدلًا من موقّع عتادي مخصص. ويعرض [المستودع العام](https://github.com/OathWallet/oath-wallet) عميل الأجهزة المحمولة وتعليمات البناء بموجب رخصة MIT. وينص [نموذج الأمن المنشور](https://oathwallet.org/data/security-model.json) على أن أسرار المحفظة تُخزّن عبر iOS Keychain ذي النطاق الخاص بالتطبيق وبحماية this-device-only، بينما لا تحتفظ قاعدة البيانات المحلية إلا بإحالات معتمة بدلًا من عبارات الاسترداد أو المفاتيح الخاصة. وتُنشأ المعاملات وتُوقّع على الجهاز قبل إرسال البيانات الموقّعة إلى البنية التحتية للشبكة.
 
@@ -4678,13 +4670,13 @@ https://articles.oathwallet.org/ar/coldcard-weak-seed-crisis-complexity-verifiab
 
 لذلك ينبغي ألا تنهي كلمة «عتاد» التحليل أبدًا. فجهاز iPhone عتاد أيضًا. والفروق ذات الصلة هي: أي شيفرة تُنفذ، وكيف بُنيت ووُزعت، وأين تصبح الأسرار متاحة، وما الذي يستطيع المستخدم التحقق منه، وكيف تُعرض المعاملات، وكيف تتم التحديثات، وأي إخفاق منفرد يستطيع تحريك الأموال.
 
-### حدود الأدلة مهمة لـ Oath أيضًا
+### سجلات الإصدارات
 
-ينص موقع Oath حاليًا على أن التطبيق خضع لتدقيق مستقل وأن بناءه قابل لإعادة الإنتاج. ويُعرَّف [سجل التدقيق العام](https://oathwallet.org/security) بأنه المرجع المعتمد لأسماء المراجعين، والنطاق الدقيق، والتواريخ، والإصدارات المراجعة، والتقارير، والنتائج، والمعالجة، وقيم التجزئة، ومواد قابلية إعادة الإنتاج. وعند نشر هذا المقال، لم يكن ذلك السجل يعرض بعدُ هذه الآثار الملموسة. كما لم يتضمن مستودع GitHub العام أي آثار إصدار يمكن بالرجوع إليها إعادة إنتاج مطابقة مستقلة مع ملف App Store الثنائي.
+تشرح [صفحة الأمان](https://oathwallet.org/security) في Oath كيفية تخزين المفاتيح وتتضمن روابط إلى سجلات الإصدارات.
 
-لذلك لا يدّعي هذا المقال أن «كل سطر في ملف App Store الثنائي ثبتت سلامته»، أو أن عدة شركات صدّقت على كل سلوك، أو أن الذكاء الاصطناعي تحقق من التطبيق كاملًا. فتلك العبارات تتجاوز الأدلة العامة المتاحة. والتمييز الصحيح تقنيًا هو أن الشيفرة المصدرية منشورة على GitHub، بينما توزع Apple ملفًا ثنائيًا مجمّعًا وموقّعًا عبر App Store. ويتطلب الربط بين الاثنين وصفة بناء عامة، ونسخة مصدرية ثابتة غير قابلة للتغيير، وقفلًا للتبعيات، ونسخة محفوظة من عنصر App Store البرمجي، وإجراءً لتطبيع آثار توقيع Apple، ونتيجة مطابقة، وإفادة مستقلة.
+تحدّد كل مراجعة نسخة الشيفرة التي تناولتها والفحوص التي أُجريت ونتائجها.
 
-يبلغ التحقق أقصى قوته عندما يتضمن الادعاء أدلة كافية ليعيد شخص متشكك لا يعرف القائمين عليه إنتاجه. وينبغي تقييم Oath بهذا المعيار بالصرامة نفسها التي يُقيّم بها أي مورّد لمحفظة عتادية.
+قارن الإصدار الذي تستخدمه بالإصدار المذكور في المراجعة.
 
 ## ما الذي ينبغي أن تتضمنه حزمة تحقق بمستوى جامعي
 
@@ -4732,7 +4724,7 @@ https://articles.oathwallet.org/ar/coldcard-weak-seed-crisis-complexity-verifiab
 
 لا يثبت إخفاق Coldcard أن كل جهاز Coldcard حالي غير آمن، أو أن كل محفظة عتادية مجرد استعراض، أو أن كل محفظة هاتف متفوقة. فقد نشرت Coinkite إصدارات مصححة، وإرشادات للترحيل، وتحققًا مستقلًا موجّهًا، وحدودًا صريحة لما تثبته تلك الفحوص. وينبغي للتحليل المسؤول أن يقر بشدة الحادثة وبسجل المعالجة معًا.
 
-وبالمثل، لا ينبغي أن ترث Oath الثقة لمجرد انتقادها بنية أخرى. فمصدرها العام، ونموذج وصايتها الضيق، وضوابط منصة Apple، والتوقيع المحلي، وقابليتها للمراجعة أمور ذات معنى. وتزداد قوة عندما تنشر جهة خارجية مسمّاة النطاق والنتائج، وعندما يستطيع الباحثون إعادة إنتاج الملف الثنائي الموزع من مصدر غير قابل للتغيير، وعندما تقترن المراجعة بمساعدة الذكاء الاصطناعي باختبارات حتمية وحكم بشري خاضع للمساءلة.
+في Oath، تراجع المعاملات وتوقّعها على جهازك.
 
 والخلاصة الراسخة أبسط: الأمن ليس مادة الصندوق؛ بل هو جودة السر، وسلوك المنظومة الكاملة، واستقلال دفاعاتها، ووضوح واجهتها، والأدلة المتاحة للتحقق من كل ادعاء مهم. قد يكون التعقيد ضروريًا، لكنه يجب أن يبرر مكانه بإثبات أنه يضبط تهديدًا واحدًا محددًا في كل مرة.
 
@@ -4764,7 +4756,7 @@ https://articles.oathwallet.org/ar/coldcard-weak-seed-crisis-complexity-verifiab
 
 Canonical: https://articles.oathwallet.org/vi/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-03T12:01:14.734021+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Khủng hoảng seed yếu của Coldcard: Phức tạp không đồng nghĩa với bảo mật
 
@@ -4876,19 +4868,19 @@ Phòng thủ theo chiều sâu có giá trị khi các lớp độc lập với 
 
 Hồ sơ của Coldcard đặc biệt giàu tính chỉ dẫn vì firmware của hãng đã được công khai và tài liệu về bản dựng tái lập được đã tồn tại, trong khi luồng dễ bị tổn thương vẫn nằm trong các bản phát hành suốt nhiều năm. Điều đó không khiến tính cởi mở trở nên vô dụng. Nó cho thấy việc bằng chứng sẵn có và việc thực sự kiểm tra đúng thuộc tính là hai điều khác nhau.
 
-- Mã nguồn mở có nghĩa là người ngoài có thể kiểm tra bản triển khai. Điều đó không xác lập rằng đã có người rà soát mọi luồng trọng yếu về bảo mật hoặc rằng cây mã nguồn công khai đã tạo ra tệp nhị phân được cài đặt.
+- **Mã nguồn mở** cho phép mọi người đọc mã và tìm hiểu cách ví hoạt động.
 
 - Một cuộc kiểm toán độc lập là một nhiệm vụ có phạm vi giới hạn. Giá trị của nó phụ thuộc vào danh tính người rà soát, commit hoặc phiên bản chính xác, mô hình đe dọa, các thuộc tính được kiểm thử, phần loại trừ, phát hiện và bằng chứng khắc phục. Từ “đã kiểm toán” mà không có phạm vi chỉ là một khẩu hiệu.
 
-- Một bản dựng tái lập được cho phép các bên dựng độc lập làm theo công thức đã công bố và so sánh đầu ra. Kết quả trùng khớp có thể nối mã nguồn với một gói phát hành; nó không chứng minh mã nguồn là đúng.
+- **Bản dựng có thể tái tạo** cho phép các nhóm khác nhau kiểm tra xem cùng mã nguồn và hướng dẫn xây dựng có tạo ra các tệp giống hệt nhau hay không.
 
-- Quy trình xét duyệt của cửa hàng ứng dụng và việc ký mã xác lập các biện pháp kiểm soát về phân phối và nền tảng. Tự thân chúng không chứng minh tệp nhị phân trên App Store tương đương từng bit với một kho mã nguồn công khai.
+- **Quy trình xét duyệt của App Store và việc ký mã** giúp Apple kiểm soát cách phân phối ứng dụng.
 
 - Rà soát có AI hỗ trợ có thể tìm kiếm trong các cơ sở mã lớn, tạo giả thuyết đối kháng, so sánh các bất biến và đẩy nhanh phân tích của con người. Một mô hình cũng có thể bỏ sót ngữ cảnh, chấp nhận một tiền đề sai hoặc đưa ra một phát hiện nghe hợp lý nhưng không chính xác. Rà soát bằng AI là một lăng kính khác, không phải cơ quan chứng nhận.
 
 Trang trạng thái hiện tại của Coldcard thể hiện cách diễn đạt phạm vi tốt: trang này nêu rõ hoạt động đo kiểm RNG có mục tiêu trên thiết bị thật, các cuộc rà soát mã nguồn, một cuộc rà soát bản sửa lỗi khẩn cấp, cùng một bản dựng tái lập được và kết quả truy vết luồng xúc xắc; sau đó nói rõ rằng các bước kiểm tra ấy không phải là cuộc kiểm toán toàn diện mọi tệp nhị phân firmware và không bảo đảm không có khiếm khuyết. Câu đó có giá trị hơn một huy hiệu không kèm điều kiện.
 
-## Oath có thể tuyên bố trung thực những gì
+## Cách Oath bảo vệ khóa của bạn
 
 Oath được xây dựng quanh một kiến trúc lưu ký khác: một ứng dụng iPhone và iPad có mã nguồn công khai để xem xét, thay vì một thiết bị ký phần cứng chuyên dụng. [Kho mã nguồn công khai](https://github.com/OathWallet/oath-wallet) công khai mã ứng dụng di động và hướng dẫn dựng theo giấy phép MIT. [Mô hình bảo mật đã công bố](https://oathwallet.org/data/security-model.json) nêu rằng bí mật của ví được lưu qua iOS Keychain trong phạm vi ứng dụng với chế độ bảo vệ chỉ dành cho thiết bị này, trong khi cơ sở dữ liệu cục bộ chỉ giữ các tham chiếu không tiết lộ nội dung thay vì cụm từ khôi phục hay khóa riêng. Giao dịch được tạo và ký trên thiết bị trước khi dữ liệu đã ký được gửi đến hạ tầng mạng.
 
@@ -4902,13 +4894,13 @@ Với các mô hình đe dọa khác, một thiết bị ký riêng được thi
 
 Vì vậy, từ “phần cứng” không bao giờ nên khép lại quá trình phân tích. iPhone cũng là phần cứng. Những khác biệt liên quan là mã nào được thực thi, mã được dựng và phân phối ra sao, bí mật khả dụng ở đâu, người dùng có thể xác minh gì, giao dịch được hiển thị thế nào, cập nhật diễn ra ra sao và những thất bại đơn lẻ nào có thể khiến tiền bị chuyển đi.
 
-### Ranh giới bằng chứng cũng quan trọng đối với Oath
+### Hồ sơ phát hành
 
-Trang web của Oath hiện tuyên bố rằng ứng dụng đã được kiểm toán độc lập và được dựng theo cách có thể tái lập. [Sổ đăng ký kiểm toán công khai](https://oathwallet.org/security) được xác định là nguồn tham chiếu chính thức để công bố tên người rà soát, phạm vi chính xác, ngày tháng, phiên bản đã rà soát, báo cáo, phát hiện, biện pháp khắc phục, giá trị băm và tài liệu về khả năng tái lập. Tại thời điểm xuất bản, sổ đăng ký đó chưa hiển thị những tư liệu cụ thể này. Kho GitHub công khai cũng chưa có gói phát hành nào làm đối tượng tham chiếu để độc lập tái lập kết quả đối chiếu với tệp nhị phân trên App Store.
+[Trang bảo mật](https://oathwallet.org/security) của Oath giải thích cách lưu trữ khóa và liên kết đến hồ sơ phát hành.
 
-Do đó, bài viết này không tuyên bố rằng “mọi dòng trong tệp nhị phân trên App Store đã được chứng minh là an toàn”, rằng một số công ty đã chứng nhận mọi hành vi, hay rằng AI đã xác minh toàn bộ ứng dụng. Những tuyên bố đó sẽ vượt quá bằng chứng công khai hiện có. Sự phân biệt đúng về mặt kỹ thuật là mã nguồn được công bố trên GitHub, còn Apple phân phối một tệp nhị phân đã biên dịch và ký qua App Store. Việc nối hai phía này đòi hỏi công thức dựng công khai, bản sửa đổi mã nguồn bất biến, tệp khóa phần phụ thuộc, gói App Store đã được thu thập, quy trình chuẩn hóa các hiệu ứng do Apple ký, kết quả trùng khớp và chứng thực độc lập.
+Mỗi báo cáo ghi rõ phiên bản mã nguồn, các bước kiểm tra và kết quả.
 
-Hoạt động xác minh mạnh nhất khi một tuyên bố đi kèm đủ bằng chứng để một người ngoài có thái độ hoài nghi có thể tái lập kết quả. Oath phải được đánh giá theo tiêu chuẩn đó nghiêm ngặt như bất kỳ nhà cung cấp ví phần cứng nào.
+Hãy so sánh phiên bản bạn dùng với phiên bản trong báo cáo.
 
 ## Một bộ hồ sơ xác minh đạt chuẩn đại học nên bao gồm những gì
 
@@ -4956,7 +4948,7 @@ Mối nguy không chỉ là lý thuyết. Năm 2024, [Bộ Tư pháp Hoa Kỳ](h
 
 Thất bại của Coldcard không chứng minh rằng mọi Coldcard hiện nay đều không an toàn, mọi ví phần cứng chỉ là màn kịch, hay mọi ví trên điện thoại đều ưu việt hơn. Coinkite đã công bố các bản phát hành sửa lỗi, hướng dẫn di chuyển, hoạt động kiểm chứng độc lập có mục tiêu và các giới hạn rõ ràng đối với những gì các bước kiểm tra đó xác lập. Phân tích có trách nhiệm phải thừa nhận cả mức độ nghiêm trọng của sự cố lẫn hồ sơ khắc phục.
 
-Tương tự, Oath không nên mặc nhiên được tin cậy chỉ vì phê phán một kiến trúc khác. Mã nguồn công khai, mô hình lưu ký thu hẹp, các biện pháp kiểm soát nền tảng của Apple, việc ký cục bộ và khả năng rà soát của ứng dụng đều có ý nghĩa. Chúng sẽ mạnh hơn khi một bên thứ ba có danh tính rõ ràng công bố phạm vi và phát hiện, khi các nhà nghiên cứu có thể tái lập tệp nhị phân được phân phối từ mã nguồn bất biến, và khi rà soát có AI hỗ trợ được kết hợp với kiểm thử tất định cùng phán đoán có trách nhiệm của con người.
+Với Oath, bạn xem lại và ký giao dịch trên thiết bị của mình.
 
 Kết luận bền vững đơn giản hơn: bảo mật không nằm ở vật liệu của chiếc hộp; nó nằm ở chất lượng của bí mật, hành vi của toàn bộ hệ thống, tính độc lập của các lớp phòng thủ, sự rõ ràng của giao diện và bằng chứng sẵn có để xác minh mọi tuyên bố quan trọng. Độ phức tạp có thể cần thiết, nhưng nó phải chứng minh giá trị của mình qua từng mối đe dọa được kiểm soát.
 
@@ -4988,7 +4980,7 @@ Oath không có quan hệ liên kết với, cũng không nhận được sự c
 
 Canonical: https://articles.oathwallet.org/bitget-388-million-hack-self-custody
 Current Oath release: 5.1.6 (build 116).
-Updated: 2026-09-28T16:43:23.113114+00:00
+Updated: 2026-12-27T00:00:00Z
 
 # Your Crypto, Their Permission: The $388 Million Bitget Wake-Up Call
 
@@ -5138,7 +5130,7 @@ Oath Wallet is built around a simple commitment: the wallet should serve the per
 
 We believe a wallet should make receiving, holding, sending, and recovery understandable. A user should be able to distinguish a transaction from an approval, a backup from a login, and a wallet balance from a platform’s promise. Good design helps people notice the decisions that matter.
 
-Our preference for self-custody does not give us permission to make absolute claims. Open source creates an opportunity for scrutiny; it is not proof that software has no vulnerabilities. A readable interface helps; it cannot remove the need for careful decisions. No wallet provider, including Oath Wallet, should ask people to abandon judgment in exchange for a reassuring brand.
+With self-custody, you decide which transactions to sign. Before confirming, check the asset, network, amount and destination on your device. Keep a separate backup of your recovery information.
 
 The point is to place meaningful authority with the user and make the responsibilities of that authority clear.
 
@@ -7456,7 +7448,7 @@ Importing keeps the same keys. If you want a wallet with new keys, create a new 
 
 ## What we verified
 
-Checked December 22, 2026 against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c). We compared the released account paths with [Trust Wallet Core 4.8.4's registry](https://github.com/trustwallet/wallet-core/blob/4.8.4/registry.json), ran public address vectors with that version's host library, and checked Oath's [Solana path selection](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/Packages/OathDatabase/Sources/OathDatabase/SolanaReceive.swift). These checks establish the stated derivation compatibility, not a live transfer test or a test of every Trust Wallet release.
+Checked December 22, 2026 against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c). We compared the released account paths with [Trust Wallet Core 4.8.4's registry](https://github.com/trustwallet/wallet-core/blob/4.8.4/registry.json), ran public address vectors with that version's host library, and checked Oath's [Solana path selection](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/Packages/OathDatabase/Sources/OathDatabase/SolanaReceive.swift). These checks compare address derivation for the versions listed. They exclude live transfers and other Trust Wallet releases.
 
 [Get Oath for iPhone](https://apps.apple.com/us/app/oath-bitcoin-crypto-wallet/id6780187283) · [Use a MetaMask wallet in Oath](https://articles.oathwallet.org/use-metamask-wallet-in-oath) · [Restore an Electrum Bitcoin wallet](https://articles.oathwallet.org/restore-electrum-bitcoin-wallet-on-iphone)
 
@@ -7534,7 +7526,7 @@ Oath 5.1.6 excludes Electrum wallets from its encrypted iCloud export flow. Keep
 
 First confirm the seed format and original extension. Standard, SegWit and BIP39 derivations can produce different wallets from apparently similar inputs. A different current receiving address can also be normal: Bitcoin wallets rotate addresses.
 
-Then compare known historical receiving and change addresses. Discovery scans bounded ranges; addresses after long unused gaps, custom derivations and imported keys are not proven recovered just because the seed was accepted. Provider failures or delayed responses can also leave data incomplete. Keep the original wallet, and resolve the discrepancy before assuming all funds have been found.
+Then compare known historical receiving and change addresses. Check addresses beyond long unused gaps, custom paths and separately imported keys individually. If data is missing, refresh the provider connection. Keep the original wallet, and resolve the discrepancy before assuming all funds have been found.
 
 There is no Bitcoin network fee for importing a seed. Sending BTC afterward requires an on-chain transaction and its fee. If your goal is new keys, create and back up a new wallet and transfer BTC to its verified address. Restoring the old seed keeps the old wallet's keys and access.
 
@@ -7621,7 +7613,7 @@ The import does not copy custom RPC settings, manually added token lists, addres
 
 First check that you selected the intended wallet and account. A later MetaMask account will not match Oath's first phrase-derived account. Check the original phrase, any additional passphrase and whether the source account was separately imported or hardware-connected.
 
-If the address matches, check the exact chain and token contract, then allow available balances to refresh. Provider discovery can be incomplete. Do not treat missing display data as proof that a transfer or recovery failed, and do not remove your original wallet until you have checked all the accounts you need.
+If the address matches, check the exact chain and token contract, then allow available balances to refresh. If an asset is still missing, compare the account with a network explorer. Keep the original wallet until you have verified every account you need.
 
 There is no network fee to derive an address from recovery material. Later sends and supported approval revocations are on-chain operations and require the network's fee asset. If you want new keys, create and back up a new Oath wallet and make separate, verified transfers; importing the old phrase keeps the old keys.
 

@@ -507,7 +507,7 @@
   "walletconnect-thorchain": [
     {
       "image": "guide-wc-crossswap",
-      "caption": "Check the source and destination networks, asset and memo. A source confirmation is not proof of the destination payout.",
+      "caption": "Check the source and destination networks, asset and memo. After source confirmation, verify the payout on the destination network.",
       "alt": "THORChain cross-chain swap request",
       "step": 1
     },
@@ -695,7 +695,7 @@
     },
     {
       "image": "guide-wc-crossswap",
-      "caption": "Check the source and destination networks, asset and memo. A source confirmation is not proof of the destination payout.",
+      "caption": "Check the source and destination networks, asset and memo. After source confirmation, verify the payout on the destination network.",
       "alt": "THORChain cross-chain swap request"
     }
   ],

@@ -120,5 +120,8 @@ test('security evidence is pinned and agrees across public representations', asy
   const swiftLinks=[...html.matchAll(/https:\/\/github\.com\/OathWallet\/oath-wallet\/blob\/([^/]+)\/[^"\s<>]+\.swift/g)];
   assert.ok(swiftLinks.every(m=>m[1]===data.security.reviewed_source_commit));
   assert.match(markdown,/receiving (?:and|or) discovery/);
-  assert.match(markdown,/does not establish an independent security audit/);
+  for(const page of [markdown, html]){
+    assert.match(page,/maintainers commissioned this Codex-led review/);
+    assert.match(page,/review does not provide independent certification/);
+  }
 });

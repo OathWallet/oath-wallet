@@ -146,7 +146,7 @@ Oath Wallet is built around a simple commitment: the wallet should serve the per
 
 We believe a wallet should make receiving, holding, sending, and recovery understandable. A user should be able to distinguish a transaction from an approval, a backup from a login, and a wallet balance from a platform’s promise. Good design helps people notice the decisions that matter.
 
-Our preference for self-custody does not give us permission to make absolute claims. Open source creates an opportunity for scrutiny; it is not proof that software has no vulnerabilities. A readable interface helps; it cannot remove the need for careful decisions. No wallet provider, including Oath Wallet, should ask people to abandon judgment in exchange for a reassuring brand.
+With self-custody, you decide which transactions to sign. Before confirming, check the asset, network, amount and destination on your device. Keep a separate backup of your recovery information.
 
 The point is to place meaningful authority with the user and make the responsibilities of that authority clear.
 

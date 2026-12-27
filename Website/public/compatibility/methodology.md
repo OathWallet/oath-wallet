@@ -18,7 +18,7 @@ Keep your recovery material private. This is a reference, not an import tool. It
 - What could the check miss? List account-discovery, script-policy, extension, provider and transfer limits next to the result. Skipped tests stay visible.
 - Can another person inspect it? Publish the input revision, test names, run metadata, source hashes and a reproduction runner. Use repository-owned public fixtures, never a visitor’s wallet.
 
-## Read the evidence, not just the result.
+## What each check covers
 
 ### Source reviewed
 
