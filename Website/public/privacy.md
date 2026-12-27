@@ -22,7 +22,7 @@ Optional encrypted iCloud backup can store eligible wallet material at your requ
 
 Explicit copies of recovery phrases, private keys and passphrases stay on the current device and expire from the system clipboard after 60 seconds. Information already pasted into another app is outside that expiry.
 
-Face ID and Touch ID are handled by iOS; Oath does not receive your biometric templates. Public source publication does not independently establish a match to a distributed App Store binary. See [the security evidence and version scope](https://oathwallet.org/security).
+Face ID and Touch ID are handled by iOS; Oath does not receive your biometric templates. See [the security evidence and version scope](https://oathwallet.org/security).
 
 In app versions that show the Swap and Bridge agreement, checking the agreement box and selecting Continue saves a single acceptance marker in the device Keychain. It contains no wallet address, account identifier or signature. The app keeps it through an in-app reset and uses it for both actions on this device. The marker stays on the device and is excluded from iCloud sync and migration to another device. Closing the agreement saves nothing.
 

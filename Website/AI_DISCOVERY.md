@@ -10,7 +10,7 @@ Markdown representation; repository `AGENTS.md` files remain coding instructions
   roles, the review date, and unknown or retired identities. Verify the official
   source before adding a crawler. The wildcard public policy covers other readers.
 - `content/app-store-release.json` records a dated public storefront observation.
-  A store version does not establish its build number or a source/binary match.
+  Read the build number from the release record.
 - `content/published-source-release.json` records the verified public tag and
   commit. Older guide and security-review evidence retains its own version scope.
 - `src/agent-content.js` registers editorial pages and generates host inventories.

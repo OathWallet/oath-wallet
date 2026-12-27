@@ -41,7 +41,7 @@ The [5.0.0 (102) delivery record](releases/5.0.0.md) documents the earlier build
 
 Source review, secret scanning, compilation and focused tests are performed during
 release preparation. These are maintainer-directed checks, not an independent
-security audit or a reproducible comparison of Apple's redistributed binary.
+security audit.
 
 ## Build
 
@@ -95,6 +95,5 @@ A [maintainer-commissioned, Codex-led review](https://github.com/OathWallet/oath
 now tracks the [5.0.2 (104) release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.0.2-build104).
 Earlier audit results retain their original tested commits; the current target and remaining work are recorded in the review repository.
 It publishes its exact source targets, findings, tests, and outstanding coverage.
-The review is **in progress**, is not independent certification, and does not
-establish equivalence with Apple's distributed binary. Later changes do not
-automatically inherit its conclusions.
+The review is **in progress** and does not constitute independent certification.
+Later changes do not automatically inherit its conclusions.

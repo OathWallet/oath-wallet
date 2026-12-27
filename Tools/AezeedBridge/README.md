@@ -54,5 +54,4 @@ upstream modules and deliberately fails the new regressions. Use `test.sh` to
 test the same patched source preparation used by `build.sh`.
 
 The serialized wallet format, aezeed scrypt settings and C ABI are unchanged.
-Successful host tests or reproducible archives do not imply historical App
-Store binary equivalence or whole-wallet security certification.
+Successful host tests or reproducible archives do not imply whole-wallet security certification.

@@ -34,7 +34,7 @@
     "build": 115,
     "source_commit": "6be48e0153e8e2fcc5daa625a14e9e629546aa89",
     "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115",
-    "scope": "Pinned source used by the existing product guides; not a verified match to the current App Store binary."
+    "scope": "Pinned source used by the existing product guides."
   },
   "security_review": {
     "kind": "maintainer-commissioned, Codex-led security review",
@@ -44,7 +44,7 @@
     "report_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/review/REPORT.md",
     "coverage_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/scope/inventory.json",
     "findings_url": "https://github.com/OathWallet/oath-wallet-security-review/tree/main/findings",
-    "limitations": "The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification or independently reproduced App Store binary match is established."
+    "limitations": "The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification is established."
   },
   "review": {
     "kind": "maintainer-commissioned, Codex-led security review",
@@ -54,7 +54,7 @@
     "report_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/review/REPORT.md",
     "coverage_url": "https://github.com/OathWallet/oath-wallet-security-review/blob/main/scope/inventory.json",
     "findings_url": "https://github.com/OathWallet/oath-wallet-security-review/tree/main/findings",
-    "limitations": "The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification or independently reproduced App Store binary match is established."
+    "limitations": "The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification is established."
   },
   "source_evidence": {
     "version": "5.1.5",
@@ -70,6 +70,6 @@
       "distribution_evidence_url",
       "review"
     ],
-    "note": "Version and build identify the published release. Check app_store.url for storefront availability; no App Store binary correspondence is asserted."
+    "note": "Version and build identify the published release. Check app_store.url for storefront availability."
   }
 }

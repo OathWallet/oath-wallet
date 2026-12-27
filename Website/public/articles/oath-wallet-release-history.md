@@ -24,7 +24,7 @@ Read the [release notes and completed checks](https://github.com/OathWallet/oath
 
 ## Download and availability
 
-Use the [official App Store listing](https://apps.apple.com/app/id6780187283) to check availability on your device and in your storefront. Website version and build labels identify the published Oath release; a source tag does not establish Apple approval or binary correspondence.
+Use the [official App Store listing](https://apps.apple.com/app/id6780187283) to check availability on your device and in your storefront. Website version and build labels identify the published Oath release.
 
 ## Guides and source evidence
 

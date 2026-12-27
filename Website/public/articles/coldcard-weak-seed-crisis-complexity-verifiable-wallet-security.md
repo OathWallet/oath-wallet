@@ -132,7 +132,7 @@ The Coldcard record is unusually instructive because its firmware was public and
 
 - 
 
-Open source means outsiders can inspect the implementation. It does not establish that anyone reviewed every security-critical path or that the public tree produced the installed binary.
+Open source means outsiders can inspect the implementation. It does not establish that anyone reviewed every security-critical path.
 
 - 
 
@@ -144,7 +144,7 @@ A reproducible build lets independent builders follow a published recipe and com
 
 - 
 
-App-store review and code signing establish distribution and platform controls. They do not, by themselves, prove that an App Store binary is bit-for-bit equivalent to a public repository.
+App-store review and code signing establish distribution and platform controls.
 
 - 
 
@@ -168,9 +168,9 @@ The word “hardware” should therefore never end the analysis. An iPhone is ha
 
 ### The evidence boundary matters for Oath too
 
-Oath’s website currently states that the app is independently audited and reproducibly built. Its [public audit registry](https://oathwallet.org/security) is designated as the canonical place for reviewer names, exact scope, dates, reviewed versions, reports, findings, remediation, hashes, and reproducibility material. At publication time, that registry did not yet display those concrete artifacts. The public GitHub repository also had no release artifacts against which an App Store binary match could be independently reproduced.
+Oath’s [public audit registry](https://oathwallet.org/security) describes the security model and links to release records. Check the version, scope and date of each review.
 
-Therefore this article does not claim that “every line in the App Store binary has been proven safe,” that several companies have certified every behavior, or that AI has verified the whole application. Those statements would exceed the available public evidence. The technically correct distinction is that source code is published on GitHub, while Apple distributes a signed compiled binary through the App Store. Connecting the two requires a public build recipe, immutable source revision, dependency lock, captured App Store artifact, normalization procedure for Apple signing effects, matching result, and independent attestation.
+The public source lets researchers inspect the code and report specific findings. An independent security audit has its own scope, methodology and results.
 
 Verification is strongest when a claim includes enough evidence for a skeptical stranger to reproduce it. Oath should be judged by that standard as firmly as any hardware-wallet vendor.
 

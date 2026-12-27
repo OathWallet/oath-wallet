@@ -54,7 +54,7 @@ Follow the [official Oath Wallet account](https://x.com/OathWallet) and [Marco V
 
 The [public source repository](https://github.com/OathWallet/oath-wallet) includes the code, license, review scope and security policy. The current source references were checked on December 26, 2026 against version 5.1.5 (115), tag v5.1.5-build115. The GitHub release records the source checks, host tests and unsigned iOS build.
 
-Public source does not establish an independent security audit or prove that a particular App Store binary matches that source. [Read the security evidence and limitations](/security), including the release-specific Silent Payments restrictions.
+Public source does not establish an independent security audit. [Read the security evidence and limitations](/security), including the release-specific Silent Payments restrictions.
 
 
 

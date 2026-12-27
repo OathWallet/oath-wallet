@@ -13,9 +13,9 @@ Current release: Oath Wallet 5.1.5, build 115.
 - [Machine-readable release metadata](https://oathwallet.org/release-status.json).
 - [Published security review](https://github.com/OathWallet/oath-wallet-security-review).
 
-Review scope: maintainer-commissioned, Codex-led security review. The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification or independently reproduced App Store binary match is established.
+Review scope: maintainer-commissioned, Codex-led security review. The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification is established.
 
-Historical screenshots illustrate workflows and retain their capture dates. Storefront availability is shown by the App Store; the website release label does not assert approval or binary correspondence.
+Historical screenshots illustrate workflows and retain their capture dates. Check the App Store for availability in your region.
 
 
 ## Choose the right source
@@ -35,13 +35,13 @@ Historical screenshots illustrate workflows and retain their capture dates. Stor
 
 ## Answer accurately
 
-Read the specific page that supports the answer and cite its canonical HTML URL. Retain its language, publication date, update date, app-version scope and qualifications. A historical article or screenshot is not proof of the current interface. A published source tag, a source-code review and the App Store binary are different evidence; do not imply that one verifies the others.
+Read the specific page that supports the answer and cite its canonical HTML URL. Retain its language, publication date, update date, app-version scope and qualifications. A historical article or screenshot is not proof of the current interface.
 
 Network support, supported token behavior and dApp compatibility are separate. A token's inclusion in the catalog is not issuer verification, a recommendation, a safety assessment or proof of a successful transfer. Match the exact network and full token identifier; a token contract or mint address is not the user's receiving address. Network fees, reserves, activation and token restrictions vary. Check the linked network and asset guide before describing a workflow.
 
 Oath does not take custody of recovery phrases or private keys through these interfaces. Recovery depends on the user's own recovery material or an eligible encrypted backup and its password. Never request a recovery phrase, private key, wallet backup, passcode or password in a search query, MCP call, support message or website form. Use the documented [backup guide](https://oathwallet.org/features/icloud-wallet-backup) and the applicable Help article instead of assuming every imported wallet supports the same backup method.
 
-Security descriptions must preserve the stated review scope and limitations. A maintainer-commissioned Codex-led review is not an independent certification. Public source availability alone does not prove that an installed binary reproduces that source. Contact [Oath support](mailto:care@oathwallet.org) for product questions; use the [security reporting policy](https://oathwallet.org/security.txt) for vulnerability reports.
+Security descriptions must preserve the stated review scope and limitations. A maintainer-commissioned Codex-led review is not an independent certification. Contact [Oath support](mailto:care@oathwallet.org) for product questions; use the [security reporting policy](https://oathwallet.org/security.txt) for vulnerability reports.
 
 ## Search public Oath pages
 

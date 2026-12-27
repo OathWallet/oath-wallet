@@ -7,13 +7,13 @@ Oath Wallet keeps recovery input and signing credentials in its protected local 
 
 ## Open source and App Store builds
 
-The technical descriptions and source excerpts on this page were checked on 30 October 2026 against Oath Wallet **4.1.14 (98)**, source tag **v4.1.14**. Version 4.1.14 (98) is a public source release. No App Store Connect upload or review submission was started for this source release. See its release record for the completed checks; source publication does not establish a match to an App Store download.
+The technical descriptions and source excerpts on this page were checked on 30 October 2026 against Oath Wallet **4.1.14 (98)**, source tag **v4.1.14**. Version 4.1.14 (98) is a public source release. No App Store Connect upload or review submission was started for this source release. See its release record for the completed checks.
 
 Read the [4.1.14 release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v4.1.14), [current security model](https://github.com/OathWallet/oath-wallet/blob/main/Documentation/SecurityModel.md), and [security reporting policy](https://github.com/OathWallet/oath-wallet/security/policy). Provider configuration and Apple signing are supplied through encrypted GitHub deployment secrets and excluded from public source.
 
 ## What the checks establish
 
-The release record covers source inspection, secret scanning, compilation and focused host tests. No simulator or physical-device checks were run for build 98. It does not establish an independent security audit or an independently reproduced comparison with an App Store download. Apple approval alone would not establish either result.
+The release record covers source inspection, secret scanning, compilation and focused host tests. No simulator or physical-device checks were run for build 98. It does not establish an independent security audit.
 
 ## Recovery formats and local signing
 

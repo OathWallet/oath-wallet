@@ -24,15 +24,11 @@ For a wallet, public source lets independent developers examine questions that a
 
 That scrutiny matters even if you never read a line of code yourself. Researchers and other developers can investigate on your behalf and publish findings that everyone can inspect.
 
-But a repository describes a body of code. On its own, it does not establish which code produced a particular download. A developer could publish one version and distribute another. A build system could also introduce an unwanted change after a reviewer has examined the source. Those are the gaps that build verification aims to reduce. [The Reproducible Builds project explains this threat.](https://reproducible-builds.org/docs/which-problems-do-reproducible-builds-solve/)
-
 ## What a reproducible build adds
 
 A build turns source code into the software your device runs. A reproducible build makes that transformation repeatable: with the specified source, environment, and instructions, another party can produce identical copies of the defined output files. The comparison is usually made using cryptographic hashes. [See the formal definition.](https://reproducible-builds.org/docs/definition/)
 
 A meaningful verification result therefore connects three things: an exact source revision, a documented build process, and a precisely identified release artifact. The report should show what was compared and whether it matched.
-
-There is an extra step when the claim concerns an app store. Matching an unsigned file hosted on GitHub establishes a result about that file. To establish a result about the app on your phone, the evidence must also connect the comparison to the artifact delivered through that store.
 
 Consider two otherwise comparable wallets. Both publish their source. For one, the connection between source and download rests on the publisher’s assurance. For the other, an independent party can rebuild the stated release and verify the distributed artifact using a documented method. The second offers stronger evidence against an undisclosed difference introduced during building or distribution. That is the specific security advantage.
 
@@ -40,9 +36,9 @@ Consider two otherwise comparable wallets. Both publish their source. For one, t
 
 Several useful checks are often described with the same word. They answer different questions.
 
-**A verified GitHub commit** means GitHub has verified a commit’s cryptographic signature. It says something about the origin and integrity of that commit. It does not compare an App Store download with the repository. [GitHub documents exactly what its badge means.](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification)
+**A verified GitHub commit** means GitHub has verified a commit’s cryptographic signature. It says something about the origin and integrity of that commit. [GitHub documents exactly what its badge means.](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification)
 
-**A successful build or test run** establishes that the stated build or tests completed in that environment. It does not establish that a store serves the same output.
+**A successful build or test run** establishes that the stated build or tests completed in that environment.
 
 **A signed release** provides evidence about the signer and the integrity of the signed artifact. A developer’s signature does not, by itself, demonstrate that the artifact was produced from public source.
 
@@ -54,13 +50,13 @@ Before accepting “verified build,” ask: verified by whom, against what, and 
 
 ## Apple’s approval and the source-to-store question
 
-Apple’s review and code-signing system provide real protections. Apple describes developer identity checks, mandatory code signing, and review intended to check that apps generally work as described. These establish a controlled distribution process. They do not constitute a published comparison with a wallet’s GitHub source. [Apple explains its app code-signing process.](https://support.apple.com/en-mide/guide/security/sec7c917bf14/web)
+Apple’s review and code-signing system provide real protections. Apple describes developer identity checks, mandatory code signing, and review intended to check that apps generally work as described. These establish a controlled distribution process. [Apple explains its app code-signing process.](https://support.apple.com/en-mide/guide/security/sec7c917bf14/web)
 
 The artifact itself also needs careful treatment. Apple’s app-thinning documentation describes device-specific variants containing different combinations of assets and binaries. A universal archive and a device-specific download can therefore be different files for legitimate reasons. [See Apple’s documentation on app variants.](https://developer.apple.com/documentation/Xcode/reducing-your-app-s-size)
 
 A credible iOS verification method must identify the exact version and build, the source revision, the toolchain and configuration, and the particular artifact or components compared. It must explain how platform packaging and signing are handled. If any parts are excluded from comparison, the report needs to say which parts and why.
 
-A matching version number, an archive checksum, or a successful upload is useful release bookkeeping. None of those facts alone closes the source-to-store gap.
+Version numbers, archive checksums and upload receipts help maintainers track each release.
 
 When a wallet says its App Store build is verified, you should be able to follow a method and inspect a result, rather than infer a result from Apple’s approval.
 
@@ -76,21 +72,11 @@ There are useful examples worth recognizing. Muun’s Android repository include
 
 Blockstream’s Android README documents another useful check: verifying release authenticity through certificate fingerprints and signed checksums. Those instructions help authenticate the download. The check described there answers a different question from independently rebuilding it. This is a distinction between the methods, not a claim that those instructions describe all of Blockstream’s security work. [Blockstream’s release-authenticity instructions.](https://github.com/Blockstream/green_android/blob/master/README.md#verifying-release-authenticity)
 
-For any wallet that offers only a repository link, the fair conclusion is limited: public source is available, but that link alone supplies no evidence of a store-binary match. It would be wrong to turn that absence into an accusation of malicious behavior. It would also be wrong to advertise a match without evidence.
-
 Compare the platform, release, method, and result. A brand-wide label hides too much.
 
 ## Oath Wallet 5.1.5 and its public build record
 
 Oath publishes the MIT-licensed [source for 5.1.5 (115)](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115). Its [verification record](https://github.com/OathWallet/oath-wallet/releases/download/v5.1.5-build115/verification-v5.1.5-build115.json) identifies the exact tagged source commit. The release notes describe the unsigned generic iOS Debug build and host test results.
-
-
-
-There is a distinction worth keeping explicit: a publisher’s confirmation is not the same evidence as an independent party reproducing a release and publishing its comparison. This article does not present a new binary comparison, a byte-for-byte reproducibility result, or an independent security audit. The repository’s documented exclusions and configuration requirements still apply.
-
-That distinction is the point of this article. Public source gives people something concrete to inspect. A maintainer’s release statement makes the team’s claim explicit. An independently repeatable comparison provides a further level of evidence. Readers should be able to tell which of those they are looking at.
-
-For Oath, as for every wallet, security language should help people understand the evidence. It should never make them guess what “verified” means.
 
 ## Five things to look for before trusting a build claim
 
@@ -116,5 +102,5 @@ Open source makes inspection possible. Reproducible builds make a specified sour
 
 For self-custody, those distinctions deserve plain language. A wallet should make it easy to see what has been checked, what the result proves, and what remains unproven. Confidence is more useful when you can trace where it comes from.
 
-*Published October 19, 2026. Oath release evidence updated November 5, 2026. Oath’s source-correspondence statement is supplied by its maintainers. The technical explanations cite public documentation; this article is not an independent wallet audit or a new reproduction of an App Store or Google Play release.*
+*Published October 19, 2026. Oath release evidence updated November 5, 2026. Oath’s source-correspondence statement is supplied by its maintainers. The technical explanations cite public documentation; this article is not an independent wallet audit.*
 

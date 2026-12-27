@@ -48,9 +48,9 @@ export const currentStatus={schema_version:2,checked_on:publishedSource.checked_
  app_store:appStore,
  published_source:publishedSource,
  guide_source:{version:publishedSource.version,build:publishedSource.build,source_commit:publishedSource.source_commit,
-  release_url:facts.security.release_record,scope:'Pinned source used by the existing product guides; not a verified match to the current App Store binary.'},
+  release_url:facts.security.release_record,scope:'Pinned source used by the existing product guides.'},
  security_review:facts.security.published_review,review:facts.security.published_review,source_evidence:evidenceScope,
- compatibility:{deprecated_fields:['distribution_status','distribution_evidence_url','review'],note:'Version and build identify the published release. Check app_store.url for storefront availability; no App Store binary correspondence is asserted.'}};
+ compatibility:{deprecated_fields:['distribution_status','distribution_evidence_url','review'],note:'Version and build identify the published release. Check app_store.url for storefront availability.'}};
 export const statusText=()=>`Current release: Oath Wallet ${publishedSource.version}, build ${publishedSource.build}.\nRelease: ${publishedSource.release_url}\nApp Store availability: ${appStore.url}\nRelease metadata: ${main}/release-status.json\nGuide source: ${publishedSource.version} (${publishedSource.build}); ${currentStatus.guide_source.release_url}\nPublished security review: ${currentStatus.review.url}\nReview scope: ${currentStatus.review.kind}. ${currentStatus.review.limitations}\nHistorical captures illustrate workflows; their dates do not establish current runtime coverage.\n`;
 const link=d=>`- [${d.title}](${d.markdown_url})${d.summary?': '+d.summary:''}`;
 // Cloudflare advertises search in HTML. Our negotiated and explicit Markdown

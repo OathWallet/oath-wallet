@@ -159,7 +159,7 @@ Loss and compromise require different responses. A lost phone with an intact rec
 - **What happens if the provider disappears?** Check whether a documented, compatible recovery path exists beyond one installation or hosted service. Do not assume every phrase or backup file works in every app.
 - **Does it support your actual assets and networks?** Check the network and token identity, not just the ticker. Oath publishes its [network coverage](https://oathwallet.org/networks).
 - **Can you understand an approval?** Look for readable account, destination, amount, fee and permission details.
-- **What security evidence is available?** Read the scope and date of published reviews. Public source, a successful build, an independent audit and proof that a distributed binary matches the source are different forms of evidence. Oath explains its current position in [the security documentation](https://oathwallet.org/security).
+- **What security evidence is available?** Read the scope and date of published reviews. Oath explains its current position in [the security documentation](https://oathwallet.org/security).
 
 A wallet that fits your needs should make both an ordinary payment and an extraordinary recovery understandable before you depend on it.
 

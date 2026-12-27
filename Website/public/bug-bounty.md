@@ -54,7 +54,7 @@ The current publicly released Oath Wallet app. Include the exact app build, OS v
 
 ### Public source
 
-Security-relevant Oath code in OathWallet/oath-wallet. Pin the commit and demonstrate a reachable impact in a current supported feature. A source-only finding must identify the affected code and must not claim it proves App Store binary behavior.
+Security-relevant Oath code in OathWallet/oath-wallet. Pin the commit and demonstrate a reachable impact in a current supported feature. For source-only findings, identify the affected code and describe what you tested.
 
 [Explore the source](https://github.com/OathWallet/oath-wallet)
 

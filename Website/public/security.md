@@ -8,7 +8,7 @@ The technical descriptions and source excerpts on this page were checked on 26 D
 
 Read the [5.1.5 release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115), [current security model](https://github.com/OathWallet/oath-wallet/blob/main/Documentation/SecurityModel.md), and [security reporting policy](https://github.com/OathWallet/oath-wallet/security/policy). Provider configuration and Apple signing are supplied through encrypted GitHub deployment secrets and excluded from public source.
 
-Public source does not establish an independent security audit or prove that a distributed App Store binary matches the source.
+Public source does not establish an independent security audit.
 
 ## What the checks establish
 

@@ -19,7 +19,7 @@ const releaseGuide=`Current release: Oath Wallet ${currentStatus.version}, build
 
 Review scope: ${currentStatus.review.kind}. ${currentStatus.review.limitations}
 
-Historical screenshots illustrate workflows and retain their capture dates. Storefront availability is shown by the App Store; the website release label does not assert approval or binary correspondence.
+Historical screenshots illustrate workflows and retain their capture dates. Check the App Store for availability in your region.
 `;
 const ai=template.replace('{{release_status}}',releaseGuide).replace('{{providers}}',providerText);
 await write('ai.md',ai);

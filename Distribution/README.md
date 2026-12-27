@@ -106,5 +106,4 @@ These do not launch simulators, phones, or send test emails.
 
 The workflow signs a public build receipt using GitHub artifact attestations.
 Release notes link the receipt to its source commit, archive digest, Apple build
-and workflow run. Apple may transform the distributed app; this is build
-provenance, not an independent binary audit.
+and workflow run.
