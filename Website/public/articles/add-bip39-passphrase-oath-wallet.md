@@ -1,6 +1,6 @@
 # BIP39 Passphrases and Electrum Seed Extensions in Oath
 
-Oath Editorial · Originally published 2026-08-30 · Updated November 2, 2026
+Oath Editorial · Originally published 2026-08-30 · Updated December 27, 2026
 
 https://articles.oathwallet.org/add-bip39-passphrase-oath-wallet
 

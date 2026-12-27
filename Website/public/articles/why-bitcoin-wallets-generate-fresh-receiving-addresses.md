@@ -1,6 +1,6 @@
 # Why Bitcoin Receiving Addresses Change
 
-Oath Editorial · Originally published 2026-08-30 · Updated November 2, 2026
+Oath Editorial · Originally published 2026-08-30 · Updated December 27, 2026
 
 https://articles.oathwallet.org/why-bitcoin-wallets-generate-fresh-receiving-addresses
 

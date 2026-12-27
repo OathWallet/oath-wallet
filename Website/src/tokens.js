@@ -49,7 +49,7 @@ export async function coin(env,slug){
   return Object.hasOwn(shardData,slug)?shardData[slug]:undefined;
 }
 const sourceNote=()=>`<p class="token-source">Catalog snapshot ${h(manifest.source.date)} · Oath ${h(manifest.source.version)} (${manifest.source.build}). ${link(`https://github.com/OathWallet/oath-wallet/blob/${manifest.source.revision}/Packages/OathAnkr/Sources/OathAnkr/Resources/TokenDiscoverySeed.json`,'View the released catalog')}.</p>`;
-const listingNote='<p class="token-notice">The catalog helps you find tokens. A listing does not verify the issuer, certify safety or confirm transfer support.</p>';
+const listingNote='<p class="token-notice">The catalog helps you find tokens.</p>';
 export function tokenRows(rows) {
   return `<ul class="token-list">${rows.map(a => {
     const ids = [...new Set(a.networks || [a.network])];

@@ -45,7 +45,7 @@ const currentArticles=new Set([...guideSlugs,'open-source-wallets-verifiable-bui
 for(const slug of currentArticles){
  for(const ext of ['html','md']){
   const file=new URL('articles/'+slug+'.'+ext,root);let text=replace(await readFile(file,'utf8'));
-  text=text.replace(/References updated [A-Z][a-z]+ \d{1,2}, \d{4}/g,'References updated '+longDate)
+  text=text.replace(/(References updated |Source references updated |· Updated |class="eyebrow">Updated )[A-Z][a-z]+ \d{1,2}, \d{4}/g,'$1'+longDate)
    .replace(/Reviewed against Oath ([\d.]+) \((\d+)\) on [A-Z][a-z]+ \d{1,2}, \d{4}/g,'Reviewed against Oath $1 ($2) on '+longDate)
    .replace(/("dateModified"\s*:\s*")[^"]+"/g,'$1'+stamp+'"')
    .replace(/^(Updated: )\d{4}-\d{2}-\d{2}[^\n]*/m,'$1'+stamp);

@@ -1,4 +1,4 @@
-# Your Crypto, Their Permission: The $388 Million Bitget Wake-Up Call
+# Your Crypto, Their Permission
 
 *By Oath Wallet · September 28, 2026*
 

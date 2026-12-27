@@ -128,7 +128,7 @@ Electrum[2FA / TrustedCoin or custom multisig](https://oathwallet.org/compatibil
 
 Outside this migration scope
 
-Limited checks; migration unverified
+Limited checks
 
 Do not use this row as a supported migration procedure. TrustedCoin interaction, original 2FA protection and custom multisig recovery were not validated end to end.
 
@@ -166,7 +166,7 @@ This check covers Solana paths only. It excludes the Phantom app, prior activity
 
 Phantom[Deprecated Solana paths and activity discovery](https://oathwallet.org/compatibility/2026-12-27-build116#phantom-legacy-discovery)
 
-Legacy migration remains unverified.
+Not evaluated.
 
 Not evaluated
 

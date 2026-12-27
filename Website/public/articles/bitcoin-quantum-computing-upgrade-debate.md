@@ -1,4 +1,4 @@
-# Can Quantum Computers Break Bitcoin? The Upgrade Debate
+# Bitcoin and the quantum debate
 
 Learn which Bitcoin keys a quantum computer could threaten, what BIP 360 and BIP 361 propose, and why developers disagree over coins that never move.
 
@@ -19,8 +19,6 @@ A Bitcoin payment creates an **unspent transaction output**, or UTXO. Think of i
 A quantum computer uses qubits, whose states can interfere. A carefully chosen algorithm arranges that interference so that measuring the machine yields information about a particular mathematical problem. **Shor’s algorithm** can solve the discrete logarithm problem behind Bitcoin’s keys efficiently in principle. That matters because someone who learns the private key can produce a new signature for a transaction of their own choosing. The blockchain can verify that signature. It has no independent record of the human who was supposed to produce it. [Chaincode Labs’ research on Bitcoin and quantum computing](https://chaincode.com/bitcoin-post-quantum.pdf)
 
 The engineering qualifier is **fault-tolerant**. Physical qubits are noisy. A logical qubit encodes information across physical hardware so errors can be detected and corrected while a long calculation runs. Google’s team modeled a design using fewer than 1,200 logical qubits and another using fewer than 1,450 with fewer operations. Under specific assumptions about error rates and superconducting hardware, the authors estimated a runtime of minutes with fewer than half a million physical qubits. These were resource estimates. A chip’s advertised qubit count alone tells you little about its ability to finish that calculation reliably, and the paper gives no date when a machine will do it. [Read the researchers’ assumptions and estimates.](https://research.google/pubs/securing-elliptic-curve-cryptocurrencies-against-quantum-vulnerabilities-resource-estimates-and-mitigations/)
-
-## Why some bitcoin is exposed for years and some for minutes
 
 Consider two people who each receive bitcoin and leave it untouched. **Maya** receives a payment to a fresh native SegWit key-hash address (P2WPKH). The payment publishes a hash of her public key. Assuming the key has stayed out of public view elsewhere, her public key first becomes visible to observers when her wallet broadcasts a spend. Someone observing that transaction during broadcast would have only the time before confirmation to attempt a conflicting spend. Ten minutes is Bitcoin’s target average block interval. An individual transaction can confirm much sooner or wait much longer.
 

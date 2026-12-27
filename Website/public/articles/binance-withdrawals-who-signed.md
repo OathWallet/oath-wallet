@@ -1,4 +1,4 @@
-# Binance Lost $6.3 Billion. Who Signed the Withdrawals?
+# Who Signed the Withdrawals?
 
 Most of the money moved in about twenty minutes. The blockchain recorded valid instructions. The harder question was who had the power to give them.
 
@@ -27,8 +27,6 @@ The chart compares four documented exchange incidents between November 1, 2025 a
 **CoinDCX, October 21, 2026, disclosed in detail October 25.** An old deposit address kept receiving money after the exchange retired it. CoinDCX continued crediting customers and ran a service to sweep those funds into current wallets. When the sweeper stopped working for a period, deposits accumulated at an address on previously compromised infrastructure. CoinDCX says it absorbed a loss of 15.99 million USDT. A retired address can disappear from an app while remaining perfectly capable of receiving money on-chain. [CoinDCX’s account](https://coindcx.com/blog/coindcx-news/on-chain-wallet-activity-update-21-oct-2026)
 
 **Binance, October 29, 2026.** The fourth dot is so far from the others that it helps to put it in words. Binance’s initial $6.3 billion estimate was about sixteen times Bitget’s $388 million. The size tells us how much one signing environment could reach. It tells us very little about an individual customer’s password habits.
-
-## Move the signer, and the risk moves with it
 
 Open an exchange app and tap Withdraw. You ask a company to move funds. It can inspect your request, pause it during an incident, replace missing assets from its treasury, or deny the withdrawal. Open a personal software wallet and tap Send. The usual path is shorter. Your device prepares and signs a transaction, then a network provider broadcasts it. There is no exchange withdrawal desk in that path.
 

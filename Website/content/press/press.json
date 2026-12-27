@@ -23,7 +23,7 @@
     ["Implying a relationship", "Do not imply sponsorship, certification, investment, employment, endorsement or partnership without written approval. A wallet listing or working connection alone is not a partnership."],
     ["Impersonation or confusing branding", "Do not make Oath’s marks your own app icon, account identity, domain branding, token logo or company identity. Do not use them in phishing, deceptive promotions or counterfeit products."],
     ["Unapproved commercial branding", "Ask before using Oath’s marks in co-branded campaigns, paid promotional creatives, merchandise, packaging or a modified lockup. Editorial coverage and accurate compatibility listings remain permitted as described above."],
-    ["Misleading product claims", "Do not claim guaranteed returns, guaranteed safety, insurance, regulatory approval, independent audits or a partnership without current supporting evidence. Do not present illustrative balances as customer funds or investment performance."]
+    ["Misleading product claims", "Do not present illustrative balances as customer funds or investment performance."]
   ],
   "guidelines": [
     ["Clear space", "Keep at least one quarter of the visible symbol’s height clear on every side. This space is outside the visible artwork; do not count transparent file padding twice."],

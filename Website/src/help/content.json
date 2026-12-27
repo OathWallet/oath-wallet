@@ -173,7 +173,7 @@
       ],
       "body": [
         "A recovery QR contains secret material. Scan it privately from a source you control, not from a public website or a person offering support.",
-        "The import validation still applies after scanning. A recognized QR is not proof that the wallet belongs to you or has a trustworthy history.",
+        "The import validation still applies after scanning.",
         "Verify the wallet name and intended public address after setup. A newly generated wallet and an imported wallet can have the same label while controlling different accounts."
       ],
       "note": "A receiving-address QR is not a recovery phrase. Do not share or photograph recovery QR codes.",
@@ -394,7 +394,7 @@
         "Creating or importing a wallet continues through the existing setup and customization flow. Phrase and private-key import open after the switcher closes. Restore from iCloud opens its backup list in the sheet.",
         "Use the sliders icon for app settings and the wallet-colored toolbar shortcut after scrolling for current-wallet settings. Settings → Wallets still opens management; its rows are separate from the Home switcher."
       ],
-      "note": "Switching wallets does not transfer funds. A wallet-row valuation can use cached balances and prices; it is not a guarantee of a fresh network check.",
+      "note": "Switching wallets does not transfer funds.",
       "screenshot": "guide-07-wallets",
       "tags": [
         "capsule",
@@ -788,7 +788,7 @@
       "body": [
         "Treat the backup as usable only when the relevant operation has completed and you retain the correct recovery material or file password. Loading, preparing and unavailable states are not successful backups.",
         "Preparing means Oath is constructing the encrypted backup. Uploading means the cloud operation is still in progress. An error or unavailable state must not be counted as a completed backup.",
-        "Review the status for each wallet you intend to preserve. Keep its backup password and any recovery passphrase independently; a successful upload alone does not mean you remember how to decrypt it.",
+        "Review the status for each wallet you intend to preserve. Keep its backup password and any recovery passphrase independently.",
         "In 5.1.6, Electrum and aezeed wallets are excluded from iCloud backup. Preserve their original recovery material. Back Up All Wallets processes eligible active wallets; it excludes Recently Deleted wallets."
       ],
       "note": "Closing or locking the app can interrupt preparation of remaining wallets. Encrypted jobs already saved to the upload queue can resume. Review the individual results after returning.",
@@ -1717,7 +1717,7 @@
         "Oath does not show this account-activation notice for ordinary wallet receipts on Bitcoin-family networks, EVM networks, Sui, Aptos or THORChain. This does not mean transactions are free. Sender fees, minimum transfer or dust rules, token-specific requirements and funds needed for a later outgoing transaction are different questions.",
         "## Why the notice appears, disappears or stays visible",
         "Oath checks the selected receiving address in the background. It shows this notice only when the network check confirms an absent or undeployed account. It does not block copying or sharing the address. An account already reported active does not get this activation notice, even if it later needs more funds for fees or other reserves.",
-        "A failed or unavailable network check is not proof that an account is inactive, so Oath does not show an activation warning for an unknown result. The absence of this notice is therefore not a guarantee that a transfer will succeed. Check the correct network, address, amount and sender review. Each address and network has its own state; activating one does not activate all your wallets."
+        "A failed or unavailable network check is not proof that an account is inactive, so Oath does not show an activation warning for an unknown result. Check the correct network, address, amount and sender review. Each address and network has its own state; activating one does not activate all your wallets."
       ],
       "note": "Network values can change. Use the current amount shown in Oath and review the sender’s charges. Never share recovery words, a passphrase or a private key to activate an account. Oath does not charge an activation fee; network costs and third-party withdrawal fees may still apply.",
       "screenshot": null,
@@ -1777,7 +1777,7 @@
         "The assets row or About this address explains what the selected network can receive. Examples do not mean every token on every other chain can be deposited here.",
         "Receive does not require signing a transaction. It does not set a requested amount or add a card to Apple Wallet. You can share the public address without sharing recovery words or a private key."
       ],
-      "note": "The same-looking address can exist on multiple networks. The network must match, and the QR is an address, not a guarantee that the sender chose the correct chain.",
+      "note": "The same-looking address can exist on multiple networks.",
       "screenshot": "guide-05-receive",
       "tags": [
         "receive crypto"
@@ -3517,7 +3517,7 @@
       ],
       "body": [
         "The icon has no separate colored tile behind it. It uses the wallet’s selected color, so changing Customize Wallet also changes its visual identity in the list.",
-        "Values are based on the balances, prices and exchange rates available to Oath. An inactive wallet can have older cached information; a listed value is not proof of a fresh network check.",
+        "Values are based on the balances, prices and exchange rates available to Oath. An inactive wallet can have older cached information.",
         "Large accessibility text can move the amount below the name to preserve readability. The value still belongs to the same wallet row.",
         "In the Home switcher, tapping a wallet selects it. In Settings → Wallets, tapping a row opens management instead. Both lists share the same wallet icon, balance and active badge."
       ],
@@ -3692,7 +3692,7 @@
         "If there are five or fewer visible entries, there is no View All button because the preview already contains all currently available entries.",
         "The threshold is based on visible history after safety filtering. Hidden spam and unavailable provider records do not force the button to appear."
       ],
-      "note": "An absent View All button is not proof that no other on-chain activity ever occurred. Check the correct account and explorer if a known transaction is missing.",
+      "note": "Check the correct account and explorer if a known transaction is missing.",
       "screenshot": "guide-02-bitcoin-market",
       "tags": [
         "5 transactions",

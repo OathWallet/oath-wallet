@@ -1,6 +1,6 @@
 # Backup and Restore in Oath: Files, Passwords and Recovery Words
 
-Oath Editorial · Originally published 2026-08-30 · Updated November 2, 2026
+Oath Editorial · Originally published 2026-08-30 · Updated December 27, 2026
 
 https://articles.oathwallet.org/backup-restore-oath-wallet
 
@@ -12,7 +12,7 @@ Checked against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wal
 
 ## Choose the recovery material
 
-A BIP39 wallet needs its original recovery words and any additional BIP39 passphrase. A private-key wallet needs its original key in the supported network format. Electrum and aezeed have separate Bitcoin recovery rules; preserve their words and required seed extension or password. A valid import is not proof that you recovered the intended account: compare a known public address.
+A BIP39 wallet needs its original recovery words and any additional BIP39 passphrase. A private-key wallet needs its original key in the supported network format. Electrum and aezeed have separate Bitcoin recovery rules; preserve their words and required seed extension or password. Compare a known public address.
 
 ## Create an eligible iCloud backup
 

@@ -1,6 +1,6 @@
 # Recovery Phrase, Private Key or Encrypted Backup: Choose the Right Import
 
-Oath Editorial · Originally published 2026-08-30 · Updated November 2, 2026
+Oath Editorial · Originally published 2026-08-30 · Updated December 27, 2026
 
 https://articles.oathwallet.org/recovery-phrase-private-key-icloud-iphone-transfer-import
 

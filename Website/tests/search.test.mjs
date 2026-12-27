@@ -122,6 +122,6 @@ test('security evidence is pinned and agrees across public representations', asy
   assert.match(markdown,/receiving (?:and|or) discovery/);
   for(const page of [markdown, html]){
     assert.match(page,/maintainers commissioned this Codex-led review/);
-    assert.match(page,/review does not provide independent certification/);
+    assert.match(page,/Each finding, fix and test lists the source revision it covers/);
   }
 });

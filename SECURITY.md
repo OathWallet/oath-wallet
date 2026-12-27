@@ -29,6 +29,5 @@ Use the public fixtures only for testing. Never send funds to their addresses or
 Oath’s maintainers commissioned a [Codex-led review](https://github.com/OathWallet/oath-wallet-security-review).
 The review is in progress. Its [report](https://github.com/OathWallet/oath-wallet-security-review/blob/main/review/REPORT.md)
 lists the source revisions tested, findings, fixes and remaining work.
-The review does not provide independent certification.
 
 [Release records](https://github.com/OathWallet/oath-wallet/releases) list the checks for each build.

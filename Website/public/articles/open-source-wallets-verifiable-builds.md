@@ -34,9 +34,9 @@ Several useful checks are often described with the same word. They answer differ
 
 **A successful build or test run** establishes that the stated build or tests completed in that environment.
 
-**A signed release** provides evidence about the signer and the integrity of the signed artifact. A developer’s signature does not, by itself, demonstrate that the artifact was produced from public source.
+**A signed release** provides evidence about the signer and the integrity of the signed artifact.
 
-**A build attestation** records provenance: information such as the source commit, repository, and workflow associated with an artifact. This is valuable evidence, but it still needs verification against the artifact and a sensible trust policy. GitHub explicitly warns that attestations do not guarantee an artifact is secure. [Read GitHub’s explanation of artifact attestations.](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
+**A build attestation** records provenance: information such as the source commit, repository, and workflow associated with an artifact. This is valuable evidence, but it still needs verification against the artifact and a sensible trust policy. [Read GitHub’s explanation of artifact attestations.](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
 
 **An independently reproduced release** adds a rebuild-and-compare result. A claim about the store version must identify how that result reaches the store-delivered app.
 

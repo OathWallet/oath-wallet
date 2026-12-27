@@ -140,7 +140,7 @@ A token balance is stored on-chain as an integer. Decimals tell a wallet where t
 
 Decimals do not prove value, backing, redeemability, ownership, or issuer identity. A fake token can choose the same decimals as a real one. Oath requires a usable decimal value because incorrect precision would display the balance incorrectly—but the network-and-address pair still determines which asset it is.
 
-## A logo is a convenience, never a credential
+## A logo is a convenience
 
 Oath resolves token artwork by blockchain plus normalized contract or mint address. Bundled catalog artwork is authoritative for known identities. For an EVM custom token absent from that catalog, a provider thumbnail may be used; Solana and TRON custom tokens without approved catalog artwork use a neutral fallback. Every logo is shown as a circular crop.
 

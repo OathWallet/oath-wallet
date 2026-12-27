@@ -75,7 +75,7 @@ For a correction, email [care@oathwallet.org](mailto:care@oathwallet.org) with t
 
 ### For reviewers and ecosystem directories
 
-Use the [press kit](https://oathwallet.org/press), [network guides](https://oathwallet.org/networks), [feature scope](https://oathwallet.org/features) and [security evidence](https://oathwallet.org/security). Link to the specific capability and retain its network and release restrictions. A listing does not imply a partnership or security endorsement.
+Use the [press kit](https://oathwallet.org/press), [network guides](https://oathwallet.org/networks), [feature scope](https://oathwallet.org/features) and [security evidence](https://oathwallet.org/security). Link to the specific capability and retain its network and release restrictions.
 
 ## Help and vulnerability reports
 

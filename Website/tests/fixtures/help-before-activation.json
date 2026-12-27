@@ -155,7 +155,7 @@
       ],
       "body": [
         "A recovery QR contains secret material. Scan it privately from a source you control, not from a public website or a person offering support.",
-        "The import validation still applies after scanning. A recognized QR is not proof that the wallet belongs to you or has a trustworthy history.",
+        "The import validation still applies after scanning.",
         "Verify the wallet name and intended public address after setup. A newly generated wallet and an imported wallet can have the same label while controlling different accounts."
       ],
       "note": "A receiving-address QR is not a recovery phrase. Do not share or photograph recovery QR codes.",
@@ -370,7 +370,7 @@
         "Creating or importing a wallet continues through the existing setup and customization flow. Phrase and private-key import open after the switcher closes. Restore from iCloud opens its backup list in the sheet.",
         "Use the sliders icon for app settings and the wallet-colored toolbar shortcut after scrolling for current-wallet settings. Settings → Wallets still opens management; its rows are separate from the Home switcher."
       ],
-      "note": "Switching wallets does not transfer funds. A wallet-row valuation can use cached balances and prices; it is not a guarantee of a fresh network check.",
+      "note": "Switching wallets does not transfer funds.",
       "screenshot": "guide-07-wallets",
       "tags": [
         "4.0.3",
@@ -749,7 +749,7 @@
       "body": [
         "Treat the backup as usable only when the relevant operation has completed and you retain the correct recovery material or file password. Loading, preparing and unavailable states are not successful backups.",
         "Preparing means Oath is constructing the encrypted backup. Uploading means the cloud operation is still in progress. An error or unavailable state must not be counted as a completed backup.",
-        "Review the status for each wallet you intend to preserve. Keep its backup password and any recovery passphrase independently; a successful upload alone does not mean you remember how to decrypt it."
+        "Review the status for each wallet you intend to preserve. Keep its backup password and any recovery passphrase independently."
       ],
       "note": "Closing or locking the app can interrupt preparation of remaining wallets. Encrypted jobs already saved to the upload queue can resume. Review the individual results after returning.",
       "screenshot": "guide-help-backup",
@@ -1334,7 +1334,7 @@
         "The app may shorten a very long quantity to keep list rows readable. Open the asset or its public explorer to inspect more detail; display formatting does not change the balance.",
         "Wallet-list values use available saved balances and market data. A total does not include a reliable valuation for an asset when a required price or exchange rate is missing."
       ],
-      "note": "A local-currency value uses available prices and exchange rates; it is not a sale quote. A displayed zero is not proof that a network query succeeded or that an asset has no market value.",
+      "note": "A local-currency value uses available prices and exchange rates; it is not a sale quote.",
       "screenshot": "guide-01-portfolio",
       "tags": [
         "4.0.3",
@@ -1368,7 +1368,7 @@
         "Refresh requests updated balances and available activity; it does not send funds or guarantee a provider has indexed a just-broadcast transaction. An unchanged result can be correct.",
         "If refresh fails, retain the transaction ID and compare the same network in its explorer. Check the active wallet, any asset/history filters and connectivity before repeating."
       ],
-      "note": "Providers can return delayed or incomplete data. Oath retains cached information when updates fail; a refresh is not confirmation that a pending transfer has settled.",
+      "note": "Oath retains cached information when updates fail; a refresh is not confirmation that a pending transfer has settled.",
       "screenshot": "guide-01-portfolio",
       "tags": [
         "4.0.3",
@@ -1617,7 +1617,7 @@
         "The assets row or About this address explains what the selected network can receive. Examples do not mean every token on every other chain can be deposited here.",
         "Receive does not require signing a transaction. It does not set a requested amount or add a card to Apple Wallet. You can share the public address without sharing recovery words or a private key."
       ],
-      "note": "The same-looking address can exist on multiple networks. The network must match, and the QR is an address, not a guarantee that the sender chose the correct chain.",
+      "note": "The same-looking address can exist on multiple networks.",
       "screenshot": "guide-05-receive",
       "tags": [
         "4.0.3",
@@ -1826,7 +1826,7 @@
         "If already sent, retain the transaction ID and contact the receiving service using official channels. Do not pay an unsolicited recovery service or disclose keys.",
         "Receiving shares a public destination; it does not sign a transfer. The sender must select the same network and asset deployment as the address you are showing."
       ],
-      "note": "A matching symbol or 0x address does not mean funds will appear on the network you expected. Recovery is not guaranteed, and another transfer does not reverse the first one.",
+      "note": "A matching symbol or 0x address does not mean funds will appear on the network you expected.",
       "screenshot": "guide-05-receive",
       "tags": [
         "4.0.3",
@@ -1861,7 +1861,7 @@
         "Local-currency amounts can use current available prices and exchange rates. They are not a historical receipt of the original exchange rate. Amounts respect your hidden-balance setting.",
         "Spam filtering applies to activity lists, searches and asset previews. Provider coverage can also limit the records available to Oath."
       ],
-      "note": "Some providers supply incomplete history or do not identify every transfer. Local-currency amounts may use current available prices, not the price at the time of the transaction.",
+      "note": "Local-currency amounts may use current available prices, not the price at the time of the transaction.",
       "screenshot": "guide-03-activity",
       "tags": [
         "4.0.3",
@@ -2139,7 +2139,7 @@
         "Open the resulting transaction in History. Use its status and explorer record to distinguish pending from confirmed. If a response is uncertain, check the existing transaction before trying another transfer."
       ],
       "body": [
-        "Sending is available for supported assets on Bitcoin-family networks, EVM networks, TRON, Solana, Gram, Aptos, Sui, NEAR, XRP Ledger, Stellar and THORChain. The selected asset’s flow determines what is supported; a discoverable token is not a guarantee that every unusual token standard can be sent.",
+        "Sending is available for supported assets on Bitcoin-family networks, EVM networks, TRON, Solana, Gram, Aptos, Sui, NEAR, XRP Ledger, Stellar and THORChain. The selected asset’s flow determines what is supported.",
         "The displayed local-currency amount is an estimate. The quantity in asset units is what the transfer spends. Fee estimates and spendable balances may change during review, so Oath can require you to review again.",
         "Insufficient gas, an invalid recipient, a locked wallet or a failed network check can prevent submission. Correct the specific issue and review again. Never treat an error as proof that an earlier uncertain submission cannot have reached the network."
       ],
@@ -2483,7 +2483,7 @@
       "body": [
         "EVM standard allowances and NFT approvals, TRON TRC-20 approvals and Solana SPL/Token-2022 delegates have different removal instructions. Oath prepares the supported action for each permission rather than treating every chain alike.",
         "An asset name or logo helps you recognize a row, but it is not evidence that the contract is safe. Compare the full network and addresses. Some contracts have no reliable name and remain identified by their address.",
-        "Unknown off-chain signatures, custom contracts and some account-level privileges cannot be comprehensively discovered. A blank list is not a certificate that the wallet has no permissions."
+        "Unknown off-chain signatures, custom contracts and some account-level privileges cannot be comprehensively discovered."
       ],
       "note": "Revocations are network transactions and require fees. Removing a token from view, deleting a local wallet or disconnecting a dApp does not revoke its on-chain allowance.",
       "screenshot": "guide-help-permissions",
@@ -3270,7 +3270,7 @@
       ],
       "body": [
         "The icon has no separate colored tile behind it. It uses the wallet’s selected color, so changing Customize Wallet also changes its visual identity in the list.",
-        "Values are based on the balances, prices and exchange rates available to Oath. An inactive wallet can have older cached information; a listed value is not proof of a fresh network check.",
+        "Values are based on the balances, prices and exchange rates available to Oath. An inactive wallet can have older cached information.",
         "Large accessibility text can move the amount below the name to preserve readability. The value still belongs to the same wallet row.",
         "In the Home switcher, tapping a wallet selects it. In Settings → Wallets, tapping a row opens management instead. Both lists share the same wallet icon, balance and active badge."
       ],
@@ -3441,7 +3441,7 @@
         "If there are five or fewer visible entries, there is no View All button because the preview already contains all currently available entries.",
         "The threshold is based on visible history after safety filtering. Hidden spam and unavailable provider records do not force the button to appear."
       ],
-      "note": "An absent View All button is not proof that no other on-chain activity ever occurred. Check the correct account and explorer if a known transaction is missing.",
+      "note": "Check the correct account and explorer if a known transaction is missing.",
       "screenshot": "guide-02-bitcoin-market",
       "tags": [
         "4.0.3",
@@ -3975,7 +3975,7 @@
         "Token decimals are resolved for the exact asset. When reliable metadata is missing, exact raw units or addresses are safer than an invented name or amount.",
         "Some complex or unsupported contracts cannot be completely decoded. Reject or independently verify those requests rather than assuming a generic label means a harmless transfer."
       ],
-      "note": "Simulation is an estimate and can be incomplete. Always compare the exact network and contract with the dApp action you initiated.",
+      "note": "Always compare the exact network and contract with the dApp action you initiated.",
       "screenshot": "guide-call-details",
       "tags": [
         "4.0.3",
@@ -4075,7 +4075,7 @@
         "For a transaction request, inspect the input asset, amount, destination and memo/deposit instructions.",
         "For a recognized cross-chain swap, compare the receive asset and destination chain as well as the input chain.",
         "Review the fee and any output bounds or deadline shown, then authenticate if you want to proceed.",
-        "Follow the transaction result and the dApp’s swap progress. A source-chain confirmation alone does not establish delivery on a different destination chain."
+        "Follow the transaction result and the dApp’s swap progress."
       ],
       "body": [
         "THORChain transactions can use memos to describe actions. A memo is operational data, not just a label for your records.",
@@ -4577,7 +4577,7 @@
         "A direct send does not automatically execute a cross-chain swap. The dApp request must specify its deposit and swap instructions.",
         "Keep enough RUNE for applicable fees and review any memo carefully."
       ],
-      "note": "A source-chain confirmation alone does not prove a cross-chain destination payment is complete.",
+      "note": null,
       "screenshot": "guide-chain-thorchain",
       "tags": [
         "4.0.3",

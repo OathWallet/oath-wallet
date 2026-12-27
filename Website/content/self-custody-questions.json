@@ -7,7 +7,7 @@
   },
   {
     "question": "How is a wallet different from an exchange account?",
-    "answer": "With a custodial exchange account, the provider controls the withdrawal keys. With self-custody, you manage the signing credentials. You approve your own transfers. Back up your recovery phrase and check each approval and destination carefully. Lost access and mistaken transfers can be permanent.",
+    "answer": "With a custodial exchange account, the provider controls the withdrawal keys. With self-custody, you manage the signing credentials. You approve your own transfers. Back up your recovery phrase and check each approval and destination carefully.",
     "label": "Explore Oath Wallet features",
     "url": "https://oathwallet.org/features"
   },

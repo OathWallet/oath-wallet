@@ -543,7 +543,7 @@
     {
       "id": "real-time-prices",
       "name": "Available market prices",
-      "summary": "See available price quotes for supported assets. Quotes can be delayed or unavailable; displayed fiat values are estimates.",
+      "summary": "See available price quotes for supported assets.",
       "url": "https://help.oathwallet.org/articles/prices-chart",
       "lookupTerms": [
         "prices",

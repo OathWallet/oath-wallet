@@ -29,7 +29,7 @@ Oath is a self-custody Bitcoin and crypto wallet for iPhone and iPad. You contro
 - Review network fees before confirming a transaction.
 - Read the [public source and security scope](https://oathwallet.org/security).
 
-Capabilities depend on the network and release. Silent Payments receiving and discovery are not supported in this release.
+Capabilities depend on the network and release.
 
 ## App Store reviews
 
@@ -45,7 +45,7 @@ Rated **4.9 out of 5** from 37 ratings in the US App Store · checked November 6
 - **What it is:** Self-custody (non-custodial) crypto wallet
 - **Platform:** iPhone and iPad (iOS / iPadOS), distributed on the Apple App Store
 - **Price:** Free to download. Review the network fee in Oath before sending. A sending exchange or other service may charge a separate fee.
-- **Custody:** Oath never holds, controls or has access to user funds, private keys, recovery phrases or passkeys. It cannot recover, reverse or freeze transactions.
+- **Custody:** Oath never holds, controls or has access to user funds, private keys, recovery phrases or passkeys.
 - **Accounts:** No account, email, phone number or KYC is required to use Oath.
 - **Source code:** https://github.com/OathWallet/oath-wallet
 - **Contact:** care@oathwallet.org · X: https://x.com/OathWallet
@@ -119,7 +119,7 @@ A self-custody, or non-custodial, wallet lets you authorize transactions with yo
 
 ### How is a wallet different from an exchange account?
 
-With a custodial exchange account, the provider controls the withdrawal keys. With self-custody, you manage the signing credentials. You approve your own transfers. Back up your recovery phrase and check each approval and destination carefully. Lost access and mistaken transfers can be permanent.
+With a custodial exchange account, the provider controls the withdrawal keys. With self-custody, you manage the signing credentials. You approve your own transfers. Back up your recovery phrase and check each approval and destination carefully.
 
 [Explore Oath Wallet features](https://oathwallet.org/features)
 

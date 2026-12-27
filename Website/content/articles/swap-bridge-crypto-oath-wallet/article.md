@@ -16,7 +16,7 @@ For bridging, choose a different receiving network. Oath looks for a supported r
 
 For example, selecting Ethereum on the pay side and Base on the receive side asks for a cross-network route. The receiving network determines where the resulting asset will be available, so choose the network you intend to use after the transfer.
 
-Support for a network in your wallet does not mean every asset on it has a swap or bridge route. Providers, liquidity, account type and network conditions all affect availability. The route returned for your selection is what matters.
+Providers, liquidity, account type and network conditions all affect availability. The route returned for your selection is what matters.
 
 ## Compare the available quotes
 

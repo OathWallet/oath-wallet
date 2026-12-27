@@ -1,8 +1,8 @@
 # WalletConnect in Oath: Review the Request, Control the Permission
 
-Oath Research · Originally published 2026-09-04 · Updated November 2, 2026
+Oath Research · Originally published 2026-09-04 · Updated December 27, 2026
 
-https://articles.oathwallet.org/why-oath-has-no-swaps-perps-web3-walletconnect
+https://articles.oathwallet.org/walletconnect-in-oath
 
 Oath now supports WalletConnect. Understand the difference between a session, a signature and an on-chain approval.
 

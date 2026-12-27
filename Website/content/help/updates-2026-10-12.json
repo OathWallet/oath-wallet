@@ -1089,7 +1089,7 @@
       ],
       "body": [
         "The icon has no separate colored tile behind it. It uses the wallet’s selected color, so changing Customize Wallet also changes its visual identity in the list.",
-        "Values are based on the balances, prices and exchange rates available to Oath. An inactive wallet can have older cached information; a listed value is not proof of a fresh network check.",
+        "Values are based on the balances, prices and exchange rates available to Oath. An inactive wallet can have older cached information.",
         "Large accessibility text can move the amount below the name to preserve readability. The value still belongs to the same wallet row."
       ],
       "note": "The active-wallet badge identifies the wallet used by Home and History. Opening another wallet’s management row does not by itself change that selection.",
@@ -1251,7 +1251,7 @@
         "If there are five or fewer visible entries, there is no View All button because the preview already contains all currently available entries.",
         "The threshold is based on visible history after safety filtering. Hidden spam and unavailable provider records do not force the button to appear."
       ],
-      "note": "An absent View All button is not proof that no other on-chain activity ever occurred. Check the correct account and explorer if a known transaction is missing.",
+      "note": "Check the correct account and explorer if a known transaction is missing.",
       "screenshot": null,
       "tags": [
         "view all",

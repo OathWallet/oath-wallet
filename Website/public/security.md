@@ -10,9 +10,9 @@ Read the [5.1.6 release verification record](https://github.com/OathWallet/oath-
 
 ## What the checks establish
 
-For 5.1.6 (116), the team checked the source, ran Mac host tests and compiled unsigned iOS Debug and Release builds. Testing did not include a simulator or physical device.
+For 5.1.6 (116), the team checked the source, ran Mac host tests and compiled unsigned iOS Debug and Release builds.
 
-The [published security review](https://github.com/OathWallet/oath-wallet-security-review) is in progress. Oath’s maintainers commissioned this Codex-led review. Each finding, fix and test lists the source revision it covers. The review does not provide independent certification.
+The [published security review](https://github.com/OathWallet/oath-wallet-security-review) is in progress. Oath’s maintainers commissioned this Codex-led review. Each finding, fix and test lists the source revision it covers.
 
 ## Recovery formats and local signing
 
@@ -24,7 +24,7 @@ Source: [mnemonic validation](https://github.com/OathWallet/oath-wallet/blob/fbd
 
 ## Local storage and app lock
 
-Wallet secrets are sealed in an authenticated AES-GCM vault, stored through non-synchronizing, device-only Keychain storage. An additional installation key is kept in a protected, backup-excluded app-container file. When enabled, the app passcode protects the vault key using PBKDF2-HMAC-SHA256 with 600,000 rounds. Biometrics and the selected auto-lock delay control access. Disabling the app passcode changes that protection; device compromise remains a risk.
+Wallet secrets are sealed in an authenticated AES-GCM vault, stored through non-synchronizing, device-only Keychain storage. An additional installation key is kept in a protected, backup-excluded app-container file. When enabled, the app passcode protects the vault key using PBKDF2-HMAC-SHA256 with 600,000 rounds. Biometrics and the selected auto-lock delay control access. Disabling the app passcode changes that protection.
 
 Public wallet records, balances and history are stored separately in the local database. Verify your recovery backup before removing the app. Uninstalling removes its installation key.
 

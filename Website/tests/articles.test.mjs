@@ -54,3 +54,13 @@ test('index, sitemap, feeds and MCP include the migrated archive',async()=>{
  const response=await worker.fetch(new Request('https://oathwallet.org/mcp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'list_articles'}})}),env);
  assert.equal((await response.json()).result.structuredContent.articles.length,data.articles.length);
 });
+
+test('previous WalletConnect URLs still open the current article and preserve the format and query', async () => {
+ const origin='https://articles.oathwallet.org';
+ for(const ext of ['', '.html', '.md']) {
+  const previous=origin+'/why-oath-has-no-swaps-perps-web3-walletconnect'+ext+'?via=archive';
+  const response=await worker.fetch(new Request(previous),env);
+  assert.equal(response.status,308);
+  assert.equal(response.headers.get('location'),origin+'/walletconnect-in-oath'+(ext==='.md'?ext:'')+'?via=archive');
+ }
+});

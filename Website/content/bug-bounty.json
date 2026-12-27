@@ -48,7 +48,7 @@
     {"question":"Can I test with a funded wallet?","answer":"Use a disposable wallet with no real funds. Demonstrate financial impact locally or on a testnet using test assets. Do not move, freeze or recover anyone else’s assets, even to prove a vulnerability."},
     {"question":"Is this a guarantee of legal immunity?","answer":"No. The permitted activities are limited to the scope and testing rules above. This page cannot authorize activity on third-party systems or waive another party’s rights. Ask us privately before any test whose authorization is unclear."},
     {"question":"What if my report is a duplicate or I disagree with the assessment?","answer":"We assess one root cause as one issue and use the first actionable submission. If you believe the assessment missed an exploit path or impact, reply in the private thread with the additional evidence. Do not create public issues containing exploit details."},
-    {"question":"Does a bounty mean Oath has been independently audited?","answer":"No. The bounty rewards eligible vulnerability reports. An independent audit is a separate engagement."},
+    {"question":"Does a bounty mean Oath has been independently audited?","answer":"No. The bounty rewards eligible vulnerability reports."},
     {"question":"What if the program changes?","answer":"The published scope and rewards may be updated prospectively. We assess a report using the program version in effect when it was received. This page identifies its version and effective date so researchers can reference them."}
   ]
 }

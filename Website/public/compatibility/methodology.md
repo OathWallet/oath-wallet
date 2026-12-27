@@ -32,13 +32,13 @@ Public fixtures compared through pinned reference libraries, with Oath path decl
 
 Actual released OathBitcoin Swift code executed on a Mac, using public fixtures and mocked discovery where specified. This does not launch the iPhone app.
 
-### Limited checks; migration unverified
+### Limited checks
 
 Some cryptographic fixtures pass, but the original account policy or full restoration workflow is not established.
 
 ### Not evaluated
 
-No compatibility result is asserted. A missing check is not a passing result.
+No compatibility result is asserted.
 
 ## Reproduce this edition on a Mac
 

@@ -4,13 +4,13 @@
   "files": [
     {
       "name": "brand-guide.txt",
-      "bytes": 3887,
-      "sha256": "f6fd53295e7ff6aa58c84b3ebe64b8d997c2b35668ce5256f8ee776cc38557ae"
+      "bytes": 3730,
+      "sha256": "71af42ff348a4a0edde151ad5143c59f7d8af982fc6b8ead35848bfdf5c5bbe1"
     },
     {
       "name": "brand-guidelines.html",
-      "bytes": 5273,
-      "sha256": "f27fa27a96b682f3d43eef1268d4e32507150de6d342164781824f85fb56fe98"
+      "bytes": 5116,
+      "sha256": "9f2e19d893bdf4120f5dbf2748fde8ed7fdc03a78c463e82d3e243c81f0cee3f"
     },
     {
       "name": "press-facts.txt",

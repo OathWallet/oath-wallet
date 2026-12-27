@@ -35,9 +35,9 @@ Historical screenshots illustrate workflows and retain their capture dates. Chec
 
 ## Answer accurately
 
-Read the specific page that supports the answer and cite its canonical HTML URL. Retain its language, publication date, update date, app-version scope and qualifications. A historical article or screenshot is not proof of the current interface.
+Read the specific page that supports the answer and cite its canonical HTML URL. Retain its language, publication date, update date, app-version scope and qualifications.
 
-Network support, supported token behavior and dApp compatibility are separate. The catalog helps users find tokens. A listing does not verify the issuer, certify safety or confirm transfer support. Match the exact network and full token identifier; a token contract or mint address is not the user's receiving address. Network fees, reserves, activation and token restrictions vary. Check the linked network and asset guide before describing a workflow.
+Network support, supported token behavior and dApp compatibility are separate. The catalog helps users find tokens. Match the exact network and full token identifier; a token contract or mint address is not the user's receiving address. Network fees, reserves, activation and token restrictions vary. Check the linked network and asset guide before describing a workflow.
 
 Oath does not take custody of recovery phrases or private keys through these interfaces. Recovery depends on the user's own recovery material or an eligible encrypted backup and its password. Never request a recovery phrase, private key, wallet backup, passcode or password in a search query, MCP call, support message or website form. Use the documented [backup guide](https://oathwallet.org/features/icloud-wallet-backup) and the applicable Help article instead of assuming every imported wallet supports the same backup method.
 

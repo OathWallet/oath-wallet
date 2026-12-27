@@ -84,7 +84,7 @@
         "Creating or importing a wallet continues through the existing setup and customization flow. Phrase and private-key import open after the switcher closes. Restore from iCloud opens its backup list in the sheet.",
         "Use the sliders icon for app settings and the wallet-colored toolbar shortcut after scrolling for current-wallet settings. Settings → Wallets still opens management; its rows are separate from the Home switcher."
       ],
-      "note": "Switching wallets does not transfer funds. A wallet-row valuation can use cached balances and prices; it is not a guarantee of a fresh network check.",
+      "note": "Switching wallets does not transfer funds.",
       "screenshot": null,
       "tags": [
         "switch wallet",
@@ -147,7 +147,7 @@
       ],
       "body": [
         "The icon has no separate colored tile behind it. It uses the wallet’s selected color, so changing Customize Wallet also changes its visual identity in the list.",
-        "Values are based on the balances, prices and exchange rates available to Oath. An inactive wallet can have older cached information; a listed value is not proof of a fresh network check.",
+        "Values are based on the balances, prices and exchange rates available to Oath. An inactive wallet can have older cached information.",
         "Large accessibility text can move the amount below the name to preserve readability. The value still belongs to the same wallet row.",
         "In the Home switcher, tapping a wallet selects it. In Settings → Wallets, tapping a row opens management instead. Both lists share the same wallet icon, balance and active badge."
       ],

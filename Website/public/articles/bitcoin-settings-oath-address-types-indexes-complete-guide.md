@@ -1,6 +1,6 @@
 # Bitcoin Address Types: SegWit, Taproot and Address Indexes
 
-Oath Editorial · Originally published September 11, 2026 · Updated November 16, 2026
+Oath Editorial · Originally published September 11, 2026 · Updated December 27, 2026
 
 https://articles.oathwallet.org/bitcoin-settings-oath-address-types-indexes-complete-guide
 

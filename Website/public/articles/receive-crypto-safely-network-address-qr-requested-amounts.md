@@ -1,6 +1,6 @@
 # Receive Crypto Safely: Match the Network and Address
 
-Oath Editorial · Originally published 2026-08-31 · Updated November 2, 2026
+Oath Editorial · Originally published 2026-08-31 · Updated December 27, 2026
 
 https://articles.oathwallet.org/receive-crypto-safely-network-address-qr-requested-amounts
 

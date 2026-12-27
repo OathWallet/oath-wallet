@@ -24,8 +24,6 @@ The chart compares four documented exchange incidents between November 1, 2025 a
 
 **Binance, October 29, 2026.** The fourth dot is so far from the others that it helps to put it in words. Binance’s initial $6.3 billion estimate was about sixteen times Bitget’s $388 million. The size tells us how much one signing environment could reach. It tells us very little about an individual customer’s password habits.
 
-## Move the signer, and the risk moves with it
-
 Open an exchange app and tap Withdraw. You ask a company to move funds. It can inspect your request, pause it during an incident, replace missing assets from its treasury, or deny the withdrawal. Open a personal software wallet and tap Send. The usual path is shorter. Your device prepares and signs a transaction, then a network provider broadcasts it. There is no exchange withdrawal desk in that path.
 
 ![An exchange signer authorizes exchange withdrawals. A personal Oath wallet signs on the owner’s device.](chart-authority.png)

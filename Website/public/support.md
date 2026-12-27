@@ -44,7 +44,7 @@ _Sending & receiving_ — Fees go to the network, not to Oath. A network-fee est
 
 ### Which address type should I use for Bitcoin?
 
-_Sending & receiving_ — Native SegWit (bc1q) and Taproot (bc1p) are efficient Bitcoin address options. The best choice depends on sender compatibility and how your coins will be spent. Nested SegWit and Legacy are also available where supported by the imported material. Silent Payments receiving and discovery are not supported in this release.
+_Sending & receiving_ — Native SegWit (bc1q) and Taproot (bc1p) are efficient Bitcoin address options. The best choice depends on sender compatibility and how your coins will be spent. Nested SegWit and Legacy are also available where supported by the imported material.
 
 ### Someone from “Oath support” asked for my phrase.
 
@@ -64,7 +64,7 @@ _EVM Access_ — Yes, a small network fee, because revoking is an on-chain trans
 
 ## Practical guides
 
-Step-by-step help, with release notes and recovery limitations. Start with the guide that matches what you need to do.
+Step-by-step help, with release notes. Start with the guide that matches what you need to do.
 
 - [Choose a backup and restore method](/articles/backup-restore-oath-wallet)
 - [Restore your wallets on another iPhone](https://help.oathwallet.org/articles/move-to-new-phone)

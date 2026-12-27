@@ -57,13 +57,13 @@ Choose from the app’s supported display currencies. Values are estimates based
 
 ## 08. Available market prices
 
-See available price quotes for supported assets. Quotes can be delayed or unavailable; displayed fiat values are estimates.
+See available price quotes for supported assets.
 
 [Download Oath on the App Store](https://apps.apple.com/app/id6780187283)
 
 ## Practical guides
 
-Step-by-step help, with release notes and recovery limitations. Start with the guide that matches what you need to do.
+Step-by-step help, with release notes. Start with the guide that matches what you need to do.
 
 - [Choose a backup and restore method](/articles/backup-restore-oath-wallet)
 - [Restore your wallets on another iPhone](https://help.oathwallet.org/articles/move-to-new-phone)

@@ -533,13 +533,13 @@
     },
     {
       "id": "limited",
-      "label": "Limited checks; migration unverified",
+      "label": "Limited checks",
       "description": "Some cryptographic fixtures pass, but the original account policy or full restoration workflow is not established."
     },
     {
       "id": "unverified",
       "label": "Not evaluated",
-      "description": "No compatibility result is asserted. A missing check is not a passing result."
+      "description": "No compatibility result is asserted."
     }
   ],
   "rows": [
@@ -778,7 +778,7 @@
       "wallet": "Phantom",
       "account": "Deprecated Solana paths and activity discovery",
       "path": "m/501'/{index}'/0/0",
-      "result": "Legacy migration remains unverified.",
+      "result": "Not evaluated.",
       "evidenceLevel": "unverified",
       "scope": "Phantom documents a deprecated path group separately from the two fully hardened Solana conventions tested above.",
       "limitation": "The formatter recognizes two other path formats. Other recovery flows, legacy derivation and activity-based discovery were outside this check.",

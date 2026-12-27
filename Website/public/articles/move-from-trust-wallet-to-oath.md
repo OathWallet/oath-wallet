@@ -4,7 +4,7 @@ Import compatible Trust Wallet accounts on iPhone. Check EVM, Bitcoin, TRON and 
 
 You can use a compatible Trust Wallet recovery phrase in Oath without sending your coins anywhere. Oath derives the supported accounts from the same recovery material. The assets stay on their original networks, and Trust Wallet can still access them.
 
-This guide covers the account conventions below in Oath 5.1.6 (116). It does not promise that every wallet, account or asset shown in Trust Wallet will appear in Oath.
+This guide covers the account conventions below in Oath 5.1.6 (116).
 
 ## Check your starting wallet
 
@@ -50,7 +50,7 @@ Import itself is not an on-chain transaction and has no network fee. Sending lat
 
 A valid phrase can still open the wrong account. Check the selected wallet, original language and word order, any additional passphrase, account index and address path. On Solana, check the Trust Wallet path first. For Bitcoin, compare a known historical address: a wallet can show a new receiving address while still belonging to the same account.
 
-If the address matches but a token is missing, check its exact network, contract or mint and Oath's available discovery and send capabilities. An empty screen does not prove the funds are gone. Do not send more funds to test an unexplained address mismatch or remove your original recovery copy.
+If the address matches but a token is missing, check its exact network, contract or mint and Oath's available discovery and send capabilities. Do not send more funds to test an unexplained address mismatch or remove your original recovery copy.
 
 ## Moving to a new recovery phrase instead
 
@@ -58,7 +58,7 @@ Importing keeps the same keys. If you want a wallet with new keys, create a new 
 
 ## What we verified
 
-Checked December 22, 2026 against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c). We compared the released account paths with [Trust Wallet Core 4.8.4's registry](https://github.com/trustwallet/wallet-core/blob/4.8.4/registry.json), ran public address vectors with that version's host library, and checked Oath's [Solana path selection](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/Packages/OathDatabase/Sources/OathDatabase/SolanaReceive.swift). These checks compare address derivation for the versions listed. They exclude live transfers and other Trust Wallet releases.
+Checked December 27, 2026 against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c). We compared the released account paths with [Trust Wallet Core 4.8.4's registry](https://github.com/trustwallet/wallet-core/blob/4.8.4/registry.json), ran public address vectors with that version's host library, and checked Oath's [Solana path selection](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/Packages/OathDatabase/Sources/OathDatabase/SolanaReceive.swift). These checks compare address derivation for the versions listed. They exclude live transfers and other Trust Wallet releases.
 
 [Get Oath for iPhone](https://apps.apple.com/us/app/oath-bitcoin-crypto-wallet/id6780187283) · [Use a MetaMask wallet in Oath](https://articles.oathwallet.org/use-metamask-wallet-in-oath) · [Restore an Electrum Bitcoin wallet](https://articles.oathwallet.org/restore-electrum-bitcoin-wallet-on-iphone)
 
@@ -78,6 +78,6 @@ Historical Oath app screenshot with sample data. Compare the network and full re
 
 ## Compare the versioned evidence
 
-The [Wallet Compatibility Lab](https://oathwallet.org/compatibility) separates source review, reference-library checks and tests of Oath’s released Bitcoin core. [Read the December 2, 2026 results](https://oathwallet.org/compatibility/2026-12-27-build116) for the exact account types, source revision, passing checks and limitations. Installed third-party apps and funded migrations were not tested in that edition.
+The [Wallet Compatibility Lab](https://oathwallet.org/compatibility) separates source review, reference-library checks and tests of Oath’s released Bitcoin core. [Read the December 27, 2026 results](https://oathwallet.org/compatibility/2026-12-27-build116) for the exact account types, source revision, passing checks and limitations. Installed third-party apps and funded migrations were not tested in that edition.
 
 [First ordinary Trust Wallet EVM account in the dated lab results](https://oathwallet.org/compatibility/2026-12-27-build116#trust-evm).

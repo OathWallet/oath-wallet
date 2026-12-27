@@ -33,7 +33,7 @@ and generic iOS build command. Earlier tags retain their original version and bu
 2. Update the README/release record, security source excerpts, Help Center, articles
    and screenshots that actually changed. Preserve historical screenshot dates.
    Public App Store metadata must describe the publicly available version, even
-   while a newer version is waiting for review. Do not invent an independent audit.
+   while a newer version is waiting for review.
 3. Commit and push, then create and push the immutable `v<version>` tag (or `v<version>-build<build>`
    for a replacement build of an already tagged version). Never move
    a released tag. The project version and build must match the workflow inputs.

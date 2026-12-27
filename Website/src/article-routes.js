@@ -3,7 +3,7 @@ import catalog from '../public/oath-data.json' with {type:'json'};
 export const archiveRoutes = {
   "/articles/open-source-wallets-verifiable-builds": "/articles/open-source-wallets-verifiable-builds.html",
   "/articles/bitcoin-settings-oath-address-types-indexes-complete-guide": "/articles/bitcoin-settings-oath-address-types-indexes-complete-guide.html",
-  "/articles/why-oath-has-no-swaps-perps-web3-walletconnect": "/articles/why-oath-has-no-swaps-perps-web3-walletconnect.html",
+  "/articles/walletconnect-in-oath": "/articles/walletconnect-in-oath.html",
   "/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security": "/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security.html",
   "/articles/add-custom-token-without-trusting-name-symbol": "/articles/add-custom-token-without-trusting-name-symbol.html",
   "/articles/lock-oath-down-passcode-face-id-auto-lock-app-switcher-privacy": "/articles/lock-oath-down-passcode-face-id-auto-lock-app-switcher-privacy.html",
@@ -33,7 +33,10 @@ export const archiveRoutes = {
   "/articles/bitget-388-million-hack-self-custody": "/articles/bitget-388-million-hack-self-custody.html"
 };
 
-export const articleRoutes = {...archiveRoutes};
+export const articleRoutes = {
+  ...archiveRoutes,
+  "/articles/why-oath-has-no-swaps-perps-web3-walletconnect": {redirect: "/articles/walletconnect-in-oath"}
+};
 for (const article of catalog.articles.filter(a => a.github_editorial)) {
   const route = '/articles' + new URL(article.url).pathname;
   articleRoutes[route] = route + '.html';

@@ -1,6 +1,6 @@
 # Oath’s Current Security Model: Local Keys and Explicit Network Boundaries
 
-Oath Editorial · Originally published 2026-08-31 · Updated November 2, 2026
+Oath Editorial · Originally published 2026-08-31 · Updated December 27, 2026
 
 https://articles.oathwallet.org/what-never-leaves-iphone-oath-self-custody-security-model
 
@@ -16,7 +16,7 @@ The 5.1.6 source keeps recovery input and signing material in an authenticated A
 
 ## What network services receive
 
-To show balances, history and fees, Oath sends queries to blockchain and price providers. Providers can see public addresses and request metadata. Network activity is not anonymous. Oath broadcasts a signed transaction after you review it.
+To show balances, history and fees, Oath sends queries to blockchain and price providers. Providers can see public addresses and request metadata. Oath broadcasts a signed transaction after you review it.
 
 ## Explicit backup and export
 

@@ -1,6 +1,6 @@
 # Oath Wallet press kit
 
-Edition 2026.10.31. [Download the complete press kit](https://oathwallet.org/assets/press/2026-10/oath-press-kit.zip?v=947428bf6dbd)
+Edition 2026.10.31. [Download the complete press kit](https://oathwallet.org/assets/press/2026-10/oath-press-kit.zip?v=0778004b5185)
 
 ## At a glance
 
@@ -55,7 +55,7 @@ Ask before using Oath’s marks in co-branded campaigns, paid promotional creati
 
 ### Misleading product claims
 
-Do not claim guaranteed returns, guaranteed safety, insurance, regulatory approval, independent audits or a partnership without current supporting evidence. Do not present illustrative balances as customer funds or investment performance.
+Do not present illustrative balances as customer funds or investment performance.
 
 ## Artwork guidelines
 
@@ -89,19 +89,19 @@ The supplied assets may be used for the editorial and accurate identification pu
 
 ## Downloads
 
-- [brand-guide.txt](https://oathwallet.org/assets/press/2026-10/brand-guide.txt?v=947428bf6dbd)
-- [brand-guidelines.html](https://oathwallet.org/assets/press/2026-10/brand-guidelines.html?v=947428bf6dbd)
-- [press-facts.txt](https://oathwallet.org/assets/press/2026-10/press-facts.txt?v=947428bf6dbd)
-- [colours.json](https://oathwallet.org/assets/press/2026-10/colours.json?v=947428bf6dbd)
-- [oath-app-icon.svg](https://oathwallet.org/assets/press/2026-10/oath-app-icon.svg?v=947428bf6dbd)
-- [oath-app-icon.png](https://oathwallet.org/assets/press/2026-10/oath-app-icon.png?v=947428bf6dbd)
-- [oath-mark-ink.svg](https://oathwallet.org/assets/press/2026-10/oath-mark-ink.svg?v=947428bf6dbd)
-- [oath-mark-ink.png](https://oathwallet.org/assets/press/2026-10/oath-mark-ink.png?v=947428bf6dbd)
-- [oath-mark-white.svg](https://oathwallet.org/assets/press/2026-10/oath-mark-white.svg?v=947428bf6dbd)
-- [oath-mark-white.png](https://oathwallet.org/assets/press/2026-10/oath-mark-white.png?v=947428bf6dbd)
-- [oath-portfolio-iphone.png](https://oathwallet.org/assets/press/2026-10/oath-portfolio-iphone.png?v=947428bf6dbd)
-- [oath-market-iphone.png](https://oathwallet.org/assets/press/2026-10/oath-market-iphone.png?v=947428bf6dbd)
-- [oath-receive-iphone.png](https://oathwallet.org/assets/press/2026-10/oath-receive-iphone.png?v=947428bf6dbd)
+- [brand-guide.txt](https://oathwallet.org/assets/press/2026-10/brand-guide.txt?v=0778004b5185)
+- [brand-guidelines.html](https://oathwallet.org/assets/press/2026-10/brand-guidelines.html?v=0778004b5185)
+- [press-facts.txt](https://oathwallet.org/assets/press/2026-10/press-facts.txt?v=0778004b5185)
+- [colours.json](https://oathwallet.org/assets/press/2026-10/colours.json?v=0778004b5185)
+- [oath-app-icon.svg](https://oathwallet.org/assets/press/2026-10/oath-app-icon.svg?v=0778004b5185)
+- [oath-app-icon.png](https://oathwallet.org/assets/press/2026-10/oath-app-icon.png?v=0778004b5185)
+- [oath-mark-ink.svg](https://oathwallet.org/assets/press/2026-10/oath-mark-ink.svg?v=0778004b5185)
+- [oath-mark-ink.png](https://oathwallet.org/assets/press/2026-10/oath-mark-ink.png?v=0778004b5185)
+- [oath-mark-white.svg](https://oathwallet.org/assets/press/2026-10/oath-mark-white.svg?v=0778004b5185)
+- [oath-mark-white.png](https://oathwallet.org/assets/press/2026-10/oath-mark-white.png?v=0778004b5185)
+- [oath-portfolio-iphone.png](https://oathwallet.org/assets/press/2026-10/oath-portfolio-iphone.png?v=0778004b5185)
+- [oath-market-iphone.png](https://oathwallet.org/assets/press/2026-10/oath-market-iphone.png?v=0778004b5185)
+- [oath-receive-iphone.png](https://oathwallet.org/assets/press/2026-10/oath-receive-iphone.png?v=0778004b5185)
 
 ## Press contact
 

@@ -342,7 +342,7 @@ Use the camera to import a compatible recovery phrase without typing every word.
 
 A recovery QR contains secret material. Scan it privately from a source you control, not from a public website or a person offering support.
 
-The import validation still applies after scanning. A recognized QR is not proof that the wallet belongs to you or has a trustworthy history.
+The import validation still applies after scanning.
 
 Verify the wallet name and intended public address after setup. A newly generated wallet and an imported wallet can have the same label while controlling different accounts.
 
@@ -556,7 +556,7 @@ Use the sliders icon for app settings and the wallet-colored toolbar shortcut af
 4. Open Receive and compare the public address for the intended network, especially when two wallets have similar names.
 5. To add another wallet, use the create, import, private-key import or iCloud restore actions in the switcher or Settings → Wallets.
 
-Switching wallets does not transfer funds. A wallet-row valuation can use cached balances and prices; it is not a guarantee of a fresh network check.
+Switching wallets does not transfer funds.
 
 ## Related
 
@@ -910,7 +910,7 @@ Treat the backup as usable only when the relevant operation has completed and yo
 
 Preparing means Oath is constructing the encrypted backup. Uploading means the cloud operation is still in progress. An error or unavailable state must not be counted as a completed backup.
 
-Review the status for each wallet you intend to preserve. Keep its backup password and any recovery passphrase independently; a successful upload alone does not mean you remember how to decrypt it.
+Review the status for each wallet you intend to preserve. Keep its backup password and any recovery passphrase independently.
 
 In 5.1.6, Electrum and aezeed wallets are excluded from iCloud backup. Preserve their original recovery material. Back Up All Wallets processes eligible active wallets; it excludes Recently Deleted wallets.
 
@@ -1798,7 +1798,7 @@ Oath does not show this account-activation notice for ordinary wallet receipts o
 
 Oath checks the selected receiving address in the background. It shows this notice only when the network check confirms an absent or undeployed account. It does not block copying or sharing the address. An account already reported active does not get this activation notice, even if it later needs more funds for fees or other reserves.
 
-A failed or unavailable network check is not proof that an account is inactive, so Oath does not show an activation warning for an unknown result. The absence of this notice is therefore not a guarantee that a transfer will succeed. Check the correct network, address, amount and sender review. Each address and network has its own state; activating one does not activate all your wallets.
+A failed or unavailable network check is not proof that an account is inactive, so Oath does not show an activation warning for an unknown result. Check the correct network, address, amount and sender review. Each address and network has its own state; activating one does not activate all your wallets.
 
 ## Steps
 
@@ -1843,7 +1843,7 @@ Receive does not require signing a transaction. It does not set a requested amou
 5. Let the sender scan the QR, or copy/share the public address. The QR encodes the address; the sender must also choose the correct network and asset.
 6. After the sender broadcasts, refresh Home and check History. Use the transaction’s explorer record if confirmation or indexing is still pending.
 
-The same-looking address can exist on multiple networks. The network must match, and the QR is an address, not a guarantee that the sender chose the correct chain.
+The same-looking address can exist on multiple networks.
 
 ## Related
 
@@ -3465,7 +3465,7 @@ Recognize each wallet by its color and check its available value beside the disc
 
 The icon has no separate colored tile behind it. It uses the wallet’s selected color, so changing Customize Wallet also changes its visual identity in the list.
 
-Values are based on the balances, prices and exchange rates available to Oath. An inactive wallet can have older cached information; a listed value is not proof of a fresh network check.
+Values are based on the balances, prices and exchange rates available to Oath. An inactive wallet can have older cached information.
 
 Large accessibility text can move the amount below the name to preserve readability. The value still belongs to the same wallet row.
 
@@ -3614,7 +3614,7 @@ The threshold is based on visible history after safety filtering. Hidden spam an
 4. Browse older entries on the new screen. Search there or use its filter icon to narrow the same asset’s history.
 5. Tap a transaction for details, or go back to the asset screen. Use the bottom History view separately for activity across the wallet.
 
-An absent View All button is not proof that no other on-chain activity ever occurred. Check the correct account and explorer if a known transaction is missing.
+Check the correct account and explorer if a known transaction is missing.
 
 ## Related
 

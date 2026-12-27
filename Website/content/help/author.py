@@ -148,7 +148,7 @@ add('assets','asset-information','View an asset’s information','Check the netw
 # Receive
 add('receive','receive-crypto','Receive crypto with a QR code','Share the receiving address for the wallet and network you intend to use.','Home → Receive, or asset screen → Receive',[
 'From Home, tap Receive and select the network. From an asset screen, Receive opens that network directly.','Check the network name above the QR code and the address shown below it.','Let the sender scan the QR, or use Copy and share the address.','Ask the sender to use that exact network. After broadcast, refresh Home and inspect Activity.'
-],'The same-looking address can exist on multiple networks. The network must match, and the QR is an address, not a guarantee that the sender chose the correct chain.','receive-ethereum',['OathAtmosphere/Home/OathReceiveSheet.swift'])
+],'The same-looking address can exist on multiple networks.','receive-ethereum',['OathAtmosphere/Home/OathReceiveSheet.swift'])
 add('receive','copy-share-address','Copy or share your receiving address','Use Oath’s receive actions instead of retyping a long address.','Receive → Copy or Share',[
 'Open Receive for the intended wallet and network.','Tap Copy to place the address on the clipboard, or Share to open the iOS share sheet.','Send it using the destination you choose.','Verify the network and the full address with the sender before they transfer.'
 ],'Only share a public receiving address or receiving QR. A private key, recovery phrase or recovery QR gives access to funds.','receive-ethereum',['OathAtmosphere/Home/OathReceiveSheet.swift'])
