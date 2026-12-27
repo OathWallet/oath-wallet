@@ -1,13 +1,13 @@
 {
   "schema_version": 2,
-  "checked_on": "2026-12-26",
+  "checked_on": "2026-12-27",
   "name": "Oath Wallet",
-  "version": "5.1.5",
-  "build": 115,
+  "version": "5.1.6",
+  "build": 116,
   "distribution_status": "SOURCE_RELEASE_PUBLISHED",
-  "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115",
-  "source_commit": "6be48e0153e8e2fcc5daa625a14e9e629546aa89",
-  "distribution_evidence_url": "https://github.com/OathWallet/oath-wallet/releases/download/v5.1.5-build115/5.1.5-source.json",
+  "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116",
+  "source_commit": "fbd404de890aeadd486bdf46d9a1c5746aad7f2c",
+  "distribution_evidence_url": "https://github.com/OathWallet/oath-wallet/releases/download/v5.1.6-build116/5.1.6-source.json",
   "app_store": {
     "version": null,
     "build": null,
@@ -20,20 +20,20 @@
     "scope": "Check the official App Store listing for availability in your storefront. Website version and build labels identify the published Oath release."
   },
   "published_source": {
-    "version": "5.1.5",
-    "build": 115,
-    "source_commit": "6be48e0153e8e2fcc5daa625a14e9e629546aa89",
-    "source_tag": "v5.1.5-build115",
-    "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115",
-    "published_at": "2026-12-26T11:15:00+02:00",
-    "checked_on": "2026-12-26",
-    "scope": "Oath Wallet 5.1.5, build 115 source release. App Store availability is recorded separately. Dated guides and reviews retain their original evidence scope."
+    "version": "5.1.6",
+    "build": 116,
+    "source_commit": "fbd404de890aeadd486bdf46d9a1c5746aad7f2c",
+    "source_tag": "v5.1.6-build116",
+    "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116",
+    "published_at": "2026-12-27T15:30:16+02:00",
+    "checked_on": "2026-12-27",
+    "scope": "Oath Wallet 5.1.6, build 116 source release. App Store availability is recorded separately. Dated guides and reviews retain their original evidence scope."
   },
   "guide_source": {
-    "version": "5.1.5",
-    "build": 115,
-    "source_commit": "6be48e0153e8e2fcc5daa625a14e9e629546aa89",
-    "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115",
+    "version": "5.1.6",
+    "build": 116,
+    "source_commit": "fbd404de890aeadd486bdf46d9a1c5746aad7f2c",
+    "release_url": "https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116",
     "scope": "Pinned source used by the existing product guides."
   },
   "security_review": {
@@ -57,10 +57,10 @@
     "limitations": "The whole-wallet review remains incomplete. Findings, fixes and tests apply to their recorded source commits; later releases do not automatically inherit coverage. No independent security-company certification is established."
   },
   "source_evidence": {
-    "version": "5.1.5",
-    "build": 115,
-    "reviewed_on": "2026-12-26",
-    "source_url": "https://github.com/OathWallet/oath-wallet/tree/6be48e0153e8e2fcc5daa625a14e9e629546aa89",
+    "version": "5.1.6",
+    "build": 116,
+    "reviewed_on": "2026-12-27",
+    "source_url": "https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c",
     "scope": "Pinned source excerpts, not an independent audit or confirmation of the current App Store version.",
     "app_store_url": "https://apps.apple.com/app/id6780187283"
   },

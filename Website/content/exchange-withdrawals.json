@@ -1,9 +1,9 @@
 {
-  "reviewedOn": "2026-12-26",
+  "reviewedOn": "2026-12-27",
   "releasedApp": {
-    "version": "5.1.5",
-    "build": 115,
-    "sourceCommit": "6be48e0153e8e2fcc5daa625a14e9e629546aa89"
+    "version": "5.1.6",
+    "build": 116,
+    "sourceCommit": "fbd404de890aeadd486bdf46d9a1c5746aad7f2c"
   },
   "verification": "Current official exchange documentation, issuer references and released Oath source reviewed. No authenticated exchange eligibility checks or funded withdrawals performed. Screenshots are actual app captures with mock data.",
   "guides": [

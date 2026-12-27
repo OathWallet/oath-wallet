@@ -100,18 +100,18 @@ Review the WalletConnect session separately. Disconnecting stops that session’
 - [Find the fee asset for your network](https://oathwallet.org/networks/fees)
 - [Check pending, confirmed or failed activity](https://help.oathwallet.org/articles/transaction-status)
 
-Guidance reviewed for Oath 5.1.5 (115); updated 2026-12-26. [How we review guides](https://oathwallet.org/about#editorial).
+Guidance reviewed for Oath 5.1.6 (116); updated 2026-12-27. [How we review guides](https://oathwallet.org/about#editorial).
 
 
 ## Release and source details
 
-Feature scope reviewed for Oath 5.1.5 (115) on 2026-12-26. Screens are historical app captures; appearance can differ from this release.
+Feature scope reviewed for Oath 5.1.6 (116) on 2026-12-27. Screens are historical app captures; appearance can differ from this release.
 
-[Release notes and checks](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115)
+[Release notes and checks](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116)
 
-- [OathPermissionService.swift](https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/OathAtmosphere/Permissions/OathPermissionService.swift)
-- [Permissions.swift](https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/Packages/OathAnkr/Sources/OathAnkr/Permissions.swift)
-- [PermissionDiscovery.swift](https://github.com/OathWallet/oath-wallet/blob/6be48e0153e8e2fcc5daa625a14e9e629546aa89/Packages/OathAnkr/Sources/OathAnkr/PermissionDiscovery.swift)
+- [OathPermissionService.swift](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Permissions/OathPermissionService.swift)
+- [Permissions.swift](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/Packages/OathAnkr/Sources/OathAnkr/Permissions.swift)
+- [PermissionDiscovery.swift](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/Packages/OathAnkr/Sources/OathAnkr/PermissionDiscovery.swift)
 
 Source review and sample screens do not establish a completed live transaction or backup.
 

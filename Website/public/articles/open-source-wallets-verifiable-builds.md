@@ -74,9 +74,9 @@ Blockstream’s Android README documents another useful check: verifying release
 
 Compare the platform, release, method, and result. A brand-wide label hides too much.
 
-## Oath Wallet 5.1.5 and its public build record
+## Oath Wallet 5.1.6 and its public build record
 
-Oath publishes the MIT-licensed [source for 5.1.5 (115)](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115). Its [verification record](https://github.com/OathWallet/oath-wallet/releases/download/v5.1.5-build115/verification-v5.1.5-build115.json) identifies the exact tagged source commit. The release notes describe the unsigned generic iOS Debug build and host test results.
+Oath publishes the MIT-licensed [source for 5.1.6 (116)](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116). Its [verification record](https://github.com/OathWallet/oath-wallet/releases/download/v5.1.6-build116/verification-v5.1.6-build116.json) identifies the exact tagged source commit. The release notes describe the unsigned generic iOS Debug build and host test results.
 
 ## Five things to look for before trusting a build claim
 

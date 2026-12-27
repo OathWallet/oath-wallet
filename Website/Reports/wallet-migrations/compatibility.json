@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-26T09:15:07.555Z",
-  "version": "5.1.5",
-  "build": 115,
-  "sourceCommit": "6be48e0153e8e2fcc5daa625a14e9e629546aa89",
+  "checkedAt": "2026-12-27T13:31:17.729Z",
+  "version": "5.1.6",
+  "build": 116,
+  "sourceCommit": "fbd404de890aeadd486bdf46d9a1c5746aad7f2c",
   "walletCore": "4.8.4",
   "method": "Released-source path comparison plus upstream Wallet Core WASM public fixtures. This does not execute the iOS app importer.",
   "checks": [
@@ -48,7 +48,7 @@
     },
     {
       "path": "OathAtmosphere/Home/OathWalletSheets.swift",
-      "sha256": "2bd9d5586c1fb8d35466fa83a5caac2fecfe5434f335678fa1bb9c2e269f3e8a"
+      "sha256": "3b99280158829330010b60f712ac4624b3c60b3f5414313a88ebcf328a5d95e7"
     },
     {
       "path": "OathAtmosphere/Wallet/OathPassphraseWalletModel.swift",
@@ -76,7 +76,7 @@
     },
     {
       "path": "Packages/OathBitcoin/Tests/OathBitcoinTests/ElectrumMnemonicTests.swift",
-      "sha256": "aed75b8bbd9f33af2c608c661a1b3d77342934a579a54e750d1eb49d98219c2d"
+      "sha256": "5c68f0b44ced01f1358cf9c4d1b78d1a283c9aed123745d19b6a795ccb02dbb9"
     },
     {
       "path": "Packages/OathBitcoin/Tests/OathBitcoinTests/Fixtures/electrum-reference.json",
