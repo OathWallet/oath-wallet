@@ -146,6 +146,24 @@ enum CheckSwapActivity {
         publish("order", .paused)
         check(model.editorTransfer == nil && model.sheet == nil && model.item("order")?.status == .paused,
               "Background updates must not repin a previous visit's transfer")
+        model.setWallet("fresh")
+        model.reviewOpened(walletID: "wallet")
+        model.setAvailable(true)
+        model.followHandoff("live")
+        publish("live", .preparing)
+        publish("independent", .submitted)
+        model.removePreparation("live", replacingWith: "signed")
+        publish("signed", .approvalPending)
+        check(model.item("live")?.id == "signed" && model.sheet == nil, "Review follows its own journal without a second presentation")
+        model.acknowledge("signed")
+        publish("signed", .confirmed)
+        model.acknowledge("signed")
+        model.reviewClosed()
+        check(model.item("live") == nil && model.item("signed")?.status == .confirmed,
+              "Closing the sheet must only release the temporary navigation identity")
+        check(model.bannerItem?.id == "independent", "Acknowledging one receipt must preserve concurrent activity")
+        if let banner = model.banner { model.dismissBanner(banner.id) }
+        check(model.banner == nil, "Updates already seen in the sheet must not replay")
         model.setWallet("other")
         publish("order", .notSubmitted)
         check(model.editorTransfer == nil && model.item("temporary") == nil && model.sheet == nil && model.banner == nil,

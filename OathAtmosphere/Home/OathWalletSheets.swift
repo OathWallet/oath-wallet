@@ -1859,17 +1859,20 @@ struct OathHDAccountSummary: View {
     var disclosure = false
     var showsAddress = true
     @Environment(\.oathLocalizer) private var strings
+    private var style = OathWalletRowStyle()
 
     var body: some View {
         OathListRow {
-            OathWalletListIcon(colorHex: wallet.colorHex, isActive: selected)
+            OathWalletListIcon(colorHex: wallet.colorHex, isActive: selected,
+                assets: style.isSidebar ? balances.topAssets(walletID: wallet.id,
+                    selection: .init(family: family, path: account.path), session: session) : [])
         } content: {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(account.displayName(family: family, strings: strings)).oathFont(.body)
+            VStack(alignment: .leading, spacing: style.isSidebar ? 3 : 5) {
+                Text(account.displayName(family: family, strings: strings)).oathFont(style.nameFont)
                     .foregroundStyle(.primary).lineLimit(2)
                 Text(balances.amount(walletID: wallet.id, selection: .init(family: family, path: account.path),
                     session: session, locale: strings.language.locale))
-                    .oathFont(.body, weight: .medium).foregroundStyle(.primary).monospacedDigit()
+                    .oathFont(style.balanceFont, weight: .medium).foregroundStyle(style.balanceColor).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.75).environment(\.layoutDirection, .leftToRight)
                     .oathBalanceConcealed(session.balancesHidden)
                     .accessibilityIdentifier("hdAccount.balance")

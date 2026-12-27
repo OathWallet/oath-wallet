@@ -148,6 +148,12 @@ struct OathSwapConsent: Sendable {
         self.legs = limits
     }
 
+    // Never ask for a signature on an indicative allowance or intermediate debit.
+    // Keep the fast path for a single step without token approvals.
+    var canAuthorizePreview: Bool {
+        legs.count == 1 && (order.source.isNative || !["EVM", "TVM"].contains(order.source.network.family))
+    }
+
     func validate(_ prepared: OathReviewedSwap) throws {
         guard ContinuousClock.now < expiry else { throw OathSwapFailure.expired }
         let actual = prepared.order

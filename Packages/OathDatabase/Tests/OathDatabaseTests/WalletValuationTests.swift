@@ -38,6 +38,8 @@ import XCTest
         let values = try await db.walletValuations(walletIDs: ids, currency: "USD")
         XCTAssertEqual(values.map(\.id), ["one", "two", "empty"])
         XCTAssertEqual(values.map(\.totalFiat), [16, 30, 0])
+        // The unverified fixture token counts toward the original total but stays off Home.
+        XCTAssertEqual(values.map { $0.topAssets.map(\.id) }, [["eth"], ["eth"], []])
         XCTAssertFalse(values[2].valuationComplete, "An unscanned zero fallback must remain distinguishable internally")
         for value in values {
             let home = try await db.snapshot(walletID: value.id, currency: "USD")
@@ -45,6 +47,26 @@ import XCTest
         }
         let settings = try await db.settings()
         XCTAssertEqual(settings["activeWalletID"], "two")
+    }
+
+    func testSidebarArtworkTracksPriceOrderAndClearsSpentAssetsWithoutChangingWallet() async throws {
+        let (db, url) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        var filter = PortfolioFilter()
+        filter.hidesUnverifiedTokens = false
+        try await db.savePortfolioFilter(filter, walletID: "one")
+        var stream = db.observeWalletAndAccountValuations(walletIDs: ids, currency: "USD").makeAsyncIterator()
+        let first = try await stream.next()
+        XCTAssertEqual(first?.first?.topAssets.map(\.id), ["eth", "token"])
+        try await db.savePrices([.init(assetID: "token", currency: "USD", value: "6", observedAt: 2, source: "fixture")])
+        let repriced = try await stream.next()
+        XCTAssertEqual(repriced?.first?.topAssets.map(\.id), ["token", "eth"])
+        try await db.saveBalances(["eth", "token"].map {
+            .init(accountID: "oneaccount", assetID: $0, networkID: "ethereum", amountAtomic: "0", observedAt: 3, source: "fixture")
+        })
+        let spent = try await stream.next()
+        XCTAssertEqual(spent?.first?.topAssets, [])
+        XCTAssertEqual(spent?.first { $0.id == "two" }?.topAssets.map(\.id), ["eth"])
     }
 
     func testMembershipAndDeletedWalletsCannotLeakIntoResults() async throws {

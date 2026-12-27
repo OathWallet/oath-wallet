@@ -28,11 +28,18 @@ public struct Holding: Decodable, FetchableRecord, Sendable, Equatable, Identifi
     /// Explicit Add token preference. This is a display choice, independent of verification.
     public private(set) var explicitlyAddedToHome: Bool? = nil
     public func isHomeListCandidate(hidingUnverified: Bool, hiddenAssetIDs: Set<String>) -> Bool {
-        isHomeAsset && !hiddenAssetIDs.contains(assetID) &&
-            (!hidingUnverified || isVerifiedForHome || explicitlyAddedToHome == true)
+        isHomeAsset && !hiddenAssetIDs.contains(assetID) && passesVerificationFilter(hidingUnverified)
+    }
+
+    fileprivate func passesVerificationFilter(_ hidingUnverified: Bool) -> Bool {
+        !hidingUnverified || isVerifiedForHome || explicitlyAddedToHome == true
     }
     public var isHomeAsset: Bool {
         if homeTracked == true || transactionCount > 0 || pendingTransactionCount > 0 { return true }
+        return hasPositiveBalance
+    }
+
+    fileprivate var hasPositiveBalance: Bool {
         guard let amountAtomic, !amountAtomic.isEmpty,
               amountAtomic.utf8.allSatisfy({ (48...57).contains($0) }) else { return false }
         // Preserve even one atomic unit, including assets without a fiat quote.
@@ -106,7 +113,11 @@ public struct Holding: Decodable, FetchableRecord, Sendable, Equatable, Identifi
         return FiatConversion.multiply(quantity, usd)
     }
     public var fiatDisplayValue: Decimal? {
-        guard let usdValue = usdDisplayValue else { return nil }
+        fiatDisplayValue(fromUSD: usdDisplayValue)
+    }
+
+    fileprivate func fiatDisplayValue(fromUSD usdValue: Decimal?) -> Decimal? {
+        guard let usdValue else { return nil }
         if usdValue == 0 { return 0 }
         guard let exchangeRate, let rate = Decimal(string: exchangeRate, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
         return FiatConversion.multiply(usdValue, rate)
@@ -151,24 +162,58 @@ public struct WalletValuation: Sendable, Equatable, Identifiable {
     public let currency: String
     public let totalFiat: Decimal
     public let valuationComplete: Bool
+    /// Only asset metadata is needed to draw the three leading holdings.
+    public let topAssets: [AssetRecord]
 
     public init(snapshot: WalletSnapshot) {
         id = snapshot.wallet.id
         currency = snapshot.currency
         totalFiat = snapshot.totalFiat
         valuationComplete = snapshot.valuationComplete
+        // Home snapshots are already ordered by value. Avoid repricing the
+        // selected wallet on the main actor as the sidebar opens.
+        var assets: [AssetRecord] = []
+        for holding in snapshot.holdings where !snapshot.hiddenAssetIDs.contains(holding.assetID) {
+            guard holding.hasPositiveBalance, holding.passesVerificationFilter(snapshot.assetFilter.hidesUnverifiedTokens),
+                  !assets.contains(where: { $0.id == holding.assetID }) else { continue }
+            assets.append(Self.metadata(holding))
+            if assets.count == 3 { break }
+        }
+        topAssets = assets
     }
 
-    init(id: String, currency: String, holdings: [Holding], hiddenAssetIDs: Set<String>) {
+    init(id: String, currency: String, holdings: [Holding], hiddenAssetIDs: Set<String>, listFilter: PortfolioFilter? = nil) {
         self.id = id; self.currency = currency
         var total: Decimal = 0
         var complete = true
+        var best: [(key: AssetSortKey, holding: Holding)] = []
         for holding in holdings where !hiddenAssetIDs.contains(holding.assetID) {
-            if let value = holding.fiatDisplayValue { total += value }
+            let usd = holding.usdDisplayValue
+            if let value = holding.fiatDisplayValue(fromUSD: usd) { total += value }
             else if holding.amountAtomic != "0" { complete = false }
+
+            // Wallet list reads omit activity and ordering. Reuse the value
+            // above and keep only three candidates, even for large portfolios.
+            guard let listFilter, holding.hasPositiveBalance,
+                  holding.passesVerificationFilter(listFilter.hidesUnverifiedTokens) else { continue }
+            let key = AssetSortKey(balanceUSD: usd, name: holding.name, identity: holding.assetID)
+            let index = best.firstIndex { key < $0.key } ?? best.count
+            guard index < 3 else { continue }
+            if let old = best.firstIndex(where: { $0.holding.assetID == holding.assetID }) {
+                guard index <= old else { continue }
+                best.remove(at: old)
+            }
+            best.insert((key, holding), at: index)
+            if best.count > 3 { best.removeLast() }
         }
         totalFiat = total.isNaN ? 0 : total
         valuationComplete = complete && !total.isNaN
+        topAssets = best.map { Self.metadata($0.holding) }
+    }
+
+    private static func metadata(_ asset: Holding) -> AssetRecord {
+        AssetRecord(id: asset.assetID, networkID: asset.networkID, reference: asset.reference,
+                    name: asset.name, symbol: asset.symbol, decimals: asset.decimals, logo: asset.logo)
     }
 }
 
@@ -222,7 +267,7 @@ extension OathDatabase {
             let rows = try holdings(db, walletID: id, currency: quoteCurrency,
                 hidesUnverifiedTokens: filter.hidesUnverifiedTokens, includeAllAssets: false, includeActivity: false)
             var result = [WalletValuation(id: id, currency: quoteCurrency,
-                holdings: rows.filter { originalIDs.contains($0.accountID) }, hiddenAssetIDs: hidden)]
+                holdings: rows.filter { originalIDs.contains($0.accountID) }, hiddenAssetIDs: hidden, listFilter: filter)]
             if includeAccounts {
                 let byAccount = Dictionary(grouping: rows, by: \.accountID)
                 for family in HDAccountFamily.allCases {
@@ -230,7 +275,7 @@ extension OathDatabase {
                     for group in EVMAccountGroup.grouped(accounts, networks: ids) {
                         let key = HomeAccountSelection(family: family, path: group.path).balanceID(walletID: id)
                         result.append(WalletValuation(id: key, currency: quoteCurrency,
-                            holdings: group.accounts.flatMap { byAccount[$0.id] ?? [] }, hiddenAssetIDs: hidden))
+                            holdings: group.accounts.flatMap { byAccount[$0.id] ?? [] }, hiddenAssetIDs: hidden, listFilter: filter))
                     }
                 }
             }

@@ -54,3 +54,15 @@ assert sum(path.read_text().count('OathWalletSidebarButton(')
            for path in (ROOT / "OathAtmosphere").rglob("*.swift") if not path.name.startswith("._")) == 1, \
     'Show the wallet switcher only on Home'
 print("PASS: Home and Asset tabs, full-screen history and receipts, wallet switching and search clearing")
+
+sidebar = (ROOT / "OathAtmosphere/Home/OathWalletSidebar.swift").read_text()
+family = (ROOT / "OathAtmosphere/Home/OathWalletFamilyList.swift").read_text()
+pages = (ROOT / "OathAtmosphere/Home/OathWalletManagementPages.swift").read_text()
+switcher = (ROOT / "OathAtmosphere/Home/OathWalletSwitcherSheet.swift").read_text()
+assert '.sidebarResort' not in sidebar and '.onMove(' not in sidebar
+assert '.reorder(' not in family and '.reorderingHandlers' not in family
+assert all('.reorderWallets(' not in view for view in (sidebar, family, pages, switcher))
+icon = pages.split('struct OathWalletListIcon: View', 1)[1].split('private func coin(', 1)[0]
+assert 'circle.dashed' not in icon
+assert 'OathWalletSymbol(colorHex: colorHex, size: size)' in icon.split('if assets.isEmpty {', 1)[1].split('}', 1)[0]
+print("PASS: Wallet lists omit reordering and empty rows use the colored wallet symbol")

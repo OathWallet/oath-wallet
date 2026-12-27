@@ -73,6 +73,8 @@ private struct LedgerQuery: BitcoinAddressQuerying {
             }
             let lastSafe = try await next()
             XCTAssertEqual(lastSafe.index, 99_979)
+            XCTAssertLessThanOrEqual(UInt64(lastSafe.index) + 1 + UInt64(BitcoinDiscovery.historyGap(for: branch.network)),
+                                     UInt64(BitcoinDiscovery.scanAddressCountLimit(for: branch.network)))
             try await db.pool.write { try OathDatabase.saveBitcoinAddress(lastSafe, accountID: "a1", used: true, db: $0) }
             do { _ = try await next(); XCTFail("Issued an address whose payment would exceed the discovery limit") }
             catch StoreError.invalidValue { }
@@ -91,8 +93,8 @@ private struct LedgerQuery: BitcoinAddressQuerying {
         XCTAssertEqual(other.index, 0)
     }
 
-    private func funding(_ descriptor: BitcoinWalletDescriptor, coinbase: Bool = false, outputValue: Int64 = 1000) async throws -> (BitcoinScan, [String: Data]) {
-        let addresses = try descriptor.branches.map { try BitcoinKeys.addresses(branch: $0, range: 0..<1)[0] }
+    private func funding(_ descriptor: BitcoinWalletDescriptor, coinbase: Bool = false, outputValue: Int64 = 1000, addressIndex: UInt32 = 0) async throws -> (BitcoinScan, [String: Data]) {
+        let addresses = try descriptor.branches.map { try BitcoinKeys.addresses(branch: $0, range: addressIndex..<(addressIndex + 1))[0] }
         var raw = Data([2,0,0,0,1])
         raw += Data(repeating: coinbase ? 0 : 17, count: 32)
         raw += coinbase ? Data([255,255,255,255,2,1,1]) : Data([0,0,0,0,0])
@@ -423,6 +425,32 @@ private struct LedgerQuery: BitcoinAddressQuerying {
         await pool.close()
     }
 
+    func testDeepBitcoinRecoveryPersistsOutputsAndNextReceiveIndex() async throws {
+        let (db, url, descriptor) = try await fixture()
+        // Simulate the successful shallow scan saved by an older version.
+        try await db.pool.write { sql in
+            try sql.execute(sql: "UPDATE bitcoinWallets SET lastSuccess=1 WHERE accountID='a1'")
+        }
+        let needsUpgrade = try await db.bitcoinNeedsDiscovery(accountID: "a1")
+        XCTAssertTrue(needsUpgrade)
+        let (scan, transactions) = try await funding(descriptor, addressIndex: 81)
+        try await commit(db, scan: scan, transactions: transactions)
+        let reopened = try await OathDatabase.open(at: url)
+        let saved = try await reopened.bitcoinState(accountID: "a1")
+        let needsRescan = try await reopened.bitcoinNeedsDiscovery(accountID: "a1")
+        XCTAssertFalse(needsRescan)
+        let expected = Dictionary(uniqueKeysWithValues: descriptor.branches.map { ($0.id, UInt32(81)) })
+        XCTAssertEqual(saved?.lastUsed, expected)
+        XCTAssertEqual(saved?.requiredThrough, expected)
+        let balance = try await reopened.balance(accountID: "a1", assetID: "bitcoin:native")
+        XCTAssertEqual(balance?.amountAtomic, "8000")
+        let coins = try await reopened.bitcoinSpendableOutputs(walletID: "w1")
+        XCTAssertEqual(coins.count, 8)
+        XCTAssertTrue(coins.allSatisfy { $0.derivation.index == 81 && !$0.previousTransaction.isEmpty })
+        let next = try await reopened.bitcoinReceiveAddress(accountID: "a1")
+        XCTAssertEqual(next.index, 82)
+    }
+
     func testRefreshDistinguishesLastUsedAddressFromIssuedAddress() async throws {
         let (db, _, descriptor) = try await fixture()
         let first = try await db.bitcoinReceiveAddress(accountID: "a1")
@@ -601,14 +629,48 @@ private struct LedgerQuery: BitcoinAddressQuerying {
         do { _ = try await db.bitcoinReceiveAddress(accountID: "a1", type: .legacy); XCTFail("Address written during reset") } catch { }
     }
 
+    func testPublishedBitcoinAccountsLiveDiscoveryAndReopen() async throws {
+        guard ProcessInfo.processInfo.environment["OATH_PUBLIC_HD_LIVE"] == "1" else {
+            throw XCTSkip("Read-only mainnet test of published account vectors")
+        }
+        // Trezor Blockbook bitcoinparser_test.go (44/49), BIP84 and BIP86.
+        // Keep the public branches of each vector at its published purpose.
+        let keys: [(BitcoinAddressType, String)] = [
+            (.legacy, "xpub6BosfCnifzxcFwrSzQiqu2DBVTshkCXacvNsWGYJVVhhawA7d4R5WSWGFNbi8Aw6ZRc1brxMyWMzG3DSSSSoekkudhUd9yLb6qx39T9nMdj"),
+            (.nestedSegwit, "ypub6Ww3ibxVfGzLrAH1PNcjyAWenMTbbAosGNB6VvmSEgytSER9azLDWCxoJwW7Ke7icmizBMXrzBx9979FfaHxHcrArf3zbeJJJUZPf663zsP"),
+            (.nativeSegwit, "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs"),
+            (.taproot, "xpub6BgBgsespWvERF3LHQu6CnqdvfEvtMcQjYrcRzx53QJjSxarj2afYWcLteoGVky7D3UKDP9QyrLprQ3VCECoY49yfdDEHGCtMMj92pReUsQ")
+        ]
+        let branches = try keys.flatMap { type, key in
+            try BitcoinKeys.extended(key).branches.filter { $0.type == type }
+        }
+        let descriptor = BitcoinWalletDescriptor(branches: branches, defaultType: .nativeSegwit, scopedImport: true)
+        let scan = try await checkLiveDiscovery(descriptor: descriptor)
+        for branch in branches {
+            let records = scan.addresses.filter { $0.address.branchID == branch.id }
+            XCTAssertTrue(Set(records.map(\.address.index)).isSuperset(of: 0..<100))
+        }
+        // Check historical use, since the live balance can change. The legacy
+        // vector has a long stretch of unused addresses after index 33.
+        let used = scan.addresses.filter { $0.address.change == 0 && !$0.state.history.isEmpty }
+        let legacy = used.filter { $0.address.type == .legacy }.map(\.address.index)
+        XCTAssertTrue(Set(legacy).isSuperset(of: [114, 117, 126]))
+        XCTAssertTrue(used.contains { $0.address.type == .nativeSegwit && $0.address.index == 94 })
+        print("Published BTC accounts: \(scan.addresses.count) checked, \(scan.addresses.filter { !$0.state.history.isEmpty }.count) used, \(scan.total) sat")
+    }
+
     func testLiveDiscoveryDatabaseCommitAndReopen() async throws {
         guard ProcessInfo.processInfo.environment["OATH_BITCOIN_LIVE"] == "1" else { throw XCTSkip("Live network check not requested") }
-        let (db, url, descriptor) = try await fixture()
+        _ = try await checkLiveDiscovery()
+    }
+
+    private func checkLiveDiscovery(descriptor supplied: BitcoinWalletDescriptor? = nil) async throws -> BitcoinScan {
+        let (db, url, descriptor) = try await fixture(descriptor: supplied)
         let pool = ElectrumPool()
         let saved = try await db.bitcoinState(accountID: "a1")
         let initial = try XCTUnwrap(saved)
         let snapshot = try await pool.withStableSnapshot { peer in
-            let scan = try await BitcoinDiscovery(query: peer, maximumIndex: 200).scan(descriptor,
+            let scan = try await BitcoinDiscovery(query: peer, maximumIndex: 1_000).scan(descriptor,
                 requiredThrough: initial.requiredThrough, lastUsed: initial.lastUsed)
             try scan.validate(wallet: descriptor, requiredThrough: initial.requiredThrough)
             let txids = Set(scan.addresses.flatMap { $0.state.unspent.map(\.txid) })
@@ -625,6 +687,7 @@ private struct LedgerQuery: BitcoinAddressQuerying {
         XCTAssertNotNil(state?.lastSuccess); XCTAssertNil(state?.failure)
         XCTAssertEqual(state?.descriptor.types, BitcoinAddressType.allCases)
         XCTAssertEqual(Set(scan.addresses.map { $0.address.branchID }).count, 8)
+        return scan
     }
 
     func testResetRemovesBitcoinLedgerAndRetainsPricesAndPreferences() async throws {

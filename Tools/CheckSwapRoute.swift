@@ -116,6 +116,9 @@ import OathAnkr
             ("swap", "pending", "signed", true, .submitting), ("swap", "pending", "submitted", true, .submitted),
             ("swap", "pending", "accepted", false, .submitted), ("swap", "pending", "confirmed", true, .delivery),
             ("swap", "pending", "confirmed", false, .pending), ("swap", "pending", "reorged", true, .pending),
+            ("resetAllowance", "pending", "signed", true, .resettingAllowance),
+            ("resetAllowance", "complete", "confirmed", false, .preparingApproval),
+            ("approve", "pending", "signed", true, .preparingApproval),
             ("approve", "pending", "submitted", true, .approvalPending), ("approve", "complete", "confirmed", true, .approvalConfirmed),
             ("swap", "complete", "confirmed", true, .delivered), ("swap", "complete", "confirmed", false, .confirmed),
             ("swap", "failed", "confirmed", true, .failed), ("swap", "pending", "replaced", true, .failed),
@@ -172,7 +175,7 @@ import OathAnkr
             return
         }
         try await CheckSwapChainMatrix.checkPrivateKeyNetworks()
-        try CheckSwapConsent.check()
+        try await CheckSwapConsent.check()
         try await CheckSwapQuoteRecovery.run()
         try await CheckSwapChainMatrix.host()
         if CommandLine.arguments.count == 4, CommandLine.arguments[1] == "--live-route", let origin = URL(string: CommandLine.arguments[3]) {
@@ -232,6 +235,12 @@ import OathAnkr
         try require(resume([]) == .sign(index: 0, amount: "1000"), "wrong first transaction")
         try require(resume([firstPending]) == .settle(firstPending.id), "signed bridge repeated")
         try require(resume([landed]) == .sign(index: 1, amount: "975"), "used an estimate instead of actual credit")
+        let reset = action(1, leg: legs[1], stage: "resetAllowance", state: "pending")
+        let cleared = action(1, leg: legs[1], stage: "resetAllowance", state: "complete")
+        try require(resume([landed, reset]) == .settle(reset.id), "reset must confirm before approval")
+        try require(resume([landed, cleared, approval]) == .settle(approval.id), "pending approval cannot be skipped")
+        try require(resume([landed, cleared, approved]) == .sign(index: 1, amount: "975"), "reset and approval must continue without a new prompt")
+        try require(resume([landed, action(1, leg: legs[1], stage: "approve", state: "failed")]) == .finish("failed"), "failed approval must stop the swap")
         try require(resume([landed, approval]) == .settle(approval.id), "approval repeated")
         try require(resume([landed, approved]) == .sign(index: 1, amount: "975"), "stalled after approval")
         try require(resume([landed, approved, second]) == .sign(index: 2, amount: "980"), "used excess credit")

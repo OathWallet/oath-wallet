@@ -97,7 +97,7 @@ final class ElectrumMnemonicTests: XCTestCase, @unchecked Sendable {
             try scan.validate(wallet: wallet, requiredThrough: [:])
             XCTAssertEqual(scan.total, 123456)
             XCTAssertEqual(scan.addresses.filter { !$0.state.history.isEmpty }.count, 2)
-            XCTAssertEqual(scan.addresses.count, 80)
+            XCTAssertEqual(scan.addresses.count, 240)
         }
     }
 

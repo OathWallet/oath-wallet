@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in native wallet-family drag regression. Uses fake wallets and a disposable simulator."""
+"""Opt-in native wallet list regression. Uses fake wallets and a disposable simulator."""
 import argparse
 import json
 from pathlib import Path
@@ -18,7 +18,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if not args.simulator_check:
-        parser.error('State the unresolved native drag concern first, then opt in with --simulator-check.')
+        parser.error('State the unresolved native list concern first, then opt in with --simulator-check.')
     root = Path(__file__).resolve().parents[1]
     args.output.mkdir(parents=True, exist_ok=True)
     device = None
@@ -57,7 +57,7 @@ def main():
                     '-parallel-testing-enabled', 'NO', '-collect-test-diagnostics', 'never', '-resultBundlePath', str(args.output / 'Reorder.xcresult'), 'test'
                 ], stdout=log, stderr=subprocess.STDOUT, timeout=900)
             result.check_returncode()
-            print('PASS: native family movement, child boundaries and independent deletion')
+            print('PASS: fixed wallet order, menu actions and independent deletion')
         finally:
             if device:
                 subprocess.run(['xcrun', 'simctl', 'shutdown', device], capture_output=True, timeout=60)

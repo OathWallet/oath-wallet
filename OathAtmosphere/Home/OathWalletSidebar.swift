@@ -29,6 +29,7 @@ extension EnvironmentValues {
 struct OathWalletSidebarButton<Detail: View>: View {
     private let detail: Detail
     private let detailAccessibilityValue: String
+    @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.oathWalletSidebar) private var sidebar
     @Environment(\.oathLocalizer) private var strings
 
@@ -44,10 +45,12 @@ struct OathWalletSidebarButton<Detail: View>: View {
     var body: some View {
         OathButton(feedback: nil, action: sidebar.open) {
             HStack(spacing: 10) {
-                Image(systemName: "appclip")
+                Image(systemName: layoutDirection == .rightToLeft ? "sidebar.right" : "sidebar.left")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 24, height: 24)
+                    // The symbol already names the physical edge. Keep only the glyph unmirrored.
+                    .environment(\.layoutDirection, .leftToRight)
                 detail
             }
         }
@@ -69,37 +72,21 @@ struct OathWalletSidebar: View {
     @Environment(\.oathLocalizer) private var strings
 
     @State private var accountGroups: [HDAccountFamily: [String: [EVMAccountGroup]]] = [:]
-    @State private var editMode = EditMode.inactive
-    @State private var pendingOrder: [String]?
-    @State private var orderFailed = false
     @State private var contactWarning = false
     @State private var walletToDelete: WalletRecord?
     @State private var accountDetails: OathHDAccountDestination?
 
-    private var canReorder: Bool { WalletTree(session.wallets).sections.contains { $0.wallets.count > 1 } }
+    private var actionsDisabled: Bool {
+        !session.isUnlocked || session.changingWallet || model.selectingID != nil
+    }
 
     var body: some View {
         NavigationStack {
-            Group {
-                if #available(iOS 27.2, *) {
-                    sidebarContent
-                        .toolbarTitleDisplayMode(.inline)
-                        .toolbarTitleAlignment(.leading)
-                } else {
-                    sidebarContent.toolbarTitleDisplayMode(.inlineLarge)
-                }
-            }
-            .navigationTitle(strings.text(.wallets))
-            .toolbar {
-                if editMode.isEditing {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(strings.text(.done)) { editMode = .inactive }
-                            .accessibilityIdentifier("sidebar.sort.done")
-                    }
-                }
-            }
-            .oathNativeLocalization(navigationMaterial: nil)
-            .modifier(OathNativeAppBarEdge())
+            titledSidebar
+                .toolbar { sidebarToolbar }
+                .toolbarBackground(.visible, for: .bottomBar)
+                .oathNativeLocalization(navigationMaterial: nil)
+                .modifier(OathNativeAppBarEdge(edges: [.top, .bottom]))
         }
         .accessibilityIdentifier("wallet.sidebar")
         .sheet(item: $accountDetails) { destination in
@@ -122,65 +109,100 @@ struct OathWalletSidebar: View {
         }
     }
 
-    private var sidebarContent: some View {
-        let tree = WalletTree(session.wallets)
-        let ordered = pendingOrder.map { tree.reordering($0) } ?? tree
-        let sections = ordered.sections
-        return VStack(spacing: 0) {
-            List {
-                ForEach(sections) { section in
-                    OathWalletSectionHeader(category: section.category, title: strings.text(section.category.titleKey),
-                                            showsDivider: section.id != sections.first?.id)
-                    walletGroup(section.tree, category: section.category, sections: sections)
+    @ViewBuilder private var titledSidebar: some View {
+        let content = sidebarContent.navigationBarTitleDisplayMode(.inline)
+        if #available(iOS 27.2, *) {
+            content.navigationTitle(strings.text(.wallets))
+                .toolbarTitleAlignment(.leading)
+        } else {
+            // Older bars center inline titles. Keep the same compact heading at the leading edge.
+            content.toolbar {
+                let heading = ToolbarItem(placement: .topBarLeading) {
+                    Text(strings.text(.wallets))
+                        .font(.headline)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .accessibilityAddTraits(.isHeader)
                 }
-                if !session.recentlyDeletedWallets.isEmpty && (!settings.hideRecentlyDeletedInSwitcher || session.wallets.isEmpty) {
-                    OathRecentlyDeletedWalletsRow(count: session.recentlyDeletedWallets.count) {
-                        model.navigate(.recentlyDeleted)
-                    }
-                    .disabled(editMode.isEditing)
-                    .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                }
-                if let failedID = model.failedID, session.wallets.contains(where: { $0.id == failedID }) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(strings.text(.walletChangeFailedDetail)).oathFont(.subheadline).foregroundStyle(.secondary)
-                        OathButton(strings.text(.tryAgain), feedback: nil) { onSelect(failedID) }
-                            .buttonStyle(.borderless)
-                    }
-                    .listRowSeparator(.hidden).listRowBackground(Color.clear)
+                if #available(iOS 26.0, *) {
+                    heading.sharedBackgroundVisibility(.hidden)
+                } else {
+                    heading
                 }
             }
-            // Recreate the native list when its direction flips. Reused cells
-            // can otherwise retain their previous horizontal mirroring.
-            .id(strings.language.isRightToLeft)
-            .listStyle(.plain).scrollContentBackground(.hidden)
-            .environment(\.editMode, $editMode)
-            .environment(\.defaultMinListRowHeight, 0)
-            .accessibilityIdentifier("wallet.sidebar.list")
+        }
+    }
 
-            OathSettingsSectionRule().accessibilityHidden(true)
-            VStack(spacing: 0) {
-                action(.addWallet, title: .addWallet, icon: "plus.circle")
-                action(.settings, title: .walletSettings, icon: "gearshape")
-                    .modifier(OathSidebarPreferences(model: model))
-                action(.support, title: .helpCenter, icon: "questionmark.circle")
-                    .contextMenu {
-                        Button { model.navigate(.support) } label: {
-                            Label(strings.text(.helpCenter), systemImage: "questionmark.circle")
-                        }
-                        Button { contactWarning = true } label: {
-                            Label(strings.text(.sendContactSupport), systemImage: "envelope")
-                        }
-                    }
+    @ToolbarContentBuilder private var sidebarToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button { model.navigate(.addWallet) } label: {
+                Text(strings.text(.addWallet)).fontWeight(.semibold)
             }
-            .disabled(editMode.isEditing || session.changingWallet || model.selectingID != nil)
+            .buttonStyle(.borderedProminent)
+            .tint(OathOnboardingColors.blue)
+            .disabled(actionsDisabled)
+            .accessibilityIdentifier("wallet.sidebar.addWallet")
         }
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.flexible, placement: .bottomBar)
+        } else {
+            ToolbarItem(placement: .bottomBar) { Spacer() }
+        }
+        ToolbarItemGroup(placement: .bottomBar) {
+            OathSidebarPreferences(model: model)
+                .disabled(actionsDisabled)
+                .accessibilityIdentifier("wallet.sidebar.settings")
+
+            Menu {
+                Button { model.navigate(.support) } label: {
+                    Label(strings.text(.helpCenter), systemImage: "questionmark.circle")
+                }
+                Button { contactWarning = true } label: {
+                    Label(strings.text(.sendContactSupport), systemImage: "envelope")
+                }
+            } label: {
+                Label(strings.text(.helpCenter), systemImage: "questionmark.circle").labelStyle(.iconOnly)
+            } primaryAction: {
+                model.navigate(.support)
+            }
+            .disabled(actionsDisabled)
+            .accessibilityIdentifier("wallet.sidebar.support")
+        }
+    }
+
+    private var sidebarContent: some View {
+        let sections = WalletTree(session.wallets).sections
+        return List {
+            ForEach(sections) { section in
+                OathWalletSectionHeader(category: section.category, title: strings.text(section.category.titleKey),
+                                        showsDivider: section.id != sections.first?.id)
+                walletGroup(section.tree)
+            }
+            if !session.recentlyDeletedWallets.isEmpty && (!settings.hideRecentlyDeletedInSwitcher || session.wallets.isEmpty) {
+                OathRecentlyDeletedWalletsRow(count: session.recentlyDeletedWallets.count) {
+                    model.navigate(.recentlyDeleted)
+                }
+                .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
+            }
+            if let failedID = model.failedID, session.wallets.contains(where: { $0.id == failedID }) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(strings.text(.walletChangeFailedDetail)).oathFont(.subheadline).foregroundStyle(.secondary)
+                    OathButton(strings.text(.tryAgain), feedback: nil) { onSelect(failedID) }
+                        .buttonStyle(.borderless)
+                }
+                .listRowSeparator(.hidden).listRowBackground(Color.clear)
+            }
+        }
+        // Recreate the native list when its direction flips. Reused cells
+        // can otherwise retain their previous horizontal mirroring.
+        .id(strings.language.isRightToLeft)
+        .listStyle(.plain).scrollContentBackground(.hidden)
+        .environment(\.oathSidebarWalletRows, true)
+        .environment(\.defaultMinListRowHeight, 0)
+        .accessibilityIdentifier("wallet.sidebar.list")
         .background(Color(uiColor: OathSurfaceColors.canvas).ignoresSafeArea())
-        .onChange(of: canReorder) { _, available in
-            if !available { editMode = .inactive }
-        }
         .onChange(of: model.isVisible) { _, visible in
             if !visible {
-                editMode = .inactive
                 contactWarning = false
                 walletToDelete = nil
                 accountDetails = nil
@@ -200,50 +222,20 @@ struct OathWalletSidebar: View {
             Button(strings.text(.cancel), role: .cancel) {}
             Button(strings.text(.sidebarSupportAccept)) { model.navigate(.contactSupport) }
         } message: { Text(strings.text(.sidebarSupportWarning)) }
-        .alert(strings.text(.walletChangeFailed), isPresented: $orderFailed) {} message: {
-            Text(strings.text(.walletChangeFailedDetail))
-        }
     }
 
-    @ViewBuilder private func walletGroup(_ group: WalletTree, category: WalletListCategory, sections: [WalletListSection]) -> some View {
-        if editMode.isEditing {
-            ForEach(group.rows) { entry in
-                walletRow(entry, hasChildren: false).moveDisabled(group.roots.count < 2)
-            }
-                .onMove(perform: editMode.isEditing ? { offsets, destination in
-                    guard pendingOrder == nil, session.isUnlocked, !session.changingWallet else { return }
-                    let old = group.flattened.map(\.id)
-                    let new = group.movingRows(offsets, to: destination)
-                    guard old != new else { return }
-                    let ids = sections.flatMap { $0.category == category ? new : $0.wallets.map(\.id) }
-                    guard ids.count == session.wallets.count, Set(ids) == Set(session.wallets.map(\.id)) else { return }
-                    pendingOrder = ids
-                    Task {
-                        defer { pendingOrder = nil }
-                        await OathDiagnostics.$operationID.withValue(UUID()) {
-                            do { try await session.reorderWallets(ids) }
-                            catch is CancellationError { /* Drawer or session closed. */ }
-                            catch {
-                                OathDiagnostics.record(error, component: "wallet_list", operation: "reorder_sidebar")
-                                orderFailed = true
-                            }
-                        }
-                    }
-                } : nil)
-        } else {
-            // One lazy List row per wallet/account; a family VStack eagerly
-            // constructs every child, even when only its parent is on screen.
-            ForEach(listRows(group)) { row in
-                Group {
-                    if let child = row.child {
-                        accountRow(child, parent: row.parent, hasFollowingSibling: row.hasFollowingSibling)
-                    } else {
-                        walletRow(row.parent, hasChildren: row.hasChildren)
-                    }
+    private func walletGroup(_ group: WalletTree) -> some View {
+        // Each wallet and account has its own lazy List row.
+        ForEach(listRows(group)) { row in
+            Group {
+                if let child = row.child {
+                    accountRow(child, parent: row.parent, hasFollowingSibling: row.hasFollowingSibling)
+                } else {
+                    walletRow(row.parent, hasChildren: row.hasChildren)
                 }
-                .disabled(!session.isUnlocked || session.changingWallet || model.selectingID != nil)
-                .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
             }
+            .disabled(actionsDisabled)
+            .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
         }
     }
 
@@ -271,7 +263,7 @@ struct OathWalletSidebar: View {
     }
 
     private func accountChildren(_ entry: WalletTree.Row) -> [AccountChild] {
-        guard !editMode.isEditing, ["hd", "imported", "passphrase"].contains(entry.wallet.kind) else { return [] }
+        guard ["hd", "imported", "passphrase"].contains(entry.wallet.kind) else { return [] }
         return HDAccountFamily.allCases.flatMap { family -> [AccountChild] in
             let accounts = accountGroups[family]?[entry.id] ?? []
             // Each type owns its tree visibility. Adding a Solana account must
@@ -283,29 +275,17 @@ struct OathWalletSidebar: View {
 
     private func walletRow(_ entry: WalletTree.Row, hasChildren: Bool) -> some View {
         HStack(spacing: 0) {
-            if editMode.isEditing {
-                // Reordering is not a disabled wallet. Keep the regular content
-                // without a selection button; native List owns the move handle.
-                walletRowContent(entry, hasChildren: hasChildren)
-            } else {
-                OathButton(feedback: nil) { onSelect(entry.id) } label: {
-                    walletRowContent(entry, hasChildren: hasChildren)
+            OathButton(feedback: nil) { onSelect(entry.id) } label: {
+                OathWalletTreeRow(entry: entry, hasChildren: hasChildren) {
+                    OathWalletListRow(wallet: entry.wallet, session: session, balances: balances,
+                                      showsDisclosure: false,
+                                      representsSelectedAccount: representsSelectedSingleAccount(entry))
                 }
-                .buttonStyle(OathSettingsRowButtonStyle())
-                walletAccessory(entry)
-                    .frame(width: 44, height: 44)
-                    .padding(.trailing, 8)
             }
-        }
-        .disabled(!session.isUnlocked || session.changingWallet || model.selectingID != nil)
-        .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
-    }
-
-    private func walletRowContent(_ entry: WalletTree.Row, hasChildren: Bool) -> some View {
-        OathWalletTreeRow(entry: entry, hasChildren: hasChildren) {
-            OathWalletListRow(wallet: entry.wallet, session: session, balances: balances,
-                              showsDisclosure: false, compact: true,
-                              representsSelectedAccount: representsSelectedSingleAccount(entry))
+            .buttonStyle(OathSettingsRowButtonStyle())
+            walletAccessory(entry)
+                .frame(width: 44, height: 44)
+                .padding(.trailing, 8)
         }
     }
 
@@ -330,7 +310,7 @@ struct OathWalletSidebar: View {
         }
         .buttonStyle(OathSettingsRowButtonStyle())
         .highPriorityGesture(LongPressGesture().onEnded { _ in
-            guard session.isUnlocked, !session.changingWallet, !editMode.isEditing else { return }
+            guard !actionsDisabled else { return }
             OathHaptics.shared.play(.selection)
             accountDetails = .init(wallet: parent.wallet, selection: child.id)
         })
@@ -356,14 +336,6 @@ struct OathWalletSidebar: View {
                                  icon: "key")
                 }
                 walletAction(.settings, id: entry.id, title: .walletDetails, icon: "gearshape")
-                if canReorder {
-                    Divider()
-                    Button {
-                        if canReorder { editMode = .active }
-                    } label: {
-                        Label(strings.text(.sidebarResort), systemImage: "arrow.up.arrow.down")
-                    }
-                }
                 Divider()
                 Button(role: .destructive) { walletToDelete = entry.wallet } label: {
                     Label {
@@ -393,14 +365,6 @@ struct OathWalletSidebar: View {
         Button { model.navigate(.wallet(action, id)) } label: {
             Label(strings.text(title), systemImage: icon)
         }
-    }
-
-    private func action(_ action: OathWalletSidebarModel.Action, title: OathStringKey, icon: String) -> some View {
-        OathButton(feedback: nil) { model.navigate(action) } label: {
-            OathSettingsRow(title: strings.text(title), icon: icon)
-        }
-        .buttonStyle(OathSettingsRowButtonStyle())
-        .accessibilityIdentifier("wallet.sidebar." + String(describing: action))
     }
 }
 
@@ -444,15 +408,15 @@ struct OathSidebarRemovalPresentation: ViewModifier {
 }
 
 /// Both shortcuts write through the same settings store as the full preference pages.
-private struct OathSidebarPreferences: ViewModifier {
+private struct OathSidebarPreferences: View {
     let model: OathWalletSidebarModel
     @Environment(OathAppSettings.self) private var settings
     @Environment(\.oathLocalizer) private var strings
     @State private var rates = OathCurrencyModel()
     @State private var saving = false
 
-    func body(content: Content) -> some View {
-        content.contextMenu {
+    var body: some View {
+        Menu {
             // The drawer remains mounted behind Home. Build the localized
             // currency and language pickers only while it is visible.
             if model.isVisible {
@@ -485,6 +449,10 @@ private struct OathSidebarPreferences: ViewModifier {
                 } label: { Label(strings.text(.language), systemImage: "globe") }
                 Button { model.navigate(.security) } label: { Label(strings.text(.sidebarSecurity), systemImage: "lock.shield") }
             }
+        } label: {
+            Label(strings.text(.walletSettings), systemImage: "gearshape").labelStyle(.iconOnly)
+        } primaryAction: {
+            model.navigate(.settings)
         }
         .task(id: model.isVisible) { if model.isVisible { await rates.observe() } }
     }

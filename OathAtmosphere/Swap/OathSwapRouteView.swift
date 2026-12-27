@@ -7,7 +7,7 @@ struct OathSwapRouteProgress: View {
     let session: OathWalletSession
     let openHistory: ((NativeSwapOrder) -> Void)?
     var initialTerms: OathSwapRouteTerms? = nil
-    var initialDetails: NativeSwapReceiptDetails? = nil
+    var initialReceipt: OathSwapReceiptPresentation? = nil
     var reviewFresh: ((OathSwapReview) -> Void)? = nil
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.scenePhase) private var scene
@@ -59,7 +59,7 @@ struct OathSwapRouteProgress: View {
     }
 
     private var details: NativeSwapReceiptDetails? {
-        if let saved = record?.receiptDetails ?? initialDetails { return saved }
+        if let saved = record?.receiptDetails ?? initialReceipt?.details { return saved }
         // Older routes retain exact signed terms, but no historical fiat or timing snapshot.
         guard let first = legs.first, let last = legs.last else { return nil }
         return .init(amount: first.amount, decimals: first.source.token.decimals, fiat: nil,
@@ -80,8 +80,6 @@ struct OathSwapRouteProgress: View {
             return strings.format(.sendNativeFeeShort, leg.source.network.nativeToken.symbol, leg.source.network.chain.name)
         }
         if let detail { return strings.text(detail) }
-        if status == .unavailable { return strings.text(.wcSwapProgressUnavailable) }
-        if status == .delivery { return strings.text(.wcSwapProgressDetail) }
         return nil
     }
 
@@ -93,19 +91,24 @@ struct OathSwapRouteProgress: View {
         case "unsupported", "route": .swapNoRoute
         case "account": .swapRecipientUnsupported
         case "price": .swapMinimumUnavailable
-        case "provider": .wcSwapProgressUnavailable
+        case "provider": nil
         case "funds": .sendInsufficient
         default: nil
         }
     }
 
     var body: some View {
-        let presentation = OathSwapReceiptPresentation(status: status, details: details, payout: payout,
+        // Use the observed activity snapshot while the per-route reader subscribes.
+        // Reopening a completed transfer must never flash a new preparation.
+        let snapshot = record == nil && !unavailable ? initialReceipt : nil
+        let presentation = snapshot ?? OathSwapReceiptPresentation(status: status, details: details, payout: payout,
             startedAt: record?.createdAt, settledAt: settledAt,
             payWasSent: rows.contains { $0.routeLeg == 0 && $0.stage == "swap" && ($0.chainState == "confirmed" || $0.payout != nil) },
             payoutUnitPrice: OathSwapReceiptData.payoutPrice(payout, snapshot: session.portfolio, currency: details?.currency ?? "USD"))
-        OathSwapReceiptSpotlight(receipt: presentation, source: legs.first?.source.network.chain.name ?? "",
-            destination: legs.last?.destination.network.chain.name ?? "", paySymbol: legs.first?.source.symbol ?? "",
+        let source = legs.first?.source.network.chain.name ?? details?.sourceAsset.flatMap { OathImportChain(rawValue: $0.network)?.name } ?? ""
+        let destination = legs.last?.destination.network.chain.name ?? details?.destinationAsset.flatMap { OathImportChain(rawValue: $0.network)?.name } ?? ""
+        OathSwapReceiptSpotlight(receipt: presentation, source: source, destination: destination,
+            paySymbol: legs.first?.source.symbol ?? details?.sourceAsset?.symbol ?? "",
             hidden: session.balancesHidden, message: message, fees: fees, loadingFees: loadingFees,
             openHistory: historyAction, checkStatus: { retry += 1 },
             receiveFee: feeAddress.map { address in { feeDeposit = address } }, feeSymbol: currentLeg?.source.network.nativeToken.symbol,

@@ -217,11 +217,11 @@ struct OathSwapConsent: Sendable {
 }
 @MainActor struct Quoted {
     struct Work { let order: Order, result: Task<Selection, Error> }
-    let work: Work, consent: OathSwapConsent?, session: Session, generation, visit: UUID
+    let work: Work, consent: OathSwapConsent, session: Session, generation, visit: UUID
     let review = Submission.Review()
     func publish(_ status: OathSwapReceiptStatus, started: TimeInterval, notice: OathSwapNotice? = nil) { session.statuses.append(status) }
-    func ready(_ selection: Selection, started: TimeInterval, changed: Bool) {
-        session.statuses.append(changed ? .quoteChanged : .readyForReview)
+    func ready(_ selection: Selection, started: TimeInterval) {
+        session.statuses.append(.quoteChanged)
     }
     func finish(_ selection: Selection, grant: UUID, reason: String, started: TimeInterval) async throws {
         try await session.vault.withValidatedSwap(grant, selection: selection) { seal in
@@ -290,13 +290,12 @@ struct OathSwapConsent: Sendable {
             return Double(v.seconds) * 1000 + Double(v.attoseconds) / 1e15
         }
         for family in ["EVM", "UTXO", "SVM", "TVM", "STL", "MVM"] {
-            for (index, mode) in ["direct", "route", "prepareOnly", "changed", "denied", "locked", "unsecured", "expired"].enumerated() {
+            for (index, mode) in ["direct", "route", "changed", "denied", "locked", "unsecured", "expired"].enumerated() {
                 let session = Session(), remote = Gate()
                 let order = Order(sender: .init(walletID: session.wallet.uuidString))
                 let selection: Selection = mode == "route" ? .route(.init(terms: .init(walletID: order.sender.walletID), order: order)) : .direct(.init(checkout: order))
                 let work = Task<Selection, Error> { await remote.wait(); return selection }
-                let terms: OathSwapConsent? = mode == "prepareOnly" ? nil :
-                    .init(order: order, expiry: .now.advanced(by: .seconds(mode == "expired" ? -1 : 60)), reject: mode == "changed")
+                let terms = OathSwapConsent(order: order, expiry: .now.advanced(by: .seconds(mode == "expired" ? -1 : 60)), reject: mode == "changed")
                 let submit = Quoted(work: .init(order: order, result: work), consent: terms, session: session,
                                     generation: session.sendSessionGeneration, visit: session.foregroundVisit)
                 if mode == "denied" { await session.vault.setDenied() }
@@ -304,7 +303,7 @@ struct OathSwapConsent: Sendable {
                 await remote.untilReached()
                 let tap = ContinuousClock.now
                 let task = Task { try await submit.start(digits: nil, reason: family) { session.dismissed = true } }
-                if mode != "prepareOnly", mode != "unsecured" {
+                if mode != "unsecured" {
                     await session.auth.untilReached()
                     authTimes.append(ms(tap))
                     precondition(!session.dismissed)
@@ -326,11 +325,10 @@ struct OathSwapConsent: Sendable {
                     remote.release()
                     try await task.value
                     let prompts = await session.vault.demands
-                    precondition(prompts == (mode == "prepareOnly" || mode == "unsecured" ? 0 : 1))
+                    precondition(prompts == (mode == "unsecured" ? 0 : 1))
                     if ["changed", "locked", "expired"].contains(mode) {
                         precondition(session.statuses.last == .quoteChanged && session.signed + session.saved == 0)
                     }
-                    else if mode == "prepareOnly" { precondition(session.statuses.last == .readyForReview && session.signed + session.saved == 0) }
                     else { precondition(session.signed + session.saved == 1) }
                 })
             }

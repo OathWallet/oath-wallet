@@ -33,7 +33,21 @@ import OathDatabase
             .init(status: status, details: details, payout: credit, startedAt: 100, settledAt: end, payWasSent: true)
         }
 
+        for (state, bridge, sent, expected) in [
+            (OathSwapReceiptStatus.submitting, false, false, OathStringKey.swapSwapping),
+            (.submitting, true, false, .swapBridging), (.submitted, false, false, .swapConfirming),
+            (.pending, false, false, .swapConfirming), (.pending, false, true, .assetConfirmed),
+            (.resettingAllowance, false, false, .historyApprovalRemoval), (.preparingApproval, false, false, .historyTokenApproval),
+            (.approvalPending, false, false, .wcApprovalPending), (.approvalConfirmed, false, false, .wcApprovalConfirmed),
+            (.delivery, true, true, .swapBridging), (.delivered, true, true, .swapDelivered),
+            (.confirmed, false, true, .swapSwapped)
+        ] {
+            check(state.headline(bridge: bridge, sourceConfirmed: sent) == expected, "Incorrect transfer stage")
+        }
         for state in OathSwapReceiptStatus.allCases {
+            if state != .confirmed {
+                check(state.headline(bridge: false, sourceConfirmed: true) != .swapSwapped, "No success without final payout")
+            }
             let value = receipt(state)
             let action = value.action(hasHistory: true, canReceiveFee: true, canReview: true, canViewFunds: true)
             switch state {
@@ -52,6 +66,9 @@ import OathDatabase
         for state in [OathSwapReceiptStatus.submitting, .submitted, .pending, .delivery, .feeRequired, .unavailable, .quoteChanged] {
             check(receipt(state).hero?.atomic == "5000000", "Keep the estimate during a recoverable wait")
             check(receipt(state).hero?.estimated == true, "Pending estimate is not an executed payout")
+        }
+        for state in [OathSwapReceiptStatus.cancelled, .failed, .paused, .notSubmitted] {
+            check(receipt(state).hero?.atomic == nil, "Stopped transfers must not display a projected payout")
         }
         let credit = try payout()
         for state in [OathSwapReceiptStatus.confirmed, .delivered, .partial, .refunded] {

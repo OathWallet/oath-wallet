@@ -113,10 +113,14 @@ import GRDB
         let firstID = HomeAccountSelection(family: .evm, path: firstPath).balanceID(walletID: "one")
         let secondID = HomeAccountSelection(family: .evm, path: secondPath).balanceID(walletID: "one")
         try await waitFor { home == 150 && wallet == 150 && accounts.first { $0.id == secondID }?.totalFiat == 44 && day?.opening?.total == 150 }
+        XCTAssertEqual(accounts.first { $0.id == "one" }?.topAssets.map(\.id), ["btc", "base-eth", "eth"])
+        XCTAssertEqual(accounts.first { $0.id == firstID }?.topAssets.map(\.id), ["base-eth", "eth", tokenID])
+        XCTAssertEqual(accounts.first { $0.id == secondID }?.topAssets.map(\.id), ["eth", tokenID])
         try await db.setAssetHidden(true, assetID: tokenID, walletID: "one")
         try await waitFor { home == 140 && wallet == 140 && accounts.first { $0.id == secondID }?.totalFiat == 30 && day?.opening?.total == 140 }
         XCTAssertEqual(accounts.first { $0.id == firstID }?.totalFiat, 40)
         XCTAssertEqual(accounts.first { $0.id == "one" }?.totalFiat, 140)
+        XCTAssertTrue(accounts.allSatisfy { !$0.topAssets.map(\.id).contains(tokenID) })
         try await db.setAssetHidden(false, assetID: tokenID, walletID: "one")
         try await waitFor { home == 150 && wallet == 150 && accounts.first { $0.id == secondID }?.totalFiat == 44 && day?.opening?.total == 150 }
     }
@@ -135,6 +139,7 @@ import GRDB
         let empty = try await db.homeSnapshot(walletID: "one", currency: "USD")
         XCTAssertEqual(empty.totalFiat, 0); XCTAssertTrue(empty.valuationComplete)
         XCTAssertFalse(empty.holdings.isEmpty); XCTAssertTrue(empty.valuationHoldings.isEmpty)
+        XCTAssertTrue(WalletValuation(snapshot: empty).topAssets.isEmpty)
         let record = try await db.recordCurrentBalance(walletID: "one", currency: "USD", reason: .refresh, settled: true)
         XCTAssertEqual(record?.total, 0); XCTAssertEqual(record?.usdAmount, "0")
         let summary = try await db.balanceDay(walletID: "one", currency: "USD", interval: BalanceDaySummary.interval(containing: Date()), homeScope: true)
@@ -142,6 +147,7 @@ import GRDB
         try await db.setAssetHidden(false, assetID: unpriced.id, walletID: "one")
         let restored = try await db.homeSnapshot(walletID: "one", currency: "USD")
         XCTAssertFalse(restored.valuationComplete)
+        XCTAssertEqual(WalletValuation(snapshot: restored).topAssets, [unpriced])
     }
 
     func testHistoryRevaluesBothEndsAndRejectsMismatchedLiveVisibility() async throws {

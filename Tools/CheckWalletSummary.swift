@@ -46,6 +46,24 @@ private func currency(_ value: Decimal, code: String = "USD", locale: String = "
             precondition(condition(), message)
             checks += 1
         }
+        func sameConcealedPixels(_ a: NSBitmapImageRep, _ b: NSBitmapImageRep) -> Bool {
+            guard a.pixelsWide == b.pixelsWide, a.pixelsHigh == b.pixelsHigh else { return false }
+            // Consecutive ImageRenderer snapshots can differ by one 8-bit color
+            // level at the same antialiased asterisk edge. Keep exact pixel
+            // positions and alpha; permit only that color quantization error.
+            let tolerance = 1.0 / 255.0 + 0.000001
+            for y in 0..<a.pixelsHigh {
+                for x in 0..<a.pixelsWide {
+                    guard let first = a.colorAt(x: x, y: y)?.usingColorSpace(.sRGB),
+                          let second = b.colorAt(x: x, y: y)?.usingColorSpace(.sRGB),
+                          first.alphaComponent == second.alphaComponent,
+                          abs(first.redComponent - second.redComponent) <= tolerance,
+                          abs(first.greenComponent - second.greenComponent) <= tolerance,
+                          abs(first.blueComponent - second.blueComponent) <= tolerance else { return false }
+                }
+            }
+            return true
+        }
         for (code, locale, expectedFraction) in [("USD", "en_US", ".36"), ("EUR", "de_DE", ",36"),
                                                   ("EUR", "fr_FR", ",36"), ("JOD", "ar_EG@numbers=arab", "٫٣٦"),
                                                   ("INR", "en_IN", ".36")] {
@@ -184,7 +202,7 @@ private func currency(_ value: Decimal, code: String = "USD", locale: String = "
                     let hiddenShort = render(asset: false, width: width, rtl: rtl, size: size,
                                              value: 0, concealed: true)
                     check(hidden.pixelsHigh == home.pixelsHigh, "Hiding the balance changes the Home header height")
-                    check(hidden.representation(using: .png, properties: [:]) == hiddenShort.representation(using: .png, properties: [:]),
+                    check(sameConcealedPixels(hidden, hiddenShort),
                           "Hidden header reveals information about amount length or digits")
                     if width == 320 {
                         let smallHolding = render(asset: false, width: width, rtl: rtl, size: size, value: 1)

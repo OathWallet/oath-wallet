@@ -25,9 +25,11 @@ extension View {
 /// has a different appearance; select soft explicitly for the shadow-like fade.
 /// The system owns rendering and accessibility contrast, with no custom overlay.
 struct OathNativeAppBarEdge: ViewModifier {
+    var edges: Edge.Set = .top
+
     func body(content: Content) -> some View {
         if #available(iOS 26, *) {
-            content.scrollEdgeEffectStyle(.soft, for: .top)
+            content.scrollEdgeEffectStyle(.soft, for: edges)
         } else {
             content
         }

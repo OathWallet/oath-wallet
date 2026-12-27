@@ -102,7 +102,7 @@ private struct HomeSwapReviewFixture: View {
             .sheet(item: $review) { item in
                 OathSwapSheet(agreementStage: .constant(.accepted), review: item, quote: quote, format: .init(locale: .init(identifier: "en_US"), currency: "USD"),
                               retry: {}, session: session, currency: "USD", payPrice: nil, preparation: nil, routePreparation: nil,
-                              checkoutChanged: { _ in }, canContinue: false, consent: nil, makeWork: { nil }, didPrepare: {}, blockingNotice: nil,
+                              checkoutChanged: { _ in }, canContinue: false, consent: nil, makeWork: { nil }, blockingNotice: nil,
                               recover: { _ in }, didHandoff: {}).oathLanguage(.english)
                     .overlay(alignment: .topLeading) {
                         if ProcessInfo.processInfo.arguments.contains("-oath-test-review-refresh") {

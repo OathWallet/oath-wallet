@@ -227,10 +227,9 @@ struct OathSwapRouteTicket: Sendable {
                 guard let record = try await db.nativeSwapRoute(id: id, walletID: walletID), record.state == "active" else { return }
                 let terms = try await session.vault.verifiedSwapRoute(record)
                 let rows = try await db.nativeRouteOrders(walletID: walletID, routeID: id)
-                try await OathDiagnostics.$operationID.withValue(terms.id) {
+                delay = try await OathDiagnostics.$operationID.withValue(terms.id) {
                     try await advance(record, terms: terms, rows: rows, session: session, db: db, catalog: catalog)
                 }
-                delay = 5
             } catch {
                 guard !Task.isCancelled, session.isUnlocked else { return }
                 if error is CancellationError { delay = 2 }
@@ -263,15 +262,18 @@ struct OathSwapRouteTicket: Sendable {
                             try await db.setNativeSwapRouteWaiting(id: id, walletID: walletID, reason: waiting)
                         }
                     }
-                    delay = min(30, delay * 2)
+                    delay = min(30, max(2, delay * 2))
                 }
             }
+            // A verified approval or intermediate payout can advance immediately.
+            // Re-read the journal and verify the sealed terms before the next signature.
+            if delay == 0 { continue }
             do { try await Task.sleep(for: .seconds(delay)) } catch { return } // Scheduled worker teardown.
         }
     }
 
     private static func advance(_ record: NativeSwapRouteRecord, terms: OathSwapRouteTerms, rows: [NativeSwapOrder],
-                                session: OathWalletSession, db: OathDatabase, catalog: OathLiFiCatalog) async throws {
+                                session: OathWalletSession, db: OathDatabase, catalog: OathLiFiCatalog) async throws -> Int {
         let actions = rows.map { row in
             OathSwapRouteTerms.Action(id: row.id, index: row.routeLeg, stage: row.stage, outcome: row.verifiedOutcome,
                 recipientID: row.recipientAccountID, network: row.payout?.network, reference: row.payout?.reference,
@@ -284,14 +286,21 @@ struct OathSwapRouteTicket: Sendable {
             try await OathDiagnostics.withChain(pending.network) {
                 _ = try await OathSwapSettlement.refresh(pending, database: db, catalog: catalog, session: session)
             }
+            if pending.stage != "swap" || pending.chainState == "confirmed" {
+                let current = try await db.nativeSwapOrders(walletID: record.walletID, id: pending.id).first
+                if let current, current.verifiedOutcome != "pending" { return 0 }
+            }
+            return pending.stage == "swap" ? 5 : 2
         case .sign(let index, let amount):
             let leg = terms.legs[index]
             try await OathDiagnostics.withChain(leg.source.network.chain.id) {
                 try await sign(leg, index: index, amount: amount, record: record, actions: rows.filter { $0.routeLeg == index },
                                session: session, db: db, catalog: catalog)
             }
+            return 2
         case .finish(let state):
             try await db.setNativeSwapRouteState(id: record.id, walletID: terms.walletID, state: state)
+            return 5
         }
     }
 

@@ -18,7 +18,7 @@ struct OathSwapActivityItem: Identifiable, Equatable, Sendable {
     var needsAttention: Bool {
         [.feeRequired, .readyForReview, .quoteChanged, .paused, .failed, .partial, .unavailable, .notSubmitted].contains(status)
     }
-    var isRunning: Bool { !status.isTerminal && ![.paused, .feeRequired, .readyForReview, .quoteChanged, .unavailable].contains(status) }
+    var isRunning: Bool { status.isInFlight }
     var isComplete: Bool { [.confirmed, .delivered, .refunded].contains(status) }
 
     func displayStatus(now: Date) -> OathSwapReceiptStatus {

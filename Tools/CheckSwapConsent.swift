@@ -45,16 +45,16 @@ struct OathSwapRoutePreparation: Sendable {
 }
 
 enum CheckSwapConsent {
-    static func check() throws {
+    static func check() async throws {
         let native = CheckSwapRoute.asset(1, .ethereum, "native", "ETH")
         let token = CheckSwapRoute.asset(1, .ethereum, "usd-token", "USD")
         let owner = CheckSwapQuoteRecovery.owner
         let review = OathSwapReview(source: native, destination: token, atomic: "1000", accounts: .init(sender: owner, recipient: owner))
         let order = OathSwapCheckout(review)
-        func quote(_ amount: String = "1000", floor: String = "90", spender: String? = nil) -> OathLiFiQuote {
+        func quote(_ amount: String = "1000", floor: String = "90", spender: String? = nil, reverse: Bool = false) -> OathLiFiQuote {
             let a = OathLiFiRoutes.Token(chainId: 1, address: "native", decimals: 18)
             let b = OathLiFiRoutes.Token(chainId: 1, address: "usd-token", decimals: 18)
-            return .init(tool: "bridge", action: .init(fromChainId: 1, toChainId: 1, fromToken: a, toToken: b,
+            return .init(tool: "bridge", action: .init(fromChainId: 1, toChainId: 1, fromToken: reverse ? b : a, toToken: reverse ? a : b,
                 fromAddress: owner, toAddress: owner, fromAmount: amount),
                 estimate: .init(fromAmount: amount, toAmount: "100", toAmountMin: floor, approvalAddress: spender, feeCosts: nil,
                     gasCosts: [.init(type: "SEND", amount: "5", limit: nil, token: a)]), transactionRequest: nil, executionType: nil)
@@ -66,6 +66,35 @@ enum CheckSwapConsent {
         }
         func plan(_ amount: String, fee: String = "5", floor: String = "90", spender: String? = nil) -> OathReviewedSwap {
             .direct(.init(checkout: order.withAmount(amount), plan: .init(quote: quote(amount, floor: floor, spender: spender), fundingFee: fee)))
+        }
+        precondition(consent().canAuthorizePreview)
+        let tokenOrder = OathSwapCheckout(OathSwapReview(source: token, destination: native, atomic: "1000",
+            accounts: .init(sender: owner, recipient: owner)))
+        let approval = OathSwapConsent(order: tokenOrder, route: quote(spender: "router", reverse: true).previewRoute(),
+            networks: [native.network], maximumDebit: nil, expiry: .now.advanced(by: .seconds(30)))
+        precondition(approval?.canAuthorizePreview == false, "Approval requires an executable plan and visible spender")
+        let worker = OathSwapRouteWorker()
+        let ids = (0..<8).map { _ in UUID() }
+        let now = Date.now
+        await withTaskGroup(of: Void.self) { group in
+            for (index, id) in ids.enumerated() {
+                let first = quote(String(index + 1))
+                group.addTask {
+                    await worker.rememberFirstQuote(first, routeID: id, terms: Data([UInt8(index)]), created: now)
+                }
+            }
+        }
+        for (index, id) in ids.enumerated().reversed() {
+            let terms = Data([UInt8(index)])
+            let value = await worker.takeFirstQuote(routeID: id.uuidString, terms: terms, now: now)
+            precondition(value?.action.fromAmount == String(index + 1), "Concurrent route lost its own quote")
+            let second = await worker.takeFirstQuote(routeID: id.uuidString, terms: terms, now: now)
+            precondition(second == nil)
+        }
+        for (terms, age) in [(Data([1]), 0.0), (Data([0]), 30.0)] {
+            await worker.rememberFirstQuote(quote(), routeID: order.id, terms: Data([0]), created: now)
+            let value = await worker.takeFirstQuote(routeID: order.id.uuidString, terms: terms, now: now.addingTimeInterval(age))
+            precondition(value == nil, "Changed or expired quote reused")
         }
         try consent().validate(plan("1000"))
         try consent("1000").validate(plan("995"))

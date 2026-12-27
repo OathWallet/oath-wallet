@@ -96,13 +96,8 @@ struct OathSwapReceipt: View {
     }
 
     private var message: String? {
-        if unavailable && !status.isTerminal { return strings.text(.wcSwapProgressUnavailable) + " " + strings.text(status.title) }
-        if status == .failed {
-            return [failedStep.map(strings.text), strings.text(.wcTransactionFailedDetail)].compactMap { $0 }.joined(separator: ". ")
-        }
-        if waitingForIndex, status != .submitting { return strings.text(.swapWaitingForIndex) }
-        if [.submitting, .submitted, .pending].contains(status) { return strings.text(.wcTransactionPendingDetail) }
-        if status == .delivery { return strings.text(.wcSwapProgressDetail) }
+        if status == .failed { return failedStep.map(strings.text) ?? strings.text(.wcTransactionFailedDetail) }
+        if waitingForIndex, status == .pending { return strings.text(.swapWaitingForIndex) }
         return nil
     }
 

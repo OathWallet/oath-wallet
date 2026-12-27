@@ -1,6 +1,6 @@
 # Bitcoin-family discovery and receive addresses
 
-Current release: [5.1.2 (112) verification record](../../releases/5.1.2.md). Historical checks below describe their original scope; they are not an independent audit of this release.
+Current release: [5.1.6 (116) verification record](../../releases/5.1.6.md). Historical checks below describe their original scope; they are not an independent audit of this release.
 
 
 Bitcoin, Dogecoin, Litecoin and Bitcoin Cash balance/history retrieval is enabled. Native Bitcoin, Bitcoin Cash, Litecoin and Dogecoin sending, signing and broadcast are connected to the app's Send flow. The existing package and database names are retained to avoid breaking Bitcoin integrations.
@@ -119,9 +119,11 @@ BCH references: [BCHN network parameters and checkpoints](https://github.com/bit
 
 ## Discovery and transport
 
-Every HD branch advances in 20-address batches until 20 consecutive addresses have **no history**, including spent addresses in the history check. Previously used/issued indices are retained across restarts. All types and both branches run concurrently, independently of the visible Receive choice. The current receive address is reused until used; reopening the sheet does not exhaust the gap.
+Bitcoin HD discovery checks at least 100 addresses on each receive and change branch, then continues in whole 20-address pages until 100 consecutive addresses have **no history**. Even spent addresses restart the gap. Discovery considers the entire Bitcoin response before stopping, including any prefetched history. The same 100-address horizon applies when looking for additional Bitcoin accounts. Other UTXO networks retain their 20-address gap. Previously used/issued indices are retained across restarts. All types and both branches run concurrently, independently of the visible Receive choice. The current receive address is reused until used; reopening the sheet does not exhaust the gap.
 
-The pool uses verified system-trust TLS to `electrum.jhoenicke.de:50002` and `electrum.diynodes.com:50022`. Both were tested with 300-request batches. Blockstream's tested endpoints disconnected on larger batches and are excluded; self-signed peers are not silently trusted. Public peer availability and limits can change.
+To exercise the published Trezor Blockbook, BIP84 and BIP86 account vectors through mainnet discovery, ledger commit and reopen, run `OATH_PUBLIC_HD_LIVE=1 swift test --package-path Packages/OathDatabase --filter testPublishedBitcoinAccountsLiveDiscoveryAndReopen` from the repository root. The test checks historical use beyond the old stopping point without assuming a fixed live balance. Only derived script hashes and public transaction IDs go to the peers.
+
+The Bitcoin pool uses system-trust TLS to `electrum.jhoenicke.de:50002`, `electrum.diynodes.com:50022` and `electrum.blockstream.info:50002`. The client caps the first two at 300 requests per batch. The Blockstream fallback uses a 12-request cap. Public peer availability and limits can change.
 
 Dogecoin has an independent pool for `dogecoin.stackwallet.com:50022`, `electrum1.cipig.net:20060` and `electrum2.cipig.net:20060`. All three passed TLS, mainnet-genesis and 300-request batch checks. Up to three leases per network run concurrently, while each connection serializes its frames. Swift task groups overlap networks, HD branches and independent chunks; no unbounded fan-out is used. AuxPoW headers may exceed Bitcoin's 80 bytes; the parser accepts the extended header while comparing the first 80 bytes for stable block identity. Coinbase outputs require 240 confirmations. Amounts use checked integer arithmetic; Dogecoin's ten-billion-coin transaction/output limit is not incorrectly used as a wallet-total cap.
 

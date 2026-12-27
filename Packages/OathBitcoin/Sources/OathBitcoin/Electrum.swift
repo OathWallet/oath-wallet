@@ -708,7 +708,8 @@ public actor ElectrumPool: BitcoinAddressQuerying {
     public func hasAccountHistory(_ descriptor: BitcoinWalletDescriptor) async throws -> Bool {
         guard descriptor.network == network, !descriptor.branches.isEmpty else { throw BitcoinError.invalidKey }
         let hashes = try await BitcoinConcurrent.map(descriptor.branches, limit: 4) { branch in
-            try BitcoinKeys.addresses(branch: branch, range: 0..<BitcoinDiscovery.gapLimit).map(\.scriptHash)
+            let count = branch.isHD ? BitcoinDiscovery.historyGap(for: branch.network) : 1
+            return try BitcoinKeys.addresses(branch: branch, range: 0..<count).map(\.scriptHash)
         }.flatMap { $0 }
         let calls = hashes.enumerated().map { index, hash in
             RPCRequest(id: index, method: "blockchain.scripthash.get_history", params: [.string(hash)])

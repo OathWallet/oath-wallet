@@ -228,8 +228,9 @@ struct OathSwapScreen: View {
 
     private var locale: Locale { strings.language.locale }
     private var currency: String { session.portfolioContext?.currency ?? locale.currency?.identifier ?? "USD" }
-    private var surface: Color { Color(uiColor: OathSurfaceColors.card) }
-    private var background: Color { Color(uiColor: OathSurfaceColors.exploreCard) }
+    private var surface: Color { Color(uiColor: OathSurfaceColors.networkBadge) }
+    private var background: Color { Color(uiColor: OathSurfaceColors.groupedCanvas) }
+    @Environment(\.verticalSizeClass) private var heightClass
 
     private var availableHolding: Holding? {
         guard let asset = draft.source else { return nil }
@@ -514,14 +515,10 @@ struct OathSwapScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(strings.text(.swapActivityTitle), systemImage: "clock.arrow.circlepath") {
-                        session.swapActivity.openList()
-                    }
-                    .labelStyle(.iconOnly)
-                    .accessibilityIdentifier("swap.activity.open")
+                    OathSwapActivityButton(model: session.swapActivity)
                 }
             }
-            .toolbarBackground(surface, for: .navigationBar)
+            .toolbarBackground(background, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .navigationDestination(for: OathSwapDraft.Side.self) { side in
                 let available = pickerNetworks(for: side)
@@ -682,7 +679,12 @@ struct OathSwapScreen: View {
                                     expiry: ContinuousClock.now.advanced(by: quote.remaining))
                 }
             }
-            let issue = [payNotice, receiveNotice].compactMap { $0 }.first { usesMaximum || $0.blocksQuoteReview }
+            // A multi-leg or allowance-bearing quote needs the exact executable
+            // terms before the single authorization. Funding is already running.
+            let consent = limits.flatMap { $0.canAuthorizePreview ? $0 : nil }
+            let issue = [payNotice, receiveNotice].compactMap { $0 }.first {
+                usesMaximum || consent == nil || $0.blocksQuoteReview
+            }
             let preparedAmount = direct?.checkout.atomic ?? routed?.order.atomic
             let canContinue = item.allowsCheckout(usesMaximum: usesMaximum, preparedAmount: preparedAmount)
             OathSwapSheet(agreementStage: $agreementStage, review: item, quote: quote, format: format, retry: refreshFunding, session: session,
@@ -690,8 +692,8 @@ struct OathSwapScreen: View {
                           receivePrice: price(for: item.destination, holding: receivingHolding(preferredSenderID: sender?.id)),
                           preparation: direct, routePreparation: routed,
                           checkoutChanged: { confirming = $0 }, canContinue: quote.canOpenReview(for: item) && issue == nil && canContinue,
-                          consent: limits, makeWork: { usesMaximum ? nil : preparation(for: item, refresh: true) },
-                          didPrepare: { confirming = false; review = nil }, blockingNotice: issue,
+                          consent: consent, makeWork: { usesMaximum ? nil : preparation(for: item, refresh: true) },
+                          blockingNotice: issue,
                           recover: { notice in deferredRecovery = notice; review = nil },
                           didHandoff: {
                               fundingAttempt += 1
@@ -701,14 +703,13 @@ struct OathSwapScreen: View {
                               refreshQuoteID = nil
                               fundingResult = nil
                               verifiedPayBalance = nil
-                              review = nil
                           })
                 .oathLanguage(strings.language)
                 .onAppear {
                     if let wallet = currentWalletID { session.swapActivity.reviewOpened(walletID: wallet) }
                 }
         }
-        .onChange(of: active && session.swapActivity.retry != nil, initial: true) { _, requestedRetry in
+        .onChange(of: active && !session.swapActivity.reviewVisible && session.swapActivity.retry != nil, initial: true) { _, requestedRetry in
             guard requestedRetry, let retry = session.swapActivity.takeRetry() else { return }
             let saved = session.swapActivity.takePreparedReview(retry.activityID)
             let requested = saved?.review ?? retry.review
@@ -950,58 +951,66 @@ struct OathSwapScreen: View {
     private func editorLayout(compact: Bool, sender: Holding?, recipient: Holding?, payPrice: Decimal?, values: OathSwapQuoteValues?) -> some View {
         let catalogReady = !networks.isEmpty
         let form = VStack(spacing: 0) {
-            VStack(spacing: 0) {
-                assetRow(.pay, asset: draft.source, holding: sender, payPrice: payPrice, values: values, compact: compact)
-                reverseButton
-                assetRow(.receive, asset: draft.destination, holding: recipient, payPrice: payPrice, values: values, compact: compact)
-                if let values, let rate = values.rateText(locale: locale), let source = draft.source, let destination = draft.destination {
-                    Divider()
-                    let equation = strings.invariant("\(format.number("1")) \(source.symbol) = \(rate) \(destination.symbol)")
-                    let local = values.fiatPerInput.map { currencyFormat.money($0) }
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 5) { rateLabels(equation, local: local) }
-                        VStack(alignment: .leading, spacing: 3) { rateLabels(equation, local: local) }
-                    }
-                    .oathFont(.footnote)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16).padding(.vertical, compact ? 6 : 10)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("swap.exchangeRate")
+            assetRow(.pay, asset: draft.source, holding: sender, payPrice: payPrice, values: values, compact: compact)
+            // The control straddles the seam. Neither card owns its tap area.
+            Color.clear.frame(height: 8).overlay { reverseButton }.zIndex(1)
+            assetRow(.receive, asset: draft.destination, holding: recipient, payPrice: payPrice, values: values, compact: compact)
+            if let values, let rate = values.rateText(locale: locale), let source = draft.source, let destination = draft.destination {
+                let equation = strings.invariant("\(format.number("1")) \(source.symbol) = \(rate) \(destination.symbol)")
+                let local = values.fiatPerInput.map { currencyFormat.money($0) }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { rateLabels(equation, local: local) }
+                    VStack(spacing: 3) { rateLabels(equation, local: local) }
                 }
+                .oathFont(.footnote, weight: .medium)
+                .multilineTextAlignment(.center)
+                .padding(.top, compact ? 10 : 16)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("swap.exchangeRate")
+            } else if !compact && !typeSize.isAccessibilitySize && editorNotices.pay == nil && editorNotices.receive == nil {
+                // Keep the keypad under the same fingers when a price arrives.
+                Color.clear.frame(height: 32).accessibilityHidden(true)
             }
-            .background(surface)
             formFeedback
+        }
+        .padding(.horizontal, 14).padding(.vertical, compact ? 6 : 12)
+        .frame(maxWidth: 620)
+        .frame(maxWidth: .infinity)
+
+        let controls = VStack(spacing: 0) {
+            OathAmountKeypad(format: format, amount: draft.fiatInput ?? draft.input,
+                            allowsFraction: draft.fiatInput != nil || (draft.source?.token.decimals ?? 0) > 0,
+                            identifierPrefix: "swap", compact: compact) { key in
+                if draft.enter(key, price: payPrice, locale: locale) { clearMaximum() }
+            }
+            .disabled(!catalogReady || draft.source == nil)
+            .padding(.horizontal, 8).padding(.vertical, compact ? 2 : 6)
+            if let transfer = currentTransfer {
+                transferButton(transfer, compact: compact)
+            } else {
+                reviewButton(compact: compact).disabled(!catalogReady)
+            }
         }
         .frame(maxWidth: 620)
         .frame(maxWidth: .infinity)
 
         return VStack(spacing: 0) {
-            if compact {
-                ScrollView { form }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .accessibilityIdentifier("swap.form")
+            if compact && (heightClass == .compact || typeSize.isAccessibilitySize) {
+                ScrollView {
+                    VStack(spacing: 0) { form; controls }
+                }
+                .accessibilityIdentifier("swap.form")
             } else {
-                form.fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
-
-            VStack(spacing: 0) {
-                if let transfer = currentTransfer {
-                    transferButton(transfer, compact: compact)
+                if compact {
+                    ScrollView { form }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .accessibilityIdentifier("swap.form")
                 } else {
-                    reviewButton(compact: compact).disabled(!catalogReady)
+                    form.fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                 }
-                OathAmountKeypad(format: format, amount: draft.fiatInput ?? draft.input,
-                                allowsFraction: draft.fiatInput != nil || (draft.source?.token.decimals ?? 0) > 0,
-                                identifierPrefix: "swap", compact: compact) { key in
-                    if draft.enter(key, price: payPrice, locale: locale) { clearMaximum() }
-                }
-                .disabled(!catalogReady || draft.source == nil)
-                .padding(.horizontal, 8).padding(.vertical, compact ? 2 : 6)
-                .frame(maxWidth: 620)
+                controls.fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity)
-            .background(surface, ignoresSafeAreaEdges: .bottom)
         }
     }
 
@@ -1040,9 +1049,8 @@ struct OathSwapScreen: View {
                     flaggedAssetWarning(asset).accessibilityIdentifier("swap.receiveWarning")
                 }
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
+            .padding(.horizontal, 6).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(background, ignoresSafeAreaEdges: [])
             .accessibilityIdentifier("swap.feedback")
         }
     }
@@ -1058,8 +1066,8 @@ struct OathSwapScreen: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    // Keep the handoff visible after the banner expires. A new amount restores
-    // the Review button, and Activity remains available for every transfer.
+    // Independent orders stay in Activity. Only the identical unsigned
+    // preparation can replace the action for a nonempty draft.
     private var currentTransfer: OathSwapActivityItem? {
         let model = session.swapActivity
         guard let wallet = currentWalletID, wallet == model.walletID else { return nil }
@@ -1069,7 +1077,7 @@ struct OathSwapScreen: View {
             guard let id = accountReview?.id else { return nil }
             return model.preparation { $0.id == id }
         }
-        guard let item = model.editorTransfer, let source = draft.source, let destination = draft.destination,
+        guard let item = model.editorTransfer, item.needsAttention, let source = draft.source, let destination = draft.destination,
               item.source?.network == source.network.chain.id, item.source?.reference == source.walletReference,
               item.destination?.network == destination.network.chain.id, item.destination?.reference == destination.walletReference else { return nil }
         return item
@@ -1115,21 +1123,20 @@ struct OathSwapScreen: View {
     }
 
     private var reverseButton: some View {
-        HStack(spacing: 8) {
-            Rectangle().fill(background).frame(height: 1)
-            OathButton(feedback: .selection) {
-                clearMaximum()
-                draft.reverse()
-                rememberPair()
-            } label: {
-                Image(systemName: "arrow.down")
-                    .font(.body.weight(.semibold))
-            }
-            .oathGlassIconButton().disabled(!canReverse)
-            .accessibilityLabel(strings.text(.swapReverseAssets)).accessibilityIdentifier("swap.reverse")
-            Rectangle().fill(background).frame(height: 1)
+        OathButton(feedback: .selection) {
+            clearMaximum()
+            draft.reverse()
+            rememberPair()
+        } label: {
+            Image(systemName: "arrow.up.arrow.down")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(OathOnboardingColors.blue)
         }
-        .frame(minHeight: 44)
+        .oathGlassIconButton()
+        .background(background, in: Circle())
+        .padding(4).background(background, in: Circle())
+        .disabled(!canReverse)
+        .accessibilityLabel(strings.text(.swapReverseAssets)).accessibilityIdentifier("swap.reverse")
     }
 
     @ViewBuilder private func rateLabels(_ equation: String, local: String?) -> some View {
@@ -1142,26 +1149,26 @@ struct OathSwapScreen: View {
         let paying = side == .pay
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
             : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
-        let heading = Text(strings.text(.transactionTo))
-            .oathFont(.body, weight: .semibold, size: 17)
+        let heading = Text(strings.text(paying ? .pay : .receive))
+            .oathFont(.subheadline, weight: .medium).foregroundStyle(.secondary)
             .accessibilityAddTraits(.isHeader)
         let balance = balanceLabel(paying: paying, asset: asset, holding: holding)
-            .oathFont(.subheadline)
-        return VStack(alignment: .leading, spacing: 2) {
+            .oathFont(.footnote, weight: .medium)
+        return VStack(alignment: .leading, spacing: compact ? 2 : 6) {
             ViewThatFits(in: .horizontal) {
                 if !typeSize.isAccessibilitySize {
                     HStack(spacing: 0) {
-                        if !paying { heading }
+                        heading
                         Spacer(minLength: 10)
                         balance
                     }
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    if !paying { heading }
+                    heading
                     balance
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: compact ? 22 : 30, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: compact ? 30 : 40, alignment: .leading)
             layout {
                 assetSelector(side, asset: asset)
                 if paying {
@@ -1171,9 +1178,10 @@ struct OathSwapScreen: View {
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, paying && !compact ? 4 : 0)
-        .padding(.bottom, paying ? 0 : (compact ? 4 : 16))
+        .padding(.horizontal, compact ? 14 : 18)
+        .padding(.top, paying ? (compact ? 2 : 6) : 16)
+        .padding(.bottom, paying ? 18 : (compact ? 12 : 18))
+        .background(surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     @ViewBuilder private func balanceLabel(paying: Bool, asset: OathSwapAsset?, holding: Holding?) -> some View {
@@ -1182,33 +1190,31 @@ struct OathSwapScreen: View {
                 let atomic = paying ? payBalance(for: asset, holding: holding) : holding.flatMap { availableAmount($0, for: asset) }
                 return atomic.flatMap { OathSendAmount.units($0, decimals: asset.token.decimals) }
             }
+            let loading = units == nil && (waitingForAsset(paying ? .pay : .receive) || (paying ? waitingForPayBalance : waitingForPortfolio))
             let value = units.map { format.number(OathAssetAmountFormat.boundedUnits($0)) } ?? "—"
             let title = strings.text(paying ? .sendMax : .wcTokenBalance)
-            let caption = Text(verbatim: title)
-            let amount = OathSwapNumberText(text: value, value: units.flatMap(Double.init))
-            let label = ViewThatFits(in: .horizontal) {
-                HStack(spacing: 4) {
-                    caption
-                    amount
-                }
-                VStack(alignment: amountAlignment, spacing: 2) {
-                    caption
-                    amount
+            let label = HStack(spacing: 5) {
+                OathSwapNumberText(text: value, value: units.flatMap(Double.init))
+                if paying {
+                    Text(verbatim: title).oathFont(.footnote, weight: .semibold)
+                        .foregroundStyle(OathOnboardingColors.blue)
+                        .padding(.horizontal, 9).padding(.vertical, 4)
+                        .background(OathOnboardingColors.blue.opacity(0.09), in: Capsule())
                 }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             let spoken = units.map { format.number($0) + " " + (asset?.symbol ?? "") }
-                ?? strings.text(.sendBalanceUnknown)
+                ?? strings.text(loading ? .exploreLoading : .sendBalanceUnknown)
             if paying {
                 OathButton(feedback: .selection, action: selectMaximum) {
                     label.frame(minHeight: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).foregroundStyle(Color.secondary)
+                .buttonStyle(.plain).foregroundStyle(.secondary)
                 .disabled(units == nil || units == "0")
                 .accessibilityLabel(title).accessibilityValue(spoken)
                 .accessibilityIdentifier("swap.max")
-            } else {
+            } else if units != nil {
                 label.foregroundStyle(.secondary)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(title).accessibilityValue(spoken)
@@ -1218,43 +1224,48 @@ struct OathSwapScreen: View {
     }
 
     private func assetSelector(_ side: OathSwapDraft.Side, asset: OathSwapAsset?) -> some View {
-        OathButton(feedback: .navigate) {
+        let loading = waitingForAsset(side)
+        return OathButton(feedback: .navigate) {
             path.append(side)
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 9) {
                 if let asset {
                     OathSwapAssetLogo(asset: asset, size: 40)
                         .frame(width: 40, height: 40).clipShape(Circle())
-                        .overlay(alignment: .bottomLeading) {
+                        .overlay(alignment: .bottomTrailing) {
                             OathNetworkLogo(asset: asset.network.chain.logoAsset, size: 16)
                                 .frame(width: 16, height: 16).clipShape(Circle()).padding(1.5).background(surface, in: Circle())
-                                .offset(x: -3, y: 2)
+                                .offset(x: 3, y: 2)
                         }
+                } else if loading {
+                    Circle().fill(Color.secondary.opacity(0.32))
+                        .frame(width: 40, height: 40)
                 } else {
                     Image(systemName: "plus").font(.body.weight(.semibold))
                         .frame(width: 40, height: 40).background(background, in: Circle())
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 5) {
-                        Text(verbatim: asset?.symbol ?? strings.text(.sendChooseAsset))
-                            .oathFont(.title3, weight: .semibold, size: asset == nil ? 18 : 24)
+                        Text(verbatim: asset?.symbol ?? strings.text(loading ? .exploreLoading : .sendChooseAsset))
+                            .oathFont(.title3, weight: .semibold, size: asset == nil ? 16 : 20)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                        Image(systemName: "chevron.forward").font(.caption.weight(.bold))
+                        if !loading { Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(.secondary) }
                     }
                     if let asset {
                         Text(verbatim: asset.network.chain.name)
-                            .oathFont(.subheadline).foregroundStyle(.secondary)
+                            .oathFont(.footnote).foregroundStyle(.secondary)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                     }
                 }
             }
             .frame(minHeight: 50, alignment: .leading).contentShape(Rectangle())
+            .layoutPriority(1)
         }
         .buttonStyle(.plain)
         .disabled(networks.isEmpty)
         .accessibilityLabel(strings.text(side == .pay ? .pay : .receive))
         .accessibilityValue(asset.map { strings.format(.sendAssetOnNetwork, $0.symbol, $0.network.chain.name) }
-                            ?? strings.text(.sendChooseAsset))
+                            ?? strings.text(loading ? .exploreLoading : .sendChooseAsset))
         .accessibilityIdentifier(side == .pay ? "swap.payAsset" : "swap.receiveAsset")
     }
 
@@ -1279,15 +1290,15 @@ struct OathSwapScreen: View {
                 Image(systemName: "arrow.triangle.2.circlepath")
             }
         }
-        .oathFont(.subheadline)
-        .padding(.top, 4)
+        .oathFont(.footnote, weight: .medium)
         .frame(minHeight: 44, alignment: .top).contentShape(Rectangle())
-        return VStack(alignment: amountAlignment, spacing: 0) {
+        .padding(.bottom, -18)
+        return VStack(alignment: amountAlignment, spacing: 4) {
             OathSwapNumberText(text: displayed, value: Double(draft.fiatInput ?? token))
-                .oathFont(.title2, weight: .semibold, size: 25).monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.55)
-                .foregroundStyle(payNotice?.marksAmountInvalid == true ? Color.red : Color.primary)
-                .frame(maxWidth: .infinity, minHeight: compact ? 30 : 44,
+                .oathFont(.title, weight: .semibold, size: 32).monospacedDigit()
+                .lineLimit(2).minimumScaleFactor(0.48).multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                .foregroundStyle(payNotice?.marksAmountInvalid == true ? Color.red : (draft.input.isEmpty && draft.fiatInput == nil ? Color.secondary : Color.primary))
+                .frame(maxWidth: .infinity, minHeight: compact ? 32 : 40,
                        alignment: Alignment(horizontal: amountAlignment, vertical: .bottom))
                 .accessibilityElement(children: .ignore)
                 .accessibilityAddTraits(.isStaticText)
@@ -1328,7 +1339,9 @@ struct OathSwapScreen: View {
         let units = values?.receiveUnits ?? (isZero ? "0" : nil)
         let value = units.map { format.number(OathAssetAmountFormat.boundedUnits($0)) }
         let fiat = values?.estimatedFiat(locale: locale) { currencyFormat.money($0) }
-        let status = units == nil ? quoteDraft.flatMap { quote.phase(for: $0).missingAmountTitle }.map(strings.text) : nil
+        let pendingAsset = waitingForAsset(.receive)
+        let missing = pendingAsset ? OathStringKey.exploreLoading : quoteDraft.flatMap { quote.phase(for: $0).missingAmountTitle }
+        let status = units == nil ? missing.map(strings.text) : nil
         let secondary = fiat ?? (isZero ? currencyFormat.money(0) : "—")
         let tokenAmount = status ?? [units.map(format.number) ?? "—", draft.destination?.symbol].compactMap { $0 }.joined(separator: " ")
         return VStack(alignment: amountAlignment, spacing: 4) {
@@ -1338,10 +1351,10 @@ struct OathSwapScreen: View {
                     .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
             } else {
                 OathSwapNumberText(text: value ?? "—", value: units.flatMap(Double.init))
-                    .oathFont(.title2, weight: .semibold, size: 25).monospacedDigit().lineLimit(1).minimumScaleFactor(0.55)
+                    .oathFont(.title, weight: .semibold, size: 32).monospacedDigit().lineLimit(2).minimumScaleFactor(0.48).multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                     .foregroundStyle(units == nil || units == "0" ? Color.secondary : Color.primary)
                 Text(verbatim: secondary)
-                    .oathFont(.subheadline).foregroundStyle(.secondary)
+                    .oathFont(.footnote, weight: .medium).foregroundStyle(.secondary)
                     .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1568,7 +1581,7 @@ struct OathSwapInlineFeedback: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Label(notice.text(in: strings), systemImage: "exclamationmark.circle")
-                .foregroundStyle(notice.marksAmountInvalid ? Color.red : Color.secondary)
+                .foregroundStyle(Color.red)
                 .fixedSize(horizontal: false, vertical: true)
             if let actionTitle {
                 Button(actionTitle, action: recover).buttonStyle(.borderless).frame(minHeight: 44)

@@ -1,0 +1,5 @@
+A refreshed wallet sidebar shows your leading assets, with Add Wallet, Preferences and Help close at hand.
+
+Swap review now brings amounts, fees and token-approval details together. After authorization, follow the transfer in the same sheet, with clearer swapping, bridging and confirmation states and a running Activity count.
+
+Bitcoin recovery checks a wider address window and revisits older scans. This update also refines the swap editor, wallet rows and localized status labels.

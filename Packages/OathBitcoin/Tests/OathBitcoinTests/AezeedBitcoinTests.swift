@@ -52,7 +52,7 @@ final class AezeedBitcoinTests: XCTestCase, @unchecked Sendable {
         let scan = try await BitcoinDiscovery(query: query).scan(wallet)
         try scan.validate(wallet: wallet, requiredThrough: [:])
         XCTAssertEqual(scan.total, 80_000)
-        XCTAssertEqual(scan.addresses.count, 320)
+        XCTAssertEqual(scan.addresses.count, 960)
         XCTAssertEqual(scan.addresses.filter { !$0.state.history.isEmpty }.count, 8)
         XCTAssertEqual(scan.addresses.first { $0.address.branchID == "49:1" && $0.address.index == 19 }?.state.confirmed, 10_000)
     }

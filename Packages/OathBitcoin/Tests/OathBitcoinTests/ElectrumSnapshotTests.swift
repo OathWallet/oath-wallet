@@ -437,7 +437,7 @@ final class ElectrumSnapshotTests: XCTestCase, @unchecked Sendable {
         let wallet = try UTXONetwork.bitcoin.wallet(seed:Data(0..<32))
         let value = try await pool.withStableSnapshot { try await BitcoinDiscovery(query:$0).scan(wallet) }
         try value.value.validate(wallet:wallet, requiredThrough:[:])
-        XCTAssertEqual(value.value.addresses.count, 160)
+        XCTAssertEqual(value.value.addresses.count, 800)
     }
     func testLiveBitcoinPoolHDScan() async throws {
         guard ProcessInfo.processInfo.environment["OATH_SNAPSHOT_LIVE"] == "1" else { throw XCTSkip("Read-only synthetic wallet discovery") }

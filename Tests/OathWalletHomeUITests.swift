@@ -112,17 +112,14 @@ final class OathWalletHomeUITests: XCTestCase {
         XCTAssertTrue(digit.exists)
         let payFrame = pay.frame, reviewFrame = review.frame, keypadFrame = digit.frame
         XCTAssertLessThan(payFrame.maxY, receive.frame.minY)
-        XCTAssertLessThan(receive.frame.maxY, reviewFrame.minY)
-        XCTAssertLessThanOrEqual(reviewFrame.maxY, keypadFrame.minY)
+        XCTAssertLessThanOrEqual(receive.frame.maxY, keypadFrame.minY)
+        XCTAssertLessThanOrEqual(app.buttons["swap.keypad.digit.0"].frame.maxY, reviewFrame.minY)
 
-        // Sample the center of the pending token logo, inside the real Pay selector.
-        let x = (payFrame.minX + 20) / app.frame.width
-        let y = payFrame.midY / app.frame.height
-        let firstShade = screenPixel(x: x, y: y).r
-        if !UIAccessibility.isReduceMotionEnabled {
-            let moving = NSPredicate { _, _ in abs(self.screenPixel(x: x, y: y).r - firstShade) > 3 }
-            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: moving, object: nil)], timeout: 7), .completed)
-        }
+        // A pending asset keeps its slot without blocking the editor or animating the form.
+        XCTAssertFalse(pay.isEnabled)
+        XCTAssertFalse(receive.isEnabled)
+        XCTAssertGreaterThanOrEqual(payFrame.height, 44)
+        XCTAssertGreaterThanOrEqual(receive.frame.height, 44)
         app.buttons["fixture.swap.release.chains"].tap()
         expectValue(pay, containing: "ETH")
         expectValue(receive, containing: "Loading")
@@ -140,7 +137,7 @@ final class OathWalletHomeUITests: XCTestCase {
         XCTAssertFalse(app.activityIndicators.firstMatch.exists)
         app.buttons["fixture.swap.release.routes"].tap()
         expectValue(estimate, containing: "1")
-        XCTAssertEqual(estimate.value as? String, "1")
+        XCTAssertTrue((estimate.value as? String)?.contains("1 USDC") == true)
         XCTAssertEqual(receive.frame.midY, receiveFrame.midY, accuracy: 2)
         XCTAssertEqual(review.frame.midY, reviewFrame.midY, accuracy: 2)
         XCTAssertEqual(digit.frame.midY, keypadFrame.midY, accuracy: 2)
@@ -235,13 +232,17 @@ final class OathWalletHomeUITests: XCTestCase {
         let primary = app.buttons["swap.primary"]
         func assertAssetsFit(file: StaticString = #filePath, line: UInt = #line) {
             let top = app.navigationBars["Swap"].frame.maxY
-            let bottom = primary.frame.minY
+            let bottom = firstKey.frame.minY
             for asset in [pay, receive] {
                 XCTAssertTrue(asset.isHittable, file: file, line: line)
                 XCTAssertGreaterThanOrEqual(asset.frame.minY, top, file: file, line: line)
                 XCTAssertLessThanOrEqual(asset.frame.maxY, bottom, file: file, line: line)
             }
-            XCTAssertLessThanOrEqual(primary.frame.maxY, firstKey.frame.minY, file: file, line: line)
+            let reverse = app.buttons["swap.reverse"]
+            XCTAssertTrue(reverse.isHittable, file: file, line: line)
+            XCTAssertLessThan(pay.frame.midY, reverse.frame.midY, file: file, line: line)
+            XCTAssertLessThan(reverse.frame.midY, receive.frame.midY, file: file, line: line)
+            XCTAssertLessThanOrEqual(app.buttons["swap.keypad.digit.0"].frame.maxY, primary.frame.minY, file: file, line: line)
         }
         assertAssetsFit()
         XCTAssertTrue(tab.isSelected)
@@ -274,7 +275,7 @@ final class OathWalletHomeUITests: XCTestCase {
         let lastKey = app.buttons["swap.keypad.digit.0"]
         assertAssetsFit()
         XCTAssertGreaterThanOrEqual(firstKey.frame.height, 44)
-        XCTAssertLessThanOrEqual(lastKey.frame.maxY, tabBar.frame.minY)
+        XCTAssertLessThanOrEqual(primary.frame.maxY, tabBar.frame.minY)
         let keypadColor = screenPixel(x: 0.04, y: firstKey.frame.midY / app.frame.height)
         let bottomColor = screenPixel(x: 0.25, y: 0.997)
         XCTAssertEqual(keypadColor.r, bottomColor.r, accuracy: 2)
@@ -293,7 +294,7 @@ final class OathWalletHomeUITests: XCTestCase {
         XCTAssertFalse(primary.isEnabled)
         XCTAssertEqual(amount.value as? String, "0.1")
         XCTAssertTrue(firstKey.isHittable)
-        XCTAssertLessThanOrEqual(primary.frame.maxY, firstKey.frame.minY)
+        XCTAssertLessThanOrEqual(lastKey.frame.maxY, primary.frame.minY)
 
         receive.tap()
         chooseNetwork("BNB Smart Chain")
@@ -301,7 +302,8 @@ final class OathWalletHomeUITests: XCTestCase {
         XCTAssertEqual(primary.label, "Review bridge")
         let estimate = app.staticTexts["swap.estimatedAmount"]
         XCTAssertTrue(estimate.waitForExistence(timeout: 8))
-        XCTAssertEqual(estimate.value as? String, "0.190123456789012345")
+        let priced = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS %@", "0.190123456789012345 BNB"), object: estimate)
+        XCTAssertEqual(XCTWaiter.wait(for: [priced], timeout: 8), .completed)
         assertAssetsFit()
         XCTAssertFalse(primary.isEnabled)
         XCTAssertTrue(pay.waitForExistence(timeout: 5))
@@ -993,7 +995,37 @@ final class OathWalletHomeUITests: XCTestCase {
         XCTAssertTrue(light.isSelected)
     }
 
-    @MainActor func testSidebarResortRequiresTwoActiveWallets() {
+    @MainActor func testSidebarLayoutKeepsAccountsMenusAndActionsAccessible() {
+        continueAfterFailure = false
+        let app = openFixtureSidebar(accounts: true)
+        defer { app.terminate() }
+        let account = app.buttons["sidebar.account.evm.0"]
+        XCTAssertTrue(account.waitForExistence(timeout: 5))
+        let menu = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "sidebar.walletMenu.")).firstMatch
+        let add = app.buttons["wallet.sidebar.addWallet"]
+        let settings = app.buttons["wallet.sidebar.settings"]
+        let help = app.buttons["wallet.sidebar.support"]
+        capture("sidebar-wallet-layout", app)
+        let bar = app.navigationBars.containing(.button, identifier: "wallet.sidebar.addWallet").firstMatch
+        let title = bar.staticTexts["Wallets"]
+        XCTAssertTrue(title.exists)
+        XCTAssertTrue(app.staticTexts["wallets.section.wallets"].exists)
+        for control in [menu, account, add, settings, help] {
+            XCTAssertTrue(control.isHittable, control.identifier)
+            XCTAssertGreaterThanOrEqual(control.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 44)
+        }
+        XCTAssertLessThan(title.frame.midX, bar.frame.midX)
+        XCTAssertLessThanOrEqual(title.frame.maxX, add.frame.minX)
+        XCTAssertEqual(add.frame.maxX, bar.frame.maxX, accuracy: 32)
+        XCTAssertLessThanOrEqual(add.frame.maxY, account.frame.minY)
+        XCTAssertLessThanOrEqual(account.frame.maxY, settings.frame.minY)
+        XCTAssertEqual(settings.frame.midY, help.frame.midY, accuracy: 1)
+        XCTAssertLessThanOrEqual(settings.frame.maxX, help.frame.minX)
+        XCTAssertEqual(help.frame.maxX, add.frame.maxX, accuracy: 20)
+    }
+
+    @MainActor func testSidebarWalletMenuOmitsReorderingForSingleAndMultipleWallets() {
         continueAfterFailure = false
         for extraWallets in 0...1 {
             let app = openFixtureSidebar(extraWallets: extraWallets)
@@ -1003,7 +1035,7 @@ final class OathWalletHomeUITests: XCTestCase {
             XCTAssertEqual(menus.count, 1 + extraWallets)
             menus.firstMatch.tap()
             XCTAssertTrue(app.buttons["Customize Wallet"].waitForExistence(timeout: 5))
-            XCTAssertEqual(app.buttons["Resort Wallet"].exists, extraWallets == 1)
+            XCTAssertFalse(app.buttons["Resort Wallet"].exists)
         }
     }
 
@@ -1017,11 +1049,11 @@ final class OathWalletHomeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Reveal Private Key"].exists)
         XCTAssertFalse(app.buttons["Reveal Recovery Phrase"].exists)
         let settings = app.buttons["Wallet settings"]
-        let resort = app.buttons["Resort Wallet"]
+        XCTAssertFalse(app.buttons["Resort Wallet"].exists)
         let delete = app.buttons["Delete Wallet"]
         XCTAssertTrue(delete.exists)
-        XCTAssertLessThan(settings.frame.maxY, resort.frame.minY)
-        XCTAssertLessThan(resort.frame.maxY, delete.frame.minY)
+        XCTAssertTrue(settings.exists)
+        XCTAssertLessThan(settings.frame.maxY, delete.frame.minY)
         capture("sidebar-wallet-menu", app)
         app.buttons["Customize Wallet"].tap()
         let editor = app.textFields.firstMatch
@@ -1132,7 +1164,7 @@ final class OathWalletHomeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["sidebar.dismiss"].exists)
         XCTAssertTrue(menu.isHittable)
         menu.tap()
-        XCTAssertTrue(app.buttons["Resort Wallet"].isHittable)
+        XCTAssertTrue(app.buttons["Customize Wallet"].waitForExistence(timeout: 5))
     }
 
     @MainActor func testRecoveryWarningClosesFromWalletMenuAndGoesBackFromSettings() {
@@ -1191,37 +1223,6 @@ final class OathWalletHomeUITests: XCTestCase {
         leaveAndReopen(menuItem: app.buttons["Device language"])
     }
 
-    @MainActor func testSidebarReorderPrivateKeysWithinGroup() {
-        continueAfterFailure = false
-        let app = openFixtureSidebar()
-        defer { app.terminate() }
-        func menu(_ digit: Int) -> XCUIElement {
-            app.buttons["sidebar.walletMenu.00000000-0000-4000-8000-00000000000" + String(digit)]
-        }
-        XCTAssertLessThan(menu(2).frame.midY, menu(3).frame.midY)
-        XCTAssertLessThan(menu(3).frame.midY, menu(4).frame.midY)
-        let y3 = menu(3).frame.midY, y4 = menu(4).frame.midY
-        let x = menu(3).frame.midX
-        menu(3).tap()
-        app.buttons["Resort Wallet"].tap()
-        let done = app.buttons["sidebar.sort.done"]
-        XCTAssertTrue(done.waitForExistence(timeout: 5))
-        XCTAssertFalse(menu(3).exists)
-        let origin = app.coordinate(withNormalizedOffset: .zero)
-        let handle = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Reorder'")).firstMatch
-        let handleX = handle.exists ? handle.frame.midX : x
-        origin.withOffset(CGVector(dx: handleX, dy: y3)).press(forDuration: 0.6,
-            thenDragTo: origin.withOffset(CGVector(dx: handleX, dy: y4 + 9)), withVelocity: .slow,
-            thenHoldForDuration: 0.4)
-        done.tap()
-        XCTAssertTrue(menu(3).waitForExistence(timeout: 5))
-        XCTAssertLessThan(menu(4).frame.midY, menu(3).frame.midY)
-        app.buttons["sidebar.dismiss"].tap()
-        app.navigationBars.buttons["wallet.sidebar.open"].tap()
-        XCTAssertLessThan(menu(2).frame.midY, menu(4).frame.midY)
-        XCTAssertLessThan(menu(4).frame.midY, menu(3).frame.midY)
-    }
-
     @MainActor func testSidebarHelpAndContactWarning() {
         continueAfterFailure = false
         let app = openFixtureSidebar()
@@ -1278,7 +1279,7 @@ final class OathWalletHomeUITests: XCTestCase {
                                                   object: open)
         XCTAssertEqual(XCTWaiter.wait(for: [localized], timeout: 6), .completed)
         open.tap()
-        XCTAssertTrue(app.navigationBars["المحافظ"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.navigationBars.staticTexts["المحافظ"].waitForExistence(timeout: 6))
     }
 
     @MainActor func testWalletListStaysReadableWhenSwitchingFromArabicToEnglish() throws {
@@ -1326,11 +1327,11 @@ final class OathWalletHomeUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(open.waitForExistence(timeout: 30))
         open.tap()
-        XCTAssertTrue(app.navigationBars["المحافظ"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars.staticTexts["المحافظ"].waitForExistence(timeout: 5))
         try checkRows(rightToLeft: true)
         chooseLanguage(menu: "اللغة", choice: "لغة الجهاز")
         open.tap()
-        XCTAssertTrue(app.navigationBars["Wallets"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars.staticTexts["Wallets"].waitForExistence(timeout: 5))
         try checkRows(rightToLeft: false)
     }
 
@@ -1349,7 +1350,7 @@ final class OathWalletHomeUITests: XCTestCase {
         app.buttons["العربية"].tap()
         XCTAssertTrue(app.buttons["sidebar.dismiss"].waitForNonExistence(timeout: 5))
         opener.tap()
-        XCTAssertTrue(app.navigationBars["المحافظ"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars.staticTexts["المحافظ"].waitForExistence(timeout: 5))
         app.buttons["sidebar.walletMenu.00000000-0000-4000-8000-000000000001"].tap()
         XCTAssertTrue(app.buttons["تخصيص المحفظة"].exists)
         XCTAssertTrue(app.buttons["حذف المحفظة"].isHittable)

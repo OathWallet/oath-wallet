@@ -1905,7 +1905,7 @@ final class OathWalletSession {
             await OathDiagnostics.$operationID.withValue(UUID()) {
                 // A failed sibling must not prevent discovery of later accounts.
                 _ = await OathDiagnostics.attempt("discover_hd_account") {
-                    guard try await database.bitcoinState(accountID: id)?.lastSuccess == nil,
+                    guard try await database.bitcoinNeedsDiscovery(accountID: id),
                           token == generation, isUnlocked, !Task.isCancelled else { return }
                     try await OathBitcoinSync.shared.refresh(accountID: id, vault: vault)
                 }

@@ -28,9 +28,8 @@ public struct SidebarMotion: Equatable, Sendable {
     private var settledOpen = false
 
     public init() {}
-    // The reference reveals 300 points of a 440-point window. Keep that
-    // proportion on compact windows, with a useful maximum on larger ones.
-    public static let revealFraction = 15.0 / 22.0
+    // Keep the trailing 14% of the current window exposed for dismissal.
+    public static let revealFraction = 0.86
     public static let settlingDuration = 0.2
     public static let exposedCornerRadius = 54.0
     public var sign: Double { rightToLeft ? -1 : 1 }
@@ -69,7 +68,7 @@ public struct SidebarMotion: Equatable, Sendable {
     }
 
     public mutating func resize(windowWidth: Double, rightToLeft: Bool) {
-        width = min(max(0, windowWidth.isFinite ? windowWidth : 0) * Self.revealFraction, 360)
+        width = windowWidth.isFinite ? max(0, windowWidth) * Self.revealFraction : 0
         self.rightToLeft = rightToLeft
     }
 

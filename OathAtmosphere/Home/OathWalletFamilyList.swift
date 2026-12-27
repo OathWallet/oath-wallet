@@ -2,16 +2,13 @@ import SwiftUI
 import UIKit
 import OathDatabase
 
-/// Stable wallet and heading identities share the native list's selection,
-/// swipe and reorder behavior. Category boundaries are never movable items.
+/// Native wallet list with row selection, swipe actions and individual deletion.
 struct OathWalletFamilyList<Row: View, Footer: View>: UIViewControllerRepresentable {
     let tree: WalletTree
     let editing: Bool
     let enabled: Bool
     var allowsSelectionWhileEditing = false
-    var reorderingRequiresEditing = false
     let deleteTitle: String
-    let onMove: ([String]) -> Void
     let onDelete: (String) -> Void
     let onSelect: (String) -> Void
     var contextMenu: (String) -> UIMenu? = { _ in nil }
@@ -27,8 +24,8 @@ struct OathWalletFamilyList<Row: View, Footer: View>: UIViewControllerRepresenta
     }
 
     private func configuration(_ context: Context) -> WalletFamilyController.Configuration {
-        .init(tree: tree, editing: editing, enabled: enabled, allowsSelectionWhileEditing: allowsSelectionWhileEditing, reorderingRequiresEditing: reorderingRequiresEditing, deleteTitle: deleteTitle,
-              reduceMotion: context.environment.accessibilityReduceMotion, onMove: onMove, onDelete: onDelete, onSelect: onSelect,
+        .init(tree: tree, editing: editing, enabled: enabled, allowsSelectionWhileEditing: allowsSelectionWhileEditing, deleteTitle: deleteTitle,
+              reduceMotion: context.environment.accessibilityReduceMotion, onDelete: onDelete, onSelect: onSelect,
               contextMenu: contextMenu,
               heading: { category, divider in AnyView(OathWalletSectionHeader(category: category,
                 title: context.environment.oathLocalizer.text(category.titleKey), showsDivider: divider)
@@ -53,15 +50,12 @@ struct OathWalletFamilyList<Row: View, Footer: View>: UIViewControllerRepresenta
 
 private final class WalletFamilyController: UICollectionViewController {
     struct Configuration {
-        var tree: WalletTree
+        let tree: WalletTree
         let editing: Bool
         let enabled: Bool
         let allowsSelectionWhileEditing: Bool
-        let reorderingRequiresEditing: Bool
-        var canReorder: Bool { enabled && (!reorderingRequiresEditing || editing) }
         let deleteTitle: String
         let reduceMotion: Bool
-        let onMove: ([String]) -> Void
         let onDelete: (String) -> Void
         let onSelect: (String) -> Void
         let contextMenu: (String) -> UIMenu?
@@ -81,20 +75,10 @@ private final class WalletFamilyController: UICollectionViewController {
     init(configuration: Configuration) {
         self.configuration = configuration
         super.init(collectionViewLayout: UICollectionViewLayout())
+        installsStandardGestureForInteractiveMovement = false
     }
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
-
-    override func loadView() {
-        let list = WalletFamilyCollectionView(frame: .zero, collectionViewLayout: collectionViewLayout)
-        list.delegate = self
-        list.onMovementEnded = { [weak self] in
-            self?.needsRefresh = true
-            self?.scheduleRefresh()
-        }
-        collectionView = list
-        view = list
-    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -118,7 +102,7 @@ private final class WalletFamilyController: UICollectionViewController {
         collectionView.backgroundColor = .clear
         collectionView.contentInset.top = 12
         collectionView.accessibilityIdentifier = "settings.wallets.list"
-        updateReorderingAvailability()
+        collectionView.dragInteractionEnabled = false
         let registration = UICollectionView.CellRegistration<WalletFamilyCell, Item> { [weak self] cell, _, item in
             cell.onSwipeEnded = { [weak self] in
                 guard let self, self.deferredSwipeRefresh else { return }
@@ -130,57 +114,14 @@ private final class WalletFamilyController: UICollectionViewController {
         dataSource = .init(collectionView: collectionView) { view, path, item in
             view.dequeueConfiguredReusableCell(using: registration, for: path, item: item)
         }
-        dataSource.reorderingHandlers.canReorderItem = { [weak self] item in
-            guard let self, self.configuration.canReorder, case let .wallet(id) = item,
-                  let category = self.entries[id]?.wallet.listCategory else { return false }
-            return (self.configuration.tree.sections.first { $0.category == category }?.wallets.count ?? 0) > 1
-        }
-        dataSource.reorderingHandlers.didReorder = { [weak self] transaction in
-            guard let self else { return }
-            guard self.configuration.canReorder else {
-                self.needsRefresh = true
-                self.scheduleRefresh()
-                return
-            }
-            // Ignore headings and validate the complete wallet set before
-            // committing. Native drag/drop paths cannot change wallet type.
-            let proposed = transaction.finalSnapshot.itemIdentifiers.compactMap { item -> String? in
-                if case let .wallet(id) = item { return id }
-                return nil
-            }
-            let order = self.configuration.tree.reorderingWithinSections(proposed)
-            let changed = order.sections.flatMap(\.wallets).map(\.id) != self.configuration.tree.sections.flatMap(\.wallets).map(\.id)
-            self.configuration.tree = order
-            // Applying inside didReorder reenters UIKit's apply queue. Defer to
-            // the next main-loop turn before restoring category boundaries.
-            DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                self.refresh(animated: !self.configuration.reduceMotion)
-                if changed && self.configuration.canReorder {
-                    self.configuration.onMove(order.flattened.map(\.id))
-                }
-            }
-        }
         refresh(animated: false)
     }
 
     func update(_ configuration: Configuration) {
         self.configuration = configuration
         loadViewIfNeeded()
-        updateReorderingAvailability()
-        // Do not replace the snapshot underneath an interactive drag. The
-        // deferred layout refresh also covers a cancelled drag and external updates.
         needsRefresh = true
         scheduleRefresh()
-    }
-
-    private func updateReorderingAvailability() {
-        let allowed = configuration.canReorder
-        collectionView.dragInteractionEnabled = allowed
-        if let list = collectionView as? WalletFamilyCollectionView {
-            list.allowsReordering = allowed
-            if !allowed, list.movingFamily { list.cancelInteractiveMovement() }
-        }
     }
 
     override func viewDidLayoutSubviews() {
@@ -190,16 +131,12 @@ private final class WalletFamilyController: UICollectionViewController {
     }
 
     private func scheduleRefresh() {
-        guard !refreshScheduled, !((collectionView as? WalletFamilyCollectionView)?.movingFamily ?? false),
-              !collectionView.hasActiveDrag, !collectionView.hasActiveDrop,
-              !collectionView.hasUncommittedUpdates else { return }
+        guard !refreshScheduled, !collectionView.hasUncommittedUpdates else { return }
         refreshScheduled = true
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.refreshScheduled = false
-            guard !((self.collectionView as? WalletFamilyCollectionView)?.movingFamily ?? false),
-                  !self.collectionView.hasActiveDrag, !self.collectionView.hasActiveDrop,
-                  !self.collectionView.hasUncommittedUpdates else { return }
+            guard !self.collectionView.hasUncommittedUpdates else { return }
             self.refresh(animated: !self.configuration.reduceMotion)
         }
     }
@@ -292,9 +229,6 @@ private final class WalletFamilyController: UICollectionViewController {
                     self.configuration.onDelete(id)
                 }
             ]
-            if (configuration.tree.sections.first { $0.category == entry.wallet.listCategory }?.wallets.count ?? 0) > 1 {
-                cell.accessories.append(.reorder())
-            }
         case .actions:
             cell.isAccessibilityElement = false
             cell.accessibilityIdentifier = nil
@@ -335,23 +269,6 @@ private final class WalletFamilyController: UICollectionViewController {
         // the moving row must not compete with UIKit's exposed swipe buttons.
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
     }
-
-    override func collectionView(_ collectionView: UICollectionView,
-        targetIndexPathForMoveOfItemFromOriginalIndexPath originalIndexPath: IndexPath,
-        atCurrentIndexPath currentIndexPath: IndexPath, toProposedIndexPath proposedIndexPath: IndexPath) -> IndexPath {
-        guard case let .wallet(id) = dataSource.itemIdentifier(for: currentIndexPath),
-              let entry = entries[id],
-              let sectionIndex = dataSource.index(for: .wallets(entry.wallet.listCategory)) else { return currentIndexPath }
-        // Clamp movement to this category's wallet rows, excluding headers and
-        // footer actions. Model normalization also covers other OS drag paths.
-        let siblings = configuration.tree.rows.filter { $0.wallet.listCategory == entry.wallet.listCategory }
-            .compactMap { dataSource.indexPath(for: .wallet($0.id)) }
-            .filter { $0.section == sectionIndex }
-        let target = proposedIndexPath.section > sectionIndex ? (siblings.map(\.item).max() ?? currentIndexPath.item)
-            : proposedIndexPath.section < sectionIndex ? 0 : proposedIndexPath.item
-        return siblings.min { abs($0.item - target) < abs($1.item - target) }
-            ?? currentIndexPath
-    }
 }
 
 private final class WalletFamilyCell: UICollectionViewListCell {
@@ -366,33 +283,5 @@ private final class WalletFamilyCell: UICollectionViewListCell {
             // Leave UIKit's configuration callback before refreshing the row.
             DispatchQueue.main.async { [weak self] in self?.onSwipeEnded?() }
         }
-    }
-}
-
-/// Native interactive movement (including the edit-mode reorder handle) is
-/// separate from UIDragSession. Defer snapshot refresh until the gesture ends.
-private final class WalletFamilyCollectionView: UICollectionView {
-    var allowsReordering = true
-    private(set) var movingFamily = false
-    var onMovementEnded: (() -> Void)?
-
-    override func beginInteractiveMovementForItem(at indexPath: IndexPath) -> Bool {
-        guard allowsReordering else { return false }
-        movingFamily = true
-        let began = super.beginInteractiveMovementForItem(at: indexPath)
-        if !began { movingFamily = false }
-        return began
-    }
-
-    override func endInteractiveMovement() {
-        super.endInteractiveMovement()
-        movingFamily = false
-        onMovementEnded?()
-    }
-
-    override func cancelInteractiveMovement() {
-        super.cancelInteractiveMovement()
-        movingFamily = false
-        onMovementEnded?()
     }
 }

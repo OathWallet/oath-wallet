@@ -25,6 +25,32 @@ extension OathSwapReceiptStatus {
     }
 }
 
+/// Stable geometry across review, transaction progress and verified receipts.
+/// The centre shows activity only while real work is outstanding.
+struct OathSwapPairMark<Source: View, Destination: View>: View {
+    var status: OathSwapReceiptStatus? = nil
+    @ViewBuilder let source: () -> Source
+    @ViewBuilder let destination: () -> Destination
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let color = status?.activityColor ?? OathOnboardingColors.blue
+        HStack(spacing: 7) {
+            source().frame(width: 52, height: 52).clipShape(Circle())
+            ZStack {
+                Circle().fill(color.opacity(0.12))
+                if let status, status.isInFlight && status != .approvalConfirmed && !reduceMotion {
+                    ProgressView().controlSize(.small).tint(color)
+                } else {
+                    Image(systemName: status?.activitySymbol ?? "arrow.forward")
+                        .font(.system(size: 15, weight: .bold)).foregroundStyle(color)
+                }
+            }.frame(width: 32, height: 32)
+            destination().frame(width: 52, height: 52).clipShape(Circle())
+        }.accessibilityHidden(true)
+    }
+}
+
 struct OathSwapActivityLogo: View {
     let item: OathSwapActivityItem
     var size: CGFloat = 44
@@ -92,6 +118,30 @@ struct OathSwapActivityLogo: View {
     }
 }
 
+struct OathSwapActivityButton: View {
+    let model: OathSwapActivityModel
+    @Environment(\.oathLocalizer) private var strings
+
+    var body: some View {
+        let count = model.items.filter(\.isRunning).count
+        Button { model.openList() } label: {
+            Image(systemName: "clock.arrow.circlepath")
+                .overlay(alignment: .topTrailing) {
+                    if count > 0 {
+                        Text(count, format: .number)
+                            .font(.caption2.bold()).foregroundStyle(.white)
+                            .padding(.horizontal, 4).frame(minWidth: 17, minHeight: 17)
+                            .background(OathOnboardingColors.blue, in: Capsule())
+                            .fixedSize().offset(x: 7, y: -6)
+                    }
+                }
+        }
+        .accessibilityLabel(strings.text(.swapActivityTitle))
+        .accessibilityValue(count > 0 ? strings.text(.swapActivityProgress) + " " + count.formatted() : "")
+        .accessibilityIdentifier("swap.activity.open")
+    }
+}
+
 struct OathSwapActivityLine: View {
     let item: OathSwapActivityItem
     let hidden: Bool
@@ -134,7 +184,7 @@ private struct OathSwapActivityTiming: View {
         TimelineView(.periodic(from: .now, by: scene == .active && !item.status.stopsClock ? 1 : 3600)) { context in
             let status = item.displayStatus(now: context.date)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(strings.text(status.title)).foregroundStyle(status.activityColor)
+                Text(strings.text(status.headline(bridge: item.isBridge, sourceConfirmed: item.receipt.payWasSent))).foregroundStyle(status.activityColor)
                     .lineLimit(2)
                 Spacer(minLength: 0)
                 if let elapsed = item.elapsed(now: context.date) {

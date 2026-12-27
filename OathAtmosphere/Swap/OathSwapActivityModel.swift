@@ -103,7 +103,11 @@ private actor OathSwapActivityBuilder {
         presentNext()
     }
     func reviewOpened(walletID: String) { setWallet(walletID); reviewVisible = true; setAvailable(canPresent) }
-    func reviewClosed() { reviewVisible = false; presentNext() }
+    func reviewClosed() {
+        reviewVisible = false
+        if sheet == nil { replacements.removeAll() }
+        presentNext()
+    }
 
     /// Local preparation starts at authenticated handoff. A durable observation supersedes
     /// local progress even when the journal and its callback arrive out of order.
@@ -139,7 +143,7 @@ private actor OathSwapActivityBuilder {
     func removePreparation(_ id: String, replacingWith transferID: String? = nil) {
         guard local.removeValue(forKey: id) != nil else { return }
         if editorTransferID == id { editorTransferID = transferID }
-        if let transferID, sheet != nil { replacements[id] = transferID }
+        if let transferID, sheet != nil || reviewVisible { replacements[id] = transferID }
         items.removeAll { $0.id == id }
         recovery.removeValue(forKey: id)
         preparedReviews.removeValue(forKey: id)
@@ -171,6 +175,8 @@ private actor OathSwapActivityBuilder {
         openDetails(banner.transferID)
     }
     func acknowledge(_ id: String) {
+        // The live sheet already showed this update. Keep other transfers' notices.
+        pending.removeAll { $0 == id }
         notices.acknowledge(id)
         unread = notices.unread
         if editorTransferID == id, let item = item(id), !item.isRunning { editorTransferID = nil }

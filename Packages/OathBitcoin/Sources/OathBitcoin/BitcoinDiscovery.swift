@@ -25,8 +25,9 @@ public struct BitcoinScan: Codable, Equatable, Sendable {
             let records = addresses.filter { $0.address.branchID == branch.id }.sorted { $0.address.index < $1.address.index }
             guard !records.isEmpty, records.count <= Int(BitcoinDiscovery.defaultAddressCountLimit) else { throw BitcoinError.discoveryLimit }
             if branch.isHD {
-                guard records.count % Int(BitcoinDiscovery.gapLimit) == 0,
-                      records.suffix(Int(BitcoinDiscovery.gapLimit)).allSatisfy({ $0.state.history.isEmpty }),
+                let gap = Int(BitcoinDiscovery.historyGap(for: branch.network))
+                guard records.count >= gap, records.count % Int(BitcoinDiscovery.gapLimit) == 0,
+                      records.suffix(gap).allSatisfy({ $0.state.history.isEmpty }),
                       requiredThrough[branch.id].map({ UInt32(records.count) > $0 }) ?? true else { throw BitcoinError.inconsistentSnapshot }
             } else { guard records.count == 1 else { throw BitcoinError.invalidResponse } }
             let expected = try BitcoinKeys.addresses(branch: branch, range: 0..<UInt32(records.count))
@@ -66,11 +67,25 @@ public struct BitcoinScan: Codable, Equatable, Sendable {
 }
 
 public struct BitcoinDiscovery: Sendable {
+    /// Standard page size, also the history gap for the other UTXO networks.
     public static let gapLimit: UInt32 = 20
     public static let defaultAddressCountLimit: UInt32 = 100_000
+
+    /// Bitcoin imports can have unused pages between payments. Use the same
+    /// horizon for account lookup, fresh scans, refreshes and ledger validation.
+    public static func historyGap(for network: UTXONetwork) -> UInt32 {
+        network == .bitcoin ? 100 : gapLimit
+    }
+
+    /// Preserve the receive/change ceiling used by earlier releases while
+    /// leaving room for the wider trailing Bitcoin history window.
+    public static func scanAddressCountLimit(for network: UTXONetwork) -> UInt32 {
+        defaultAddressCountLimit + historyGap(for: network) - gapLimit
+    }
+
     private let query: any BitcoinAddressQuerying
-    private let maximumIndex: UInt32
-    public init(query: any BitcoinAddressQuerying, maximumIndex: UInt32 = BitcoinDiscovery.defaultAddressCountLimit) {
+    private let maximumIndex: UInt32?
+    public init(query: any BitcoinAddressQuerying, maximumIndex: UInt32? = nil) {
         self.query = query; self.maximumIndex = maximumIndex
     }
 
@@ -80,7 +95,7 @@ public struct BitcoinDiscovery: Sendable {
     public func scan(_ wallet: BitcoinWalletDescriptor, requiredThrough: [String: UInt32] = [:],
                      lastUsed: [String: UInt32] = [:]) async throws -> BitcoinScan {
         guard !wallet.branches.isEmpty, wallet.branches.allSatisfy({ $0.network == wallet.network }), Set(wallet.branches.map(\.id)).count == wallet.branches.count else { throw BitcoinError.invalidKey }
-        let addresses = try await scanBranches(wallet.branches, requiredThrough: requiredThrough, lastUsed: lastUsed)
+        let addresses = try await scanBranches(wallet, requiredThrough: requiredThrough, lastUsed: lastUsed)
             .sorted { $0.address.id.localizedStandardCompare($1.address.id) == .orderedAscending }
         guard Set(addresses.map { $0.address.scriptHash }).count == addresses.count else { throw BitcoinError.invalidKey }
         var outpoints = Set<String>()
@@ -108,14 +123,17 @@ public struct BitcoinDiscovery: Sendable {
     private struct BranchProgress: Sendable {
         var cursor: UInt32 = 0
         var unused: UInt32 = 0
-        var window: UInt32 = gapLimit
+        var window: UInt32
         var complete = false
         var records: [BitcoinScannedAddress] = []
     }
 
-    private func scanBranches(_ branches: [BitcoinBranch], requiredThrough: [String: UInt32],
+    private func scanBranches(_ wallet: BitcoinWalletDescriptor, requiredThrough: [String: UInt32],
                               lastUsed: [String: UInt32]) async throws -> [BitcoinScannedAddress] {
-        var progress = branches.map { _ in BranchProgress() }
+        let branches = wallet.branches
+        let gap = Self.historyGap(for: wallet.network)
+        let maximumIndex = self.maximumIndex ?? Self.scanAddressCountLimit(for: wallet.network)
+        var progress = branches.map { _ in BranchProgress(window: gap) }
         while progress.contains(where: { !$0.complete }) {
             try Task.checkCancellation()
             let indices = branches.indices.filter { !progress[$0].complete }
@@ -128,15 +146,15 @@ public struct BitcoinDiscovery: Sendable {
                 let end: UInt32
                 if branch.isHD {
                     let required = requiredThrough[branch.id].map { UInt64($0) + 1 } ?? 0
-                    guard required <= UInt64(maximumIndex) else { throw BitcoinError.discoveryLimit }
+                    guard maximumIndex >= gap, required <= UInt64(maximumIndex) else { throw BitcoinError.discoveryLimit }
                     // Fetch the trailing gap alongside known history. An issued
                     // but unused address alone doesn't need another page. This
                     // hint never changes the required range or the stopping rule.
-                    let hint = lastUsed[branch.id].map { UInt64($0) + 1 + UInt64(Self.gapLimit) } ?? 0
-                    let target = max(required, hint)
-                    let remaining = target > UInt64(state.cursor) ? target - UInt64(state.cursor) : 0
-                    let rounded = ((remaining + UInt64(Self.gapLimit) - 1) / UInt64(Self.gapLimit)) * UInt64(Self.gapLimit)
-                    let count = min(UInt64(5_000), max(UInt64(state.window), rounded))
+                    let hint = lastUsed[branch.id].map { UInt64($0) + 1 + UInt64(gap) } ?? 0
+                    let target = max(required, hint, UInt64(state.cursor) + UInt64(state.window))
+                    let remaining = target - UInt64(state.cursor)
+                    let page = UInt64(Self.gapLimit)
+                    let count = min(5_000, ((remaining + page - 1) / page) * page)
                     // Keep complete gap-sized pages even at a custom scan cap.
                     let available = maximumIndex > state.cursor ? maximumIndex - state.cursor : 0
                     let bounded = min(count, UInt64((available / Self.gapLimit) * Self.gapLimit))
@@ -162,25 +180,24 @@ public struct BitcoinDiscovery: Sendable {
                 let branch = branches[index]
                 for (address, state) in zip(addresses, states[offset..<(offset + addresses.count)]) {
                     // History, including spent addresses, determines the address gap.
-                    // Stop at the first complete 20-address boundary that satisfies it
-                    // and discard any speculative results beyond that boundary.
+                    // Consume the entire Bitcoin response before stopping. A later
+                    // payment in this very batch can restart the gap.
                     progress[index].unused = state.history.isEmpty ? progress[index].unused + 1 : 0
                     progress[index].records.append(.init(address: address, state: state))
                     progress[index].cursor = address.index + 1
                     if !branch.isHD || (progress[index].cursor % Self.gapLimit == 0 &&
-                        progress[index].unused >= Self.gapLimit &&
+                        (branch.network != .bitcoin || address.index == addresses.last?.index) &&
+                        progress[index].unused >= gap &&
                         (requiredThrough[branch.id].map { progress[index].cursor > $0 } ?? true)) {
                         progress[index].complete = true
                         break
                     }
                 }
-                // Increase the window only for branches that need more discovery.
-                // Empty wallets query only the initial gap window.
-                // A first BTC deposit usually needs just one more gap page.
-                // Keep the wider exponential search for densely used branches.
-                if branch.network == .bitcoin, progress[index].cursor == Self.gapLimit,
-                   progress[index].records.filter({ !$0.state.history.isEmpty }).count == 1 {
-                    progress[index].window = Self.gapLimit
+                guard !progress[index].complete else { continue }
+                if branch.network == .bitcoin {
+                    // Request only the missing lookahead. A payment at index
+                    // zero needs one more page to finish the 100-address gap.
+                    progress[index].window = gap - min(gap, progress[index].unused)
                 } else {
                     progress[index].window = min(5_000, max(100, progress[index].window * 2))
                 }

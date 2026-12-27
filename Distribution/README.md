@@ -22,8 +22,8 @@ platforms; they are not changed by a website release.
 
 ## App releases
 
-For **5.1.5 (115)**, use source tag `v5.1.5-build115`. The
-[release verification record](../releases/5.1.5.md) includes the completed checks
+For **5.1.6 (116)**, use source tag `v5.1.6-build116`. The
+[release verification record](../releases/5.1.6.md) includes the completed checks
 and generic iOS build command. Earlier tags retain their original version and build.
 
 1. Update both project version/build settings, release notes, in-app version history

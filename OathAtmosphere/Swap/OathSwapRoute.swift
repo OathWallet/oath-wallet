@@ -12,17 +12,28 @@ actor OathSwapRouteWorker {
     static let shared = OathSwapRouteWorker()
     // The first step already passed preflight. Keep just its unsigned quote for
     // the journal observer, never a signing grant. Later legs must reprice.
-    private var reviewed: (id: UUID, terms: Data, quote: OathLiFiQuote, created: Date)?
+    private struct ReviewedQuote {
+        let terms: Data
+        let quote: OathLiFiQuote
+        let created: Date
+    }
+    private var reviewed: [UUID: ReviewedQuote] = [:]
 
     func rememberFirstQuote(_ quote: OathLiFiQuote, routeID: UUID, terms: Data, created: Date) {
-        reviewed = (routeID, terms, quote, created)
+        // Independent approvals can be authorized before either database observer runs.
+        // Eviction only costs a fresh validated quote, never a transfer or a grant.
+        let now = Date.now
+        reviewed = reviewed.filter { now.timeIntervalSince($0.value.created) < 30 }
+        reviewed[routeID] = ReviewedQuote(terms: terms, quote: quote, created: created)
+        if reviewed.count > 16, let oldest = reviewed.min(by: { $0.value.created < $1.value.created })?.key {
+            reviewed.removeValue(forKey: oldest)
+        }
     }
 
     func takeFirstQuote(routeID: String, terms: Data, now: Date = .now) -> OathLiFiQuote? {
-        guard let reviewed, reviewed.id.uuidString == routeID else { return nil }
-        self.reviewed = nil
-        guard reviewed.terms == terms, (0..<30).contains(now.timeIntervalSince(reviewed.created)) else { return nil }
-        return reviewed.quote
+        guard let id = UUID(uuidString: routeID), let entry = reviewed.removeValue(forKey: id),
+              entry.terms == terms, (0..<30).contains(now.timeIntervalSince(entry.created)) else { return nil }
+        return entry.quote
     }
     private struct Pair: Decodable {
         struct Action: Decodable { let fromToken, toToken: OathLiFiToken }

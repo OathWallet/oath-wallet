@@ -41,8 +41,8 @@ struct OathSwapActivitySheet: View {
     @ViewBuilder private var page: some View {
         if let selectedID {
             if let item = model.item(selectedID) {
-                details(item).padding(.top, 8)
-                    .onChange(of: item, initial: true) { _, current in model.acknowledge(current.id) }
+                OathSwapActivityDetail(item: item, session: session, openHistory: openHistory, review: review)
+                    .padding(.top, 8)
             } else {
                 ContentUnavailableView(strings.text(.swapReceiptUnavailable), systemImage: "clock")
                     .padding(.vertical, 30)
@@ -88,13 +88,28 @@ struct OathSwapActivitySheet: View {
         }
     }
 
-    @ViewBuilder private func details(_ item: OathSwapActivityItem) -> some View {
+}
+
+/// Both a just-authorized review and a reopened receipt follow the same journal.
+struct OathSwapActivityDetail: View {
+    let item: OathSwapActivityItem
+    let session: OathWalletSession
+    var openHistory: ((NativeSwapOrder?) -> Void)? = nil
+    let review: ((String, OathSwapReview?) -> Void)?
+    private var model: OathSwapActivityModel { session.swapActivity }
+
+    var body: some View {
+        details.id(item.id)
+            .onChange(of: item, initial: true) { _, current in model.acknowledge(current.id) }
+    }
+
+    @ViewBuilder private var details: some View {
         if let routeID = item.routeID, !model.isLocal(item.id) {
             OathSwapRouteProgress(id: routeID, walletID: item.walletID, sourceNetwork: item.source?.network ?? "",
-                session: session, openHistory: { openHistory($0) }, initialDetails: item.receipt.details,
+                session: session, openHistory: openHistory.map { action in { action($0) } }, initialReceipt: item.receipt,
                 reviewFresh: review.map { action in { action(item.id, $0) } })
         } else if let order = item.orders.first {
-            OathSwapReceipt(order: order, session: session, openHistory: { openHistory(order) })
+            OathSwapReceipt(order: order, session: session, openHistory: openHistory.map { action in { action(order) } })
         } else {
             OathSwapActivityUnsubmittedDetail(item: item, session: session, review: review.map { action in { action(item.id, nil) } })
         }

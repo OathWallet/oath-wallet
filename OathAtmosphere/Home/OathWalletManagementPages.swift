@@ -85,14 +85,12 @@ struct OathHiddenAssetsPage: View {
 }
 
 /// Read both sections for the same render, including the very first snapshot.
-/// A drag temporarily overrides the order while the session saves it.
 struct OathWalletManagementSnapshot {
     let tree: WalletTree
     let deletedCount: Int
 
-    @MainActor init(session: OathWalletSession, pendingOrder: [String]?) {
-        let current = WalletTree(session.wallets)
-        tree = pendingOrder.map { current.reordering($0) } ?? current
+    @MainActor init(session: OathWalletSession) {
+        tree = WalletTree(session.wallets)
         deletedCount = session.recentlyDeletedWallets.count
     }
 }
@@ -125,7 +123,7 @@ extension WalletListCategory {
 }
 
 /// The same heading and Settings rule in native lists, the drawer and backups.
-/// Headers are presentation, not wallet selections or reorder/delete targets.
+/// Section headers are noninteractive.
 struct OathWalletSectionHeader: View {
     let category: WalletListCategory
     let title: String
@@ -144,7 +142,7 @@ struct OathWalletSectionHeader: View {
                 .accessibilityIdentifier("wallets.section." + category.rawValue)
         }
         .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
-        .selectionDisabled(true).deleteDisabled(true).moveDisabled(true)
+        .selectionDisabled(true).deleteDisabled(true)
     }
 }
 
@@ -166,13 +164,29 @@ struct OathWalletTreeRows<Row: View>: View {
     }
 }
 
+extension EnvironmentValues {
+    @Entry var oathSidebarWalletRows = false
+}
+
+/// Wallet and account rows share the same typography and icon anchor for tree branches.
+struct OathWalletRowStyle: DynamicProperty {
+    @Environment(\.oathSidebarWalletRows) var isSidebar
+    @ScaledMetric(relativeTo: .body) private var standardIconSize: CGFloat = 38
+    @ScaledMetric(relativeTo: .callout) private var sidebarIconSize: CGFloat = 34
+
+    var iconSize: CGFloat { isSidebar ? sidebarIconSize : standardIconSize }
+    var nameFont: Font.TextStyle { isSidebar ? .callout : .body }
+    var balanceFont: Font.TextStyle { isSidebar ? .subheadline : .body }
+    var balanceColor: Color { isSidebar ? .secondary : .primary }
+}
+
 struct OathWalletTreeRow<Content: View>: View {
     private let depth: Int
     private let continuingAncestorDepths: [Int]
     private let hasFollowingSibling: Bool
     private let hasChildren: Bool
     @ViewBuilder let content: () -> Content
-    @ScaledMetric(relativeTo: .body) private var iconSize = 38.0
+    private var style = OathWalletRowStyle()
     @ScaledMetric(relativeTo: .body) private var indentation = 28.0
 
     init(entry: WalletTree.Row, hasChildren: Bool? = nil, @ViewBuilder content: @escaping () -> Content) {
@@ -184,7 +198,7 @@ struct OathWalletTreeRow<Content: View>: View {
     }
 
     /// Account children reuse the wallet tree's geometry without pretending to
-    /// be separate stored wallets or changing their parent's reorder identity.
+    /// be separate stored wallets or changing their parent's identity.
     init(childOf parent: WalletTree.Row, hasFollowingSibling: Bool, @ViewBuilder content: @escaping () -> Content) {
         depth = parent.depth + 1
         continuingAncestorDepths = parent.continuingAncestorDepths
@@ -200,7 +214,7 @@ struct OathWalletTreeRow<Content: View>: View {
             .overlay {
                 OathWalletTreeBranches(depth: depth, continuingAncestorDepths: continuingAncestorDepths,
                     hasFollowingSibling: hasFollowingSibling, hasChildren: hasChildren,
-                    iconSize: iconSize, indentation: indentation)
+                    iconSize: style.iconSize, indentation: indentation)
                     .stroke(Color(uiColor: .separator), style: StrokeStyle(lineWidth: 1, lineCap: .round, lineJoin: .round))
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
@@ -258,14 +272,12 @@ struct OathWalletManagementPage<Actions: View>: View {
     @ViewBuilder let actions: () -> Actions
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.scenePhase) private var scenePhase
-    @State private var pendingOrder: [String]?
-    @State private var failed = false
     @State private var balances = OathWalletListBalances()
     var body: some View {
-        let rows = OathWalletManagementSnapshot(session: session, pendingOrder: pendingOrder)
+        let rows = OathWalletManagementSnapshot(session: session)
         OathWalletFamilyList(tree: rows.tree, editing: editMode.isEditing,
-            enabled: session.isUnlocked && !session.changingWallet && pendingOrder == nil && !removal.busy && scenePhase != .background,
-            deleteTitle: strings.text(.delete), onMove: move, onDelete: { id in
+            enabled: session.isUnlocked && !session.changingWallet && !removal.busy && scenePhase != .background,
+            deleteTitle: strings.text(.delete), onDelete: { id in
                 guard scenePhase != .background, !removal.busy else { return }
                 removal.begin(.init(ids: [id], permanently: false), reason: strings.text(.walletRemovalAuthentication))
             }, onSelect: { id in
@@ -294,39 +306,10 @@ struct OathWalletManagementPage<Actions: View>: View {
             }
         .id(strings.language.isRightToLeft)
         .environment(\.editMode, $editMode)
-        .disabled(!session.isUnlocked || session.changingWallet || pendingOrder != nil || removal.confirming)
+        .disabled(!session.isUnlocked || session.changingWallet || removal.confirming)
         .oathInteractionBlocked(removal.busy)
         .task(id: balances.scope(session: session)) { await balances.observe(session: session) }
-        .oathHapticFeedback(.error, trigger: failed, when: failed)
-        .alert(strings.text(.walletChangeFailed), isPresented: $failed) {
-            if #available(iOS 26.0, *) {
-                OathButton(role: .confirm) {}
-                    .accessibilityLabel(strings.text(.done))
-                    .accessibilityIdentifier("confirmation.done")
-                    .oathConfirmationControl()
-            } else {
-                OathButton(strings.text(.done)) {}
-                    .accessibilityIdentifier("confirmation.done")
-                    .oathConfirmationControl()
-            }
-        } message: { Text(strings.text(.walletChangeFailedDetail)) }
         .accessibilityIdentifier("settings.wallets.list")
-    }
-
-    private func move(_ proposed: [String]) {
-        guard pendingOrder == nil, session.isUnlocked, !removal.busy, scenePhase != .background else { return }
-        let current = WalletTree(session.wallets)
-        let ids = current.reordering(proposed).flattened.map(\.id)
-        guard ids != current.flattened.map(\.id) else { return }
-        pendingOrder = ids
-        Task {
-            defer { pendingOrder = nil }
-            await OathDiagnostics.$operationID.withValue(UUID()) {
-                do { try await session.reorderWallets(ids) }
-                catch is CancellationError { /* Session locked or changed during the local commit. */ }
-                catch { OathDiagnostics.record(error, component: "wallet_list", operation: "reorder_family"); failed = true }
-            }
-        }
     }
 }
 
@@ -379,6 +362,11 @@ final class OathWalletListBalances {
         return String(OathAssetAmountFormat(locale: locale, selectedCurrencyCode: currency).fiat(amounts).characters)
     }
 
+    func topAssets(walletID: String, selection: HomeAccountSelection? = nil, session: OathWalletSession) -> [AssetRecord] {
+        guard session.isUnlocked, !session.balancesHidden else { return [] }
+        return row(selection?.balanceID(walletID: walletID) ?? walletID).value?.topAssets ?? []
+    }
+
     private func row(_ id: String) -> RowValue {
         if let value = rows[id] { return value }
         let value = RowValue()
@@ -393,8 +381,8 @@ struct OathWalletListRow: View {
     let balances: OathWalletListBalances
     var showsDisclosure = true
     var isWorking = false
-    var compact = false
     var representsSelectedAccount = false
+    private var style = OathWalletRowStyle()
     @Environment(\.oathLocalizer) private var strings
     @Environment(\.dynamicTypeSize) private var typeSize
     private var isActive: Bool {
@@ -405,10 +393,11 @@ struct OathWalletListRow: View {
 
     var body: some View {
         OathListRow {
-            OathWalletListIcon(colorHex: wallet.colorHex, isActive: isActive)
+            OathWalletListIcon(colorHex: wallet.colorHex, isActive: isActive,
+                assets: style.isSidebar ? balances.topAssets(walletID: wallet.id, session: session) : [])
         } content: {
-            if compact || typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 6) {
+            if style.isSidebar || typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: style.isSidebar ? 3 : 6) {
                     name
                     balance
                 }
@@ -435,14 +424,14 @@ struct OathWalletListRow: View {
 
     private var name: some View {
         Text(session.walletName(wallet, strings: strings))
-            .oathFont(.body).foregroundStyle(.primary)
+            .oathFont(style.nameFont).foregroundStyle(.primary)
             .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).truncationMode(.tail)
     }
 
     private var balance: some View {
         Text(amount)
-            .oathFont(.body, weight: .medium)
-            .foregroundStyle(.primary).monospacedDigit()
+            .oathFont(style.balanceFont, weight: .medium)
+            .foregroundStyle(style.balanceColor).monospacedDigit()
             .lineLimit(1).minimumScaleFactor(0.75)
             .environment(\.layoutDirection, .leftToRight)
             .oathBalanceConcealed(session.balancesHidden)
@@ -475,23 +464,54 @@ struct OathWalletSymbol: View {
 struct OathWalletListIcon: View {
     let colorHex: String?
     var isActive = false
+    var assets: [AssetRecord] = []
     @Environment(\.layoutDirection) private var layoutDirection
-    @ScaledMetric(relativeTo: .body) private var size = 38.0
+    private var style = OathWalletRowStyle()
 
     var body: some View {
-        OathWalletSymbol(colorHex: colorHex, size: size)
-            .overlay(alignment: .bottomTrailing) {
-                if isActive {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: size * 0.22, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: size * 0.44, height: size * 0.44)
-                        .background(.blue, in: Circle())
-                        .overlay(Circle().strokeBorder(Color(uiColor: .systemBackground), lineWidth: 2))
-                        .offset(x: size * (layoutDirection == .rightToLeft ? -0.07 : 0.07), y: size * 0.07)
-                }
+        let size = style.iconSize
+        ZStack {
+            if assets.isEmpty {
+                OathWalletSymbol(colorHex: colorHex, size: size)
+            } else if assets.count == 1 {
+                coin(assets[0], diameter: size)
+            } else if assets.count == 2 {
+                coin(assets[1], diameter: size * 0.68).frame(width: size, height: size, alignment: .topTrailing)
+                coin(assets[0], diameter: size * 0.72).frame(width: size, height: size, alignment: .bottomLeading)
+            } else {
+                coin(assets[2], diameter: size * 0.55).frame(width: size, height: size, alignment: .topTrailing)
+                coin(assets[1], diameter: size * 0.55).frame(width: size, height: size, alignment: .topLeading)
+                coin(assets[0], diameter: size * 0.62).frame(width: size, height: size, alignment: .bottom)
             }
-            .accessibilityHidden(true)
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if isActive {
+                Image(systemName: "checkmark")
+                    .font(.system(size: size * 0.22, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: size * 0.44, height: size * 0.44)
+                    .background(.blue, in: Circle())
+                    .overlay(Circle().strokeBorder(Color(uiColor: .systemBackground), lineWidth: 2))
+                    .offset(x: size * (layoutDirection == .rightToLeft ? -0.07 : 0.07), y: size * 0.07)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func coin(_ asset: AssetRecord, diameter: CGFloat) -> some View {
+        Group {
+            if asset.reference == "native" {
+                OathNetworkLogo(asset: OathImportChain(rawValue: asset.networkID)?.logoAsset ?? asset.logo ?? "network-" + asset.networkID,
+                                size: diameter)
+            } else {
+                OathTokenLogo(source: asset.logo, symbol: asset.symbol, size: diameter,
+                    identity: .init(networkID: asset.networkID, reference: asset.reference, decimals: asset.decimals),
+                    cachedOnly: true)
+            }
+        }
+        .background(Color(uiColor: OathSurfaceColors.canvas))
+        .clipShape(Circle())
+        .background(Circle().fill(Color(uiColor: OathSurfaceColors.canvas)).padding(-style.iconSize * 0.04))
     }
 }
 

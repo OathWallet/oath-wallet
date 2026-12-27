@@ -18,7 +18,7 @@ enum OathSwapAuthentication: Equatable {
 /// A signed journal, a source-chain acknowledgement and a destination payout are independent evidence.
 enum OathSwapReceiptStatus: Equatable, CaseIterable, Sendable {
     case preparing, submitting, submitted, pending, delivery, confirmed, delivered
-    case approvalPending, approvalConfirmed, refunding, refunded, partial, failed, paused, waiting, unavailable
+    case resettingAllowance, preparingApproval, approvalPending, approvalConfirmed, refunding, refunded, partial, failed, paused, waiting, unavailable
     case readyForReview, feeRequired, quoteChanged, cancelled, notSubmitted, delayed
 
     static func transaction(stage: String, outcome: String, chain: String, bridge: Bool, refundPending: Bool = false) -> Self {
@@ -26,11 +26,15 @@ enum OathSwapReceiptStatus: Equatable, CaseIterable, Sendable {
         case "failed": return .failed
         case "refunded": return .refunded
         case "partial": return .partial
-        case "complete": return stage != "swap" ? .approvalConfirmed : bridge ? .delivered : .confirmed
+        case "complete":
+            if stage == "resetAllowance" { return .preparingApproval }
+            return stage != "swap" ? .approvalConfirmed : bridge ? .delivered : .confirmed
         default: break
         }
         if ["failed", "cancelled", "canceled", "expired", "replaced"].contains(chain) { return .failed }
         if refundPending { return .refunding }
+        if stage == "resetAllowance" { return chain == "confirmed" ? .preparingApproval : .resettingAllowance }
+        if stage == "approve", chain == "signed" { return .preparingApproval }
         switch chain {
         case "signed": return .submitting
         case "broadcast", "submitted", "accepted": return stage == "swap" ? .submitted : .approvalPending
@@ -64,8 +68,24 @@ enum OathSwapReceiptStatus: Equatable, CaseIterable, Sendable {
         }
     }
 
+    var isInFlight: Bool {
+        !isTerminal && ![.paused, .feeRequired, .readyForReview, .quoteChanged, .unavailable].contains(self)
+    }
+
+    /// Confirmation on the sending chain alone is never a verified swap or delivery.
+    func headline(bridge: Bool, sourceConfirmed: Bool) -> OathStringKey {
+        switch self {
+        case .submitting: bridge ? .swapBridging : .swapSwapping
+        case .submitted: .swapConfirming
+        case .pending: sourceConfirmed && !bridge ? .assetConfirmed : .swapConfirming
+        case .delivery: .swapBridging
+        case .confirmed: .swapSwapped
+        default: title
+        }
+    }
+
     var showsEstimate: Bool {
-        [.preparing, .submitting, .submitted, .pending, .delivery, .approvalPending, .approvalConfirmed].contains(self)
+        [.preparing, .submitting, .submitted, .pending, .delivery, .resettingAllowance, .preparingApproval, .approvalPending, .approvalConfirmed].contains(self)
     }
 
     var isTerminal: Bool { [.confirmed, .delivered, .refunded, .partial, .failed, .cancelled, .notSubmitted].contains(self) }
@@ -80,6 +100,8 @@ enum OathSwapReceiptStatus: Equatable, CaseIterable, Sendable {
         case .delivery: .wcDeliveryStage
         case .confirmed: .wcTransactionConfirmed
         case .delivered: .swapDelivered
+        case .resettingAllowance: .historyApprovalRemoval
+        case .preparingApproval: .historyTokenApproval
         case .approvalPending: .wcApprovalPending
         case .approvalConfirmed: .wcApprovalConfirmed
         case .refunding: .wcSwapRefundPending

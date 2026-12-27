@@ -57,6 +57,9 @@ struct OathTokenLogo: View {
     var size: CGFloat = 38
     var fallbackSource: String? = nil
     var identity: TokenArtworkIdentity? = nil
+    /// The wallet drawer can show many inactive wallets. Reuse artwork and
+    /// observe updates without starting provider requests for those wallets.
+    var cachedOnly = false
     var onResolved: ((ArtworkImage) -> Void)? = nil
     private static let loader = OathArtworkPipeline.loader
     @Environment(\.oathShimmersWhileLoading) private var shimmersWhileLoading
@@ -80,7 +83,7 @@ struct OathTokenLogo: View {
     private var currentArtwork: ArtworkImage? { loadedRequest == request ? artwork : nil }
     var body: some View {
         OathTokenLogoArtwork(artwork: currentArtwork, symbol: symbol, size: size, identity: identity,
-            loading: shimmersWhileLoading && loadedRequest != request && (identity != nil || !request.sources.isEmpty))
+            loading: !cachedOnly && shimmersWhileLoading && loadedRequest != request && (identity != nil || !request.sources.isEmpty))
         .task(id: LoadID(request: request, active: scenePhase == .active)) {
             guard scenePhase == .active else { return }
             let requested = request
@@ -88,6 +91,7 @@ struct OathTokenLogo: View {
                 if let cached = await resolver.cached(for: token, sources: requested.sources, maxPixelSize: requested.maxPixelSize), !Task.isCancelled {
                     accept(cached, for: requested)
                 }
+                guard !cachedOnly else { return }
                 let image = await resolver.image(for: token, sources: requested.sources, maxPixelSize: requested.maxPixelSize)
                 guard !Task.isCancelled else { return }
                 if image != nil || currentArtwork == nil { accept(image, for: requested) }
@@ -102,6 +106,7 @@ struct OathTokenLogo: View {
                 if let cached = await Self.loader.cached(for: requested.sources, maxPixelSize: requested.maxPixelSize), !Task.isCancelled {
                     accept(cached, for: requested)
                 }
+                guard !cachedOnly else { return }
                 let image = await Self.loader.image(for: requested.sources, maxPixelSize: requested.maxPixelSize)
                 guard !Task.isCancelled else { return }
                 if image != nil || currentArtwork == nil { accept(image, for: requested) }

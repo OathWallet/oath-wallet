@@ -1,27 +1,27 @@
-# Oath Wallet 5.1.5
+# Oath Wallet 5.1.6
 
 A native multichain wallet for iPhone and iPad.
 
-**Version 5.1.5 · Build 115** — [source release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.5-build115) for iPhone and iPad, iOS/iPadOS 17 or later. [Get Oath on the App Store](https://apps.apple.com/app/id6780187283).
+**Version 5.1.6 · Build 116** — [source release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116) for iPhone and iPad, iOS/iPadOS 17 or later. [Get Oath on the App Store](https://apps.apple.com/app/id6780187283).
 
 [Is Oath right for me?](https://oathwallet.org/about#wallet-fit) · [Dated wallet compatibility results](https://oathwallet.org/compatibility)
 
 [Published security review and remaining scope](https://github.com/OathWallet/oath-wallet-security-review) · [Current release metadata](https://oathwallet.org/release-status.json)
 
-[Release notes and verification](releases/5.1.5.md) · [Website](https://oathwallet.org) ·
+[Release notes and verification](releases/5.1.6.md) · [Website](https://oathwallet.org) ·
 [Security model](Documentation/SecurityModel.md) · [Reporting policy](SECURITY.md) · [Build configuration](Documentation/PublicBuild.md) ·
 [MIT license](LICENSE)
 
-## What's new in 5.1.5 (115)
+## What's new in 5.1.6 (116)
 
-- Start a swap from an asset's detail screen, with the intended wallet, account, asset and network carried into Swap.
-- Keep send and receive actions within reach on Home and Asset Detail, with refined navigation and native button behavior.
-- Open Swap Activity directly from the editor. Follow preparations and transfers, reopen receipts and review paused work without an older transfer replacing a new draft.
-- Prepare Max amounts with fuller network-fee and account-rent reserves. Recheck changed balances and quotes before review, and recover from supported temporary route failures.
-- Keep pending sends coordinated across wallet imports and supported transaction journals, with nonce, sequence, balance and input checks before another submission.
-- See clearer price-impact and fee messages, improved backup-reminder timing and sheet sizing, and updated localized labels.
+- Recognize wallets and accounts by their leading funded assets, with a wider sidebar, Add Wallet at the top, and Preferences and Help in the bottom bar.
+- Review the pay amount, minimum receive, network fee and any required token approval together before authorization. Expand an approval to inspect its limit, network and spender.
+- Follow the submitted swap in the same sheet, with clearer swap, bridge and confirmation states, and an Activity badge for work still in progress.
+- Advance supported routes promptly after a verified approval or intermediate payout, while rechecking the saved route and signing terms.
+- Discover Bitcoin payments across a longer 100-unused-address window on each HD branch, and revisit older, shorter scans. Other supported UTXO networks keep their 20-address window.
+- Use the refreshed swap editor and wallet rows, with updated localized status labels and reduced-motion behavior.
 
-Read the [release record](releases/5.1.5.md) for completed checks and their scope. Available routes depend on the network, asset pair, account, provider and liquidity; a quote is not a completed transfer.
+Read the [release record](releases/5.1.6.md) for completed checks and their scope. Available routes depend on the network, asset pair, account, provider and liquidity; a quote is not a completed transfer.
 
 ## Public source boundaries
 

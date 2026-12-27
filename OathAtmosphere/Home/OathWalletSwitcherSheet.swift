@@ -26,7 +26,6 @@ struct OathWalletSwitcherSheet: View {
     @State private var balances = OathWalletListBalances()
 
     @State private var editing = false
-    @State private var pendingOrder: [String]?
     @State private var removal: OathWalletRemovalModel
     @State private var showsRemovalPasscode = false
     @State private var entryPresentation = OathWalletEntryPresentation()
@@ -41,7 +40,7 @@ struct OathWalletSwitcherSheet: View {
     }
 
     private var actionsEnabled: Bool {
-        session.isUnlocked && !session.changingWallet && work == nil && pendingOrder == nil && !removal.busy && !removal.confirming
+        session.isUnlocked && !session.changingWallet && work == nil && !removal.busy && !removal.confirming
     }
 
     private var rootTitle: OathStringKey {
@@ -56,7 +55,7 @@ struct OathWalletSwitcherSheet: View {
 
     var body: some View {
         OathWalletSettingsScreen(session: session, switcherPath: $path,
-            dismissDisabled: requiresCustomization || work != nil || pendingOrder != nil || removal.busy || removal.confirming || restore.phase == .saving) { onWalletSettings, onRecentlyDeleted in
+            dismissDisabled: requiresCustomization || work != nil || removal.busy || removal.confirming || restore.phase == .saving) { onWalletSettings, onRecentlyDeleted in
             AnyView(switcherNavigationRoot(onWalletSettings: onWalletSettings, onRecentlyDeleted: onRecentlyDeleted))
         }
         .environment(\.oathWalletEntryPresentation, startsAtAddWallet ? entryPresentation : nil)
@@ -237,9 +236,9 @@ struct OathWalletSwitcherSheet: View {
 
     private func walletList(onWalletSettings: @escaping (String) -> Void,
                             onRecentlyDeleted: @escaping () -> Void) -> some View {
-        let rows = OathWalletManagementSnapshot(session: session, pendingOrder: pendingOrder)
+        let rows = OathWalletManagementSnapshot(session: session)
         return OathWalletFamilyList(tree: rows.tree, editing: editing, enabled: actionsEnabled,
-            allowsSelectionWhileEditing: true, reorderingRequiresEditing: true, deleteTitle: strings.text(.delete), onMove: move,
+            allowsSelectionWhileEditing: true, deleteTitle: strings.text(.delete),
             onDelete: { id in
                 guard actionsEnabled, scenePhase != .background else { return }
                 removal.begin(.init(ids: [id], permanently: false), reason: strings.text(.walletRemovalAuthentication))
@@ -305,25 +304,6 @@ struct OathWalletSwitcherSheet: View {
         // The wallet is committed. Drop its input pages and finish setup in this sheet.
         customization = Customization(walletID: id, mode: .setup)
         path = NavigationPath()
-    }
-
-    private func move(_ proposed: [String]) {
-        guard editing, actionsEnabled, scenePhase != .background else { return }
-        let tree = WalletTree(session.wallets)
-        let ids = tree.reordering(proposed).flattened.map(\.id)
-        guard ids != tree.flattened.map(\.id) else { return }
-        pendingOrder = ids
-        Task {
-            defer { pendingOrder = nil }
-            await OathDiagnostics.$operationID.withValue(UUID()) {
-                do { try await session.reorderWallets(ids) }
-                catch is CancellationError { /* Lock or session transition cancels the local reorder. */ }
-                catch {
-                    OathDiagnostics.record(error, component: "wallet_list", operation: "reorder_family")
-                    failed = true
-                }
-            }
-        }
     }
 
     private func stopRestore() {

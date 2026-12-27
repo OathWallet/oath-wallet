@@ -111,12 +111,12 @@ final class SidebarMotionTests: XCTestCase {
     func testOpeningClosingAndCancelledDrag() {
         var motion = SidebarMotion()
         motion.resize(windowWidth: 440, rightToLeft: false)
-        XCTAssertEqual(motion.width, 300)
-        motion.beginDrag(); motion.drag(translationX: 200)
+        XCTAssertEqual(motion.width, 378.4, accuracy: 0.001)
+        motion.beginDrag(); motion.drag(translationX: motion.width * 2 / 3)
         XCTAssertEqual(motion.progress, 2.0 / 3.0, accuracy: 0.001)
         XCTAssertTrue(motion.endDrag(velocityX: 0, cancelled: false))
         motion.settle()
-        XCTAssertEqual(motion.contentTranslation, 300)
+        XCTAssertEqual(motion.contentTranslation, 378.4, accuracy: 0.001)
         motion.beginDrag(); motion.drag(translationX: -250)
         XCTAssertTrue(motion.endDrag(velocityX: -900, cancelled: true))
         motion.settle()
@@ -130,14 +130,14 @@ final class SidebarMotionTests: XCTestCase {
     func testRTLResizeAndProgressBounds() {
         var motion = SidebarMotion()
         motion.resize(windowWidth: 440, rightToLeft: true)
-        motion.beginDrag(); motion.drag(translationX: -150)
+        motion.beginDrag(); motion.drag(translationX: -motion.width / 2)
         XCTAssertEqual(motion.progress, 0.5)
-        XCTAssertEqual(motion.contentTranslation, -150)
+        XCTAssertEqual(motion.contentTranslation, -189.2, accuracy: 0.001)
         XCTAssertEqual(motion.sidebarScale, 0.96, accuracy: 0.001)
         motion.resize(windowWidth: 1024, rightToLeft: true)
-        XCTAssertEqual(motion.width, 360)
-        XCTAssertEqual(motion.contentTranslation, -180)
-        motion.drag(translationX: -900)
+        XCTAssertEqual(motion.width, 880.64, accuracy: 0.001)
+        XCTAssertEqual(motion.contentTranslation, -440.32, accuracy: 0.001)
+        motion.drag(translationX: -1024)
         XCTAssertEqual(motion.progress, 1)
         motion.drag(translationX: 900)
         XCTAssertEqual(motion.progress, 0)
@@ -156,11 +156,11 @@ final class SidebarMotionTests: XCTestCase {
         motion.resize(windowWidth: 440, rightToLeft: false)
         motion.request(open: true)
         motion.capture(progress: 0.4)
-        motion.beginDrag(); motion.drag(translationX: -60)
+        motion.beginDrag(); motion.drag(translationX: -0.2 * motion.width)
         XCTAssertEqual(motion.progress, 0.2, accuracy: 0.001)
         XCTAssertFalse(motion.endDrag(velocityX: -500, cancelled: false))
         motion.capture(progress: 0.1)
-        motion.beginDrag(); motion.drag(translationX: 60)
+        motion.beginDrag(); motion.drag(translationX: 0.2 * motion.width)
         XCTAssertEqual(motion.progress, 0.3, accuracy: 0.001)
         XCTAssertTrue(motion.endDrag(velocityX: 500, cancelled: false))
         motion.settle()
@@ -189,26 +189,45 @@ final class SidebarMotionTests: XCTestCase {
         XCTAssertFalse(begin(10, 200, open: true, transitioning: true))
     }
 
-    func testPagesTravelTogetherAndSidebarMatchesRecordedLandmarks() {
+    func testOpenSidebarLeavesFourteenPercentOfHomeVisibleAcrossWindowSizes() {
+        for rtl in [false, true] {
+            var motion = SidebarMotion()
+            motion.request(open: true)
+            motion.settle()
+            for width in [320.0, 393, 440, 768, 1024] {
+                let viewport = CGRect(x: 0, y: 0, width: width, height: 900)
+                motion.resize(windowWidth: width, rightToLeft: rtl)
+                let frames = motion.frames(in: viewport)
+                let offset = frames.strip.minX + motion.contentTranslation
+                let drawer = frames.sidebar.offsetBy(dx: offset, dy: 0)
+                let visibleHome = viewport.intersection(frames.content.offsetBy(dx: offset, dy: 0))
+                XCTAssertEqual(drawer.width, width * 0.86, accuracy: 0.001)
+                XCTAssertEqual(visibleHome.width, width * 0.14, accuracy: 0.001)
+                XCTAssertEqual(visibleHome.minX, rtl ? 0 : drawer.width, accuracy: 0.001)
+            }
+        }
+    }
+
+    func testPagesTravelTogetherDuringReveal() {
         let viewport = CGRect(x: 0, y: 0, width: 440, height: 956)
-        // Sidebar icon center in the recording, in viewport points at quarter,
-        // half, three-quarter and full reveal. The Home page stays full size.
-        let samples = [(0.25, 21.0, 128.0), (0.5, 98.0, 121.0),
-                       (0.75, 175.0, 113.0), (1.0, 252.0, 106.0)]
+        // Track a point 48pt from the drawer's trailing edge as the strip travels.
+        let samples = [(0.25, 38.1, 128.0), (0.5, 135.6, 121.0),
+                       (0.75, 233.0, 113.0), (1.0, 330.4, 106.0)]
         for rtl in [false, true] {
             var motion = SidebarMotion()
             motion.resize(windowWidth: viewport.width, rightToLeft: rtl)
             let frames = motion.frames(in: viewport)
             XCTAssertEqual(frames.content.size, viewport.size)
-            XCTAssertEqual(frames.strip.width, viewport.width + 300)
+            XCTAssertEqual(frames.sidebar.width, 378.4, accuracy: 0.001)
+            XCTAssertEqual(frames.strip.width, viewport.width + 378.4, accuracy: 0.001)
             for (progress, iconX, iconY) in samples {
                 motion.capture(progress: progress)
                 let stripX = frames.strip.minX + motion.contentTranslation
                 let drawer = frames.sidebar.offsetBy(dx: stripX, dy: 0)
                 let home = frames.content.offsetBy(dx: stripX, dy: 0)
                 XCTAssertEqual(rtl ? drawer.minX : drawer.maxX, rtl ? home.maxX : home.minX, accuracy: 0.001)
-                XCTAssertEqual(home.minX, motion.sign * 300 * progress, accuracy: 0.001)
-                XCTAssertEqual(drawer.midX + motion.sign * (252 - drawer.width / 2) * motion.sidebarScale,
+                XCTAssertEqual(home.minX, motion.sign * 378.4 * progress, accuracy: 0.001)
+                XCTAssertEqual(drawer.midX + motion.sign * (drawer.width / 2 - 48) * motion.sidebarScale,
                                rtl ? viewport.width - iconX : iconX, accuracy: 1)
                 XCTAssertEqual(drawer.midY + (106 - drawer.midY) * motion.sidebarScale, iconY, accuracy: 1)
                 XCTAssertEqual(motion.sidebarOpacity(at: progress), progress)
@@ -218,7 +237,7 @@ final class SidebarMotionTests: XCTestCase {
             motion.reset()
             XCTAssertEqual(motion.contentTranslation, 0)
             motion.resize(windowWidth: 200, rightToLeft: rtl)
-            XCTAssertEqual(motion.width, 200 * 15 / 22, accuracy: 0.001)
+            XCTAssertEqual(motion.width, 172, accuracy: 0.001)
             XCTAssertEqual(motion.sidebarScale, 0.92, accuracy: 0.001)
             XCTAssertEqual(motion.sidebarOpacity(at: 0), 0)
             XCTAssertEqual(motion.contentVeilOpacity(at: 0), 0)
@@ -231,11 +250,13 @@ final class SidebarMotionTests: XCTestCase {
             motion.resize(windowWidth: 440, rightToLeft: rtl)
             motion.capture(progress: 0.25)
             let sign = rtl ? -1.0 : 1.0
-            XCTAssertEqual(motion.springVelocity(velocityX: sign * 450, opening: true), 2)
-            XCTAssertEqual(motion.springVelocity(velocityX: -sign * 375, opening: false), 5)
+            let distanceToOpen = sign * 0.75 * motion.width
+            let distanceToClose = -sign * 0.25 * motion.width
+            XCTAssertEqual(motion.springVelocity(velocityX: 2 * distanceToOpen, opening: true), 2)
+            XCTAssertEqual(motion.springVelocity(velocityX: 5 * distanceToClose, opening: false), 5)
             // A slow drag that hasn't crossed the threshold can settle back
             // against the last finger velocity; the signed velocity is retained.
-            XCTAssertEqual(motion.springVelocity(velocityX: sign * 75, opening: false), -1)
+            XCTAssertEqual(motion.springVelocity(velocityX: -distanceToClose, opening: false), -1)
             XCTAssertEqual(motion.springVelocity(velocityX: 0, opening: true), 0)
             XCTAssertEqual(motion.springVelocity(velocityX: .infinity, opening: true), 0)
             XCTAssertEqual(motion.springVelocity(velocityX: .nan, opening: false), 0)

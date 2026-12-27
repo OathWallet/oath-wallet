@@ -130,7 +130,7 @@ final class ElectrumBatchingTests: XCTestCase, @unchecked Sendable {
         let snapshot = try await pool.withStableSnapshot { try await BitcoinDiscovery(query: $0).scan(wallet) }
         try snapshot.value.validate(wallet: wallet, requiredThrough: [:])
         let reads = await wire.reads
-        XCTAssertEqual(reads, 2)
+        XCTAssertEqual(reads, 5, "Four batches of 200 addresses plus one retry for mempool drift")
     }
 
     func testSmallFallbackDoesNotThrottleLargePeer() async throws {

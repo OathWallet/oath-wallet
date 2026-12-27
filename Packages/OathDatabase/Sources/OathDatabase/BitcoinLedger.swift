@@ -100,6 +100,26 @@ extension OathDatabase {
         }
     }
 
+    /// Background discovery normally skips siblings after their first sync.
+    /// A successful scan by an older version can cover just 20 BTC addresses.
+    public func bitcoinNeedsDiscovery(accountID: String) async throws -> Bool {
+        try await pool.read { db in
+            guard let row = try Row.fetchOne(db, sql: "SELECT descriptor,lastSuccess FROM bitcoinWallets WHERE accountID=?", arguments: [accountID]),
+                  (row["lastSuccess"] as Double?) != nil else { return true }
+            let wallet = try JSONDecoder().decode(BitcoinWalletDescriptor.self, from: row["descriptor"])
+            guard wallet.network == .bitcoin else { return false }
+            let gap = BitcoinDiscovery.historyGap(for: wallet.network)
+            for branch in wallet.branches where branch.isHD {
+                let count = try Int.fetchOne(db, sql: """
+                    SELECT COUNT(*) FROM bitcoinAddresses
+                    WHERE accountID=? AND branchID=? AND addressIndex<?
+                    """, arguments: [accountID, branch.id, gap])
+                if count != Int(gap) { return true }
+            }
+            return false
+        }
+    }
+
     /// A short reuse window for review preparation, not an alternative to
     /// spendability/reservation checks. Missing, failed, future-dated or running
     /// scans are ordinary cache misses. Reads never renew the scan's age.
@@ -117,7 +137,7 @@ extension OathDatabase {
     static func nextBitcoinIndex(branch: BitcoinBranch, highestUsed: Int, occupied: Set<UInt32> = [],
                                  invalidIndex: String) throws -> UInt32 {
         guard branch.isHD else { return 0 }
-        let limit = BitcoinDiscovery.defaultAddressCountLimit - BitcoinDiscovery.gapLimit
+        let limit = BitcoinDiscovery.scanAddressCountLimit(for: branch.network) - BitcoinDiscovery.historyGap(for: branch.network)
         guard highestUsed >= -1, highestUsed < Int(limit) - 1 else { throw StoreError.invalidValue(invalidIndex) }
         var index = UInt32(highestUsed + 1)
         while occupied.contains(index) {

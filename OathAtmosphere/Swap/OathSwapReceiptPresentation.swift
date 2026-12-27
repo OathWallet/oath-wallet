@@ -116,7 +116,7 @@ struct OathSwapReceiptPresentation: Equatable, Sendable {
         let refund = status == .refunding || status == .refunded
         // A refund can return a different asset or amount. Wait for the actual credit.
         guard !refund, let asset = details?.destinationAsset else { return nil }
-        let amount = [.confirmed, .delivered, .partial, .failed].contains(status) ? nil : details?.expectedReceive
+        let amount = [.confirmed, .delivered, .partial, .failed, .notSubmitted, .cancelled, .paused].contains(status) ? nil : details?.expectedReceive
         return .init(asset: asset, atomic: amount, fiat: amount.flatMap { Self.fiat($0, asset: asset) }, estimated: true)
     }
 
