@@ -1,6 +1,6 @@
 # How to Read a Wallet’s Build Record
 
-Oath Wallet · October 19, 2026 · 9 min read
+Oath Wallet · October 19, 2026 · 10 min read
 
 https://articles.oathwallet.org/open-source-wallets-verifiable-builds
 

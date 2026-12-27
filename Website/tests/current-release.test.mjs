@@ -128,3 +128,16 @@ test('every Coldcard localization links to the security record and uses a consis
     assert.ok(md.includes(paragraph[1].replace(/<a href="([^"]+)">([^<]+)<\/a>/, '[$2]($1)')), locale);
   }
 });
+
+test('editorial covers are shared across the article, Open Graph and large social cards', async () => {
+ const generated = data.articles.filter(a => a.cover_image_url?.includes('/assets/articles/editorials/'));
+ assert.ok(generated.length > 0);
+ for (const {url,cover_image_url} of generated) {
+  const slug = new URL(url).pathname.split('/').at(-1);
+  const html = await read('public/articles/' + slug + '.html');
+  for (const tag of ['<div class="cover"><img src=', '<meta property="og:image" content=', '<meta name="twitter:image" content=']) {
+   assert.ok(html.includes(tag + '"' + cover_image_url + '"'), slug+' '+tag);
+  }
+  assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), slug);
+ }
+});
