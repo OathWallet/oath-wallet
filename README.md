@@ -19,6 +19,7 @@ A native multichain wallet for iPhone and iPad.
 - Follow the source transaction, destination payment and any refund as separate steps, with receiving-chain verification before a payout is marked complete.
 - Keep signed native swaps in Activity and History across restarts and database upgrades.
 - Reach Add Wallet, Preferences and Help together in the sidebar’s bottom toolbar.
+- Use Apple’s age-declaration flow when required on supported iOS versions, with authenticated wallet backup access retained during a restriction.
 
 Read the [release record](releases/5.1.7.md) for completed checks and their scope. Available routes depend on the network, asset pair, account, provider and liquidity; a quote is not a completed transfer.
 

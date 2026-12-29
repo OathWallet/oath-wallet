@@ -355,7 +355,13 @@ private struct OathSceneRoot: View {
     }
 
     private var localizedWallet: some View {
-        OathLocalizedRoot(settings: context.settings) { OathWalletRoot(session: context.session) }
+        OathLocalizedRoot(settings: context.settings) {
+            if #available(iOS 26.4, *) {
+                OathAgeAssurance(session: context.session)
+            } else {
+                OathWalletRoot(session: context.session)
+            }
+        }
             .oathInAppLinks(walletUnlocked: context.session.isUnlocked)
             .environment(\.scenePhase, context.phase)
             // Native sheets and scene descendants share the same settings instance.

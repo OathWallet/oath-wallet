@@ -43,14 +43,18 @@ final class OathApplicationDelegate: NSObject, UIApplicationDelegate {
 
 struct OathWalletRoot: View {
     let session: OathWalletSession
+    let restriction: OathAgePolicy.Restriction?
+    let retry: () -> Void
     @State private var showsInitialLock: Bool
     @State private var lockIsVisible = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.oathLocalizer) private var strings
     @Environment(OathAppSettings.self) private var settings
 
-    init(session: OathWalletSession) {
+    init(session: OathWalletSession, restriction: OathAgePolicy.Restriction? = nil, retry: @escaping () -> Void = {}) {
         self.session = session
+        self.restriction = restriction
+        self.retry = retry
         _showsInitialLock = State(initialValue: session.isLocked)
     }
 
@@ -60,6 +64,11 @@ struct OathWalletRoot: View {
                 OathResetProgressPage(session: session)
             } else if session.isUpgrading {
                 OathLegacyUpgradeScreen(session: session)
+            } else if let restriction, session.presentsOnboarding || session.isUnlocked ||
+                        session.isLocked || session.displayedProfile != nil {
+                OathRecoveryOnlyScreen(session: session, reason: restriction, retry: retry)
+                    .disabled(session.isLocked)
+                    .accessibilityHidden(session.isLocked || showsInitialLock)
             } else if session.presentsOnboarding {
                 OathOnboardingFlow(session: session)
                     .disabled(session.isLocked)
@@ -116,9 +125,11 @@ struct OathWalletRoot: View {
             }
         }
         .statusBarHidden(false)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            OathDiagnostics.setLifecycle(phase == .active ? .active : (phase == .background ? .background : .inactive))
+        }
         .task(id: scenePhase) {
-            OathDiagnostics.setLifecycle(scenePhase == .active ? .active : (scenePhase == .background ? .background : .inactive))
-            if scenePhase == .active {
+            if scenePhase == .active, restriction == nil {
                 await settings.refreshAppIcon()
                 // Import drafts can exist before the first wallet does. Resume
                 // their durable queue on welcome too, without starting portfolio
@@ -130,7 +141,7 @@ struct OathWalletRoot: View {
         .task {
             // The scene already resolved the local route. Cloud resumption is
             // deliberately outside the first-screen readiness boundary.
-            guard session.allowsBackgroundWalletWork else { return }
+            guard restriction == nil, session.allowsBackgroundWalletWork else { return }
             async let cloudResume: Void? = await OathDiagnostics.attempt("backup_resume") { try await OathCloudBackupService.shared.resume() }
             async let rates = await OathExchangeRateEnvironment.shared.refresh()
             _ = await cloudResume
@@ -144,8 +155,7 @@ struct OathWalletRoot: View {
             session.enteredBackground(delay: settings.lockDelay)
         }
         .onChange(of: scenePhase) { _, phase in
-            OathDiagnostics.setLifecycle(phase == .active ? .active : (phase == .background ? .background : .inactive))
-            if phase == .active {
+            if phase == .active, restriction == nil {
                 Task {
                     guard session.allowsBackgroundWalletWork else { return }
                     async let cloudResume: Void? = await OathDiagnostics.attempt("backup_resume") { try await OathCloudBackupService.shared.resume() }

@@ -1,6 +1,700 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "age.minimum" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Walletን ለመጠቀም ዕድሜዎ ቢያንስ 18 ዓመት መሆን አለበት።"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجب أن يكون عمرك 18 عامًا على الأقل لاستخدام Oath Wallet."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet ব্যবহার করতে আপনার বয়স অন্তত 18 বছর হতে হবে।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abyste mohli používat Oath Wallet, musí vám být alespoň 18 let."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du skal være mindst 18 år for at bruge Oath Wallet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du musst mindestens 18 Jahre alt sein, um Oath Wallet zu nutzen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Για να χρησιμοποιήσετε το Oath Wallet, πρέπει να είστε τουλάχιστον 18 ετών."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You must be 18 or older to use Oath Wallet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debes tener al menos 18 años para usar Oath Wallet."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای استفاده از Oath Wallet باید حداقل ۱۸ سال داشته باشید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinun on oltava vähintään 18-vuotias käyttääksesi Oath Walletia."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kailangan mong maging 18 taong gulang o higit pa para magamit ang Oath Wallet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous devez avoir au moins 18 ans pour utiliser Oath Wallet."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet વાપરવા માટે તમારી ઉંમર ઓછામાં ઓછી 18 વર્ષ હોવી જોઈએ."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dole ne shekarunka su kai 18 ko fiye kafin ka yi amfani da Oath Wallet."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כדי להשתמש ב-Oath Wallet צריך להיות בגיל 18 ומעלה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet इस्तेमाल करने के लिए आपकी उम्र कम से कम 18 साल होनी चाहिए।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za upotrebu aplikacije Oath Wallet morate imati najmanje 18 godina."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Oath Wallet használatához be kell töltened a 18. életévedet."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda harus berusia minimal 18 tahun untuk menggunakan Oath Wallet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devi avere almeno 18 anni per usare Oath Wallet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Walletを利用するには18歳以上である必要があります。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet-ის გამოსაყენებლად მინიმუმ 18 წლის უნდა იყოთ."
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "អ្នកត្រូវមានអាយុយ៉ាងតិច 18 ឆ្នាំ ដើម្បីប្រើ Oath Wallet។"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet ಬಳಸಲು ನಿಮಗೆ ಕನಿಷ್ಠ 18 ವರ್ಷ ವಯಸ್ಸಾಗಿರಬೇಕು."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet을 사용하려면 만 18세 이상이어야 합니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet ഉപയോഗിക്കാൻ നിങ്ങൾക്ക് കുറഞ്ഞത് 18 വയസ്സുണ്ടായിരിക്കണം."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet वापरण्यासाठी तुमचे वय किमान 18 वर्षे असणे आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda mesti berumur sekurang-kurangnya 18 tahun untuk menggunakan Oath Wallet."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet ကို အသုံးပြုရန် အသက် 18 နှစ်နှင့်အထက် ဖြစ်ရပါမည်။"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du må være minst 18 år for å bruke Oath Wallet."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet प्रयोग गर्न तपाईंको उमेर कम्तीमा 18 वर्ष हुनुपर्छ।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je moet minstens 18 jaar zijn om Oath Wallet te gebruiken."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet ବ୍ୟବହାର କରିବାକୁ ଆପଣଙ୍କ ବୟସ ଅତି କମରେ 18 ବର୍ଷ ହୋଇଥିବା ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet ਵਰਤਣ ਲਈ ਤੁਹਾਡੀ ਉਮਰ ਘੱਟੋ-ਘੱਟ 18 ਸਾਲ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby korzystać z Oath Wallet, musisz mieć ukończone 18 lat."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você precisa ter pelo menos 18 anos para usar o Oath Wallet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem de ter pelo menos 18 anos para utilizar o Oath Wallet."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trebuie să ai cel puțin 18 ani pentru a folosi Oath Wallet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы использовать Oath Wallet, вам должно быть не менее 18 лет."
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet استعمال ڪرڻ لاءِ توهان جي عمر گهٽ ۾ گهٽ 18 سال هجڻ گهرجي."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet භාවිත කිරීමට ඔබේ වයස අවම වශයෙන් අවුරුදු 18ක් විය යුතුය."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na používanie Oath Wallet musíte mať aspoň 18 rokov."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za uporabo aplikacije Oath Wallet morate biti stari vsaj 18 let."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du måste vara minst 18 år för att använda Oath Wallet."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lazima uwe na umri wa angalau miaka 18 ili kutumia Oath Wallet."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet பயன்படுத்த உங்களுக்கு குறைந்தது 18 வயது இருக்க வேண்டும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet ఉపయోగించడానికి మీ వయస్సు కనీసం 18 సంవత్సరాలు ఉండాలి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณต้องมีอายุอย่างน้อย 18 ปีจึงจะใช้ Oath Wallet ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet’ı kullanmak için en az 18 yaşında olmalısınız."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб користуватися Oath Wallet, вам має бути щонайменше 18 років."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet استعمال کرنے کے لیے آپ کی عمر کم از کم 18 سال ہونی چاہیے۔"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oath Wallet xizmatidan foydalanish uchun kamida 18 yoshda boʻlishingiz kerak."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn phải từ 18 tuổi trở lên để sử dụng Oath Wallet."
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O gbọ́dọ̀ pé ọmọ ọdún 18 tàbí jù bẹ́ẹ̀ lọ láti lo Oath Wallet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你必须年满 18 岁才能使用 Oath Wallet。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你必須年滿 18 歲才能使用 Oath Wallet。"
+          }
+        }
+      }
+    },
+    "age.unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "am" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ዕድሜዎን በApple በኩል ማረጋገጥ አልተቻለም።"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تأكيد عمرك عبر Apple."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple-এর মাধ্যমে আপনার বয়স নিশ্চিত করা যায়নি।"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš věk se přes Apple nepodařilo ověřit."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din alder kunne ikke bekræftes via Apple."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Alter konnte über Apple nicht bestätigt werden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η επιβεβαίωση της ηλικίας σας μέσω της Apple."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t confirm your age with Apple."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo confirmar tu edad con Apple."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأیید سن شما از طریق Apple ممکن نشد."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikääsi ei voitu vahvistaa Applen kautta."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi makumpirma ang edad mo sa pamamagitan ng Apple."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de confirmer votre âge auprès d’Apple."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple દ્વારા તમારી ઉંમરની પુષ્ટિ થઈ શકી નથી."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An kasa tabbatar da shekarunka ta hanyar Apple."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לאמת את גילך דרך Apple."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple के ज़रिए आपकी उम्र की पुष्टि नहीं हो सकी।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije moguće potvrditi vašu dob putem Applea."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Apple segítségével nem sikerült megerősíteni az életkorodat."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usia Anda tidak dapat dikonfirmasi melalui Apple."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile confermare la tua età tramite Apple."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appleを通じて年齢を確認できませんでした。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple-ის მეშვეობით თქვენი ასაკის დადასტურება ვერ მოხერხდა."
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "មិនអាចបញ្ជាក់អាយុរបស់អ្នកតាមរយៈ Apple បានទេ។"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple ಮೂಲಕ ನಿಮ್ಮ ವಯಸ್ಸನ್ನು ದೃಢೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple을 통해 나이를 확인할 수 없습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple വഴി നിങ്ങളുടെ പ്രായം സ്ഥിരീകരിക്കാനായില്ല."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple द्वारे तुमच्या वयाची पुष्टी करता आली नाही."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umur anda tidak dapat disahkan melalui Apple."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple မှတစ်ဆင့် သင့်အသက်ကို အတည်မပြုနိုင်ပါ။"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alderen din kunne ikke bekreftes via Apple."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple मार्फत तपाईंको उमेर पुष्टि गर्न सकिएन।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je leeftijd kon niet worden bevestigd via Apple."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple ମାଧ୍ୟମରେ ଆପଣଙ୍କ ବୟସ ନିଶ୍ଚିତ କରିହେଲା ନାହିଁ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple ਰਾਹੀਂ ਤੁਹਾਡੀ ਉਮਰ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕੀ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się potwierdzić Twojego wieku za pośrednictwem Apple."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível confirmar sua idade com a Apple."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível confirmar a sua idade através da Apple."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu s-a putut confirma vârsta ta prin Apple."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подтвердить ваш возраст через Apple."
+          }
+        },
+        "sd" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple ذريعي توهان جي عمر جي تصديق نه ٿي سگهي."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple හරහා ඔබේ වයස තහවුරු කළ නොහැකි විය."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš vek sa nepodarilo overiť cez Apple."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše starosti ni bilo mogoče potrditi prek družbe Apple."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att bekräfta din ålder via Apple."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haikuwezekana kuthibitisha umri wako kupitia Apple."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple மூலம் உங்கள் வயதை உறுதிப்படுத்த முடியவில்லை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple ద్వారా మీ వయస్సును నిర్ధారించలేకపోయాం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่สามารถยืนยันอายุของคุณผ่าน Apple ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaşınız Apple aracılığıyla doğrulanamadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося підтвердити ваш вік через Apple."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple کے ذریعے آپ کی عمر کی تصدیق نہیں ہو سکی۔"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple orqali yoshingizni tasdiqlab boʻlmadi."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể xác nhận tuổi của bạn qua Apple."
+          }
+        },
+        "yo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kò lè fìdí ọjọ́ orí rẹ múlẹ̀ nípasẹ̀ Apple."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法通过 Apple 确认你的年龄。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法透過 Apple 確認你的年齡。"
+          }
+        }
+      }
+    },
     "asset.filter.reset_action" : {
       "extractionState" : "manual",
       "localizations" : {

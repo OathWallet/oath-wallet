@@ -2,6 +2,8 @@ import Foundation
 
 /// Stable English localization keys shared by SwiftUI, UIKit, and system prompts.
 enum OathStringKey: String, CaseIterable, Sendable {
+    case ageMinimum = "age.minimum"
+    case ageCheckUnavailable = "age.unavailable"
     case assetFilterReset = "asset.filter.reset_action"
     case manageTokens = "assets.manage_tokens"
     case manageTokensFilterDetail = "assets.manage_tokens.filter_detail"

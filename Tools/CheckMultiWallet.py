@@ -61,9 +61,9 @@ with tempfile.TemporaryDirectory(prefix="oath-multiwallet-") as temporary:
         end = vault_text.index("\n    }", start) + len("\n    }")
         vault_text = vault_text[:start] + vault_text[end:]
     vault_text, grant_sites = re.subn(
-        r"        if let approved = try swapSigningContents\([\s\S]*?\n        } else {",
-        "        do {", vault_text)
-    assert grant_sites == 6, "Review the account harness when signing-family entry points change"
+        r"        if let approved = try swapSigningContents\([\s\S]*?\n        }\) \{\n            opened = approved\n        } else (if\b|\{)",
+        lambda match: "        if" if match[1] == "if" else "        do {", vault_text)
+    assert grant_sites == 11, "Review the account harness when signing-family entry points change"
     vault_text = "\n".join(line for line in vault_text.split("\n") if not any(
         marker in line for marker in ["@TaskLocal private static var directSwapID", "private var directSwapGrants:",
                                      "private var pendingSwapConsents:", "directSwapGrants.removeAll()", "pendingSwapConsents.removeAll()"] ))

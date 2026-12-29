@@ -4,4 +4,6 @@ Review native deposits with their receiving account, memo and network costs. Fol
 
 Add Wallet now sits alongside Preferences and Help in the sidebar’s bottom toolbar.
 
+On supported iOS versions, Oath uses Apple’s age-declaration flow when required, while retaining authenticated wallet backup access during a restriction.
+
 Available routes depend on the asset pair, account, active pools and network conditions.

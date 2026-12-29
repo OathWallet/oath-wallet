@@ -21,6 +21,8 @@ source archive. Without configuration, compilation and local wallet operations
 remain available; affected remote features report unavailability. Credentials
 bundled in any client app are extractable and must have provider-side restrictions.
 
+For signed builds, enable the Declared Age Range capability for the app identifier and use a matching provisioning profile. The native flow uses Apple’s [Declared Age Range guidance](https://developer.apple.com/documentation/declaredagerange/requesting-people-share-their-age-range-with-your-app), with the required-feature APIs available from iOS 26.4.
+
 Choose your own Apple team for device builds. The stable bundle identifier,
 Keychain access names, and iCloud container names preserve the application's
 upgrade identities; changing them affects access to previously stored data.
