@@ -189,8 +189,12 @@ enum OathWalletEngine {
         return paths.map { .init(path: $0, address: fixtureSolanaAddress(secret, path: $0)) }
     }
     static func create(id: UUID = UUID()) throws -> OathWalletSecret {
-        .init(id: id, mnemonic: "synthetic generated fixture " + id.uuidString.lowercased(),
-              language: "english", createdAt: .now, backedUp: false)
+        // Keep this unmistakably synthetic identifier stable through the real
+        // recovery formatter: UUID punctuation and numeric-only chunks are formatting.
+        let alphabet = Array("abcdefghijklmnop")
+        let identifier = id.uuidString.compactMap(\.hexDigitValue).map { String(alphabet[$0]) }.joined()
+        return .init(id: id, mnemonic: "synthetic generated fixture " + identifier,
+                     language: "english", createdAt: .now, backedUp: false)
     }
     static func imported(_ phrase: OathValidatedMnemonic, id: UUID = UUID()) throws -> OathWalletSecret {
         .init(id: id, mnemonic: phrase.phrase, language: phrase.language,
