@@ -274,6 +274,8 @@
   "OathAtmosphere/OathThorchainMultisig.swift",
   "OathAtmosphere/OathThorchainSendModel.swift",
   "OathAtmosphere/OathThorchainSendService.swift",
+  "OathAtmosphere/OathThorchainSettlement.swift",
+  "OathAtmosphere/OathThorchainSwap.swift",
   "OathAtmosphere/OathThorchainWallet.swift",
   "OathAtmosphere/OathTokenCodec.swift",
   "OathAtmosphere/OathTokenNetwork.swift",

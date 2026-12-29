@@ -9,6 +9,7 @@ import OathDiagnostics
 enum OathSwapSigner {
     enum Stage: String { case resetAllowance, approve, swap }
     enum Plan: Sendable {
+        case deposit(OathThorchainDeposit)
         case evm(OathEVMQuote)
         case solana(WalletConnectSolanaRequest, WalletConnectSolanaReview)
         case bitcoin(BitcoinConnectPlan)
@@ -18,6 +19,7 @@ enum OathSwapSigner {
 
         var fee: (amount: String, decimals: Int) {
             switch self {
+            case .deposit(let q): q.fee
             case .evm(let q): (String(q.plan.fee), 18)
             case .solana(_, let q): (String(q.fee), 9)
             case .bitcoin(let q): (String(q.fee), 8)
@@ -41,6 +43,13 @@ enum OathSwapSigner {
 
     static func prepare(_ order: OathSwapCheckout, quote: OathLiFiQuote, vault: OathWalletVault,
                         measuringMaximum: Bool = false, funds: OathSwapBudget? = nil) async throws -> Prepared {
+        if let proof = quote.thorchain, !proof.isEVM {
+            try quote.validate(order.intent.withMinimum(quote.estimate.toAmountMin))
+            let deposit = try await OathThorchainDeposit.prepare(order, proof: proof, vault: vault,
+                measuringMaximum: measuringMaximum, funds: funds)
+            return Prepared(id: order.requestID(.swap), stage: .swap, quote: quote, plan: .deposit(deposit),
+                approvalAmount: order.atomic, fundingFee: deposit.fee.amount, created: .now)
+        }
         let owner = order.sender.address
         let extra = try quote.extraSourceCosts(order.source)
         let approvalAmount = try EVMSendAmount.add(order.atomic, extra.asset)
@@ -262,6 +271,12 @@ enum OathSwapSigner {
             await didJournal()
             return existing.hash
         }
+        if let thorchain = prepared.quote.thorchain {
+            let floor = order.intent.minimum == "0" ? prepared.quote.estimate.toAmountMin : order.intent.minimum
+            try prepared.quote.validate(order.intent.withMinimum(floor))
+            try await thorchain.revalidate(order.intent)
+            try await authorize()
+        }
         // Each signing branch joins this fresh read before signing the reviewed transaction.
         async let funding: Void = OathSwapFunding.check(prepared, order: order, vault: vault)
         if prepared.stage != .swap {
@@ -271,6 +286,11 @@ enum OathSwapSigner {
             }
         }
         switch prepared.plan {
+        case .deposit(let deposit):
+            try await funding
+            guard prepared.quote.thorchain?.isEVM == false, prepared.stage == .swap else { throw OathSwapFailure.changed }
+            return try await deposit.submit(vault: vault, digits: digits, reason: reason,
+                swap: .init(id: id, authorize: authorize, didJournal: didJournal))
         case .evm(let quote):
             try await funding
             try await authorize()
@@ -363,5 +383,101 @@ extension OathSwapCheckout {
     func requestID(_ stage: OathSwapSigner.Stage) -> String {
         let seed = id.uuidString + ":" + stage.rawValue
         return "swap:" + SHA256.hash(data: Data(seed.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// The swap and the chain's native send must own the same durable request.
+struct OathDepositSubmission: Sendable {
+    let id: String
+    let authorize: @Sendable () async throws -> Void
+    let didJournal: @MainActor @Sendable () async -> Void
+}
+
+enum OathThorchainDeposit: Sendable {
+    case utxo(OathBitcoinQuote)
+    case solana(OathSolanaQuote)
+    case tron(OathTronQuote)
+    case thor(OathThorchainQuote)
+    case xrpl(OathXrplQuote)
+
+    var fee: (amount: String, decimals: Int) {
+        switch self {
+        case .utxo(let q): (String(q.plan.fee), 8)
+        case .solana(let q): (String(q.plan.fee), 9)
+        case .tron(let q): (String(q.plan.fee), 6)
+        case .thor(let q): (String(q.plan.fee), 8)
+        case .xrpl(let q): (String(q.plan.fee), 6)
+        }
+    }
+
+    static func prepare(_ order: OathSwapCheckout, proof: OathThorchainSwap, vault: OathWalletVault,
+                        measuringMaximum: Bool, funds: OathSwapBudget?) async throws -> Self {
+        let wallet = order.sender.walletID, account = order.sender.id
+        let ref = order.source.walletReference, amount = order.atomic
+        let asset = order.sourceNetwork + ":" + ref, decimals = order.source.token.decimals
+        let maximum = measuringMaximum && order.source.isNative && funds?.asset == amount
+        func exact(_ value: String) throws {
+            guard value != amount else { return }
+            // A send planner can deduct fees. Only a fresh quote may change the swap input.
+            if measuringMaximum, value != "0", EVMSendAmount.less(value, amount) {
+                throw OathSwapFundingError.measuredCapacity(value)
+            }
+            throw OathSwapFundingError.amountNeedsFeeReserve
+        }
+        switch order.source.network.chain {
+        case .bitcoin, .litecoin, .dogecoin, .bitcoincash:
+            guard let network = UTXONetwork(rawValue: order.sourceNetwork), let value = Int64(amount),
+                  let rate = proof.satsPerByte else { throw OathSwapFailure.changed }
+            let recipient = network == .bitcoincash ? "bitcoincash:" + proof.vault : proof.vault
+            // A THORNode gas recommendation can exceed the wallet fee policy,
+            // especially on Dogecoin. Keep the wallet estimate in that case.
+            let hint = rate * 1000
+            let quote = try await OathBitcoinSendService.service(for: network).quote(walletID: wallet, accountID: account,
+                recipient: recipient, amount: value, options: .init(message: Data(proof.memo.utf8)),
+                vault: vault, swapRate: network.acceptsFeeRate(hint) ? hint : 0)
+            try exact(String(quote.plan.recipientAmount))
+            guard quote.plan.change == quote.plan.coins.first?.address, !quote.plan.options.replaceable,
+                  quote.plan.options.message == Data(proof.memo.utf8) else { throw OathSwapFailure.changed }
+            return .utxo(quote)
+        case .solana:
+            let q = try await OathSolanaSendService.shared.quote(walletID: wallet, accountID: account, assetID: asset,
+                reference: ref, recipient: proof.vault, amount: amount, decimals: decimals, maximum: maximum, memo: proof.memo, vault: vault)
+            try exact(String(q.plan.amount))
+            return .solana(q)
+        case .tron:
+            let q = try await OathTronSendService.shared.quote(walletID: wallet, accountID: account, assetID: asset,
+                reference: ref, recipient: proof.vault, amount: amount, decimals: decimals, maximum: maximum, vault: vault, swapMemo: proof.memo)
+            try exact(q.plan.amount)
+            return .tron(q)
+        case .thorchain:
+            let q = try await OathThorchainSendService.shared.quote(walletID: wallet, accountID: account, assetID: asset,
+                reference: ref, recipient: proof.vault, amount: amount, decimals: decimals, maximum: maximum,
+                memo: proof.memo, vault: vault, swapDeposit: true)
+            try exact(q.plan.amount)
+            return .thor(q)
+        case .xrpl:
+            let q = try await OathXrplSendService.shared.quote(walletID: wallet, accountID: account, assetID: asset,
+                reference: ref, recipient: proof.vault, amount: amount, destinationTag: nil, maximum: maximum, vault: vault)
+            try exact(q.plan.amount)
+            return .xrpl(.init(walletID: wallet, accountID: account, assetID: asset, plan: try q.plan.withSwapMemo(proof.memo)))
+        default: throw OathSwapFailure.unsupported
+        }
+    }
+
+    func submit(vault: OathWalletVault, digits: [UInt8]?, reason: String, swap: OathDepositSubmission) async throws -> String {
+        let result: OathBitcoinSubmission
+        switch self {
+        case .utxo(let q):
+            result = try await OathBitcoinSendService.service(for: q.plan.chain).submit(q, vault: vault, digits: digits, reason: reason, swap: swap)
+        case .solana(let q):
+            result = try await OathSolanaSendService.shared.submit(q, vault: vault, digits: digits, reason: reason, swap: swap)
+        case .tron(let q):
+            result = try await OathTronSendService.shared.submit(q, vault: vault, digits: digits, reason: reason, swap: swap)
+        case .thor(let q):
+            result = try await OathThorchainSendService.shared.submit(q, vault: vault, digits: digits, reason: reason, swap: swap)
+        case .xrpl(let q):
+            result = try await OathXrplSendService.shared.submit(q, vault: vault, digits: digits, reason: reason, swap: swap)
+        }
+        return try result.requiringExecution(OathSwapFailure.failed).txid
     }
 }

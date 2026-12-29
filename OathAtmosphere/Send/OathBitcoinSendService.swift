@@ -73,14 +73,14 @@ actor OathBitcoinSendService {
     }
 
     func quote(walletID: String, accountID: String, recipient: String, amount: Int64, options: BitcoinSendOptions = .init(), vault: OathWalletVault, forceRefresh: Bool = false,
-               senderPreparation: (@Sendable () async throws -> Void)? = nil) async throws -> OathBitcoinQuote {
+               senderPreparation: (@Sendable () async throws -> Void)? = nil, swapRate: Int64? = nil) async throws -> OathBitcoinQuote {
         try await OathDiagnostics.$chain.withValue(network.rawValue) {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
-                try await quoteWithDiagnostics(walletID: walletID, accountID: accountID, recipient: recipient, amount: amount, options: options, vault: vault, forceRefresh: forceRefresh, senderPreparation: senderPreparation)
+                try await quoteWithDiagnostics(walletID: walletID, accountID: accountID, recipient: recipient, amount: amount, options: options, vault: vault, forceRefresh: forceRefresh, senderPreparation: senderPreparation, swapRate: swapRate)
             }
         }
     }
-    private func quoteWithDiagnostics(walletID: String, accountID: String, recipient: String, amount: Int64, options: BitcoinSendOptions = .init(), vault: OathWalletVault, forceRefresh: Bool, senderPreparation: (@Sendable () async throws -> Void)?) async throws -> OathBitcoinQuote {
+    private func quoteWithDiagnostics(walletID: String, accountID: String, recipient: String, amount: Int64, options: BitcoinSendOptions = .init(), vault: OathWalletVault, forceRefresh: Bool, senderPreparation: (@Sendable () async throws -> Void)?, swapRate: Int64?) async throws -> OathBitcoinQuote {
         do {
             try options.validate(chain: network)
             let db = try await vault.database()
@@ -94,7 +94,7 @@ actor OathBitcoinSendService {
             try Task.checkCancellation()
             let outputs = try await db.bitcoinSpendableOutputs(walletID: walletID, network: network, accountID: accountID)
             return try await makeQuote(walletID: walletID, accountID: accountID, recipient: recipient, amount: amount,
-                                       options: options, outputs: outputs, rate: rate, db: db)
+                                       options: options, outputs: outputs, rate: max(rate, swapRate ?? 0), db: db, swap: swapRate != nil)
         } catch {
             Task { await OathSendDiagnostics.shared.record(network: network.rawValue, stage: "quote", error: error) }
             throw error
@@ -102,24 +102,24 @@ actor OathBitcoinSendService {
     }
 
     private func makeQuote(walletID: String, accountID: String, recipient: String, amount: Int64, options: BitcoinSendOptions,
-                           outputs: [BitcoinSpendableOutput], rate: Int64, db: OathDatabase) async throws -> OathBitcoinQuote {
+                           outputs: [BitcoinSpendableOutput], rate: Int64, db: OathDatabase, swap: Bool = false) async throws -> OathBitcoinQuote {
         async let change = db.bitcoinChangeAddress(accountID: accountID)
         let coins = try await outputs.asyncBitcoinCoins(database: db)
         let plan = try await BitcoinSendPlan.make(coins: coins, recipient: recipient, amount: amount,
-                                                  change: change, ratePerKVByte: rate, chain: network, options: options)
+                                                  change: change, ratePerKVByte: rate, chain: network, options: options, returnToFirstInput: swap)
         return .init(walletID: walletID, accountID: accountID, plan: plan)
     }
 
-    func submit(_ quote: OathBitcoinQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String) async throws -> OathBitcoinSubmission {
+    func submit(_ quote: OathBitcoinQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, swap: OathDepositSubmission? = nil) async throws -> OathBitcoinSubmission {
         try await OathDiagnostics.$chain.withValue(network.rawValue) {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
-                try await submitWithDiagnostics(quote, vault: vault, digits: digits, reason: reason)
+                try await submitWithDiagnostics(quote, vault: vault, digits: digits, reason: reason, swap: swap)
             }
         }
     }
-    private func submitWithDiagnostics(_ quote: OathBitcoinQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String) async throws -> OathBitcoinSubmission {
+    private func submitWithDiagnostics(_ quote: OathBitcoinQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, swap: OathDepositSubmission?) async throws -> OathBitcoinSubmission {
         guard !wallets.contains(quote.walletID) else { throw BitcoinSendError.busy }
-        let id = UUID().uuidString
+        let id = swap?.id ?? UUID().uuidString
         wallets.insert(quote.walletID); flights.insert(id)
         defer { wallets.remove(quote.walletID); flights.remove(id) }
         let db = try await vault.database()
@@ -132,9 +132,12 @@ actor OathBitcoinSendService {
                 try await Self.reserve(id, quote: quote, database: db)
             }
             stage = "authenticate"
+            try await swap?.authorize()
             let signed = try await vault.signBitcoinSend(sendID: id, quote: quote, digits: digits, reason: reason, prepare: prepare)
             stage = "persist"
+            try await swap?.authorize()
             try await db.journalBitcoinSignature(sendID: id, signed: signed)
+            await swap?.didJournal()
             committedHash = signed.txid
             // No network side effect occurs until the exact signed bytes have
             // been durably saved. After this point inputs are never released on

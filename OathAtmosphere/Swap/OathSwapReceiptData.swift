@@ -33,7 +33,7 @@ enum OathSwapReceiptData {
     }
 
     static func payoutURL(_ payout: NativeSwapPayout?) -> URL? {
-        guard let payout else { return nil }
+        guard let payout, payout.hash != String(repeating: "0", count: 64) else { return nil }
         return OathImportChain(rawValue: payout.network)?.transactionExplorerURL(hash: payout.hash)
     }
 }

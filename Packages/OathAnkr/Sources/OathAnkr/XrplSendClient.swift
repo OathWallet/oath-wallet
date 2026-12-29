@@ -384,6 +384,34 @@ public actor XrplSendClient {
         }
         return .init(hash:signed.hash,outcome:.unknown)
     }
+    /// Verify a native XRP payout even when local activity has not indexed it yet.
+    public func confirmedSwapCredit(hash: String, recipient: String, amount: String) async throws -> Bool {
+        let id = try XrplIdentity.hash(.string(hash))
+        guard try XrplIdentity.address(recipient) == recipient, let drops = UInt64(amount),
+              drops > 0, String(drops) == amount else { throw XrplSendError.malformed }
+        for (index, endpoint) in endpoints.enumerated() {
+            do {
+                let chain = try await state(endpoint: endpoint)
+                let result = try await rpc("tx", ["transaction": .string(id), "binary": .bool(false)],
+                                           endpoint: endpoint, optional: ["txnNotFound"])
+                // Pending and not-yet-indexed payments do not prove a credit.
+                guard result["error"].string != "txnNotFound", result["validated"] == .bool(true) else { return false }
+                guard try XrplIdentity.hash(result["hash"]) == id, let height = result["ledger_index"].integer,
+                      height > 0 else { throw XrplSendError.malformed }
+                let tx = result["tx_json"], meta = result["meta"]
+                return height <= UInt64(chain.ledger) && tx["TransactionType"].string == "Payment" &&
+                    tx["Destination"].string == recipient && tx["Account"].string != nil && tx["Account"].string != recipient &&
+                    meta["TransactionResult"].string == "tesSUCCESS" &&
+                    XrplSendAmount.matches(meta["delivered_amount"], reference: "native", atomic: amount)
+            } catch {
+                if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                OathDiagnostics.record(error, component: "xrpl_send", operation: "swap_credit", context: ["chain": "xrpl"])
+                if index == endpoints.count - 1 || !Self.retryable(error) { throw error }
+            }
+        }
+        throw XrplSendError.transport
+    }
+
     public func status(_ signed: XrplSignedSend, plan: XrplSendPlan) async throws -> XrplSendReceipt {
         try XrplSendCrypto.verify(signed,plan:plan)
         guard plan.network == network else { throw XrplSendError.wrongNetwork }

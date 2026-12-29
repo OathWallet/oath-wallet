@@ -52,7 +52,20 @@ public struct XrplSendPlan: Codable, Sendable, Equatable {
         self.recipientReserve = recipientReserve
         self.accountDeletionFee = accountDeletionFee
     }
+    public private(set) var swapMemo: String?
+
+    public func withSwapMemo(_ memo: String) throws -> Self {
+        var payment = self
+        payment.swapMemo = memo
+        try payment.validate()
+        return payment
+    }
+
     public func validate(now: Date = .now, checkAge: Bool = true) throws {
+        if let swapMemo {
+            guard !configuresAccount, !closesAccount, reference == "native", destinationTag == nil,
+                  multisig == nil, (1...128).contains(swapMemo.utf8.count) else { throw XrplSendError.changed }
+        }
         guard !checkAge || (-5...90).contains(now.timeIntervalSince(createdAt)) else { throw XrplSendError.expired }
         guard sender == (try XrplIdentity.address(sender)), recipient == (try XrplIdentity.address(recipient)), (sender != recipient || configuresAccount),
               reference == (try XrplIdentity.reference(reference)), sequence > 0, firstLedger > 0,

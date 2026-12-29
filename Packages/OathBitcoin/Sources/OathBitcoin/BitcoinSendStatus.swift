@@ -1,4 +1,6 @@
 import Foundation
+import CryptoKit
+import OathDiagnostics
 
 /// A mined transaction spending the submitted transaction's inputs. A mempool
 /// acknowledgement or a missing history row is never a terminal receipt.
@@ -29,6 +31,45 @@ public enum BitcoinSendStatus {
             self.raw = raw
             self.plan = plan
         }
+    }
+
+    /// An outbound can be mined before the receiving wallet's history scan.
+    /// Bind the confirmed history entry and the decoded payment to the same snapshot.
+    public static func confirmedSwapCredit(network: UTXONetwork, hash: String, recipient: String,
+                                           amount: String) async throws -> Bool {
+        let pool = ElectrumPool(network: network)
+        do {
+            let snapshot = try await pool.withStableSnapshot { peer in
+                try await swapCreditHeight(network: network, hash: hash, recipient: recipient, amount: amount, client: peer)
+            }
+            await pool.close()
+            guard let height = snapshot.value else { return false }
+            guard height <= snapshot.tip.height else { throw BitcoinError.invalidResponse }
+            return true
+        } catch {
+            await pool.close()
+            if error is CancellationError || Task.isCancelled { throw CancellationError() }
+            OathDiagnostics.record(error, component: "swap", operation: "utxo_credit", context: ["chain": network.rawValue])
+            throw error
+        }
+    }
+
+    static func swapCreditHeight(network: UTXONetwork, hash: String, recipient: String, amount: String,
+                                 client: any BitcoinSendStatusReading) async throws -> Int64? {
+        guard hash.count == 64, Data(hex: hash)?.count == 32, let value = Int64(amount),
+              value > 0, String(value) == amount else { throw BitcoinSendError.invalidInput }
+        let script = try BitcoinSendPlan.recipientScript(recipient, chain: network)
+        let scriptHash = Data(SHA256.hash(data: script).reversed()).hex
+        let states = try await client.query(scriptHashes: [scriptHash])
+        guard states.count == 1 else { throw BitcoinError.invalidResponse }
+        // A missing or unconfirmed history entry is an expected pending payment.
+        guard let item = states[0].history.first(where: { $0.txid == hash }), item.height > 0 else { return nil }
+        let transactions = try await client.transactions(txids: [hash])
+        guard let raw = transactions[hash] else { throw BitcoinError.invalidResponse }
+        let tx = try BitcoinTransactions.details(raw, network: network)
+        guard tx.txid == hash else { throw BitcoinError.invalidResponse }
+        guard tx.outputs.contains(where: { $0.script == script.hex && $0.value == value }) else { return nil }
+        return item.height
     }
 
     public static func confirmation(raw: Data, plan: BitcoinSendPlan, client: ElectrumPool) async throws -> BitcoinSendConfirmation? {

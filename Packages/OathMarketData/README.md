@@ -1,6 +1,6 @@
 # OathMarketData
 
-Current release: [5.1.6 (116) verification record](../../releases/5.1.6.md). Each check below applies to the version listed with its results.
+Current release: [5.1.7 (117) verification record](../../releases/5.1.7.md). Each check below applies to the version listed with its results.
 
 
 Public market data shared by Home, token discovery and asset details. Requests contain only public network/token identities, never a wallet account, name, secret or transaction.

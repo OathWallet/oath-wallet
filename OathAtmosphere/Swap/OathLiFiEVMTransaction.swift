@@ -1,7 +1,7 @@
 import Foundation
 import OathAnkr
 
-/// Build both calls exclusively from a validated LI.FI quote. The same paths are exercised by the host execution checks.
+/// Build both calls exclusively from a validated provider quote. The same paths are exercised by the host execution checks.
 struct OathLiFiEVMTransaction {
     let swap: WalletConnectEVMRequest
     let spend: EVMSwapSpend
@@ -32,7 +32,7 @@ struct OathLiFiEVMTransaction {
 
     static func approvals(quote: OathLiFiQuote, intent: OathLiFiIntent) throws -> (approve: WalletConnectEVMRequest, reset: WalletConnectEVMRequest) {
         let source = intent.source
-        if quote.uniswap != nil {
+        if quote.uniswap != nil || quote.thorchain != nil {
             try quote.validate(intent)
             guard let spender = quote.transactionRequest?.to, quote.estimate.approvalAddress?.lowercased() == spender.lowercased() else { throw OathSwapFailure.changed }
             return (try approvalRequest(token: source.token.address, owner: intent.sender, spender: spender, amount: intent.amount, chain: source.network.id),

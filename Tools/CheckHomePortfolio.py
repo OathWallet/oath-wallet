@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(prefix="oath-home-portfolio-") as temporary:
                  "Tokens/OathAssetSearchScope.swift", "Send/OathSendAmount.swift",
                  "Swap/OathSwapPreview.swift", "Swap/OathSwapPickerBalances.swift", "Swap/OathSwapScreenState.swift", "Scanner/OathScanAddress.swift",
                  "Swap/OathSwapSelection.swift", "Swap/OathLiFiCatalog.swift", "Swap/OathSwapCatalogStorage.swift",
-                 "Swap/OathUniswapQuote.swift", "Swap/OathUniswapCalldata.swift", "Swap/OathSwapProviderChoice.swift", "Swap/OathLiFiTransaction.swift", "Swap/OathLiFiEVMTransaction.swift", "Swap/OathSolanaSwap.swift",
+                 "Swap/OathUniswapQuote.swift", "Swap/OathThorchainSwap.swift", "Swap/OathUniswapCalldata.swift", "Swap/OathSwapProviderChoice.swift", "Swap/OathLiFiTransaction.swift", "Swap/OathLiFiEVMTransaction.swift", "Swap/OathSolanaSwap.swift",
                  "Swap/OathSwapRoute.swift", "Swap/OathSwapMaximum.swift",
                  "Import/OathImportCatalog.swift", "Localization/OathLocalization.swift",
                  "Localization/OathLanguageCatalog.swift", "Localization/OathStringKey.swift"]:

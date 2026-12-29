@@ -1,6 +1,6 @@
 # Encrypted iCloud Drive wallet backups
 
-Current release: [5.1.6 (116) verification record](../../releases/5.1.6.md). Each check below applies to the version listed with its results.
+Current release: [5.1.7 (117) verification record](../../releases/5.1.7.md). Each check below applies to the version listed with its results.
 
 
 This native Foundation/CryptoKit package uses the app’s existing

@@ -20,14 +20,14 @@ actor OathTronSendService {
         client = value; return value
     }
     func quote(walletID: String, accountID: String, assetID: String, reference: String,
-               recipient: String, amount: String, decimals: Int, maximum: Bool, vault: OathWalletVault) async throws -> OathTronQuote {
+               recipient: String, amount: String, decimals: Int, maximum: Bool, vault: OathWalletVault, swapMemo: String? = nil) async throws -> OathTronQuote {
         try await OathDiagnostics.$chain.withValue("tron") {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
                 do {
                     let database = try await vault.database()
                     guard let account = try await database.accounts(walletID:walletID).first(where:{$0.id == accountID && $0.networkID == "tron"}) else { throw TronSendError.wrongOwner }
                     let policy = try await vault.tronMultisigPolicy(walletID: walletID)
-                    let plan = try await connection().quote(sender:account.address,recipient:recipient,reference:reference,decimals:decimals,amount:amount,maximum:maximum,multisig:policy)
+                    let plan = try await connection().quote(sender:account.address,recipient:recipient,reference:reference,decimals:decimals,amount:amount,maximum:maximum,multisig:policy,swapMemo:swapMemo)
                     return .init(walletID:walletID,accountID:accountID,assetID:assetID,plan:plan)
                 } catch {
                     OathDiagnostics.record(error,component:"tron_send",operation:"quote",context:["chain":"tron"])
@@ -73,15 +73,15 @@ actor OathTronSendService {
         }
     }
 
-    func submit(_ quote: OathTronQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, permissionSendID: String? = nil, permissionAuthorization: UUID? = nil) async throws -> OathBitcoinSubmission {
+    func submit(_ quote: OathTronQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, permissionSendID: String? = nil, permissionAuthorization: UUID? = nil, swap: OathDepositSubmission? = nil) async throws -> OathBitcoinSubmission {
         try await OathDiagnostics.$chain.withValue("tron") {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
-                try await submitWithDiagnostics(quote,vault:vault,digits:digits,reason:reason,permissionSendID:permissionSendID,permissionAuthorization:permissionAuthorization)
+                try await submitWithDiagnostics(quote,vault:vault,digits:digits,reason:reason,permissionSendID:permissionSendID,permissionAuthorization:permissionAuthorization, swap: swap)
             }
         }
     }
-    private func submitWithDiagnostics(_ quote: OathTronQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, permissionSendID: String?, permissionAuthorization: UUID?) async throws -> OathBitcoinSubmission {
-        let id = permissionSendID ?? UUID().uuidString
+    private func submitWithDiagnostics(_ quote: OathTronQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, permissionSendID: String?, permissionAuthorization: UUID?, swap: OathDepositSubmission?) async throws -> OathBitcoinSubmission {
+        let id = swap?.id ?? permissionSendID ?? UUID().uuidString
         guard permissionSendID == nil || (permissionAuthorization != nil && quote.plan.removal != nil && UUID(uuidString:id) != nil) else { throw PermissionError.changed }
         guard flights.insert(id).inserted else { throw PermissionError.changed }; defer { flights.remove(id) }
         let db = try await vault.database()
@@ -99,6 +99,7 @@ actor OathTronSendService {
                 }, validate: { if quote.plan.removal != nil { try await self.connection().preflightPermission(quote.plan) } })
             }
             stage = "authenticate"
+            try await swap?.authorize()
             let signed = try await vault.signTronSend(sendID:id,quote:quote,digits:digits,reason:reason,permissionAuthorization:permissionAuthorization, prepare: prepare)
             try Task.checkCancellation()
             if quote.plan.removal != nil {
@@ -107,7 +108,9 @@ actor OathTronSendService {
                 try Task.checkCancellation()
             }
             stage = "persist"
+            try await swap?.authorize()
             try await db.journalTronSignature(sendID:id,signed:signed)
+            await swap?.didJournal()
             _ = try await db.transitionSend(id,from:"signed",to:"broadcast")
             stage = "broadcast"
             let receipt = try await connection().submit(signed,plan:quote.plan,reconcileFirst:false)

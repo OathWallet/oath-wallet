@@ -174,12 +174,17 @@ extension OathDatabase {
                     JOIN walletAccounts dst ON dst.id=a.accountID JOIN assets token ON token.id=a.assetID
                     JOIN networks n ON n.id=t.networkID AND n.id=dst.networkID AND n.id=token.networkID
                     LEFT JOIN transactionEvidence e ON e.transactionID=t.id AND e.accountID=dst.id
+                    LEFT JOIN solanaActivity sol ON sol.activityID=a.id AND n.id='solana'
                     WHERE t.networkID=? AND t.hash=? AND COALESCE(e.outcome,t.state)='confirmed'
                       AND dst.walletID=(SELECT walletID FROM walletAccounts WHERE id=?)
-                      AND (dst.address=? OR (n.family='evm' AND lower(dst.address)=lower(?)))
+                      -- A Solana account can own multiple derivations. Verify the owner of
+                      -- this movement, even if a different address has since been selected.
+                      AND CASE WHEN n.id='solana' THEN sol.owner=? AND (sol.owner=dst.address OR EXISTS(
+                            SELECT 1 FROM solanaReceiveAddresses r WHERE r.accountID=dst.id AND r.address=sol.owner))
+                          ELSE dst.address=? OR (n.family='evm' AND lower(dst.address)=lower(?)) END
                       AND a.direction IN ('incoming','outgoing') AND token.reference=? AND token.decimals=?
                     GROUP BY t.id,dst.id,token.id
-                """, arguments: [payout.asset.networkID,payout.hash,sourceAccountID,payout.recipient,
+                """, arguments: [payout.asset.networkID,payout.hash,sourceAccountID,payout.recipient,payout.recipient,
                                  payout.recipient,payout.asset.reference,payout.asset.decimals]),
                   let actual: String = row["received"], SwapPayoutEvidence.matchesReportedAmount(payout.amount, actual: actual, decimals: payout.asset.decimals)
             else { return nil }

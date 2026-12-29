@@ -17,7 +17,7 @@ def member(text, declaration):
 
 # Keep one entry point for each supported signing family. Each closure verifies the actual
 # transaction passed to that signer independently of the existence of an authenticated task.
-assert vault.count("if let approved = try swapSigningContents(") == 6
+assert vault.count("if let approved = try swapSigningContents(") == 11
 assert "sendID: sendID, matches:" in vault
 for family in ("sui", "stellar", "tron"):
     assert f"case .{family}(let plan) = $0 {{ return plan == review && plan.request == request }}" in vault

@@ -20,7 +20,7 @@ actor OathThorchainSendService {
         client = value; return value
     }
     func quote(walletID: String, accountID: String, assetID: String, reference: String,
-               recipient: String, amount: String, decimals: Int, maximum: Bool, memo:String, vault: OathWalletVault) async throws -> OathThorchainQuote {
+               recipient: String, amount: String, decimals: Int, maximum: Bool, memo:String, vault: OathWalletVault, swapDeposit: Bool = false) async throws -> OathThorchainQuote {
         try await OathDiagnostics.$chain.withValue("thorchain") {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
                 do {
@@ -28,7 +28,7 @@ actor OathThorchainSendService {
                     guard let account = try await database.accounts(walletID:walletID).first(where:{$0.id == accountID && $0.networkID == "thorchain"}) else { throw ThorchainSendError.wrongOwner }
                     let publicKey = try await vault.thorchainPublicKey(walletID:walletID,accountID:accountID)
                     let multisig = try await vault.thorchainMultisigPolicy(walletID: walletID)
-                    let plan = try await connection().quote(sender:account.address,recipient:recipient,reference:reference,publicKey:publicKey,decimals:decimals,amount:amount,memo:memo,maximum:maximum,multisig:multisig)
+                    let plan = try await connection().quote(sender:account.address,recipient:recipient,reference:reference,publicKey:publicKey,decimals:decimals,amount:amount,memo:memo,maximum:maximum,multisig:multisig,swapDeposit:swapDeposit)
                     return .init(walletID:walletID,accountID:accountID,assetID:assetID,plan:plan)
                 } catch {
                     OathDiagnostics.record(error,component:"thorchain_send",operation:"quote",context:["chain":"thorchain"])
@@ -38,15 +38,15 @@ actor OathThorchainSendService {
         }
     }
 
-    func submit(_ quote: OathThorchainQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String) async throws -> OathBitcoinSubmission {
+    func submit(_ quote: OathThorchainQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, swap: OathDepositSubmission? = nil) async throws -> OathBitcoinSubmission {
         try await OathDiagnostics.$chain.withValue("thorchain") {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
-                try await submitWithDiagnostics(quote,vault:vault,digits:digits,reason:reason)
+                try await submitWithDiagnostics(quote,vault:vault,digits:digits,reason:reason, swap: swap)
             }
         }
     }
-    private func submitWithDiagnostics(_ quote: OathThorchainQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String) async throws -> OathBitcoinSubmission {
-        let id = UUID().uuidString
+    private func submitWithDiagnostics(_ quote: OathThorchainQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, swap: OathDepositSubmission?) async throws -> OathBitcoinSubmission {
+        let id = swap?.id ?? UUID().uuidString
         flights.insert(id); defer { flights.remove(id) }
         let db = try await vault.database()
         var stage = "reserve"
@@ -63,10 +63,13 @@ actor OathThorchainSendService {
                 }, validate: { try await self.connection().preflight(quote.plan) })
             }
             stage = "authenticate"
+            try await swap?.authorize()
             let signed = try await vault.signThorchainSend(sendID:id,quote:quote,digits:digits,reason:reason, prepare: prepare)
             try Task.checkCancellation()
             stage = "persist"
+            try await swap?.authorize()
             try await db.journalThorchainSignature(sendID:id,signed:signed)
+            await swap?.didJournal()
             _ = try await db.transitionSend(id,from:"signed",to:"broadcast")
             stage = "broadcast"
             let receipt = try await connection().submit(signed,plan:quote.plan,reconcileFirst:false)

@@ -41,6 +41,8 @@ public struct ThorchainSendPlan: Codable, Sendable, Equatable {
         self.multisig = multisig
         self.network=network;self.sender=sender;self.recipient=recipient;self.reference=reference;self.memo=memo;self.publicKey=publicKey;self.decimals=decimals;self.requestedAmount=requestedAmount;self.amount=amount;self.assetBalance=assetBalance;self.nativeBalance=nativeBalance;self.accountNumber=accountNumber;self.sequence=sequence;self.fee=fee;self.height=height;self.timeoutHeight=timeoutHeight;self.createdAt=createdAt
     }
+    public internal(set) var isSwapDeposit: Bool?
+
     public func validate(now:Date = .now,checkAge:Bool=true) throws {
         guard createdAt.timeIntervalSince1970.isFinite,createdAt.timeIntervalSince1970>0,height>0,height<UInt64(Int64.max)-60,
               timeoutHeight>height,timeoutHeight-height<=60,sequence<UInt64.max,
@@ -54,7 +56,11 @@ public struct ThorchainSendPlan: Codable, Sendable, Equatable {
         } else {
             guard try ThorchainSendCrypto.address(publicKey:publicKey,network:network)==sender else { throw ThorchainSendError.wrongOwner }
         }
-        guard sender != recipient,try ThorchainIdentity.reference(reference)==reference,reference != "rune" else { throw ThorchainSendError.malformed }
+        if isSwapDeposit == true {
+            guard sender != recipient, recipient == ThorchainSendCrypto.asgardAddress(network: network), ["native", "tcy", "x/ruji"].contains(reference), decimals == 8,
+                  !memo.isEmpty, memo.utf8.count <= 128 else { throw ThorchainSendError.malformed }
+        } else if sender == recipient { throw ThorchainSendError.malformed }
+        guard try ThorchainIdentity.reference(reference)==reference,reference != "rune" else { throw ThorchainSendError.malformed }
         if ThorchainIdentity.hasProtocolDecimals(reference),decimals != 8 {throw ThorchainSendError.metadataChanged}
         guard fee>0,fee<=Self.feeLimit else { throw ThorchainSendError.feeTooHigh }
         for n in [requestedAmount,amount,assetBalance,nativeBalance] { _ = try ThorchainSendAmount.checked(n) }

@@ -121,7 +121,7 @@ import Foundation
             swift += ["-I", str(path)]
         swift += [str(source(p)) for p in ["OathAtmosphere/Localization/OathStringKey.swift",
                  "OathAtmosphere/Import/OathImportCatalog.swift", "OathAtmosphere/Send/OathSendAmount.swift"]]
-        swift += [str(source("OathAtmosphere/Swap/" + p + ".swift")) for p in ["OathUniswapQuote","OathUniswapCalldata","OathSwapProviderChoice","OathSwapPreview","OathLiFiTransaction",
+        swift += [str(source("OathAtmosphere/Swap/" + p + ".swift")) for p in ["OathUniswapQuote", "OathThorchainSwap","OathUniswapCalldata","OathSwapProviderChoice","OathSwapPreview","OathLiFiTransaction",
                  "OathSwapMaximum","OathLiFiEVMTransaction","OathLiFiCatalog","OathSwapSelection","OathSwapCatalogStorage","OathSolanaSwap"]]
         swift += [str(wiring), str(ROOT/"Tools/BenchmarkSwap.swift"), str(args.ankr/"OathAnkr.o")]
         swift += [str(args.database/(s + ".o")) for s in ["OathSecp256k1","libsecp256k1","OathArtworkSource","OathTokenImages"]]

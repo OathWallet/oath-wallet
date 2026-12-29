@@ -1648,6 +1648,10 @@ enum Schema {
                 CREATE UNIQUE INDEX nativeSwapOrders_leg_stage ON nativeSwapOrders(routeID,routeLeg,stage);
                 """)
         }
+        migrations.registerMigration("v126_native_swap_signers") { db in
+            try db.execute(sql: "DROP VIEW signedNativeSwapOrders")
+            try db.execute(sql: signedNativeSwapOrdersSQL)
+        }
         return migrations
     }
 }

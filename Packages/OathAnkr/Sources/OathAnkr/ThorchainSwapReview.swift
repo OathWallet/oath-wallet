@@ -22,7 +22,7 @@ public struct ThorchainSwapMemo: Sendable, Equatable {
         // Native shortcuts are fixed; token abbreviations need a unique match
         // in the supplied pool catalogue, including the chain and contract suffix.
         let asset = ["r": "THOR.RUNE", "rune": "THOR.RUNE", "b": "BTC.BTC", "e": "ETH.ETH", "s": "BSC.BNB", "a": "AVAX.AVAX", "f": "BASE.ETH", "p": "POL.POL",
-                     "l": "LTC.LTC", "c": "BCH.BCH", "d": "DOGE.DOGE", "tr": "TRON.TRX", "x": "XRP.XRP"][p[1]] ?? p[1]
+                     "l": "LTC.LTC", "c": "BCH.BCH", "d": "DOGE.DOGE", "tr": "TRON.TRX", "x": "XRP.XRP", "o": "SOL.SOL"][p[1]] ?? p[1]
         guard ["SWAP", "s", "="].contains(p[0]),
               let resolved = ThorchainSwapAsset.resolve(asset, poolAssets: poolAssets),
               !p[2].isEmpty, p[2].count <= 128, !p[2].contains("/"),

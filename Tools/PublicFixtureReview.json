@@ -822,10 +822,10 @@
     },
     {
       "path": "OathAtmosphere/Swap/OathLiFiTransaction.swift",
-      "sha256": "6ca5939635a441feff47745e72c91935f5c25ec1121ad1b0a808f7f9bc0e18e5",
-      "reason": "CELO ERC-20 contract address used for native-token identity and approval checks; public on-chain identifier. Reviewed 2026-11-30. Reviewed 2026-12-22; the same public contract constants or SQL conflict-key syntax remain in the updated feature code.",
+      "sha256": "6fff95c27143cb679eeae02125e0781fd80b24cfe385d9654afd944516a30d4e",
+      "reason": "Public CELO ERC-20 contract constant used for native-token identity and approval checks. The approved literal is unchanged; its location and file hash were reviewed again on 2026-12-29.",
       "fingerprints": [
-        "OathAtmosphere/Swap/OathLiFiTransaction.swift:generic-api-key:168"
+        "OathAtmosphere/Swap/OathLiFiTransaction.swift:generic-api-key:173"
       ]
     },
     {

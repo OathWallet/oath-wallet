@@ -39,7 +39,22 @@ public enum ThorchainSendCrypto {
     }
     private static func text(_ tag:UInt64,_ value:String)->Data { TronSendCrypto.field(tag,Data(value.utf8)) }
     private static func any(_ type:String,_ bytes:Data)->Data { text(1,type)+TronSendCrypto.field(2,bytes) }
+    /// MsgDeposit moves the funds to the Asgard module. Only the signer, coins
+    /// and memo go on the wire. This address binds the local journal and receipt.
+    public static func asgardAddress(network: ThorchainSendNetwork) -> String {
+        bech32(Data(SHA256.hash(data: Data("asgard".utf8))).prefix(20), prefix: network.prefix)
+    }
+
     public static func body(_ p:ThorchainSendPlan) throws -> Data {
+        if p.isSwapDeposit == true {
+            try p.validate(checkAge: false)
+            let symbol = p.reference == "native" ? "RUNE" : (p.reference == "tcy" ? "TCY" : "RUJI")
+            let asset = text(1, "THOR") + text(2, symbol) + text(3, symbol)
+            let coin = TronSendCrypto.field(1, asset) + text(2, p.amount)
+            let signer = try addressBytes(p.sender, network: p.network)
+            let message = TronSendCrypto.field(1, coin) + text(2, p.memo) + TronSendCrypto.field(3, signer)
+            return TronSendCrypto.field(1, any("/types.MsgDeposit", message)) + TronSendCrypto.number(3, p.timeoutHeight)
+        }
         let coin=text(1,p.denom)+text(2,p.amount)
         let message=try TronSendCrypto.field(1,addressBytes(p.sender,network:p.network))+TronSendCrypto.field(2,addressBytes(p.recipient,network:p.network))+TronSendCrypto.field(3,coin)
         return TronSendCrypto.field(1,any("/types.MsgSend",message))+text(2,p.memo)+TronSendCrypto.number(3,p.timeoutHeight)

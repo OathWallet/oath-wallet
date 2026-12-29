@@ -4,6 +4,55 @@ import BitcoinDevKit
 @testable import OathBitcoin
 
 final class BitcoinSendTests: XCTestCase {
+    private struct CreditReader: BitcoinSendStatusReading {
+        let hash: String
+        let bytes: Data
+        let height: Int64
+        func query(scriptHashes: [String]) async throws -> [BitcoinAddressState] {
+            XCTAssertEqual(scriptHashes.count, 1)
+            return [.init(confirmed: 0, unconfirmed: 0, history: [.init(txid: hash, height: height)], unspent: [])]
+        }
+        func transactions(txids: [String]) async throws -> [String: Data] {
+            XCTAssertGreaterThan(height, 0)
+            XCTAssertEqual(txids, [hash])
+            return [hash: bytes]
+        }
+        func blockTimes(heights: [Int64]) async throws -> [Int64: Double] { [:] }
+    }
+
+    func testUnindexedSwapPayoutRequiresMinedExactOutputAndTransaction() async throws {
+        for (network, recipient) in [(UTXONetwork.bitcoincash, "bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a"),
+                                     (.dogecoin, "D8z3RyEpZPDMp1EJ929tHc8Rf3K9go1YYo"),
+                                     (.litecoin, "ltc1q6zvz3d5tnaqd6exg4vljvtn8lcg4qfqsu4cc4h")] {
+            let script = try BitcoinSendPlan.recipientScript(recipient, chain: network)
+            func bytes(_ output: Data) -> Data {
+                var raw = BitcoinWire.little(UInt32(2)) + Data([1]) + Data(repeating: 1, count: 32)
+                raw += BitcoinWire.little(UInt32(0)) + Data([0]) + BitcoinWire.little(UInt32.max) + Data([1])
+                raw += BitcoinWire.little(UInt64(125000)) + BitcoinWire.vector(output) + BitcoinWire.little(UInt32(0))
+                return raw
+            }
+            func credit(_ height: Int64, value: String = "125000", other: Bool = false, spoof: Bool = false) async throws -> Int64? {
+                let output = other ? Data([0x51]) : script
+                let raw = bytes(output)
+                let hash = try spoof ? String(repeating: "a", count: 64) : BitcoinTransactions.details(raw, network: network).txid
+                return try await BitcoinSendStatus.swapCreditHeight(network: network, hash: hash, recipient: recipient,
+                    amount: value, client: CreditReader(hash: hash, bytes: raw, height: height))
+            }
+            let mined = try await credit(42)
+            let pending = try await credit(0)
+            let wrongAmount = try await credit(42, value: "124999")
+            let wrongScript = try await credit(42, other: true)
+            XCTAssertEqual(mined, 42)
+            XCTAssertNil(pending)
+            XCTAssertNil(wrongAmount)
+            XCTAssertNil(wrongScript)
+            do {
+                _ = try await credit(42, spoof: true)
+                XCTFail("Substituted transaction accepted")
+            } catch { XCTAssertEqual(error as? BitcoinError, .invalidResponse) }
+        }
+    }
+
     // Published, deterministic test material. Never used on mainnet.
     let seed = Data(0..<32)
     func address(_ type: BitcoinAddressType = .nativeSegwit, change: UInt32 = 0, index: UInt32 = 0) throws -> BitcoinDerivedAddress {
@@ -23,6 +72,19 @@ final class BitcoinSendTests: XCTestCase {
         return .init(accountID: "test", txid: try BitcoinTransactions.txid(raw), vout: 0, value: value,
                      address: a, previousTransaction: raw, compressed: compressed)
     }
+    func testSwapDepositChangeReturnsToVinZero() throws {
+        let memo = Data("=:r:thor1example:995000".utf8)
+        let payment = try BitcoinSendPlan.make(coins: [coin(120000, index: 3), coin(150000, index: 5)],
+            recipient: address(.taproot, index: 12).address, amount: 200000, change: address(change: 1),
+            ratePerKVByte: 3000, options: .init(message: memo), returnToFirstInput: true)
+        try payment.validate()
+        XCTAssertEqual(payment.change, payment.coins[0].address)
+        XCTAssertEqual(payment.outputs[0].value, 200000)
+        XCTAssertTrue(payment.outputs[1].isChange)
+        XCTAssertEqual(payment.outputs[2].script, Data([0x6a, UInt8(memo.count)]) + memo)
+        XCTAssertFalse(payment.options.replaceable)
+    }
+
     func plan(_ coins: [BitcoinSendCoin], amount: Int64, rate: Int64 = 2000) throws -> BitcoinSendPlan {
         try .make(coins: coins, recipient: address(.taproot, index: 12).address, amount: amount,
                   change: address(change: 1), ratePerKVByte: rate)

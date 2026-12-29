@@ -28,6 +28,20 @@ final class XrplSendTests: XCTestCase {
                 nativeBalance:10_000_000,reserve:1_000_000,fee:12,sequence:42,firstLedger:100,lastLedger:120)
             let signed = try XrplSendCrypto.sign(plan,privateKey:key)
             XCTAssertEqual(XrplSendCrypto.hex(signed.bytes),vector.bytes)
+            if vector.reference == "native" {
+                let memo = "=:r:thor1example:995000"
+                XCTAssertThrowsError(try plan.withSwapMemo(memo))
+                let payment = XrplSendPlan(network: .testnet, sender: plan.sender, recipient: plan.recipient,
+                    reference: "native", requestedAmount: vector.amount, amount: vector.amount,
+                    assetDebit: vector.amount, assetBalance: "10000000", nativeBalance: 10_000_000,
+                    reserve: 1_000_000, fee: 12, sequence: 42, firstLedger: 100, lastLedger: 120)
+                let swap = try payment.withSwapMemo(memo)
+                let tx = try XrplSendCrypto.sign(swap, privateKey: key)
+                let suffix = Data([0xf9, 0xea, 0x7d, UInt8(memo.utf8.count)]) + Data(memo.utf8) + Data([0xe1, 0xf1])
+                XCTAssertEqual(tx.bytes.suffix(suffix.count), suffix)
+                try XrplSendCrypto.verify(tx, plan: swap)
+                XCTAssertThrowsError(try XrplSendCrypto.verify(tx, plan: payment))
+            }
             XCTAssertEqual(signed.hash,vector.hash)
             XCTAssertNoThrow(try XrplSendCrypto.verify(signed,plan:plan))
             let altered = XrplSignedSend(bytes:signed.bytes+Data([0]),publicKey:signed.publicKey,signature:signed.signature,hash:signed.hash)

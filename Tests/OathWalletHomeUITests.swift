@@ -1006,7 +1006,7 @@ final class OathWalletHomeUITests: XCTestCase {
         let settings = app.buttons["wallet.sidebar.settings"]
         let help = app.buttons["wallet.sidebar.support"]
         capture("sidebar-wallet-layout", app)
-        let bar = app.navigationBars.containing(.button, identifier: "wallet.sidebar.addWallet").firstMatch
+        let bar = app.navigationBars.containing(.staticText, identifier: "Wallets").firstMatch
         let title = bar.staticTexts["Wallets"]
         XCTAssertTrue(title.exists)
         XCTAssertTrue(app.staticTexts["wallets.section.wallets"].exists)
@@ -1016,13 +1016,14 @@ final class OathWalletHomeUITests: XCTestCase {
             XCTAssertGreaterThanOrEqual(control.frame.height, 44)
         }
         XCTAssertLessThan(title.frame.midX, bar.frame.midX)
-        XCTAssertLessThanOrEqual(title.frame.maxX, add.frame.minX)
-        XCTAssertEqual(add.frame.maxX, bar.frame.maxX, accuracy: 32)
-        XCTAssertLessThanOrEqual(add.frame.maxY, account.frame.minY)
+        XCTAssertLessThanOrEqual(title.frame.maxY, account.frame.minY)
         XCTAssertLessThanOrEqual(account.frame.maxY, settings.frame.minY)
+        XCTAssertEqual(settings.frame.minX, bar.frame.minX, accuracy: 32)
         XCTAssertEqual(settings.frame.midY, help.frame.midY, accuracy: 1)
         XCTAssertLessThanOrEqual(settings.frame.maxX, help.frame.minX)
-        XCTAssertEqual(help.frame.maxX, add.frame.maxX, accuracy: 20)
+        XCTAssertLessThanOrEqual(help.frame.maxX, add.frame.minX)
+        XCTAssertEqual(help.frame.midY, add.frame.midY, accuracy: 1)
+        XCTAssertEqual(add.frame.maxX, bar.frame.maxX, accuracy: 32)
     }
 
     @MainActor func testSidebarWalletMenuOmitsReorderingForSingleAndMultipleWallets() {

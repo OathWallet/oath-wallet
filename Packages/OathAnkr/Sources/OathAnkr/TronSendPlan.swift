@@ -34,7 +34,13 @@ public struct TronSendPlan: Codable, Sendable, Equatable {
     public var remaining: String { StellarIdentity.sum(StellarIdentity.sum(assetBalance,"-"+amount),reference == "native" ? "-"+String(fee):"0") }
     public var isContract: Bool { TronIdentity.isAddress(reference) }
     public static let maximumFee: UInt64 = 500_000_000
+    public internal(set) var swapMemo: String?
+
     public func validate(now: Date = .now, checkAge: Bool = true) throws {
+        if let swapMemo {
+            guard removal == nil, multisigSetup == nil, (1...128).contains(swapMemo.utf8.count),
+                  reference == "native" || reference == "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t" else { throw TronSendError.changed }
+        }
         if checkAge { guard (-5...90).contains(now.timeIntervalSince(createdAt)), now.timeIntervalSince1970*1000+5_000 < Double(expiration) else { throw TronSendError.expired } }
         guard TronIdentity.isAddress(sender),TronIdentity.isAddress(recipient),(sender != recipient || removal?.control != nil || multisigSetup != nil),
               reference == "native" || TronIdentity.isToken(reference), (0...255).contains(decimals),

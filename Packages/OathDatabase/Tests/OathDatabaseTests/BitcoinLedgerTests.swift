@@ -125,6 +125,28 @@ private struct LedgerQuery: BitcoinAddressQuerying {
               recipient: "test", amountAtomic: "1000", state: "draft", createdAt: 1, updatedAt: 1)
     }
 
+    func testNativeSwapCreditOnDerivedAddresses() async throws {
+        for network: UTXONetwork in [.bitcoin, .bitcoincash, .litecoin, .dogecoin] {
+            let (db, url, wallet) = try await fixture(network: network)
+            defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+            let (scan, transactions) = try await funding(wallet, addressIndex: 4)
+            try await commit(db, scan: scan, transactions: transactions)
+            let hash = try XCTUnwrap(transactions.keys.first)
+            let branch = try XCTUnwrap(wallet.branches.first(where: { $0.change == 1 }))
+            let addresses = try BitcoinKeys.addresses(branch: branch, range: 4..<6)
+            func credited(_ address: BitcoinDerivedAddress, _ amount: String) async throws -> Bool {
+                try await db.confirmedBitcoinSwapCredit(accountID: "a1", network: network, hash: hash,
+                                                       recipient: address.address, amount: amount)
+            }
+            let matches = try await credited(addresses[0], "1000")
+            let wrongAmount = try await credited(addresses[0], "999")
+            let wrongAddress = try await credited(addresses[1], "1000")
+            XCTAssertTrue(matches, network.rawValue)
+            XCTAssertFalse(wrongAmount)
+            XCTAssertFalse(wrongAddress)
+        }
+    }
+
     func testLitecoinScanCannotWriteAfterWalletResetBegins() async throws {
         let (db, url, wallet) = try await fixture(network: .litecoin)
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }

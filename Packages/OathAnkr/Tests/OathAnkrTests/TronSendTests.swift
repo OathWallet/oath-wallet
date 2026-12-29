@@ -12,6 +12,16 @@ import CryptoKit
             let plan=TronSendPlan(network:.nile,sender:v["sender"].string!,recipient:v["recipient"].string!,reference:ref,amount:"1234567",requestedAmount:"1234567",assetBalance:ref=="native" ? "1000000000":"10000000",decimals:6,nativeBalance:1_000_000_000,fee:limit+1_000_000,estimatedFee:limit,feeLimit:limit,energyPrice:100,bandwidthPrice:1000,blockID:v["blockID"].string!,blockNumber:71803059,timestamp:timestamp,expiration:timestamp+180000,createdAt:Date(timeIntervalSince1970:Double(timestamp)/1000))
             let signed=try TronSendCrypto.sign(plan,privateKey:key,now:plan.createdAt)
             XCTAssertEqual(TronSendCrypto.hex(try TronSendCrypto.raw(plan)),row["raw"].string)
+            if ref == "native" {
+                var deposit = plan
+                let memo = "=:r:thor1example:995000"
+                deposit.swapMemo = memo
+                let bytes = try TronSendCrypto.raw(deposit)
+                XCTAssertNotNil(bytes.range(of: Data([0x52, UInt8(memo.utf8.count)]) + Data(memo.utf8)))
+                let swap = try TronSendCrypto.sign(deposit, privateKey: key, now: plan.createdAt)
+                try TronSendCrypto.verify(swap, plan: deposit)
+                XCTAssertThrowsError(try TronSendCrypto.verify(swap, plan: plan))
+            }
             XCTAssertEqual(signed.hash,row["hash"].string)
             XCTAssertEqual(TronSendCrypto.hex(signed.signature),row["signature"].string?.lowercased())
             XCTAssertEqual(TronSendCrypto.hex(signed.bytes),row["bytes"].string)

@@ -35,6 +35,32 @@ import OathDiagnostics
         let pub=try ThorchainSendCrypto.publicKey(privateKey:key),other=try ThorchainSendCrypto.publicKey(privateKey:Data(repeating:2,count:32))
         return .init(network:.mainnet,sender:try ThorchainSendCrypto.address(publicKey:pub,network:.mainnet),recipient:try ThorchainSendCrypto.address(publicKey:other,network:.mainnet),reference:reference,memo:"Oath test",publicKey:pub,decimals:reference=="x/oath-test" ? 6:8,requestedAmount:"123456",amount:"123456",assetBalance:"10000000000",nativeBalance:"10000000000",accountNumber:123,sequence:sequence,fee:2000000,height:100,timeoutHeight:130,createdAt:now)
     }
+    func testSwapDepositsBindCoinSignerAndMemo() throws {
+        let memo = "=:b:bc1qexample:995000"
+        for (reference, symbol) in [("native", "RUNE"), ("tcy", "TCY"), ("x/ruji", "RUJI")] {
+            let source = try plan(reference: reference)
+            var deposit = ThorchainSendPlan(network: .mainnet, sender: source.sender,
+                recipient: ThorchainSendCrypto.asgardAddress(network: .mainnet), reference: reference,
+                memo: memo, publicKey: source.publicKey, decimals: 8, requestedAmount: "123456", amount: "123456",
+                assetBalance: "10000000000", nativeBalance: "10000000000", accountNumber: 123, sequence: 7,
+                fee: 2000000, height: 100, timeoutHeight: 130)
+            deposit.isSwapDeposit = true
+            let body = try ThorchainSendCrypto.body(deposit)
+            XCTAssertNotNil(body.range(of: Data("/types.MsgDeposit".utf8)))
+            XCTAssertNil(body.range(of: Data("/types.MsgSend".utf8)))
+            XCTAssertNotNil(body.range(of: Data(symbol.utf8)))
+            XCTAssertNotNil(body.range(of: Data(memo.utf8)))
+            XCTAssertNotNil(body.range(of: try ThorchainSendCrypto.addressBytes(source.sender, network: .mainnet)))
+            let signed = try ThorchainSendCrypto.sign(deposit, privateKey: key)
+            try ThorchainSendCrypto.verify(signed, plan: deposit)
+            deposit.isSwapDeposit = nil
+            XCTAssertThrowsError(try ThorchainSendCrypto.verify(signed, plan: deposit))
+            var wrong = source
+            wrong.isSwapDeposit = true
+            XCTAssertThrowsError(try wrong.validate())
+        }
+    }
+
     func testIndependentWalletCoreVectorsNativeTokensAndZeroSequence() throws {
         struct Vector:Decodable {let reference:String,sequence:UInt64,sender:String,recipient:String,publicKey:String,bytes:String,hash:String}
         let url=Bundle.module.url(forResource:"vectors",withExtension:"json",subdirectory:"Fixtures/ThorchainSend")!

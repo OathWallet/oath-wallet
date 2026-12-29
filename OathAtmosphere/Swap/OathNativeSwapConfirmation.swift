@@ -253,7 +253,7 @@ struct OathSwapReceipt: View {
         guard var saved = try await db.nativeSwapOrders(walletID: order.walletID, id: order.id).first else { throw CancellationError() }
         guard saved.verifiedOutcome == "pending" else { return .init() }
         var waitingForIndex = false, refundPending = false, unavailable = false
-        if saved.network == "tron", ["signed", "submitted", "unknown"].contains(saved.chainState) {
+        if saved.network == "tron", saved.tool != OathThorchainSwap.tool, ["signed", "submitted", "unknown"].contains(saved.chainState) {
             let client = try OathTokenRPCConfiguration.bundled().makeTronSendClient()
             let state = try await client.swapStatus(hash: saved.hash)
             if state != .unknown {
@@ -266,6 +266,24 @@ struct OathSwapReceipt: View {
             try await db.settleNativeSwap(id: saved.id, outcome: "failed")
         } else if saved.stage != "swap" {
             if saved.chainState == "confirmed" { try await db.settleNativeSwap(id: saved.id, outcome: "complete") }
+        } else if saved.tool == OathThorchainSwap.tool {
+            // A THORChain deposit and its outbound are separate transactions even on one chain.
+            if saved.chainState == "confirmed" {
+                guard let snapshot = session.portfolio, snapshot.wallet.id == saved.walletID else { return .init(waitingForIndex: true) }
+                let result = try await OathThorchainSwap.payout(saved, database: db, accounts: snapshot.accounts,
+                    client: ThorchainClient()) { credit, network in
+                    try await confirmedCredit(credit, network: network, database: db,
+                                              sourceAccountID: saved.accountID, completedDelivery: true)
+                }
+                try Task.checkCancellation()
+                guard session.isUnlocked, session.displayedProfile?.id.uuidString == saved.walletID else { throw CancellationError() }
+                if let payout = result.payout {
+                    try await db.settleNativeSwap(id: saved.id, outcome: result.refund ? "refunded" : "complete", payout: payout)
+                } else {
+                    waitingForIndex = true
+                    refundPending = result.refund
+                }
+            }
         } else if let payout = try await db.indexedSwapPayout(for: saved) {
             try await db.settleNativeSwap(id: saved.id, outcome: "complete", payout: payout)
         } else if saved.tool.hasPrefix("uniswap-") {
@@ -388,6 +406,20 @@ struct OathSwapReceipt: View {
     private static func confirmedNonEVMCredit(_ payout: BridgePayout, network: OathSwapNetwork, completedDelivery: Bool) async throws -> String? {
         let configuration = OathTokenRPCConfiguration.bundled()
         switch network.chain {
+        case .xrpl:
+            guard payout.asset.reference == "native", payout.asset.decimals == 6 else { return nil }
+            return try await OathDiagnostics.$operationID.withValue(UUID()) {
+                let client = try configuration.makeXrplSendClient()
+                return try await client.confirmedSwapCredit(hash: payout.hash, recipient: payout.recipient,
+                                                            amount: payout.amount) ? payout.amount : nil
+            }
+        case .bitcoincash, .litecoin, .dogecoin:
+            guard payout.asset.reference == "native", payout.asset.decimals == 8,
+                  let chain = UTXONetwork(rawValue: network.chain.id) else { return nil }
+            return try await OathDiagnostics.$operationID.withValue(UUID()) {
+                try await BitcoinSendStatus.confirmedSwapCredit(network: chain, hash: payout.hash,
+                    recipient: payout.recipient, amount: payout.amount) ? payout.amount : nil
+            }
         case .tron:
             return try await configuration.makeTronSendClient().confirmedSwapCredit(hash: payout.hash,
                 recipient: payout.recipient, reference: payout.asset.reference, amount: payout.amount, decimals: payout.asset.decimals, completedDelivery: completedDelivery)

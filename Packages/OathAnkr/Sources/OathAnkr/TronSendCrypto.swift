@@ -77,7 +77,8 @@ public enum TronSendCrypto {
         let contract=number(1,type)+field(2,any)+number(5,plan.multisig == nil ? 0 : 2)
         let id=try TronIdentity.hex(plan.blockID)
         guard id.count==32 else { throw TronSendError.malformed }
-        return field(1,Data(id[6..<8]))+field(4,Data(id[8..<16]))+number(8,plan.expiration)+field(11,contract)+number(14,plan.timestamp)+number(18,plan.feeLimit)
+        let header = field(1,Data(id[6..<8]))+field(4,Data(id[8..<16]))+number(8,plan.expiration)
+        return header+field(10,Data((plan.swapMemo ?? "").utf8))+field(11,contract)+number(14,plan.timestamp)+number(18,plan.feeLimit)
     }
     static func transferData(recipient:String,amount:String) throws -> Data {
         try TronIdentity.hex("a9059cbb")+Data(repeating:0,count:12)+TronIdentity.bytes(recipient).dropFirst()+uint256(amount)

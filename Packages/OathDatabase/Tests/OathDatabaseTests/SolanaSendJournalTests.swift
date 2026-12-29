@@ -17,6 +17,38 @@ import GRDB
     func draft(_ id:String,wallet:Int=1,plan:SolanaSendPlan,db:OathDatabase) async throws {
         try await db.saveDraft(.init(id:id,walletID:"w\(wallet)",accountID:"a\(wallet)",networkID:"solana",assetID:"solana:native",idempotencyKey:id,recipient:plan.recipient,amountAtomic:String(plan.amount),state:"draft",createdAt:Date.now.timeIntervalSince1970,updatedAt:Date.now.timeIntervalSince1970))
     }
+    func testNativeSwapRestoresSenderAndActivityWhenUpgradingExistingJournal() async throws {
+        let (db, folder, plan) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let id = "swap:" + String(repeating: "a", count: 64)
+        try await db.trackNativeSwap(id: id, walletID: "w1", accountID: "a1", network: "solana",
+            source: 1151111081099710, destination: 1, tool: "oath-thorchain", stage: "swap",
+            pay: "SOL", receive: "ETH", payReference: "native", receiveReference: "native")
+        try await draft(id, plan: plan, db: db)
+        try await db.queueSolanaSend(sendID: id, plan: plan)
+        let signed = try SolanaSendCrypto.sign(plan, privateKey: key)
+        try await db.journalSolanaSignature(sendID: id, signed: signed)
+        // Reproduce the former WalletConnect-only projection over a populated native journal.
+        try await db.pool.write { sql in
+            try sql.execute(sql: """
+                DROP VIEW signedNativeSwapOrders;
+                CREATE VIEW signedNativeSwapOrders AS
+                  SELECT o.*, sol.owner AS solanaOwner, NULL AS localActivityID
+                  FROM nativeSwapOrders o LEFT JOIN walletConnectSolanaSubmissions sol ON sol.id=o.id;
+                DELETE FROM grdb_migrations WHERE identifier='v126_native_swap_signers';
+                """)
+        }
+        let upgraded = try await OathDatabase.open(at: folder.appendingPathComponent("db.sqlite"))
+        let owner = try await upgraded.pool.read { sql in
+            try String.fetchOne(sql, sql: """
+                SELECT o.solanaOwner FROM signedNativeSwapOrders o
+                JOIN solanaActivity a ON a.activityID=o.localActivityID AND a.owner=o.solanaOwner
+                WHERE o.id=? AND o.hash=?
+                """, arguments: [id, signed.hash])
+        }
+        XCTAssertEqual(owner, plan.sender)
+    }
+
     func testSignatureDurabilityExclusiveSenderAndAcceptedNotFinal() async throws {
         let (db,folder,p)=try await fixture();defer { try? FileManager.default.removeItem(at:folder) }
         try await draft("one",plan:p,db:db);try await db.queueSolanaSend(sendID:"one",plan:p)

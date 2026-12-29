@@ -25,6 +25,7 @@ enum DogecoinAddress {
 
 extension UTXONetwork {
     // Dogecoin Core recommends 0.01 DOGE/kB, above its relay-only floor.
+    public func acceptsFeeRate(_ ratePerKVByte: Int64) -> Bool { sendFeeRates.contains(ratePerKVByte) }
     var sendFeeRates: ClosedRange<Int64> { self == .dogecoin ? 1_000_000...100_000_000 : 1_000...1_000_000 }
     var maximumSendFee: Int64 { self == .dogecoin ? 10_000_000_000 : 10_000_000 }
 }

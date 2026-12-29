@@ -1,6 +1,6 @@
 # Oath Wallet public source
 
-Version 5.1.6, build 116 (GitHub source release; consult its delivery receipt for Apple status).
+Version 5.1.7, build 117 (GitHub source release; consult its delivery receipt for Apple status).
 Use `OathAtmosphere.xcodeproj`, scheme
 `OathAtmosphere`, sources `OathApp/` and `OathAtmosphere/`.
 Do not change stored Keychain, container, backup, or migration identities.

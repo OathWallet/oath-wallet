@@ -17,8 +17,9 @@ extension OathLiFiCatalog {
         })
         return OathLiFiCatalog(session: session, origin: origin, evm: evm, directory: storesCatalog ? cache : nil,
            starterURL: storesCatalog ? Bundle.main.url(forResource: "LiFiSwapDefaults", withExtension: "json") : nil,
-           additionalNetworks: OathUniswapDeployments.networks(evm: evm),
-           additionalTokens: { OathUniswapDeployments.tokens(chain: $0) },
+           additionalNetworks: OathUniswapDeployments.networks(evm: evm) + OathThorchainSwap.catalogNetworks,
+           additionalTokens: { OathUniswapDeployments.tokens(chain: $0) + OathThorchainSwap.tokens(chain: $0) },
+           thorchainClient: OathSwapService.localBackend == nil ? .init() : nil,
            uniswapQuote: { intent, pinned in try await OathUniswapClient.shared.quote(intent, pinned: pinned) },
            canonical: { address, chain in
             // Unsupported token forms are expected when matching an external catalog to the wallet.

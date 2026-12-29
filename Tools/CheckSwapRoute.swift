@@ -159,6 +159,12 @@ import OathAnkr
     }
 
     static func main() async throws {
+        #if THORCHAIN_SIGNING_TESTS
+        if CommandLine.arguments.dropFirst().first == "--thorchain-signing" {
+            try await CheckThorchainSigning.run()
+            return
+        }
+        #endif
         if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--write-wallet-networks" {
             try await CheckSwapChainMatrix.writeWalletNetworks(to: URL(fileURLWithPath: CommandLine.arguments[2]))
             return
@@ -167,6 +173,11 @@ import OathAnkr
             try await CheckSwapChainMatrix.live(output: CommandLine.arguments[2], measureLatency: CommandLine.arguments[1] == "--review-latency")
             return
         }
+        if CommandLine.arguments.dropFirst().first == "--thorchain-live" {
+            try await CheckThorchainLive.run(filter: Set(CommandLine.arguments.dropFirst(2)))
+            return
+        }
+        try await CheckThorchainSwap.run()
         if let directory = ProcessInfo.processInfo.environment["OATH_UNISWAP_FIXTURES"] {
             try await CheckUniswap.run(directory: URL(fileURLWithPath: directory))
         }

@@ -34,6 +34,7 @@ public enum ThorchainIdentity {
         let value = asset.lowercased()
         if ["rune","thor.rune"].contains(value) { return "native" }
         if ["tcy","thor.tcy"].contains(value) { return "tcy" }
+        if value == "thor.ruji" { return "x/ruji" }
         // Trade assets (~) are module positions, and external L1 assets (.)
         // are not bank tokens. Never conflate them with secured assets (-).
         if value.contains("~") { return nil }

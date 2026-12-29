@@ -79,15 +79,16 @@ actor OathSolanaSendService {
         }
     }
 
-    func submit(_ quote: OathSolanaQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, permissionSendID: String? = nil, permissionAuthorization: UUID? = nil) async throws -> OathBitcoinSubmission {
+    func submit(_ quote: OathSolanaQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, permissionSendID: String? = nil, permissionAuthorization: UUID? = nil, swap: OathDepositSubmission? = nil) async throws -> OathBitcoinSubmission {
         try await OathDiagnostics.$chain.withValue("solana") {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
-                try await submitWithDiagnostics(quote,vault:vault,digits:digits,reason:reason,permissionSendID:permissionSendID,permissionAuthorization:permissionAuthorization)
+                try await submitWithDiagnostics(quote,vault:vault,digits:digits,reason:reason,permissionSendID:permissionSendID,permissionAuthorization:permissionAuthorization, swap: swap)
             }
         }
     }
-    private func submitWithDiagnostics(_ quote: OathSolanaQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, permissionSendID: String?, permissionAuthorization: UUID?) async throws -> OathBitcoinSubmission {
-        let id = permissionSendID ?? UUID().uuidString
+    private func submitWithDiagnostics(_ quote: OathSolanaQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, permissionSendID: String?, permissionAuthorization: UUID?, swap: OathDepositSubmission?) async throws -> OathBitcoinSubmission {
+        if swap != nil { guard quote.plan.multisig == nil else { throw SolanaSendError.wrongOwner } }
+        let id = swap?.id ?? permissionSendID ?? UUID().uuidString
         guard permissionSendID == nil || (permissionAuthorization != nil && quote.plan.removal != nil && UUID(uuidString:id) != nil) else { throw PermissionError.changed }
         guard flights.insert(id).inserted else { throw PermissionError.changed }; defer { flights.remove(id) }
         let db = try await vault.database()
@@ -106,6 +107,7 @@ actor OathSolanaSendService {
                 }, validate: { try await self.connection().preflight(quote.plan) })
             }
             stage = "authenticate"
+            try await swap?.authorize()
             let signed = try await vault.signSolanaSend(sendID:id,quote:quote,digits:digits,reason:reason,permissionAuthorization:permissionAuthorization, prepare: prepare)
             try Task.checkCancellation()
             if quote.plan.removal != nil {
@@ -114,7 +116,9 @@ actor OathSolanaSendService {
                 try Task.checkCancellation()
             }
             stage = "persist"
+            try await swap?.authorize()
             try await db.journalSolanaSignature(sendID:id,signed:signed)
+            await swap?.didJournal()
             _ = try await db.transitionSend(id,from:"signed",to:"broadcast")
             stage = "broadcast"
             let receipt = try await connection().submit(signed,plan:quote.plan,reconcileFirst:false)

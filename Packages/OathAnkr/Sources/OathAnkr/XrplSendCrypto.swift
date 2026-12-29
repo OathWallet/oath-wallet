@@ -62,6 +62,11 @@ public enum XrplSendCrypto {
         if let signature { out += Data([0x74,UInt8(signature.count)])+signature }
         out += Data([0x81,20])+(try XrplIdentity.accountBytes(plan.sender))
         out += Data([0x83,20])+(try XrplIdentity.accountBytes(plan.recipient))
+        if let memo = plan.swapMemo {
+            // Memos array, Memo object, MemoData VL, object and array terminators.
+            guard (1...128).contains(memo.utf8.count) else { throw XrplSendError.changed }
+            out += Data([0xf9, 0xea, 0x7d, UInt8(memo.utf8.count)]) + Data(memo.utf8) + Data([0xe1, 0xf1])
+        }
         return out
     }
     static func amount(reference: String, atomic: String) throws -> Data {

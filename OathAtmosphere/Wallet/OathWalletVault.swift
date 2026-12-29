@@ -495,10 +495,15 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
               quote.plan.network == .mainnet else { throw OathWalletError.locked }
         let token = signingAuthorization(walletID: quote.walletID)
         // Start independent preparation without putting it ahead of Face ID.
-        // Authentication stays inside this invocation and cannot be reused.
+        // A swap consumes only its exact, authenticated task-scoped plan.
         async let prepared: Void? = prepare?()
         let opened: OathVaultContents
-        if envelope.passcodeEnabled {
+        if let approved = try swapSigningContents(walletID: quote.walletID, accountID: quote.accountID, sendID: sendID, matches: {
+            guard case .deposit(.utxo(let reviewed)) = $0 else { return false }
+            return reviewed == quote
+        }) {
+            opened = approved
+        } else if envelope.passcodeEnabled {
             if let digits { opened = try openWithPasscode(digits, now: .now).2 }
             else { opened = try await openWithBiometrics(reason: reason).2 }
         } else {
@@ -568,10 +573,15 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
               quote.plan.network == .mainnet else { throw OathWalletError.locked }
         let token = signingAuthorization(walletID: quote.walletID)
         // Start independent preparation without putting it ahead of Face ID.
-        // Authentication stays inside this invocation and cannot be reused.
+        // A swap consumes only its exact, authenticated task-scoped plan.
         async let prepared: Void? = prepare?()
         let opened: OathVaultContents
-        if envelope.passcodeEnabled {
+        if let approved = try swapSigningContents(walletID: quote.walletID, accountID: quote.accountID, sendID: sendID, matches: {
+            guard case .deposit(.xrpl(let reviewed)) = $0 else { return false }
+            return reviewed == quote
+        }) {
+            opened = approved
+        } else if envelope.passcodeEnabled {
             if let digits { opened = try openWithPasscode(digits,now:.now).2 }
             else { opened = try await openWithBiometrics(reason:reason).2 }
         } else {
@@ -692,10 +702,15 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
               quote.plan.network == .mainnet else { throw OathWalletError.locked }
         let token = signingAuthorization(walletID: quote.walletID)
         // Start independent preparation without putting it ahead of Face ID.
-        // Authentication stays inside this invocation and cannot be reused.
+        // A swap consumes only its exact, authenticated task-scoped plan.
         async let prepared: Void? = prepare?()
         let opened: OathVaultContents
-        if let permissionAuthorization {
+        if let approved = try swapSigningContents(walletID: quote.walletID, accountID: quote.accountID, sendID: sendID, matches: {
+            guard case .deposit(.tron(let reviewed)) = $0 else { return false }
+            return permissionAuthorization == nil && reviewed == quote
+        }) {
+            opened = approved
+        } else if let permissionAuthorization {
             let scope = try PermissionBatchScope.tron(sendID: sendID, walletID: quote.walletID,
                 accountID: quote.accountID, plan: quote.plan)
             try consumePermissionAuthorization(permissionAuthorization, scope: scope)
@@ -803,10 +818,15 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
               quote.plan.network == .mainnet else { throw OathWalletError.locked }
         let token = signingAuthorization(walletID: quote.walletID)
         // Start independent preparation without putting it ahead of Face ID.
-        // Authentication stays inside this invocation and cannot be reused.
+        // A swap consumes only its exact, authenticated task-scoped plan.
         async let prepared: Void? = prepare?()
         let opened: OathVaultContents
-        if envelope.passcodeEnabled {
+        if let approved = try swapSigningContents(walletID: quote.walletID, accountID: quote.accountID, sendID: sendID, matches: {
+            guard case .deposit(.thor(let reviewed)) = $0 else { return false }
+            return reviewed == quote
+        }) {
+            opened = approved
+        } else if envelope.passcodeEnabled {
             if let digits { opened = try openWithPasscode(digits,now:.now).2 }
             else { opened = try await openWithBiometrics(reason:reason).2 }
         } else {
@@ -1175,10 +1195,15 @@ actor OathWalletVault: OathRecoveryPhraseReading, OathPrivateKeyReading {
               quote.plan.network == .mainnet else { throw OathWalletError.locked }
         let token = signingAuthorization(walletID: quote.walletID)
         // Start independent preparation without putting it ahead of Face ID.
-        // Authentication stays inside this invocation and cannot be reused.
+        // A swap consumes only its exact, authenticated task-scoped plan.
         async let prepared: Void? = prepare?()
         let opened: OathVaultContents
-        if let permissionAuthorization {
+        if let approved = try swapSigningContents(walletID: quote.walletID, accountID: quote.accountID, sendID: sendID, matches: {
+            guard case .deposit(.solana(let reviewed)) = $0 else { return false }
+            return permissionAuthorization == nil && reviewed == quote
+        }) {
+            opened = approved
+        } else if let permissionAuthorization {
             let scope = try PermissionBatchScope.solana(sendID: sendID, walletID: quote.walletID,
                 accountID: quote.accountID, plan: quote.plan)
             try consumePermissionAuthorization(permissionAuthorization, scope: scope)

@@ -43,10 +43,36 @@ extension OathDatabase {
             for coin in plan.coins {
                 guard let account = try AccountRecord.fetchOne(db, key: coin.accountID), account.walletID == send.walletID, account.networkID == plan.chain.rawValue else { throw StoreError.conflictingIdentity }
             }
-            guard try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM bitcoinAddresses WHERE accountID=? AND script=? AND issued=1)", arguments: [send.accountID,plan.change.script]) == true else { throw StoreError.conflictingIdentity }
+            // An imported HD address can already have a spendable output without
+            // ever being issued by this install. Only allow that exact first input.
+            let refundToInput = sendID.hasPrefix("swap:") && plan.coins.first?.accountID == send.accountID &&
+                plan.change == plan.coins.first?.address && !plan.options.message.isEmpty && !plan.options.replaceable
+            guard try Bool.fetchOne(db, sql: """
+                SELECT EXISTS(SELECT 1 FROM bitcoinAddresses WHERE accountID=? AND script=? AND (issued=1 OR (used=1 AND ?)))
+                """, arguments: [send.accountID, plan.change.script, refundToInput]) == true else { throw StoreError.conflictingIdentity }
             try db.execute(sql: "INSERT INTO bitcoinSendPlans(sendID,plan) VALUES(?,?)", arguments: [sendID,try JSONEncoder().encode(plan)])
         }
     }
+    /// A vault refund may pay VIN0, a derived address different from the
+    /// account's default receive address. Verify the exact confirmed output.
+    public func confirmedBitcoinSwapCredit(accountID: String, network: UTXONetwork, hash: String,
+                                           recipient: String, amount: String) async throws -> Bool {
+        let script = try BitcoinSendPlan.recipientScript(recipient, chain: network)
+            .map { String(format: "%02x", $0) }.joined()
+        let raw = try await pool.read { db in
+            try Data.fetchOne(db, sql: """
+                SELECT t.raw FROM bitcoinTransactions t
+                JOIN bitcoinHistory h ON h.accountID=t.accountID AND h.txid=t.txid
+                JOIN walletAccounts a ON a.id=t.accountID
+                JOIN bitcoinAddresses d ON d.accountID=a.id
+                WHERE t.accountID=? AND a.networkID=? AND t.txid=? AND h.height>0 AND d.script=?
+                """, arguments: [accountID, network.rawValue, hash, script])
+        }
+        guard let raw else { return false }
+        let tx = try BitcoinTransactions.details(raw, network: network)
+        return tx.txid == hash && tx.outputs.contains { $0.script == script && String($0.value) == amount }
+    }
+
     public func bitcoinSendPlan(sendID: String) async throws -> BitcoinSendPlan? {
         try await pool.read { db in
             try Data.fetchOne(db, sql: "SELECT plan FROM bitcoinSendPlans WHERE sendID=?", arguments: [sendID])

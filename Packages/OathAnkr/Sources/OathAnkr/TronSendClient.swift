@@ -150,11 +150,11 @@ public actor TronSendClient {
         throw TronSendError.transport
     }
 
-    public func quote(sender:String,recipient:String,reference:String,decimals:Int,amount:String,maximum:Bool=false,removal:TronPermissionRemoval?=nil,multisig:TronMultisigPolicy?=nil,multisigSetup:TronMultisigPolicy?=nil) async throws -> TronSendPlan {
+    public func quote(sender:String,recipient:String,reference:String,decimals:Int,amount:String,maximum:Bool=false,removal:TronPermissionRemoval?=nil,multisig:TronMultisigPolicy?=nil,multisigSetup:TronMultisigPolicy?=nil,swapMemo:String?=nil) async throws -> TronSendPlan {
         try await OathDiagnostics.$chain.withValue("tron") {
             try await OathDiagnostics.$operationID.withValue(OathDiagnostics.operationID ?? UUID()) {
                 for (index,base) in endpoints.enumerated() {
-                    do { return try await prepare(base,sender:sender,recipient:recipient,reference:reference,decimals:decimals,amount:amount,maximum:maximum,removal:removal,multisig:multisig,multisigSetup:multisigSetup) }
+                    do { return try await prepare(base,sender:sender,recipient:recipient,reference:reference,decimals:decimals,amount:amount,maximum:maximum,removal:removal,multisig:multisig,multisigSetup:multisigSetup,swapMemo:swapMemo) }
                     catch {
                         if error is CancellationError || Task.isCancelled { throw CancellationError() }
                         OathDiagnostics.record(error,component:"tron_send",operation:"quote",context:["chain":"tron"])
@@ -164,7 +164,7 @@ public actor TronSendClient {
             }
         }
     }
-    private func prepare(_ base:URL,sender:String,recipient:String,reference:String,decimals:Int,amount:String,maximum:Bool,removal:TronPermissionRemoval?,multisig:TronMultisigPolicy?,multisigSetup:TronMultisigPolicy?) async throws -> TronSendPlan {
+    private func prepare(_ base:URL,sender:String,recipient:String,reference:String,decimals:Int,amount:String,maximum:Bool,removal:TronPermissionRemoval?,multisig:TronMultisigPolicy?,multisigSetup:TronMultisigPolicy?,swapMemo:String?) async throws -> TronSendPlan {
         guard TronIdentity.isAddress(sender),TronIdentity.isAddress(recipient),(sender != recipient || removal?.control != nil || multisigSetup != nil),
               reference=="native" || TronIdentity.isToken(reference),(0...255).contains(decimals),try TronIdentity.quantity(.string(amount))==amount,(amount != "0" || removal != nil || multisigSetup != nil) else { throw TronSendError.amount }
         try multisig?.validate(); try multisigSetup?.validate()
@@ -196,7 +196,7 @@ public actor TronSendClient {
         let native=try Self.n(owner["balance"],zero:true)
         guard native<=UInt64(Int64.max),let rows=p["chainParameter"].array else { throw TronSendError.malformed }
         var parameters:[String:UInt64]=[:]
-        let relevant:Set<String>=["getEnergyFee","getTransactionFee","getCreateNewAccountFeeInSystemContract","getCreateAccountFee","getCreateNewAccountBandwidthRate","getAllowSameTokenName","getMaxFeeLimit","getUpdateAccountPermissionFee","getMultiSignFee"]
+        let relevant:Set<String>=["getMemoFee","getEnergyFee","getTransactionFee","getCreateNewAccountFeeInSystemContract","getCreateAccountFee","getCreateNewAccountBandwidthRate","getAllowSameTokenName","getMaxFeeLimit","getUpdateAccountPermissionFee","getMultiSignFee"]
         // Unrelated governance values legitimately include signed sentinels.
         for row in rows {
             guard let key=row["key"].string else { throw TronSendError.malformed }
@@ -243,7 +243,9 @@ public actor TronSendClient {
         let now=Date.now
         var accountCreationFee:UInt64=0
         func plan(_ value:String,_ fee:UInt64,_ estimated:UInt64)->TronSendPlan {
-            .init(network:network,sender:sender,recipient:recipient,reference:reference,amount:value,requestedAmount:requestedAmount,assetBalance:assetBalance,decimals:decimals,nativeBalance:native,fee:fee,estimatedFee:estimated,feeLimit:feeLimit,energyPrice:energyPrice,bandwidthPrice:bandwidthPrice,blockID:blockID,blockNumber:blockNumber,timestamp:timestamp,expiration:timestamp+180_000,createdAt:now,removal:removal,recipientNeedsActivation:removal == nil ? destination.fields?.isEmpty : nil,accountCreationFee:accountCreationFee,multisig:multisig,multisigSetup:multisigSetup)
+            var transfer = TronSendPlan(network:network,sender:sender,recipient:recipient,reference:reference,amount:value,requestedAmount:requestedAmount,assetBalance:assetBalance,decimals:decimals,nativeBalance:native,fee:fee,estimatedFee:estimated,feeLimit:feeLimit,energyPrice:energyPrice,bandwidthPrice:bandwidthPrice,blockID:blockID,blockNumber:blockNumber,timestamp:timestamp,expiration:timestamp+180_000,createdAt:now,removal:removal,recipientNeedsActivation:removal == nil ? destination.fields?.isEmpty : nil,accountCreationFee:accountCreationFee,multisig:multisig,multisigSetup:multisigSetup)
+            transfer.swapMemo = swapMemo
+            return transfer
         }
         let net=try Self.n(r["NetLimit"],zero:true),used=try Self.n(r["NetUsed"],zero:true)
         let free=try Self.n(r["freeNetLimit"],zero:true),freeUsed=try Self.n(r["freeNetUsed"],zero:true)
@@ -265,13 +267,15 @@ public actor TronSendClient {
         guard signatureFee <= TronSendPlan.maximumFee else { throw TronSendError.feeTooHigh }
         guard controlFee<=TronSendPlan.maximumFee else {throw TronSendError.feeTooHigh}
         accountCreationFee=activation ? activationFee+(covered ? 0:bandwidthFee):0
-        let cap=energyBurn+(covered ? 0:bandwidthFee)+activationFee+controlFee+signatureFee
+        let memoFee = swapMemo == nil ? 0 : try param("getMemoFee")
+        guard memoFee <= TronSendPlan.maximumFee else { throw TronSendError.feeTooHigh }
+        let cap=energyBurn+(covered ? 0:bandwidthFee)+activationFee+controlFee+signatureFee+memoFee
         guard cap<=TronSendPlan.maximumFee else { throw TronSendError.feeTooHigh }
         guard native>=cap, reference != "native" || native>cap || removal != nil || multisigSetup != nil else {
             if activation { throw TronSendError.activationFunds(cap) }
             throw SendFeeFundingError.insufficientNativeBalance
         }
-        let estimated=min(cap,energyEstimate+(covered ? 0:bandwidthFee)+activationFee+controlFee+signatureFee)
+        let estimated=min(cap,energyEstimate+(covered ? 0:bandwidthFee)+activationFee+controlFee+signatureFee+memoFee)
         let sendAmount=reference=="native" && (maximum || UInt64(requestedAmount)!>native-cap) ? String(native-cap):requestedAmount
         let result=plan(sendAmount,cap,estimated);try result.validate();return result
     }

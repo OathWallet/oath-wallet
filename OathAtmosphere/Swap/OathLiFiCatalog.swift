@@ -99,6 +99,8 @@ actor OathLiFiCatalog {
     private let storage: OathSwapCatalogStorage
     private let starterURL: URL?
     private let now: @Sendable () -> Date
+    private let thorchainClient: ThorchainClient?
+    private let thorchainFlights = OathSwapReadFlights<OathSwapReview.ID, OathLiFiQuote>()
     private let uniswapQuote: (@Sendable (OathLiFiIntent, String?) async throws -> OathLiFiQuote)?
     private let additionalNetworks: [OathSwapNetwork]
     private let additionalTokens: @Sendable (UInt64) -> [OathLiFiToken]
@@ -139,6 +141,7 @@ actor OathLiFiCatalog {
          directory: URL? = nil, starterURL: URL? = nil, now: @escaping @Sendable () -> Date = { .now },
          additionalNetworks: [OathSwapNetwork] = [],
          additionalTokens: @escaping @Sendable (UInt64) -> [OathLiFiToken] = { _ in [] },
+         thorchainClient: ThorchainClient? = nil,
          uniswapQuote: (@Sendable (OathLiFiIntent, String?) async throws -> OathLiFiQuote)? = nil,
          canonical: @escaping @Sendable (String, OathImportChain) -> String?) {
         self.session = session
@@ -150,12 +153,13 @@ actor OathLiFiCatalog {
         self.now = now
         self.additionalNetworks = additionalNetworks
         self.additionalTokens = additionalTokens
+        self.thorchainClient = thorchainClient
         self.uniswapQuote = uniswapQuote
     }
 
     private func mergedNetworks(_ rows: [OathSwapNetwork]) -> [OathSwapNetwork] {
-        let known = Set(rows.map(\.id))
-        return (rows + additionalNetworks.filter { !known.contains($0.id) }).sorted { $0.chain.name < $1.chain.name }
+        var known = Set(rows.map(\.id))
+        return (rows + additionalNetworks.filter { known.insert($0.id).inserted }).sorted { $0.chain.name < $1.chain.name }
     }
 
     private func supported(_ chains: [OathLiFiChains.Chain]) -> [OathSwapNetwork] {
@@ -229,7 +233,7 @@ actor OathLiFiCatalog {
                 // The provider boundary reports the failed refresh. Independent
                 // Uniswap deployments and the last verified catalog remain usable.
                 let available = self.cachedNetworks()
-                guard !available.isEmpty, self.uniswapQuote != nil else { throw error }
+                guard !available.isEmpty, self.uniswapQuote != nil || self.thorchainClient != nil else { throw error }
                 return available
             }
         }
@@ -266,6 +270,7 @@ actor OathLiFiCatalog {
     }
 
     private func liFiSupports(_ source: OathSwapNetwork, _ destination: OathSwapNetwork) async throws -> Bool {
+        guard !OathThorchainSwap.local(source), !OathThorchainSwap.local(destination) else { return false }
         _ = cachedNetworks()
         func includesPair(_ ids: Set<UInt64>) -> Bool { ids.contains(source.id) && ids.contains(destination.id) }
         if includesPair(liFiNetworkIDs ?? []) { return true }
@@ -318,6 +323,7 @@ actor OathLiFiCatalog {
     }
 
     func tokens(on network: OathSwapNetwork) async throws -> [OathSwapAsset] {
+        if OathThorchainSwap.local(network) { return mergedTokens([], on: network) }
         _ = cachedTokens(on: network)
         if let cached = tokenCache[network.id], cached.isFresh(at: now(), for: 600) { return mergedTokens(cached.value, on: network) }
         if let flight = tokenFlights[network.id] { return try await flight.value }
@@ -381,6 +387,9 @@ actor OathLiFiCatalog {
     func walletTokenDetail(for asset: OathSwapAsset, checkListing: Bool = false) async -> OathSwapAsset? {
         guard !asset.isNative, asset.walletDiscovered == true else { return nil }
         let key = asset.walletKey
+        if OathThorchainSwap.local(asset.network) {
+            return cachedTokens(on: asset.network).first(where: { $0.walletKey == key })?.fromWallet()
+        }
         if checkListing, let listed = cachedTokens(on: asset.network).first(where: { $0.walletKey == key }) {
             return listed.fromWallet()
         }
@@ -560,7 +569,8 @@ actor OathLiFiCatalog {
         let supported = Set(networks.map(\.id))
         let uniswap = uniswapQuote != nil && OathSwapProviderChoice.supportsUniswap(
             source: review.source.network.id, destination: review.destination.network.id)
-        let comparesProviders = uniswap && review.accounts != nil
+        let thorchain = thorchainClient != nil && OathThorchainSwap.supports(review.source, review.destination)
+        let comparesProviders = (uniswap || thorchain) && review.accounts != nil
         if !comparesProviders, !(try await liFiSupports(review.source.network, review.destination.network)) {
             if uniswap { throw OathSwapRouteIssue.unsupportedRecipient }
             throw unsupportedProviders(review.source.network, review.destination.network)
@@ -587,6 +597,25 @@ actor OathLiFiCatalog {
             }
             let intent = OathLiFiIntent(source: review.source, destination: review.destination, sender: accounts.sender,
                                         recipient: accounts.recipient, amount: review.atomic, minimum: "0")
+            if !uniswap {
+                // Preserve LI.FI multi-step routes when comparing a direct bridge.
+                async let routes = OathSwapProviderChoice.capture {
+                    guard try await self.liFiSupports(review.source.network, review.destination.network) else {
+                        throw OathSwapFailure.noRoute
+                    }
+                    let result = try await self.fetchRoute(review, supported: supported)
+                    if let result { await publish(result) }
+                    return result
+                }
+                async let direct = OathSwapProviderChoice.capture {
+                    let result = try await self.thorchainQuote(intent, id: review.id).previewRoute()
+                    await publish(result)
+                    return result
+                }
+                let winner = try await OathSwapProviderChoice.route(routes, direct)
+                await self.rememberProviderPreview(winner, id: review.id)
+                return winner
+            }
             let winner = try await self.comparedQuote(intent, firstAvailable: false) { quote in
                 await publish(quote.previewRoute())
             }.previewRoute()
@@ -624,7 +653,7 @@ actor OathLiFiCatalog {
     }
 
     private func rememberProviderPreview(_ route: OathLiFiRoutes.Route?, id: OathSwapReview.ID) {
-        guard let route else { return }
+        guard let route, route.steps.first?.quotedTerms?.thorchain == nil else { return }
         if providerPreviewCache.count >= 32, let oldest = providerPreviewCache.min(by: { $0.value.date < $1.value.date })?.key {
             providerPreviewCache.removeValue(forKey: oldest)
         }
@@ -750,6 +779,10 @@ actor OathLiFiCatalog {
     /// LI.FI prices each dependent transaction again when its funds arrive.
     func routeStep(_ body: Data?, intent: OathLiFiIntent, tool: String, originalAmount: String,
                    reviewing: Bool = false) async throws -> OathLiFiQuote {
+        if tool == OathThorchainSwap.tool {
+            guard body == nil, let thorchainClient else { throw OathSwapFailure.unsupported }
+            return try await OathThorchainSwap.quote(reviewing ? intent.withMinimum("0") : intent, client: thorchainClient)
+        }
         if tool.hasPrefix("uniswap-") {
             guard let uniswapQuote else { throw OathSwapFailure.unsupported }
             // A signed route mandate can refresh only its original provider/version.
@@ -807,6 +840,13 @@ actor OathLiFiCatalog {
         try await comparedQuote(intent, firstAvailable: firstAvailable)
     }
 
+    private func thorchainQuote(_ intent: OathLiFiIntent, id: OathSwapReview.ID) async throws -> OathLiFiQuote {
+        guard let thorchainClient else { throw OathSwapFailure.noRoute }
+        return try await thorchainFlights.read(id) {
+            try await OathThorchainSwap.quote(intent, client: thorchainClient)
+        }
+    }
+
     private func comparedQuote(_ intent: OathLiFiIntent, firstAvailable: Bool,
                                onUpdate: (@Sendable (OathLiFiQuote) async -> Void)? = nil) async throws -> OathLiFiQuote {
         let review = OathSwapReview(source: intent.source, destination: intent.destination, atomic: intent.amount,
@@ -819,8 +859,10 @@ actor OathLiFiCatalog {
             // Bridge/non-EVM checks need the same sharing as same-chain provider
             // comparisons. Balance updates and Max must not rebuild identical
             // transactions while an existing preparation is still fresh.
-            guard let uniswapQuote = self.uniswapQuote,
-                  OathSwapProviderChoice.supportsUniswap(source: selection.source.network.id, destination: selection.destination.network.id) else {
+            let uniswapQuote = OathSwapProviderChoice.supportsUniswap(source: selection.source.network.id,
+                destination: selection.destination.network.id) ? self.uniswapQuote : nil
+            let thorchain = self.thorchainClient != nil && OathThorchainSwap.supports(selection.source, selection.destination)
+            guard uniswapQuote != nil || thorchain else {
                 guard try await self.liFiSupports(selection.source.network, selection.destination.network) else {
                     throw await self.unsupportedProviders(selection.source.network, selection.destination.network)
                 }
@@ -835,13 +877,18 @@ actor OathLiFiCatalog {
                         try await self.prepareQuote(selection, query: selection.query, pinnedTool: nil)
                     }
                 } }
-                group.addTask { await OathSwapProviderChoice.capture {
-                    try await uniswapQuote(selection, OathUniswapDeployments.apiChainIDs.contains(selection.source.network.id) ? "api" : nil)
-                } }
-                // Legacy discovery stays in the comparison, but never holds back
-                // the already validated v2/v3/v4 or LI.FI estimate.
-                if selection.source.network.id == 1 {
-                    group.addTask { await OathSwapProviderChoice.capture { try await uniswapQuote(selection, "v1") } }
+                if let uniswapQuote {
+                    group.addTask { await OathSwapProviderChoice.capture {
+                        try await uniswapQuote(selection, OathUniswapDeployments.apiChainIDs.contains(selection.source.network.id) ? "api" : nil)
+                    } }
+                    if selection.source.network.id == 1 {
+                        group.addTask { await OathSwapProviderChoice.capture { try await uniswapQuote(selection, "v1") } }
+                    }
+                }
+                if thorchain {
+                    group.addTask { await OathSwapProviderChoice.capture {
+                        try await self.thorchainQuote(selection, id: review.id)
+                    } }
                 }
                 var winner: OathLiFiQuote?, failure: (any Error)?
                 for try await result in group {
@@ -881,6 +928,11 @@ actor OathLiFiCatalog {
     }
 
     private func rememberExecutable(_ quote: OathLiFiQuote, id: OathSwapReview.ID) {
+        guard quote.thorchain == nil else {
+            // Never retain an inbound vault for a later request.
+            previewExecutables[id] = nil
+            return
+        }
         if previewExecutables.count >= 32, let oldest = previewExecutables.min(by: { $0.value.date < $1.value.date })?.key {
             previewExecutables.removeValue(forKey: oldest)
         }
@@ -976,8 +1028,9 @@ actor OathLiFiCatalog {
     /// The network may price a valid transaction above the wallet's signing limits.
     /// Keep earlier exclusions when trying another DEX inside the same bridge.
     func walletAlternatives(_ intent: OathLiFiIntent, rejected quote: OathLiFiQuote, pinnedTool: String?) async throws -> [OathLiFiQuote] {
-        if quote.uniswap != nil {
-            guard pinnedTool == nil else { return [] }
+        if quote.uniswap != nil || quote.thorchain != nil {
+            guard pinnedTool == nil, !OathThorchainSwap.local(intent.source.network),
+                  !OathThorchainSwap.local(intent.destination.network) else { return [] }
             return [try await prepareQuote(intent, query: intent.query, pinnedTool: nil)]
         }
         let sameChain = intent.source.network.id == intent.destination.network.id

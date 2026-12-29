@@ -14,7 +14,7 @@ public struct ThorchainSwapAsset: Sendable, Equatable {
         let parts = value.uppercased().split(separator: "-", omittingEmptySubsequences: false).map(String.init)
         guard (1...2).contains(parts.count) else { return nil }
         let suffix = parts.count == 2 ? parts[1] : ""
-        guard suffix.utf8.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) }) else { return nil }
+        guard suffix.utf8.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (parts[0] == "TRON.USDT" && (65...90).contains($0)) }) else { return nil }
         let matches = Set(poolAssets.map { $0.uppercased() }).compactMap(Self.init).filter {
             $0.reference != "native" && $0.id.components(separatedBy: "-").first == parts[0] &&
             $0.reference.uppercased().hasSuffix(suffix)
@@ -23,6 +23,16 @@ public struct ThorchainSwapAsset: Sendable, Equatable {
     }
     public init?(_ value: String) {
         let value = value.uppercased()
+        if value == "THOR.TCY" || value == "THOR.RUJI" {
+            id = value; networkID = "thorchain"; symbol = String(value.dropFirst(5))
+            reference = symbol == "TCY" ? "tcy" : "x/ruji"
+            return
+        }
+        if value == "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T" {
+            id = value; networkID = "tron"; symbol = "USDT"
+            reference = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+            return
+        }
         let native = ["THOR.RUNE": "thorchain", "BTC.BTC": "bitcoin", "ETH.ETH": "ethereum", "BSC.BNB": "bnb",
             "AVAX.AVAX": "avalanche", "BASE.ETH": "base", "POL.POL": "polygon", "LTC.LTC": "litecoin", "BCH.BCH": "bitcoincash",
             "DOGE.DOGE": "dogecoin", "TRON.TRX": "tron", "XRP.XRP": "xrpl", "SOL.SOL": "solana"]

@@ -1,0 +1,7 @@
+THORChain routes are now available directly in Swap, with supported native pairs that can include Bitcoin Cash, Litecoin, Dogecoin, XRP and RUNE.
+
+Review native deposits with their receiving account, memo and network costs. Follow the source payment, verified destination payout or refund, and return to native swap Activity and History after restarting the app.
+
+Add Wallet now sits alongside Preferences and Help in the sidebar’s bottom toolbar.
+
+Available routes depend on the asset pair, account, active pools and network conditions.

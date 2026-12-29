@@ -23,7 +23,8 @@ public struct ThorchainClient: Sendable {
         self.catalogRequests = catalogRequests
         self.archiveRequests = archiveRequests
     }
-    func read(_ base:URL, path:String, query:[URLQueryItem] = [], height:Int64?=nil) async throws -> SolanaJSON {
+    func read(_ base:URL, path:String, query:[URLQueryItem] = [], height:Int64?=nil,
+              emptyOnHTTP: Int? = nil) async throws -> SolanaJSON {
         try await OathDiagnostics.$chain.withValue("thorchain") {
             try await OathDiagnostics.$operationID.withValue(OathDiagnostics.operationID ?? UUID()) {
                 do {
@@ -31,6 +32,15 @@ public struct ThorchainClient: Sendable {
                 } catch {
                     if OathDiagnostics.isExpectedCancellation(error) || Task.isCancelled { throw CancellationError() }
                     if let deferral = error as? DiagnosticDeferral { throw deferral }
+                    // A pending receipt is expected. Preserve quote rejection diagnostics
+                    // before converting a declined simulation to an unavailable route.
+                    if let emptyOnHTTP, case ThorchainError.http(let code) = error, code == emptyOnHTTP {
+                        if code != 404 {
+                            OathDiagnostics.record(error, component: "ThorchainClient", operation: "native_swap_quote",
+                                                   context: ["http_status": String(code)])
+                        }
+                        return .null
+                    }
                     OathDiagnostics.record(error,component:"ThorchainClient",operation:"read")
                     throw (error as? ThorchainError) ?? .transport
                 }

@@ -12,6 +12,18 @@ final class SolanaSendTests:XCTestCase {
               requestedAmount:1234567,amount:1234567,assetBalance:100000000,nativeBalance:100000000,blockhash:v.hash,lastValidBlockHeight:500,slot:300,transactionFee:5247,
               rent:v.kind=="native" ? 0:2039280,computeUnits:200000,microLamports:1234,sources:v.kind=="native" ? []:[.init(address:v.source,amount:1234567)],tokenFees:v.kind=="transferFee" ? [12346]:[])
     }
+    func testNativeSwapMemoIsSigned() throws {
+        let native = try XCTUnwrap(fixtures().vectors.first { $0.kind == "native" })
+        let memo = "=:r:thor1example:995000"
+        let deposit = SolanaSendPlan(network: .devnet, sender: native.sender, recipient: native.recipient,
+            reference: "native", program: "", decimals: 9, requestedAmount: 1234567, amount: 1234567,
+            assetBalance: 100000000, nativeBalance: 100000000, blockhash: native.hash, lastValidBlockHeight: 500,
+            slot: 300, transactionFee: 5247, rent: 0, computeUnits: 200000, microLamports: 1234, memo: memo)
+        let signed = try SolanaSendCrypto.sign(deposit, privateKey: Data(repeating: 1, count: 32))
+        XCTAssertNotNil(signed.bytes.range(of: Data(memo.utf8)))
+        XCTAssertThrowsError(try SolanaSendCrypto.verify(signed, plan: plan(native)))
+    }
+
     func testIndependentSDKMessagesAndSignaturesForBothTokenPrograms() throws {
         for v in try fixtures().vectors {
             let p=plan(v),signed=try SolanaSendCrypto.sign(p,privateKey:Data(repeating:1,count:32))

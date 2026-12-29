@@ -98,7 +98,10 @@ enum OathSwapFunding {
             return next
         }
         var last: Maximum?
-        if source.network.family == "SVM", source.isNative {
+        let directDeposit: Bool
+        if case .success(let first) = quoteResult { directDeposit = first.quote.thorchain != nil }
+        else { directDeposit = false }
+        if source.network.family == "SVM", source.isNative, !directDeposit {
             let client = try solanaClient()
             let candidate = try await OathSolanaSwap.maximum(order.withAmount(ceiling).intent, catalog: catalog, client: client) { intent in
                 let next = try await step(intent.amount)
@@ -160,6 +163,17 @@ enum OathSwapFunding {
             let native = try OathSwapBudget.scale(result.native, from: 18, to: network.nativeToken.decimals)
             let asset = nativeValue ? try OathSwapBudget.scale(result.asset, from: 18, to: decimals) : result.asset
             return .init(asset: asset, native: native, usesNativeBalance: source.isNative)
+        case "THOR":
+            let key = try await vault.thorchainPublicKey(walletID: order.sender.walletID, accountID: order.sender.id)
+            snapshot = try await OathThorchainSendService.shared.connection().prepareSender(sender: owner,
+                reference: reference, publicKey: key, decimals: decimals)
+        case "XRPL":
+            snapshot = try await OathXrplSendService.shared.connection().prepareSender(sender: owner,
+                reference: reference, decimals: decimals)
+        case "UTXO_LOCAL":
+            guard source.isNative, let chain = UTXONetwork(rawValue: network.chain.id) else { throw OathSwapFailure.unsupported }
+            snapshot = try await OathBitcoinSendService.service(for: chain).prepareSender(walletID: order.sender.walletID,
+                accountID: order.sender.id, sender: owner, vault: vault)
         case "UTXO":
             guard source.isNative else { throw OathSwapFailure.unsupported }
             let db = try await vault.database()

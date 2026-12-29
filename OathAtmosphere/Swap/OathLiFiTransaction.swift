@@ -34,6 +34,8 @@ enum OathSwapFailure: Error { case changed, noRoute, unsupported, expired, faile
 struct OathLiFiDuration: Decodable, Sendable {
     let seconds: TimeInterval?
 
+    init(seconds: TimeInterval) { self.seconds = seconds }
+
     init(from decoder: Decoder) throws {
         let value = try decoder.singleValueContainer()
         let duration = (try? value.decode(Double.self)) ?? (try? value.decode(String.self)).flatMap(Double.init)
@@ -106,8 +108,9 @@ struct OathLiFiQuote: Decodable, Sendable {
     let estimate: Estimate
     let transactionRequest: Transaction?
     let executionType: String?
-    // Assigned only by Oath's Uniswap adapter; a LI.FI JSON field cannot change validation policy.
+    // Assigned only by Oath's native adapters; a LI.FI JSON field cannot change validation policy.
     var uniswap: OathUniswapQuote? = nil
+    var thorchain: OathThorchainSwap? = nil
     var includedSteps: IncludedTools? = nil
     // Only filters from Oath's own request may be carried into a fee-saving retry.
     var routingExclusions: [URLQueryItem] = []
@@ -124,7 +127,8 @@ struct OathLiFiQuote: Decodable, Sendable {
                 value.utf8.allSatisfy { (48...57).contains($0) }
         }
         let source = intent.source.network, destination = intent.destination.network
-        guard sameToken(action.fromToken, intent.source), sameToken(action.toToken, intent.destination),
+        guard (tool == OathThorchainSwap.tool) == (thorchain != nil),
+              sameToken(action.fromToken, intent.source), sameToken(action.toToken, intent.destination),
               action.fromChainId == source.id, action.toChainId == destination.id,
               source.addressKey(action.fromAddress) == source.addressKey(intent.sender),
               destination.addressKey(action.toAddress) == destination.addressKey(intent.recipient),
@@ -143,6 +147,7 @@ struct OathLiFiQuote: Decodable, Sendable {
         let source = intent.source.network
         guard let tx = transactionRequest, !tx.data.isEmpty, tx.data.utf8.count <= 1_000_000
         else { throw OathSwapFailure.unsupported }
+        if let thorchain { try thorchain.validate(self, intent: intent); return }
         if source.family == "EVM" {
             if let uniswap { try uniswap.validate(self, intent: intent); return }
             guard tx.chainId == source.id, tx.from?.lowercased() == intent.sender.lowercased(),
@@ -232,7 +237,8 @@ struct OathLiFiTransferStatus: Decodable, Sendable {
 enum OathSwapSettlementIdentity {
     static func hash(_ raw: String, network: String, evm: Bool) -> String {
         if evm { return raw.lowercased() }
-        if ["tron", "stellar", "bitcoin"].contains(network) {
+        if ["thorchain", "xrpl"].contains(network) { return raw.uppercased() }
+        if ["tron", "stellar", "bitcoin", "litecoin", "dogecoin", "bitcoincash"].contains(network) {
             let value = raw.lowercased()
             return value.hasPrefix("0x") ? String(value.dropFirst(2)) : value
         }

@@ -7,7 +7,7 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 sources = [
-    "Swap/OathUniswapQuote", "Swap/OathUniswapCalldata", "Swap/OathSwapProviderChoice",
+    "Swap/OathUniswapQuote", "Swap/OathThorchainSwap", "Swap/OathUniswapCalldata", "Swap/OathSwapProviderChoice",
     'Import/OathImportCatalog', 'Localization/OathStringKey', 'Send/OathSendAmount',
     'Swap/OathLiFiCatalog', 'Swap/OathLiFiEVMTransaction', 'Swap/OathLiFiTransaction',
     'Swap/OathSolanaSwap', 'Swap/OathSwapCatalogStorage', 'Swap/OathSwapMaximum',

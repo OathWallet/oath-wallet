@@ -1,27 +1,26 @@
-# Oath Wallet 5.1.6
+# Oath Wallet 5.1.7
 
 A native multichain wallet for iPhone and iPad.
 
-**Version 5.1.6 · Build 116** — [source release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116) for iPhone and iPad, iOS/iPadOS 17 or later. [Get Oath on the App Store](https://apps.apple.com/app/id6780187283).
+**Version 5.1.7 · Build 117** — [source release](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.7-build117) for iPhone and iPad, iOS/iPadOS 17 or later. [Get Oath on the App Store](https://apps.apple.com/app/id6780187283).
 
 [Is Oath right for me?](https://oathwallet.org/about#wallet-fit) · [Dated wallet compatibility results](https://oathwallet.org/compatibility)
 
 [Published security review](https://github.com/OathWallet/oath-wallet-security-review) · [Current release metadata](https://oathwallet.org/release-status.json)
 
-[Release notes and verification](releases/5.1.6.md) · [Website](https://oathwallet.org) ·
+[Release notes and verification](releases/5.1.7.md) · [Website](https://oathwallet.org) ·
 [Security model](Documentation/SecurityModel.md) · [Reporting policy](SECURITY.md) · [Build configuration](Documentation/PublicBuild.md) ·
 [MIT license](LICENSE)
 
-## What's new in 5.1.6 (116)
+## What's new in 5.1.7 (117)
 
-- Recognize wallets and accounts by their leading funded assets, with a wider sidebar, Add Wallet at the top, and Preferences and Help in the bottom bar.
-- Review the pay amount, minimum receive, network fee and any required token approval together before authorization. Expand an approval to inspect its limit, network and spender.
-- Follow the submitted swap in the same sheet, with clearer swap, bridge and confirmation states, and an Activity badge for work still in progress.
-- Advance supported routes promptly after a verified approval or intermediate payout, while rechecking the saved route and signing terms.
-- Discover Bitcoin payments across a longer 100-unused-address window on each HD branch, and revisit older, shorter scans. Other supported UTXO networks keep their 20-address window.
-- Use the refreshed swap editor and wallet rows, with updated localized status labels and reduced-motion behavior.
+- Find direct THORChain quotes alongside the existing swap providers, including supported native-asset routes for Bitcoin Cash, Litecoin, Dogecoin, XRP and RUNE.
+- Prepare native deposits with the right memo, receiving account, fee reserve and current protocol-vault checks before signing.
+- Follow the source transaction, destination payment and any refund as separate steps, with receiving-chain verification before a payout is marked complete.
+- Keep signed native swaps in Activity and History across restarts and database upgrades.
+- Reach Add Wallet, Preferences and Help together in the sidebar’s bottom toolbar.
 
-Read the [release record](releases/5.1.6.md) for completed checks and their scope. Available routes depend on the network, asset pair, account, provider and liquidity; a quote is not a completed transfer.
+Read the [release record](releases/5.1.7.md) for completed checks and their scope. Available routes depend on the network, asset pair, account, provider and liquidity; a quote is not a completed transfer.
 
 ## Public source boundaries
 

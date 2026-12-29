@@ -28,6 +28,29 @@ extension Schema {
         }
     }
 
+    // Native deposits use the send journal. WalletConnect signers keep their
+    // separate owner, and only native sends have a local activity to reconcile.
+    static let signedNativeSwapOrdersSQL = """
+            CREATE VIEW signedNativeSwapOrders AS
+            SELECT o.*, COALESCE(t.hash, sol.signature, btc.hash, xlm.hash, sui.hash, tron.hash) AS hash,
+                   COALESCE(t.state, sol.state, btc.state, xlm.state, sui.state, tron.state) AS chainState,
+                   CASE WHEN s.networkID='solana' AND t.hash IS NOT NULL THEN s.senderAddress
+                        ELSE sol.owner END AS solanaOwner,
+                   CASE WHEN s.networkID='solana' THEN s.accountID||':'||s.senderAddress||':'||t.hash||':'||asset.reference
+                        WHEN s.networkID IN ('bitcoin','bitcoincash','dogecoin','litecoin') THEN s.accountID||':'||t.id
+                        ELSE s.accountID||':'||t.hash||':'||asset.reference END AS localActivityID
+            FROM nativeSwapOrders o
+            LEFT JOIN sends s ON s.id=o.id AND s.accountID=o.accountID AND s.walletID=o.walletID AND s.networkID=o.network
+            LEFT JOIN assets asset ON asset.id=s.assetID
+            LEFT JOIN transactions t ON t.id=s.transactionID AND t.networkID=o.network
+            LEFT JOIN walletConnectSolanaSubmissions sol ON sol.id=o.id AND sol.accountID=o.accountID AND sol.walletID=o.walletID
+            LEFT JOIN walletConnectBitcoinSubmissions btc ON btc.id=o.id AND btc.accountID=o.accountID AND btc.walletID=o.walletID
+            LEFT JOIN walletConnectStellarSubmissions xlm ON xlm.id=o.id AND xlm.accountID=o.accountID AND xlm.walletID=o.walletID
+            LEFT JOIN walletConnectSuiSubmissions sui ON sui.id=o.id AND sui.accountID=o.accountID AND sui.walletID=o.walletID
+            LEFT JOIN nativeSwapTronSubmissions tron ON tron.id=o.id
+            WHERE COALESCE(t.hash,sol.signature,btc.hash,xlm.hash,sui.hash,tron.hash) IS NOT NULL;
+            """
+
     static func installExecutedSwapHistory(_ db: Database) throws {
         // v112 pointed orders at the 4.1.2 compatibility mirror, which omits
         // newer chains. Deferred FK checks preserve signed Tron children while
@@ -49,21 +72,7 @@ extension Schema {
             CREATE INDEX nativeSwapOrders_wallet ON nativeSwapOrders(walletID,createdAt DESC);
             CREATE INDEX nativeSwapOrders_account ON nativeSwapOrders(accountID,walletID);
 
-            CREATE VIEW signedNativeSwapOrders AS
-            SELECT o.*, COALESCE(t.hash, sol.signature, btc.hash, xlm.hash, sui.hash, tron.hash) AS hash,
-                   COALESCE(t.state, sol.state, btc.state, xlm.state, sui.state, tron.state) AS chainState,
-                   sol.owner AS solanaOwner,
-                   s.accountID||':'||t.hash||':'||asset.reference AS localActivityID
-            FROM nativeSwapOrders o
-            LEFT JOIN sends s ON s.id=o.id AND s.accountID=o.accountID AND s.walletID=o.walletID AND s.networkID=o.network
-            LEFT JOIN assets asset ON asset.id=s.assetID
-            LEFT JOIN transactions t ON t.id=s.transactionID AND t.networkID=o.network
-            LEFT JOIN walletConnectSolanaSubmissions sol ON sol.id=o.id AND sol.accountID=o.accountID AND sol.walletID=o.walletID
-            LEFT JOIN walletConnectBitcoinSubmissions btc ON btc.id=o.id AND btc.accountID=o.accountID AND btc.walletID=o.walletID
-            LEFT JOIN walletConnectStellarSubmissions xlm ON xlm.id=o.id AND xlm.accountID=o.accountID AND xlm.walletID=o.walletID
-            LEFT JOIN walletConnectSuiSubmissions sui ON sui.id=o.id AND sui.accountID=o.accountID AND sui.walletID=o.walletID
-            LEFT JOIN nativeSwapTronSubmissions tron ON tron.id=o.id
-            WHERE COALESCE(t.hash,sol.signature,btc.hash,xlm.hash,sui.hash,tron.hash) IS NOT NULL;
+            \(signedNativeSwapOrdersSQL)
 
             CREATE VIEW walletSwapHistoryActivity AS
             WITH orders AS (

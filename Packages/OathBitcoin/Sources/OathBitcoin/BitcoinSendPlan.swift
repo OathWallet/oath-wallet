@@ -115,7 +115,7 @@ public struct BitcoinSendPlan: Codable, Equatable, Sendable {
     /// selection can preserve the requested amount. Never create a dust output.
     public static func make(coins: [BitcoinSendCoin], recipient: String, amount: Int64,
                             change: BitcoinDerivedAddress, ratePerKVByte: Int64,
-                            network: BitcoinSendNetwork = .mainnet, chain: UTXONetwork = .bitcoin, options: BitcoinSendOptions = .init(), now: Date = .now) throws -> Self {
+                            network: BitcoinSendNetwork = .mainnet, chain: UTXONetwork = .bitcoin, options: BitcoinSendOptions = .init(), now: Date = .now, returnToFirstInput: Bool = false) throws -> Self {
         try options.validate(chain: chain)
         let dataScripts = options.dataScript.map { [$0] } ?? []
         let maximumMoney = chain.maximumOutput
@@ -145,6 +145,9 @@ public struct BitcoinSendPlan: Codable, Equatable, Sendable {
         func candidate(_ selected: [BitcoinSendCoin], mayDeduct: Bool = false) throws -> Self? {
             guard !selected.isEmpty, selected.count <= 1000 else { return nil }
             guard let input = try? sum(selected.map(\.value), maximumMoney: chain.maximumOutput) else { return nil }
+            // THORChain identifies the refund owner by VIN0 and expects any change there.
+            let target = returnToFirstInput ? selected[0].address : change
+            guard let changeScript = Data(hex: target.script), standardScript(changeScript, chain: chain) else { return nil }
             let oneSize = vbytes(selected, scripts: [script] + dataScripts)
             let twoSize = vbytes(selected, scripts: [script, changeScript] + dataScripts)
             guard oneSize <= 100_000 else { exceededSize = true; return nil }
@@ -168,7 +171,7 @@ public struct BitcoinSendPlan: Codable, Equatable, Sendable {
             } else { return nil }
             guard fee <= chain.maximumSendFee else { throw BitcoinSendError.feeTooHigh }
             return Self(chainValue: chain, optionsValue: options, network: network, coins: selected, recipient: recipient, recipientScript: script,
-                        requestedAmount: amount, recipientAmount: output, change: change, changeAmount: changeValue,
+                        requestedAmount: amount, recipientAmount: output, change: target, changeAmount: changeValue,
                         fee: fee, ratePerKVByte: ratePerKVByte, maximumVBytes: size,
                         walletBalance: balance, createdAt: now)
         }

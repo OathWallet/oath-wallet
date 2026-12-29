@@ -134,20 +134,6 @@ struct OathWalletSidebar: View {
     }
 
     @ToolbarContentBuilder private var sidebarToolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button { model.navigate(.addWallet) } label: {
-                Text(strings.text(.addWallet)).fontWeight(.semibold)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(OathOnboardingColors.blue)
-            .disabled(actionsDisabled)
-            .accessibilityIdentifier("wallet.sidebar.addWallet")
-        }
-        if #available(iOS 26.0, *) {
-            ToolbarSpacer(.flexible, placement: .bottomBar)
-        } else {
-            ToolbarItem(placement: .bottomBar) { Spacer() }
-        }
         ToolbarItemGroup(placement: .bottomBar) {
             OathSidebarPreferences(model: model)
                 .disabled(actionsDisabled)
@@ -167,6 +153,20 @@ struct OathWalletSidebar: View {
             }
             .disabled(actionsDisabled)
             .accessibilityIdentifier("wallet.sidebar.support")
+        }
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.flexible, placement: .bottomBar)
+        } else {
+            ToolbarItem(placement: .bottomBar) { Spacer() }
+        }
+        ToolbarItem(placement: .bottomBar) {
+            Button { model.navigate(.addWallet) } label: {
+                Text(strings.text(.addWallet)).fontWeight(.semibold)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(OathOnboardingColors.blue)
+            .disabled(actionsDisabled)
+            .accessibilityIdentifier("wallet.sidebar.addWallet")
         }
     }
 

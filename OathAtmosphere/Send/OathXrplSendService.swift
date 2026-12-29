@@ -82,15 +82,15 @@ actor OathXrplSendService {
         guard let account = try await db.accounts(walletID:walletID).first(where:{$0.id == accountID && $0.networkID == "xrpl"}) else { throw XrplSendError.wrongOwner }
         return try await connection().quoteAccountClosure(sender:account.address,recipient:recipient,destinationTag:destinationTag)
     }
-    func submit(_ quote: OathXrplQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String) async throws -> OathBitcoinSubmission {
+    func submit(_ quote: OathXrplQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, swap: OathDepositSubmission? = nil) async throws -> OathBitcoinSubmission {
         try await OathDiagnostics.$chain.withValue("xrpl") {
             try await OathDiagnostics.$operationID.withValue(UUID()) {
-                try await submitWithDiagnostics(quote,vault:vault,digits:digits,reason:reason)
+                try await submitWithDiagnostics(quote,vault:vault,digits:digits,reason:reason, swap: swap)
             }
         }
     }
-    private func submitWithDiagnostics(_ quote: OathXrplQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String) async throws -> OathBitcoinSubmission {
-        let id = UUID().uuidString
+    private func submitWithDiagnostics(_ quote: OathXrplQuote, vault: OathWalletVault, digits: [UInt8]?, reason: String, swap: OathDepositSubmission?) async throws -> OathBitcoinSubmission {
+        let id = swap?.id ?? UUID().uuidString
         flights.insert(id); defer { flights.remove(id) }
         let db = try await vault.database()
         var stage = "reserve"
@@ -107,6 +107,7 @@ actor OathXrplSendService {
                 }, validate: {})
             }
             stage = "authenticate"
+            try await swap?.authorize()
             let signed = try await vault.signXrplSend(sendID:id,quote:quote,digits:digits,reason:reason, prepare: prepare)
             try Task.checkCancellation()
             if quote.plan.closesAccount {
@@ -116,7 +117,9 @@ actor OathXrplSendService {
                 try Task.checkCancellation()
             }
             stage = "persist"
+            try await swap?.authorize()
             try await db.journalXrplSignature(sendID:id,signed:signed)
+            await swap?.didJournal()
             _ = try await db.transitionSend(id,from:"signed",to:"broadcast")
             stage = "broadcast"
             let receipt = try await connection().submit(signed,plan:quote.plan,reconcileFirst:false)

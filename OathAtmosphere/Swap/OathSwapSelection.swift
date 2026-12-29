@@ -1,7 +1,7 @@
 import Foundation
 import OathDiagnostics
 
-/// Generated from LI.FI tool coverage and Oath's enabled Uniswap deployments.
+/// Combine generated LI.FI and Uniswap coverage with direct THORChain routes.
 /// Provider discovery belongs to the release tooling. Opening Home requires no quote or network read.
 struct OathSwapChainCapability: Codable, Sendable {
     let chain: OathImportChain
@@ -9,7 +9,7 @@ struct OathSwapChainCapability: Codable, Sendable {
     let bridgeTo: [OathImportChain]
 
     static let destinations: [OathImportChain: Set<OathImportChain>] = {
-        OathDiagnostics.attempt("read_swap_chain_capabilities") {
+        var coverage: [OathImportChain: Set<OathImportChain>] = OathDiagnostics.attempt("read_swap_chain_capabilities") {
             guard let url = Bundle.main.url(forResource: "SwapWalletNetworks", withExtension: "json") else {
                 throw CocoaError(.fileNoSuchFile)
             }
@@ -22,6 +22,16 @@ struct OathSwapChainCapability: Codable, Sendable {
             }
             return result
         } ?? [:]
+        let networks = OathThorchainSwap.catalogNetworks
+        let shared = Set(networks.map(\.chain))
+        for network in networks {
+            var peers = shared.subtracting([network.chain])
+            if OathThorchainSwap.tokens(chain: network.id).contains(where: { !network.isNative($0.address) }) {
+                peers.insert(network.chain)
+            }
+            coverage[network.chain, default: []].formUnion(peers)
+        }
+        return coverage
     }()
 }
 

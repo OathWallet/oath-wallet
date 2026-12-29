@@ -1,6 +1,6 @@
 # Public build configuration
 
-Version: 5.1.6 (116). Scheme: `OathAtmosphere`. Product: `Oath Wallet`.
+Version: 5.1.7 (117). Scheme: `OathAtmosphere`. Product: `Oath Wallet`.
 
 Run `sh Tools/PreparePublicBuild.sh` before the first build. It creates an empty
 `OathApp/Private/TokenRPC.plist` only when one does not exist. This directory is
@@ -60,5 +60,8 @@ enable the opt-in live-network tests or launch a simulator.
 
 Additional focused checks cover browser navigation (`Tools/CheckBrowser.py`),
 transaction review presentation (`Tools/CheckReviewLocalization.py`), and all
-enabled-chain refresh paths (`Tools/CheckBalanceRefresh.py`). A generic iOS
-build checks the native app integration without launching a device.
+enabled-chain refresh paths (`Tools/CheckBalanceRefresh.py`).
+`Tools/CheckNativeSwapAuthorization.py` checks native-swap quote binding,
+single-use authentication, expiry and replay rejection using the production
+quote declarations and matcher code with disposable host fixtures. A generic
+iOS build checks the native app integration without launching a device.

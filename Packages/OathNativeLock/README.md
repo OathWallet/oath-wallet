@@ -1,6 +1,6 @@
 # OathNativeLock
 
-Current release: [5.1.6 (116) verification record](../../releases/5.1.6.md). Each check below applies to the version listed with its results.
+Current release: [5.1.7 (117) verification record](../../releases/5.1.7.md). Each check below applies to the version listed with its results.
 
 
 Scene-local UIKit presentation for an app-owned passcode, using

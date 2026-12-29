@@ -64,8 +64,8 @@ enum CheckSwapChainMatrix {
     static func checkPrivateKeyNetworks() async throws {
         let evm = try registry()
         let catalog = OathLiFiCatalog(session: .shared, origin: OathSwapService.api, evm: evm,
-            starterURL: resource("LiFiSwapDefaults.json"), additionalNetworks: OathUniswapDeployments.networks(evm: evm),
-            additionalTokens: { OathUniswapDeployments.tokens(chain: $0) },
+            starterURL: resource("LiFiSwapDefaults.json"), additionalNetworks: OathUniswapDeployments.networks(evm: evm) + OathThorchainSwap.catalogNetworks,
+            additionalTokens: { OathUniswapDeployments.tokens(chain: $0) + OathThorchainSwap.tokens(chain: $0) },
             canonical: { value, chain in chain.isEVM ? value.lowercased() : value })
         let networks = await catalog.cachedNetworks()
         let options = await catalog.options(for: networks)
@@ -77,6 +77,10 @@ enum CheckSwapChainMatrix {
         let local = enabled.subtracting(excluded)
         precondition(Set(rows.filter { $0.liFiSwap || $0.uniswapSwap }.map(\.chain)) == local)
         precondition(Set(rows.filter(\.uniswapSwap).map(\.chain)) == Set(OathUniswapDeployments.networks(evm: evm).map(\.chain)))
+        let shared: Set<OathImportChain> = [.ethereum, .avalanche, .base, .bnb, .bitcoin, .litecoin, .dogecoin,
+                                            .bitcoincash, .solana, .tron, .xrpl, .thorchain]
+        let sameChain = local.union([.thorchain])
+        precondition(Set(networks.map(\.id)).count == networks.count)
         var sources = Set<OathImportChain>(), swaps = 0, bridges = 0
         func checkMax(_ source: OathSwapAsset, _ destination: OathSwapAsset) async throws {
             let accounts = OathSwapReview.Accounts(sender: owner(source.network.family), recipient: owner(destination.network.family))
@@ -116,7 +120,7 @@ enum CheckSwapChainMatrix {
         }
         for row in rows {
             let scope = OathSwapWalletScope.imported([row.chain])
-            precondition(scope.showsSwap == local.contains(row.chain))
+            precondition(scope.showsSwap == sameChain.contains(row.chain))
             var draft = OathSwapDraft()
             options.apply(to: &draft, saved: nil, walletNetworks: [row.chain.id], scope: scope)
             if scope.showsSwap {
@@ -127,7 +131,7 @@ enum CheckSwapChainMatrix {
             } else { precondition(draft.source == nil && draft.destination == nil) }
             for other in enabled where other != row.chain {
                 let pair = OathSwapWalletScope.imported([row.chain, other])
-                precondition(pair.permits(from: row.chain, to: other) == row.bridgeTo.contains(other))
+                precondition(pair.permits(from: row.chain, to: other) == (row.bridgeTo.contains(other) || (shared.contains(row.chain) && shared.contains(other))))
                 precondition(!scope.permits(from: row.chain, to: other))
                 if pair.permits(from: row.chain, to: other) {
                     guard let from = networks.first(where: { $0.chain == row.chain }),
@@ -136,14 +140,14 @@ enum CheckSwapChainMatrix {
                 }
             }
         }
-        precondition(sources == Set(rows.filter { $0.chain.isEnabled && ($0.liFiSwap || $0.uniswapSwap || !$0.bridgeTo.isEmpty) }.map(\.chain)))
+        precondition(sources == Set(rows.filter { $0.chain.isEnabled && ($0.liFiSwap || $0.uniswapSwap || !$0.bridgeTo.isEmpty) }.map(\.chain)).union(shared))
         print("Max budgets and confirmation gates passed on \(sources.count) sources, \(swaps) swap directions and \(bridges) bridge directions.")
         for choice in OathPrivateKeyChoice.all {
             let scope = OathSwapWalletScope.imported(Set(choice.networks))
-            precondition(scope.showsSwap == !local.isDisjoint(with: choice.networks))
+            precondition(scope.showsSwap == (!sameChain.isDisjoint(with: choice.networks) || shared.intersection(choice.networks).count > 1))
         }
         precondition(!OathSwapWalletScope.imported([]).showsSwap)
-        precondition(!OathSwapWalletScope.imported([.bitcoin, .litecoin]).showsSwap)
+        precondition(OathSwapWalletScope.imported([.bitcoin, .litecoin]).showsSwap)
         precondition(OathSwapWalletScope.imported([.bitcoin, .ethereum]).permits(from: .bitcoin, to: .ethereum))
         precondition(!OathSwapWalletScope.imported([.bitcoin, .taiko]).canPay(on: .bitcoin))
         precondition(OathSwapWalletScope.imported([.elysium, .arbitrum, .telos]).permits(from: .elysium, to: .telos))
@@ -357,8 +361,8 @@ enum CheckSwapChainMatrix {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 25; config.timeoutIntervalForResource = 30
         let catalog = OathLiFiCatalog(session: .init(configuration: config), origin: OathSwapService.api, evm: evm,
-            starterURL: resource("LiFiSwapDefaults.json"), additionalNetworks: OathUniswapDeployments.networks(evm: evm),
-            additionalTokens: { OathUniswapDeployments.tokens(chain: $0) },
+            starterURL: resource("LiFiSwapDefaults.json"), additionalNetworks: OathUniswapDeployments.networks(evm: evm) + OathThorchainSwap.catalogNetworks,
+            additionalTokens: { OathUniswapDeployments.tokens(chain: $0) + OathThorchainSwap.tokens(chain: $0) },
             uniswapQuote: { intent, pinned in try await uniswap.quote(intent, pinned: pinned) },
             canonical: { value, chain in chain.isEVM ? value.lowercased() : value })
         let networks = try await catalog.networks(refresh: true)

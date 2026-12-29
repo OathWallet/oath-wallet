@@ -184,7 +184,7 @@ public actor ThorchainSendClient {
                          assetBalance: t ?? n, nativeBalance: n, observedAt: observed)
     }
 
-    public func quote(sender:String,recipient:String,reference:String,publicKey:Data,decimals:Int,amount:String,memo:String="",maximum:Bool=false,multisig:ThorchainMultisigPolicy?=nil) async throws -> ThorchainSendPlan {
+    public func quote(sender:String,recipient:String,reference:String,publicKey:Data,decimals:Int,amount:String,memo:String="",maximum:Bool=false,multisig:ThorchainMultisigPolicy?=nil,swapDeposit:Bool=false) async throws -> ThorchainSendPlan {
         _ = try ThorchainSendCrypto.addressBytes(sender,network:network);_ = try ThorchainSendCrypto.addressBytes(recipient,network:network)
         _ = try ThorchainIdentity.reference(reference);_ = try ThorchainSendAmount.checked(amount)
         if let multisig {
@@ -200,19 +200,20 @@ public actor ThorchainSendClient {
         async let tokenWork:String? = reference=="native" ? nil:balance(owner:sender,reference:reference)
         async let feeWork=fee()
         async let unitsWork=self.decimals(reference)
-        async let recipientWork:Void=validateRecipient(recipient)
+        async let recipientWork: Void = swapDeposit ? () : validateRecipient(recipient)
         async let enabledWork:Void=enabled(height:height)
         let (account,native,token,fee,units,_,_,_)=try await (state,nativeWork,tokenWork,feeWork,unitsWork,recipientWork,enabledWork,limitWork)
         guard units==decimals else {throw ThorchainSendError.metadataChanged}
         guard !ThorchainSendAmount.less(native,String(fee)) else { throw SendFeeFundingError.insufficientNativeBalance }
         let asset=token ?? native,requested=maximum ? asset:amount
         let value=maximum && reference=="native" ? try ThorchainSendAmount.subtract(asset,String(fee)):requested
-        let plan=ThorchainSendPlan(network:network,sender:sender,recipient:recipient,reference:reference,memo:memo,publicKey:publicKey,decimals:decimals,requestedAmount:requested,amount:value,assetBalance:asset,nativeBalance:native,accountNumber:account.0,sequence:account.1,fee:fee,height:height,timeoutHeight:height+30,multisig:multisig)
+        var plan=ThorchainSendPlan(network:network,sender:sender,recipient:recipient,reference:reference,memo:memo,publicKey:publicKey,decimals:decimals,requestedAmount:requested,amount:value,assetBalance:asset,nativeBalance:native,accountNumber:account.0,sequence:account.1,fee:fee,height:height,timeoutHeight:height+30,multisig:multisig)
+        if swapDeposit { plan.isSwapDeposit = true }
         try plan.validate();return plan
     }
     public func preflight(_ plan:ThorchainSendPlan) async throws {
         try plan.validate();guard plan.network==network else {throw ThorchainSendError.wrongNetwork}
-        async let current=quote(sender:plan.sender,recipient:plan.recipient,reference:plan.reference,publicKey:plan.publicKey,decimals:plan.decimals,amount:plan.amount,memo:plan.memo,multisig:plan.multisig)
+        async let current=quote(sender:plan.sender,recipient:plan.recipient,reference:plan.reference,publicKey:plan.publicKey,decimals:plan.decimals,amount:plan.amount,memo:plan.memo,multisig:plan.multisig,swapDeposit:plan.isSwapDeposit == true)
         let value=try await current
         guard value.accountNumber==plan.accountNumber,value.sequence==plan.sequence,value.fee==plan.fee,value.height<plan.timeoutHeight else {throw ThorchainSendError.changed}
     }

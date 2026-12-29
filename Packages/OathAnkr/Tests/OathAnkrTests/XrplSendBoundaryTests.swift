@@ -72,6 +72,46 @@ actor XrplRPCFixture: AnkrTransport {
     }
 }
 final class XrplSendBoundaryTests:XCTestCase {
+    func testSwapCreditRequiresValidatedPaymentAndActualDeliveredDrops() async throws {
+        let payer = try XrplSendCrypto.address(privateKey: key)
+        let fixture = XrplRPCFixture(sender: payer, recipient: recipient)
+        let client = try XrplSendClient(network: .testnet, transport: fixture)
+        let hash = String(repeating: "B", count: 64)
+        func confirmed() async throws -> Bool {
+            try await client.confirmedSwapCredit(hash: hash, recipient: recipient, amount: "1234567")
+        }
+        let missing = try await confirmed()
+        XCTAssertFalse(missing)
+        for issue in ["pending", "future", "failed", "partial", "wrongRecipient", "nonPayment", "self", "issued", "valid"] {
+            await fixture.response(.object([
+                "status": .string("success"), "validated": .bool(issue != "pending"),
+                "ledger_index": .number(issue == "future" ? "101" : "99"), "hash": .string(hash),
+                "tx_json": .object([
+                    "Account": .string(issue == "self" ? recipient : payer),
+                    "Destination": .string(issue == "wrongRecipient" ? payer : recipient),
+                    "TransactionType": .string(issue == "nonPayment" ? "AccountDelete" : "Payment"),
+                    "DeliverMax": .string("1234567")
+                ]),
+                "meta": .object([
+                    "TransactionResult": .string(issue == "failed" ? "tecFAILED_PROCESSING" : "tesSUCCESS"),
+                    "delivered_amount": issue == "issued" ? .object(["value": .string("1234567")]) :
+                        .string(issue == "partial" ? "1234566" : "1234567")
+                ])
+            ]))
+            let result = try await confirmed()
+            XCTAssertEqual(result, issue == "valid", issue)
+        }
+        do {
+            _ = try await client.confirmedSwapCredit(hash: String(repeating: "C", count: 64), recipient: recipient, amount: "1234567")
+            XCTFail("Wrong transaction accepted")
+        } catch { XCTAssertEqual(error as? XrplSendError, .malformed) }
+        await fixture.configure(network: 0)
+        do {
+            _ = try await confirmed()
+            XCTFail("Wrong network accepted")
+        } catch { XCTAssertEqual(error as? XrplSendError, .wrongNetwork) }
+    }
+
     let key=Data(repeating:7,count:32), recipient="rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh"
     func testNewRecipientUsesLedgerMinimumAndAcceptsExactFunding() async throws {
         for (reserve,minimum) in [("1",UInt64(1_000_000)),("2",2_000_000)] {

@@ -110,7 +110,7 @@ enum OathSwapRouteChoice {
             OathDiagnostics.record(error, component: "swap", operation: "recover_wallet_preflight", context: context)
             var rejected = quote
             var original = error
-            if intent.source.network.family == "SVM", !tokenFeeShortage(error) {
+            if intent.source.network.family == "SVM", quote.thorchain == nil, !tokenFeeShortage(error) {
                 // A cached preview can contain a stale blockhash or an invalid
                 // program quote. Rebuild once, before signing, for the same tool.
                 let fresh = try await catalog.rebuildSolanaQuote(intent, rejected: quote, pinnedTool: pinnedTool)
