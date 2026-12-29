@@ -6,7 +6,7 @@ Current product guidance and dated editorial archives.
 
 Oath Wallet supports token swaps and bridging. Learn how to compare routes, review fees and minimum receive, and follow a swap through to its destination.
 
-English · Published 2026-12-21 · Updated 2026-12-27
+English · Published 2026-12-21 · Updated 2026-12-29
 
 ## [What Is a Bitcoin UTXO? How Change and Fees Work](https://articles.oathwallet.org/bitcoin-utxo-change-transaction-fees)
 
@@ -60,7 +60,7 @@ English · Published 2026-12-02 · Updated 2026-12-27
 
 Learn how THORChain swaps work and how to use Oath Wallet to review routes, fees, approvals, streaming swaps, refunds and destination payments.
 
-English · Published 2026-12-02 · Updated 2026-12-27
+English · Published 2026-12-02 · Updated 2026-12-29
 
 ## [What is a crypto wallet? Keys, custody, and recovery explained](https://articles.oathwallet.org/what-is-a-crypto-wallet)
 
@@ -94,9 +94,9 @@ English · Published 2026-11-09 · Updated 2026-12-27
 
 ## [Oath Wallet release history and current version](https://articles.oathwallet.org/oath-wallet-release-history)
 
-Oath Wallet 5.1.6, build 116: a refreshed wallet sidebar, clearer swap approvals and receipts, wider Bitcoin discovery, release notes and the official download link.
+Oath Wallet 5.1.7, build 117: direct THORChain swaps, native-asset routes, payout and refund tracking, persistent history, release notes and the official download link.
 
-English · Published 2026-11-06 · Updated 2026-12-27
+English · Published 2026-11-06 · Updated 2026-12-29
 
 ## [Move from Trust Wallet to Oath](https://articles.oathwallet.org/move-from-trust-wallet-to-oath)
 
@@ -126,7 +126,7 @@ English · Published 2026-11-01 · Updated 2026-12-27
 
 Use a release tag, source revision and test results to see how a wallet was built. Follow an example from Oath Wallet.
 
-English · Published 2026-10-19 · Updated 2026-12-27
+English · Published 2026-10-19 · Updated 2026-12-29
 
 ## [Your Crypto, Their Permission](https://oathwallet.org/articles/bitget-388-million-hack-self-custody)
 
@@ -138,13 +138,13 @@ English · Published 2026-09-28 · Updated 2026-12-27
 
 Compare bc1q, bc1p, 3 and 1 Bitcoin addresses. Learn which receiving format to choose in Oath and how account, change and address indexes affect recovery.
 
-English · Published 2026-09-11 · Updated 2026-12-27
+English · Published 2026-09-11 · Updated 2026-12-29
 
 ## [WalletConnect in Oath: Review the Request, Control the Permission](https://oathwallet.org/articles/walletconnect-in-oath)
 
 Oath now supports WalletConnect. Understand the difference between a session, a signature and an on-chain approval.
 
-English · Published 2026-09-04 · Updated 2026-12-27
+English · Published 2026-09-04 · Updated 2026-12-29
 
 ## [What happened to Coldcard](https://oathwallet.org/articles/coldcard-weak-seed-crisis-complexity-verifiable-wallet-security)
 
@@ -252,25 +252,25 @@ English · Published 2026-08-31 · Updated 2026-08-31
 
 Choose access controls deliberately and keep a separate recovery method.
 
-English · Published 2026-08-31 · Updated 2026-12-27
+English · Published 2026-08-31 · Updated 2026-12-29
 
 ## [Oath’s Current Security Model: Local Keys and Explicit Network Boundaries](https://oathwallet.org/articles/what-never-leaves-iphone-oath-self-custody-security-model)
 
 Understand the protected local vault, password-encrypted backups, and what public network requests reveal.
 
-English · Published 2026-08-31 · Updated 2026-12-27
+English · Published 2026-08-31 · Updated 2026-12-29
 
 ## [Receive Crypto Safely: Match the Network and Address](https://oathwallet.org/articles/receive-crypto-safely-network-address-qr-requested-amounts)
 
 Use the address displayed for your selected wallet and exact asset network.
 
-English · Published 2026-08-31 · Updated 2026-12-27
+English · Published 2026-08-31 · Updated 2026-12-29
 
 ## [Why Bitcoin Receiving Addresses Change](https://oathwallet.org/articles/why-bitcoin-wallets-generate-fresh-receiving-addresses)
 
 A fresh address can belong to the same supported HD wallet; verify the wallet and network.
 
-English · Published 2026-08-30 · Updated 2026-12-27
+English · Published 2026-08-30 · Updated 2026-12-29
 
 ## [One Wallet, Many Mainnets: How Oath Keeps Accounts and Networks Separate](https://oathwallet.org/articles/one-wallet-many-mainnets-accounts-networks-separate)
 
@@ -282,7 +282,7 @@ English · Published 2026-08-30 · Updated 2026-08-30
 
 Match the recovery format, network and required passphrase to the original wallet.
 
-English · Published 2026-08-30 · Updated 2026-12-27
+English · Published 2026-08-30 · Updated 2026-12-29
 
 ## [Where Crypto Network Fees Actually Go](https://oathwallet.org/articles/where-crypto-network-fees-actually-go)
 
@@ -292,12 +292,12 @@ English · Published 2026-08-30 · Updated 2026-08-30
 
 ## [Backup and Restore in Oath: Files, Passwords and Recovery Words](https://oathwallet.org/articles/backup-restore-oath-wallet)
 
-Choose a recovery method supported by 5.1.6 and verify it before replacing or erasing your phone.
+Choose a recovery method supported by 5.1.7 and verify it before replacing or erasing your phone.
 
-English · Published 2026-08-30 · Updated 2026-12-27
+English · Published 2026-08-30 · Updated 2026-12-29
 
 ## [BIP39 Passphrases and Electrum Seed Extensions in Oath](https://oathwallet.org/articles/add-bip39-passphrase-oath-wallet)
 
 A passphrase derives another wallet; it is not an app lock or backup-file password.
 
-English · Published 2026-08-30 · Updated 2026-12-27
+English · Published 2026-08-30 · Updated 2026-12-29

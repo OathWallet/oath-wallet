@@ -26,7 +26,7 @@ test('every current release identity agrees with the published version, build an
 
 test('published page copy contains no retired Oath release labels or mismatched build labels',async()=>{
   const root=new URL('../public/',import.meta.url),failures=[];
-  const retired=/(?<![\w.])v?(?:4\.0\.(?:0|3)|4\.1\.(?:2|3|14|15)|5\.0\.\d+|5\.1\.[012345])(?!\w|\.\d)/;
+  const retired=/(?<![\w.])v?(?:4\.0\.(?:0|3)|4\.1\.(?:2|3|14|15)|5\.0\.\d+|5\.1\.[0123456])(?!\w|\.\d)/;
   async function inspect(dir){
     for(const item of await readdir(dir,{withFileTypes:true})){
       const path=new URL(item.name+(item.isDirectory()?'/':''),dir);
@@ -38,7 +38,7 @@ test('published page copy contains no retired Oath release labels or mismatched 
       text=text.replace(/<[^>]+>/g,' ').replace(/\]\(https?:\/\/[^)]+\)/g,']').replace(/https?:\/\/[^\s<>]+/g,'');
       // A dated capture stays attributed to its original release.
       text=text.replace(/They were captured from the Oath 5\.1\.3 source with demo inputs\./g,'');
-      const match=retired.exec(text)??/\b5\.1\.6\s*\((?!116\))\d+\)|\bbuild\s+(?!116\b)\d+/i.exec(text);
+      const match=retired.exec(text)??/\b5\.1\.7\s*\((?!117\))\d+\)|\bbuild\s+(?!117\b)\d+/i.exec(text);
       if(match)failures.push(path.pathname.slice(root.pathname.length)+': '+text.slice(Math.max(0,match.index-40),match.index+80).replace(/\s+/g,' '));
     }
   }
@@ -47,7 +47,7 @@ test('published page copy contains no retired Oath release labels or mismatched 
 });
 
 test('active Help prose uses the current release label throughout',()=>{
-  assert.doesNotMatch(JSON.stringify(help),/(?<![\w.])5\.1\.[0-5](?![\w.])/);
+  assert.doesNotMatch(JSON.stringify(help),/(?<![\w.])5\.1\.[0-6](?![\w.])/);
 });
 
 test('current README release headings agree across the app, packages and website',async()=>{
@@ -63,6 +63,6 @@ test('current README release headings agree across the app, packages and website
     if(!heading)continue;
     assert.ok(heading.includes(release.version),path);
     assert.match(heading,new RegExp('(?:Build |build |\\()'+release.build+'(?:\\)|\\*|\\b)'),path);
-    assert.doesNotMatch(heading,/5\.1\.[0-5]\b|build11[0-5]\b/,path);
+    assert.doesNotMatch(heading,/5\.1\.[0-6]\b|build11[0-6]\b/,path);
   }
 });

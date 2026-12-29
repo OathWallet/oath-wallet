@@ -1,6 +1,6 @@
 Oath can derive the first ordinary EVM account from a compatible MetaMask Secret Recovery Phrase. You can also import an individual EVM private key for a software account. Both routes access an existing address; they do not send funds, change networks or remove MetaMask's access.
 
-This guide covers ordinary EVM accounts in Oath 5.1.6 (116). MetaMask can contain several kinds of accounts, so identify the account you actually need before importing anything.
+This guide covers ordinary EVM accounts in Oath 5.1.7 (117). MetaMask can contain several kinds of accounts, so identify the account you actually need before importing anything.
 
 ## Choose the right import route
 
@@ -49,7 +49,7 @@ There is no network fee to derive an address from recovery material. Later sends
 
 ## What we verified
 
-Checked December 27, 2026 against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c). Source review covers the [default EVM derivation](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Wallet/OathWalletEngine.swift) and [private-key import](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Wallet/OathPrivateKeyImport.swift). Offline public vectors check the first EVM address, distinguish the next account, and reproduce that account's address from its individual key.
+Checked December 29, 2026 against [Oath 5.1.7 (117) source](https://github.com/OathWallet/oath-wallet/tree/b0d3ce043b270fbaafa384850afc38caa73dfa83). Source review covers the [default EVM derivation](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/OathAtmosphere/Wallet/OathWalletEngine.swift) and [private-key import](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/OathAtmosphere/Wallet/OathPrivateKeyImport.swift). Offline public vectors check the first EVM address, distinguish the next account, and reproduce that account's address from its individual key.
 
 [Get Oath for iPhone](https://apps.apple.com/us/app/oath-bitcoin-crypto-wallet/id6780187283) · [Move from Trust Wallet](https://articles.oathwallet.org/move-from-trust-wallet-to-oath) · [Restore an Electrum Bitcoin wallet](https://articles.oathwallet.org/restore-electrum-bitcoin-wallet-on-iphone)
 
@@ -70,6 +70,6 @@ Historical Oath app screenshot with sample data. Check the exact network as well
 
 ## Compare the versioned evidence
 
-The [Wallet Compatibility Lab](https://oathwallet.org/compatibility) separates source review, reference-library checks and tests of Oath’s released Bitcoin core. [Read the December 27, 2026 results](https://oathwallet.org/compatibility/2026-12-27-build116) for the exact account types, source revision, passing checks and limitations. Installed third-party apps and funded migrations were not tested in that edition.
+The [Wallet Compatibility Lab](https://oathwallet.org/compatibility) separates source review, reference-library checks and tests of Oath’s released Bitcoin core. [Read the December 29, 2026 results](https://oathwallet.org/compatibility/2026-12-29-build117) for the exact account types, source revision, passing checks and limitations. Installed third-party apps and funded migrations were not tested in that edition.
 
-[Later MetaMask accounts and indexes in the dated lab results](https://oathwallet.org/compatibility/2026-12-27-build116#metamask-later).
+[Later MetaMask accounts and indexes in the dated lab results](https://oathwallet.org/compatibility/2026-12-29-build117#metamask-later).

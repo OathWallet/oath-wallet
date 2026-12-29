@@ -62,7 +62,7 @@ Avoid sending again to “unstick” the first withdrawal. A second successful s
 
 ## Review and next steps
 
-Source references updated **December 27, 2026**. The original external-documentation review was on **November 9, 2026**. The references cover Coinbase’s consumer-account documentation, Circle’s token identity and [Oath 5.1.6 (116) receiving code](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Home/OathReceiveSheet.swift). The screenshot uses mock data in the real app.
+Source references updated **December 29, 2026**. The original external-documentation review was on **November 9, 2026**. The references cover Coinbase’s consumer-account documentation, Circle’s token identity and [Oath 5.1.7 (117) receiving code](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/OathAtmosphere/Home/OathReceiveSheet.swift). The screenshot uses mock data in the real app.
 
 This is Oath’s independent guide, not a Coinbase endorsement. Use official support for exchange account restrictions. Never share a recovery phrase, private key, password or two-factor code with support or this website.
 

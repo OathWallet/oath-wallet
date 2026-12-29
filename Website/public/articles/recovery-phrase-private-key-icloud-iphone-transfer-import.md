@@ -1,6 +1,6 @@
 # Recovery Phrase, Private Key or Encrypted Backup: Choose the Right Import
 
-Oath Editorial · Originally published 2026-08-30 · Updated December 27, 2026
+Oath Editorial · Originally published 2026-08-30 · Updated December 29, 2026
 
 https://articles.oathwallet.org/recovery-phrase-private-key-icloud-iphone-transfer-import
 
@@ -8,7 +8,7 @@ Match the recovery format, network and required passphrase to the original walle
 
 ## Guide source version
 
-Checked against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c). Older screenshots are illustrative.
+Checked against [Oath 5.1.7 (117) source](https://github.com/OathWallet/oath-wallet/tree/b0d3ce043b270fbaafa384850afc38caa73dfa83). Older screenshots are illustrative.
 
 ## Recovery phrase
 
@@ -30,4 +30,4 @@ Restore an eligible .oathbackup file with the password that encrypted it. Keep i
 
 Compare a known receiving address on the original network. Allow balances and history to refresh. If it differs, stop and check the original format, account path and passphrase before deleting the source wallet or assuming funds are missing.
 
-Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116).
+Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.7-build117).

@@ -1,6 +1,6 @@
 # Bitcoin Address Types: SegWit, Taproot and Address Indexes
 
-Oath Editorial · Originally published September 11, 2026 · Updated December 27, 2026
+Oath Editorial · Originally published September 11, 2026 · Updated December 29, 2026
 
 https://articles.oathwallet.org/bitcoin-settings-oath-address-types-indexes-complete-guide
 
@@ -8,7 +8,7 @@ To receive BTC in Oath, open Receive and choose Bitcoin. A standard seed wallet 
 
 ## Guide source version
 
-Reviewed against Oath 5.1.6 (116) on December 27, 2026. The walkthrough uses historical screenshots. Check the available address types in your own wallet.
+Reviewed against Oath 5.1.7 (117) on December 29, 2026. The walkthrough uses historical screenshots. Check the available address types in your own wallet.
 
 ## Choose a Bitcoin receiving address
 
@@ -38,19 +38,19 @@ A single private key cannot recreate a sequence of HD addresses. An account-leve
 
 ## Recognize unsupported addresses
 
-Oath 5.1.6 does not receive or discover Bitcoin Silent Payments (sp1). A Taproot address beginning with bc1p is a different format. If a recovery format is unsupported, keep access to the original wallet.
+Oath 5.1.7 does not receive or discover Bitcoin Silent Payments (sp1). A Taproot address beginning with bc1p is a different format. If a recovery format is unsupported, keep access to the original wallet.
 
 
 ## Before sharing an address
 
 Choose Bitcoin mainnet on both sides, compare the complete destination and check the fee in the sending wallet. Use only an address displayed by your own wallet. Keep recovery words, private keys and backup passwords private, including when contacting support.
 
-Sources: [Receive screen](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Home/OathReceiveSheet.swift) · [Bitcoin address derivation](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/Packages/OathBitcoin/Sources/OathBitcoin/BitcoinKeys.swift) · [BIP44 account and address indexes](https://bips.dev/44/) · [BIP84 Native SegWit](https://bips.dev/84/) · [BIP86 Taproot](https://bips.dev/86/) · [Release record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116).
+Sources: [Receive screen](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/OathAtmosphere/Home/OathReceiveSheet.swift) · [Bitcoin address derivation](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/Packages/OathBitcoin/Sources/OathBitcoin/BitcoinKeys.swift) · [BIP44 account and address indexes](https://bips.dev/44/) · [BIP84 Native SegWit](https://bips.dev/84/) · [BIP86 Taproot](https://bips.dev/86/) · [Release record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.7-build117).
 
 <!-- oath-walkthrough:start -->
 ## Bitcoin: know the address and recovery scope — visual walkthrough transcript
 
-Guidance for Oath 5.1.6 (116). Included screenshots are historical examples. This is an illustrated guide, not a recording of a current App Store test.
+Guidance for Oath 5.1.7 (117). Included screenshots are historical examples. This is an illustrated guide, not a recording of a current App Store test.
 
 ### 1. Match the address family
 

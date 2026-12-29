@@ -71,7 +71,7 @@ If the correct output is confirmed but Oath is not showing it, refresh the selec
 
 ## Review and next steps
 
-Source references updated **December 27, 2026**. The original external-documentation review was on **November 9, 2026**. The references cover the linked Kraken documentation and [Oath 5.1.6 (116) receiving implementation](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Home/OathReceiveSheet.swift). The screenshot is an actual simulator capture with mock data.
+Source references updated **December 29, 2026**. The original external-documentation review was on **November 9, 2026**. The references cover the linked Kraken documentation and [Oath 5.1.7 (117) receiving implementation](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/OathAtmosphere/Home/OathReceiveSheet.swift). The screenshot is an actual simulator capture with mock data.
 
 Oath publishes this independent guide without implying a Kraken partnership. Share only the public transaction information needed for a support investigation; keep recovery credentials and exchange authentication codes private.
 

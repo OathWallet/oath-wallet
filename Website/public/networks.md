@@ -52,7 +52,7 @@ Gram is the native coin of the TON blockchain, formerly known as Toncoin.
 
 ## Source and availability
 
-This 45-network catalog was checked 2026-12-27 against [the public app source](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Import/OathImportCatalog.swift). Availability can differ between app releases.
+This 45-network catalog was checked 2026-12-29 against [the public app source](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/OathAtmosphere/Import/OathImportCatalog.swift). Availability can differ between app releases.
 
 ## Plan a transfer
 

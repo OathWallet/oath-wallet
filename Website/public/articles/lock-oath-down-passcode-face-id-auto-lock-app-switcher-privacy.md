@@ -1,6 +1,6 @@
 # Lock Oath Down: Passcode, Biometrics and Auto-Lock
 
-Oath Editorial · Originally published 2026-08-31 · Updated December 27, 2026
+Oath Editorial · Originally published 2026-08-31 · Updated December 29, 2026
 
 https://articles.oathwallet.org/lock-oath-down-passcode-face-id-auto-lock-app-switcher-privacy
 
@@ -8,11 +8,11 @@ Choose access controls deliberately and keep a separate recovery method.
 
 ## Guide source version
 
-Checked against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c). Older screenshots are illustrative.
+Checked against [Oath 5.1.7 (117) source](https://github.com/OathWallet/oath-wallet/tree/b0d3ce043b270fbaafa384850afc38caa73dfa83). Older screenshots are illustrative.
 
 ## App passcode
 
-The app passcode controls local access. In 5.1.6, enabled passcode protection derives a wrapping key using PBKDF2-HMAC-SHA256 with 600,000 rounds. It does not replace recovery words or decrypt an iCloud file protected with a different backup password.
+The app passcode controls local access. In 5.1.7, enabled passcode protection derives a wrapping key using PBKDF2-HMAC-SHA256 with 600,000 rounds. It does not replace recovery words or decrypt an iCloud file protected with a different backup password.
 
 ## Biometrics
 
@@ -26,4 +26,4 @@ Select the delay offered in Security settings: immediately, one minute, five min
 
 Use the app-switcher privacy setting where available, and protect the phone’s own passcode. Do not erase or reinstall as a way to fix a forgotten recovery credential: removal discards the installation key. Verify an independent supported backup first.
 
-Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116).
+Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.7-build117).

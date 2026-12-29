@@ -2,7 +2,7 @@
 
 Oath Wallet supports token swaps and bridging. Learn how to compare routes, review fees and minimum receive, and follow a swap through to its destination.
 
-Oath Wallet now supports swapping and bridging directly in the app. In version 5.1.6, build 116, the Swap tab lets you choose what to pay, what to receive and which networks to use, then review the transaction before authenticating.
+Oath Wallet now supports swapping and bridging directly in the app. In version 5.1.7, build 117, the Swap tab lets you choose what to pay, what to receive and which networks to use, then review the transaction before authenticating.
 
 A swap can be a straightforward exchange between two tokens on the same network. A cross-network route can involve an exchange, a bridge and a final exchange on the receiving network. Those extra steps affect the fees, the time involved and how you check that the transfer has finished.
 
@@ -24,7 +24,9 @@ Providers, liquidity, account type and network conditions all affect availabilit
 
 ## Compare the available quotes
 
-Oath compares available LI.FI and Uniswap quotes for supported same-network swaps. Supported cross-network routes use LI.FI, which can combine exchanges and bridges into a route.
+Oath compares available LI.FI and Uniswap quotes for supported same-network swaps. Supported cross-network routes can use LI.FI, which can combine exchanges and bridges, or direct THORChain quotes for compatible native assets. THORChain markets are checked independently of the other providers.
+
+In 5.1.7 (117), supported THORChain pairs can include Bitcoin Cash, Litecoin, Dogecoin, XRP and RUNE, alongside supported Bitcoin, EVM, Solana and Tron assets. The active pools and current quote determine which pair is available. Oath prepares the native deposit and follows the destination payment or refund as a separate step.
 
 The quote shows the proposed exchange for the amount you entered. Review the receive amount alongside the fees and route steps. Quotes can change as prices, liquidity and network costs change, so use the current review when deciding whether to continue.
 
@@ -77,4 +79,4 @@ Route and submission records are retained across reopening the app. History give
 5. Confirm and authenticate the terms you intend to authorize.
 6. Follow the route’s progress and open **History** to inspect its transactions and outcome.
 
-For the step-by-step instructions, see [Swap assets and follow a cross-network route](https://help.oathwallet.org/articles/swap-assets). The [5.1.6 release notes](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116) cover the rest of this update, and our guide to [where network fees go](https://articles.oathwallet.org/where-crypto-network-fees-actually-go) explains the costs behind an on-chain transaction.
+For the step-by-step instructions, see [Swap assets and follow a cross-network route](https://help.oathwallet.org/articles/swap-assets). The [5.1.7 release notes](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.7-build117) cover the rest of this update, and our guide to [where network fees go](https://articles.oathwallet.org/where-crypto-network-fees-actually-go) explains the costs behind an on-chain transaction.

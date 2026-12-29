@@ -40,6 +40,6 @@ The receiving address and transaction ID are enough to inspect the public paymen
 
 ## Sources and next steps
 
-Kraken documentation was reviewed on **December 2, 2026**. Oath source references were updated on **December 27, 2026** against [Oath 5.1.6 (116) receiving source](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Home/OathReceiveSheet.swift). The receipt is synthetic. Confirm availability in your own account before proceeding.
+Kraken documentation was reviewed on **December 2, 2026**. Oath source references were updated on **December 29, 2026** against [Oath 5.1.7 (117) receiving source](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/OathAtmosphere/Home/OathReceiveSheet.swift). The receipt is synthetic. Confirm availability in your own account before proceeding.
 
 [Get Oath for iPhone](https://apps.apple.com/us/app/oath-bitcoin-crypto-wallet/id6780187283) · [Receive BCH in Oath](https://oathwallet.org/networks/bitcoin-cash) · [Trace a missing transfer](https://help.oathwallet.org/articles/find-missing-transfer)

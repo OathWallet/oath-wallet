@@ -1,12 +1,12 @@
 # Oath release compatibility evidence
 
-The current edition checks Oath **5.1.6 (116)** at source tag `v5.1.6-build116`.
-Accepted evidence is in `../content/compatibility/2026-12-27-build116.json`: 18 original reference/source checks, 14 passing Mac host tests with the funded test skipped, and 21 additional scoped checks.
+The current edition checks Oath **5.1.7 (117)** at source tag `v5.1.7-build117`.
+Accepted evidence is in `../content/compatibility/2026-12-29-build117.json`: 18 original reference/source checks, 14 passing Mac host tests with the funded test skipped, and 21 additional scoped checks.
 
 Images are historical captures. No installed third-party app, simulator, physical device or funded-transfer check is claimed.
 
 ```sh
-git worktree add --detach ../oath-release v5.1.6-build116
+git worktree add --detach ../oath-release v5.1.7-build117
 npm ci --prefix Website/compatibility --ignore-scripts
 node Website/compatibility/run.mjs ../oath-release ../oath-lab-results
 ```

@@ -1,6 +1,6 @@
 # Why Bitcoin Receiving Addresses Change
 
-Oath Editorial · Originally published 2026-08-30 · Updated December 27, 2026
+Oath Editorial · Originally published 2026-08-30 · Updated December 29, 2026
 
 https://articles.oathwallet.org/why-bitcoin-wallets-generate-fresh-receiving-addresses
 
@@ -8,7 +8,7 @@ A fresh address can belong to the same supported HD wallet; verify the wallet an
 
 ## Guide source version
 
-Checked against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c). Older screenshots are illustrative.
+Checked against [Oath 5.1.7 (117) source](https://github.com/OathWallet/oath-wallet/tree/b0d3ce043b270fbaafa384850afc38caa73dfa83). Older screenshots are illustrative.
 
 ## One recovery method, several addresses
 
@@ -26,4 +26,4 @@ Oath scans supported branches with bounded discovery rules. A single imported pr
 
 Select the intended wallet and supported address type. Copy the address shown by your app, check sender compatibility and retain the original recovery material. Do not substitute a demonstration address from an article.
 
-Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116).
+Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.7-build117).

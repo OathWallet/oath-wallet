@@ -1,6 +1,6 @@
 # Receive Crypto Safely: Match the Network and Address
 
-Oath Editorial · Originally published 2026-08-31 · Updated December 27, 2026
+Oath Editorial · Originally published 2026-08-31 · Updated December 29, 2026
 
 https://articles.oathwallet.org/receive-crypto-safely-network-address-qr-requested-amounts
 
@@ -8,7 +8,7 @@ Use the address displayed for your selected wallet and exact asset network.
 
 ## Guide source version
 
-Checked against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c). Older screenshots are illustrative.
+Checked against [Oath 5.1.7 (117) source](https://github.com/OathWallet/oath-wallet/tree/b0d3ce043b270fbaafa384850afc38caa73dfa83). Older screenshots are illustrative.
 
 ## Select the wallet and network
 
@@ -20,10 +20,10 @@ Use the app’s copy action or QR code. Compare the complete destination on trus
 
 ## Understand address types
 
-Bitcoin formats depend on the imported material. A fresh receiving address can belong to the same wallet. Silent Payments receiving and discovery are not supported in 5.1.6; old sp1 examples are not current setup instructions.
+Bitcoin formats depend on the imported material. A fresh receiving address can belong to the same wallet. Silent Payments receiving and discovery are not supported in 5.1.7; old sp1 examples are not current setup instructions.
 
 ## Confirm the deposit
 
 Check the transaction on the correct network and allow the app to refresh. A QR code or successful address copy does not prove that a transfer occurred. Never send funds to an address shown only in a help screenshot.
 
-Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116).
+Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.7-build117).

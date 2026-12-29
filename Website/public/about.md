@@ -1,7 +1,7 @@
 # About Oath Wallet — Team, Open Source & Official Links
 
 <!-- current-release:start -->
-Latest source release: [Oath 5.1.6 · Build 116](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116).
+Latest source release: [Oath 5.1.7 · Build 117](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.7-build117).
 <!-- current-release:end -->
 
 Oath Wallet is a free, open-source Bitcoin and crypto wallet for iPhone and iPad.
@@ -18,7 +18,7 @@ You can create a wallet without providing an email, phone number or identity doc
 
 ### I already use Electrum for Bitcoin
 
-Oath can restore supported Electrum seed formats. Identify the original account type and seed extension, then compare a known receiving address before using the restored wallet. The dated lab edition shows which receive and change addresses were checked using public fixtures. [See the Electrum guide](https://articles.oathwallet.org/restore-electrum-bitcoin-wallet-on-iphone) and [review the compatibility results](https://oathwallet.org/compatibility/2026-12-27-build116).
+Oath can restore supported Electrum seed formats. Identify the original account type and seed extension, then compare a known receiving address before using the restored wallet. The dated lab edition shows which receive and change addresses were checked using public fixtures. [See the Electrum guide](https://articles.oathwallet.org/restore-electrum-bitcoin-wallet-on-iphone) and [review the compatibility results](https://oathwallet.org/compatibility/2026-12-29-build117).
 
 ### I want to receive USDT on TRON
 
@@ -30,7 +30,7 @@ Use WalletConnect to review the website, accounts and networks it requests. Chec
 
 ### I want to use my own language
 
-The app offers 57 localization choices, including Arabic, English, Japanese, and Brazilian and European Portuguese. The choices include regional variants. [Check the complete list for 5.1.6](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/Design/Localization/languages.json) or [change the app language](https://help.oathwallet.org/articles/language).
+The app offers 57 localization choices, including Arabic, English, Japanese, and Brazilian and European Portuguese. The choices include regional variants. [Check the complete list for 5.1.7](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/Design/Localization/languages.json) or [change the app language](https://help.oathwallet.org/articles/language).
 
 ## What Oath does
 
@@ -52,7 +52,7 @@ Follow the [official Oath Wallet account](https://x.com/OathWallet) and [Marco V
 
 ## Open source and review scope
 
-The [public source repository](https://github.com/OathWallet/oath-wallet) includes the code, license, review scope and security policy. The current source references were checked on December 27, 2026 against version 5.1.6 (116), tag v5.1.6-build116. The GitHub release lists the checks for this version.
+The [public source repository](https://github.com/OathWallet/oath-wallet) includes the code, license, review scope and security policy. The current source references were checked on December 29, 2026 against version 5.1.7 (117), tag v5.1.7-build117. The GitHub release lists the checks for this version.
 
 [Read the security model and release checks](/security), including the release-specific Silent Payments restrictions.
 

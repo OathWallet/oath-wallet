@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-27T13:31:17.729Z",
-  "version": "5.1.6",
-  "build": 116,
-  "sourceCommit": "fbd404de890aeadd486bdf46d9a1c5746aad7f2c",
+  "checkedAt": "2026-12-29T10:07:29.177Z",
+  "version": "5.1.7",
+  "build": 117,
+  "sourceCommit": "b0d3ce043b270fbaafa384850afc38caa73dfa83",
   "walletCore": "4.8.4",
   "method": "Released-source path comparison plus upstream Wallet Core WASM public fixtures. This does not execute the iOS app importer.",
   "checks": [

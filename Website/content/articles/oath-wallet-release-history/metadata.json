@@ -1,9 +1,9 @@
 {
   "title": "Oath Wallet release history and current version",
-  "excerpt": "Oath Wallet 5.1.6, build 116: a refreshed wallet sidebar, clearer swap approvals and receipts, wider Bitcoin discovery, release notes and the official download link.",
+  "excerpt": "Oath Wallet 5.1.7, build 117: direct THORChain swaps, native-asset routes, payout and refund tracking, persistent history, release notes and the official download link.",
   "category": "Product updates",
   "published_at": "2026-11-06T11:11:26Z",
   "cover": "cover.png",
   "cover_alt": "Oath Wallet — Made for your independence. Brand artwork, not an app screenshot.",
-  "updated_at": "2026-12-27T00:00:00Z"
+  "updated_at": "2026-12-29T00:00:00Z"
 }

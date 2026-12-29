@@ -1,6 +1,6 @@
 # Oath’s Current Security Model: Local Keys and Explicit Network Boundaries
 
-Oath Editorial · Originally published 2026-08-31 · Updated December 27, 2026
+Oath Editorial · Originally published 2026-08-31 · Updated December 29, 2026
 
 https://articles.oathwallet.org/what-never-leaves-iphone-oath-self-custody-security-model
 
@@ -8,11 +8,11 @@ Understand the protected local vault, password-encrypted backups, and what publi
 
 ## Guide source version
 
-Checked against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c). Older screenshots are illustrative.
+Checked against [Oath 5.1.7 (117) source](https://github.com/OathWallet/oath-wallet/tree/b0d3ce043b270fbaafa384850afc38caa73dfa83). Older screenshots are illustrative.
 
 ## Local credentials
 
-The 5.1.6 source keeps recovery input and signing material in an authenticated AES-GCM vault. Storage uses device-only Keychain items plus an installation key in a protected, backup-excluded app-container file. When enabled, the app passcode protects the vault key with PBKDF2-HMAC-SHA256 using 600,000 rounds.
+The 5.1.7 source keeps recovery input and signing material in an authenticated AES-GCM vault. Storage uses device-only Keychain items plus an installation key in a protected, backup-excluded app-container file. When enabled, the app passcode protects the vault key with PBKDF2-HMAC-SHA256 using 600,000 rounds.
 
 ## What network services receive
 
@@ -30,4 +30,4 @@ A dApp connection can share public accounts and signatures through an encrypted 
 
 Oath has no operator upload path for credentials, recovery input, wallet records or diagnostics. The release record lists the checks on the source, archive and upload. Keep your device updated and protect access to it.
 
-Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.6-build116).
+Read the [security model](https://oathwallet.org/security), [Help Center](https://help.oathwallet.org/), and [release verification record](https://github.com/OathWallet/oath-wallet/releases/tag/v5.1.7-build117).

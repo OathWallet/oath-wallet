@@ -1,6 +1,6 @@
 {
-  "reviewed": "2026-12-27",
-  "sourceCommit": "fbd404de890aeadd486bdf46d9a1c5746aad7f2c",
+  "reviewed": "2026-12-29",
+  "sourceCommit": "b0d3ce043b270fbaafa384850afc38caa73dfa83",
   "networks": [
     {
       "id": "bitcoin",

@@ -1,4 +1,4 @@
-Oath can restore supported Electrum Bitcoin seed formats on iPhone. This guide covers ordinary Electrum Standard, native SegWit and old-format deterministic seeds in Oath 5.1.6 (116). Recovery rebuilds the Bitcoin account; it does not move BTC to a new address or restore everything stored in an Electrum wallet file.
+Oath can restore supported Electrum Bitcoin seed formats on iPhone. This guide covers ordinary Electrum Standard, native SegWit and old-format deterministic seeds in Oath 5.1.7 (117). Recovery rebuilds the Bitcoin account; it does not move BTC to a new address or restore everything stored in an Electrum wallet file.
 
 Before starting, identify the original wallet's seed type and whether it used a seed extension. Keep your Electrum installation, wallet file and independent recovery copy available until you have checked recovery.
 
@@ -36,7 +36,7 @@ This recovery is Bitcoin-only. It does not recover other coins, Bitcoin Cash for
 
 The phrase alone does not recreate Lightning channel state, custom labels, contacts, invoice records, frozen-coin choices, plugins or arbitrary metadata from the Electrum wallet file. A seed-only import must not be treated as Lightning-channel recovery. Keep the original software and any channel backups for that separate process.
 
-Oath 5.1.6 excludes Electrum wallets from its encrypted iCloud export flow. Keep a separate offline backup of the original seed and, where required, the extension. An Oath app passcode does not replace those recovery materials. See [Oath's backup scope](https://oathwallet.org/features/icloud-wallet-backup).
+Oath 5.1.7 excludes Electrum wallets from its encrypted iCloud export flow. Keep a separate offline backup of the original seed and, where required, the extension. An Oath app passcode does not replace those recovery materials. See [Oath's backup scope](https://oathwallet.org/features/icloud-wallet-backup).
 
 ## Why might the balance look incomplete?
 
@@ -48,7 +48,7 @@ There is no Bitcoin network fee for importing a seed. Sending BTC afterward requ
 
 ## What we verified
 
-Checked December 27, 2026 against [Oath 5.1.6 (116) source](https://github.com/OathWallet/oath-wallet/tree/fbd404de890aeadd486bdf46d9a1c5746aad7f2c). We ran its [Electrum host tests](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/Packages/OathBitcoin/Tests/OathBitcoinTests/ElectrumMnemonicTests.swift): five checks passed, and the opt-in Bitcoin Core funding/transfer check was skipped. The public reference suite compares 132 receive/change addresses across 22 fixtures and also tests extension isolation and bounded discovery. The suite includes additional seed types beyond the ordinary-wallet instructions in this guide.
+Checked December 29, 2026 against [Oath 5.1.7 (117) source](https://github.com/OathWallet/oath-wallet/tree/b0d3ce043b270fbaafa384850afc38caa73dfa83). We ran its [Electrum host tests](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/Packages/OathBitcoin/Tests/OathBitcoinTests/ElectrumMnemonicTests.swift): five checks passed, and the opt-in Bitcoin Core funding/transfer check was skipped. The public reference suite compares 132 receive/change addresses across 22 fixtures and also tests extension isolation and bounded discovery. The suite includes additional seed types beyond the ordinary-wallet instructions in this guide.
 
 These are offline recovery and source checks.
 
@@ -70,6 +70,6 @@ Historical Oath app screenshot with sample data. The address options depend on t
 
 ## Compare the versioned evidence
 
-The [Wallet Compatibility Lab](https://oathwallet.org/compatibility) separates source review, reference-library checks and tests of Oath’s released Bitcoin core. [Read the December 27, 2026 results](https://oathwallet.org/compatibility/2026-12-27-build116) for the exact account types, source revision, passing checks and limitations. Installed third-party apps and funded migrations were not tested in that edition.
+The [Wallet Compatibility Lab](https://oathwallet.org/compatibility) separates source review, reference-library checks and tests of Oath’s released Bitcoin core. [Read the December 29, 2026 results](https://oathwallet.org/compatibility/2026-12-29-build117) for the exact account types, source revision, passing checks and limitations. Installed third-party apps and funded migrations were not tested in that edition.
 
-[Electrum native SegWit seed findings in the dated lab results](https://oathwallet.org/compatibility/2026-12-27-build116#electrum-segwit).
+[Electrum native SegWit seed findings in the dated lab results](https://oathwallet.org/compatibility/2026-12-29-build117#electrum-segwit).

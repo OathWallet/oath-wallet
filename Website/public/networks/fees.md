@@ -398,8 +398,8 @@ The fee depends on the transaction’s size and selected inputs. Use Oath’s fe
 - [Base network fees](https://docs.base.org/specifications/transactions/network-fees)
 - [Solana transaction fees](https://solana.com/docs/core/fees)
 
-Catalog scope: Oath 5.1.6 (116), snapshot 2026-11-26. Catalog inclusion describes discovery; it is not issuer verification, a safety endorsement or a test of every transfer. Sender support and issuer availability can change.
+Catalog scope: Oath 5.1.7 (117), snapshot 2026-11-26. Catalog inclusion describes discovery; it is not issuer verification, a safety endorsement or a test of every transfer. Sender support and issuer availability can change.
 
-Guidance updated 2026-11-06. [How Oath reviews product guidance](https://oathwallet.org/about#editorial) · [Released catalog source](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/Packages/OathAnkr/Sources/OathAnkr/Resources/TokenDiscoverySeed.json).
+Guidance updated 2026-11-06. [How Oath reviews product guidance](https://oathwallet.org/about#editorial) · [Released catalog source](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/Packages/OathAnkr/Sources/OathAnkr/Resources/TokenDiscoverySeed.json).
 
 [Choose a USDT or USDC network](https://oathwallet.org/networks/choose-token-network)[Find the fee asset](https://oathwallet.org/networks/fees)[Browse all tokens](https://oathwallet.org/tokens)[Check a transfer’s status](https://help.oathwallet.org/articles/transaction-status)

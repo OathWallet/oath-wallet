@@ -60,7 +60,7 @@ Binance describes these stages in [Why hasn’t my withdrawal arrived?](https://
 
 ## Review and next steps
 
-Source references updated **December 27, 2026**. The original external-documentation review was on **November 9, 2026**. The references cover the linked exchange documentation, token issuer information and [Oath 5.1.6 (116) receiving implementation](https://github.com/OathWallet/oath-wallet/blob/fbd404de890aeadd486bdf46d9a1c5746aad7f2c/OathAtmosphere/Home/OathReceiveSheet.swift). The image shows the real app with mock data.
+Source references updated **December 29, 2026**. The original external-documentation review was on **November 9, 2026**. The references cover the linked exchange documentation, token issuer information and [Oath 5.1.7 (117) receiving implementation](https://github.com/OathWallet/oath-wallet/blob/b0d3ce043b270fbaafa384850afc38caa73dfa83/OathAtmosphere/Home/OathReceiveSheet.swift). The image shows the real app with mock data.
 
 Oath publishes this guide independently; it does not imply a Binance partnership. Use the exchange’s official app or support links for account verification. Neither this page nor an Oath support conversation needs your recovery phrase, private key or exchange authentication code.
 

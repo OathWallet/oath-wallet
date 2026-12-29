@@ -1,8 +1,8 @@
 THORChain is a decentralized exchange protocol that lets people swap native assets across different blockchains. A supported route can exchange Bitcoin on Bitcoin for Ether on Ethereum, with the output arriving on its own network. Oath Wallet provides the account and signing controls you use to authorize a compatible swap.
 
-This guide explains what happens between those two networks, what RUNE does, and how to use Oath with a THORChain swap interface. It also explains an important practical distinction: Oath’s built-in Swap screen selects routes through its providers, while a compatible THORChain dApp sends a transaction request to Oath for your review. You should check the actual route before describing a swap as a THORChain swap.
+This guide explains what happens between those two networks, what RUNE does, and how to use Oath with a THORChain route. In Oath 5.1.7 (117), the built-in Swap screen can request THORChain quotes directly. A compatible THORChain dApp can also send a supported transaction request to Oath for your review. Check the actual route and receiving network in either flow.
 
-The THORChain interface references were reviewed on December 3, 2026. The Oath instructions use the 5.1.6 (116) source checked on December 27, 2026.
+The THORChain interface references were reviewed on December 3, 2026. The Oath instructions use the 5.1.7 (117) source checked on December 29, 2026.
 
 ## What is THORChain?
 
@@ -44,9 +44,9 @@ There are two paths to understand before starting.
 
 **A compatible dApp with Oath as the signing wallet.** The dApp prepares the swap and asks Oath to authorize a supported transaction. Oath supports THORChain WalletConnect requests, including recognized native RUNE swap deposits, and recognized THORChain deposits on supported EVM networks. The review can show the input, destination network, receive estimate and transaction details when the request is understood. An unfamiliar or more complex request may instead appear as a protocol deposit or a general transaction. [Oath’s THORChain request guide](https://help.oathwallet.org/articles/walletconnect-thorchain) describes what to inspect.
 
-**Oath’s built-in Swap screen.** Open **Wallet → Swap** to request a route for the assets and networks you select. The published Oath guide identifies LI.FI or Uniswap for same-network quotes and LI.FI for cross-network routes. The underlying execution route must be checked in its details. There is no universal “use THORChain” switch documented for this screen, and every cross-network swap should not be assumed to use THORChain. See the [Oath Swap guide](https://help.oathwallet.org/articles/swap-assets).
+**Oath’s built-in Swap screen.** Open **Wallet → Swap** to request a route for the assets and networks you select. Oath compares supported LI.FI and Uniswap quotes and can request native cross-chain quotes directly from THORChain. Supported THORChain pairs can include Bitcoin Cash, Litecoin, Dogecoin, XRP and RUNE, alongside compatible Bitcoin, EVM, Solana and Tron assets. Active pools, network conditions and account type determine availability. Inspect the route, minimum receive amount, fees and receiving account in the review. Oath prepares the native deposit and follows the destination payout or refund separately. See the [Oath Swap guide](https://help.oathwallet.org/articles/swap-assets).
 
-The steps below use the first path because it lets you deliberately inspect a THORChain route. A website offering WalletConnect does not prove that every asset it lists can be signed by every connected wallet.
+For the built-in flow, choose the pay and receive assets in Swap, select an available THORChain route, review its terms and authenticate. Return to Activity to follow settlement. The steps below describe the separate dApp path. A website offering WalletConnect does not prove that every asset it lists can be signed by every connected wallet.
 
 ## Before you start
 
